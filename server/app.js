@@ -3,11 +3,11 @@ import express from 'express';
 const app = express();
 const port = 3000;
 
-//Remove this test route
-app.get('/', (req, res) => {
-  res.send('Hello World!');
+//test route
+app.get('/api/test', (req, res) => {
+  res.json({ message: "Hello from express!" });
 });
 
 app.listen(port, () => {
-  console.log(`Example app app listening at http://localhost:${port}`);
+  console.log(`Example app listening at http://localhost:${port}`);
 });
