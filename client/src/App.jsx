@@ -3,6 +3,7 @@ import IrtViz from './components/Visualizers/Irt-Visualizer.jsx'
 import './App.css'
 
 function App() {
+<<<<<<< HEAD
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -13,6 +14,18 @@ function App() {
 
   return (
     <>
+=======
+
+  return (
+    <>
+      <h1>
+        Backtesting Visualizer
+      </h1>
+      <BTViz data={data} />
+      <h1>
+        IRT Visualizer
+      </h1>
+>>>>>>> 51cb9ca3263907f81357857e8b8b9015234a6a7c
       <IrtViz/>
     </>
   )
