@@ -1,4 +1,4 @@
-const NodeCache = require("node-cache");
+import NodeCache from "node-cache";
 // 60s TTL Cache
 const cache = new NodeCache({ stdTTL: 60, checkperiod: 65 });
 
@@ -20,4 +20,4 @@ const cacheMiddleware = (req, res, next) => {
   }
 };
 
-module.exports = cacheMiddleware;
+export default cacheMiddleware;

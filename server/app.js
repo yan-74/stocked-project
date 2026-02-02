@@ -1,5 +1,5 @@
 import express from 'express';
-import stockRouter from './routes/stock-info'
+import stockRouter from './routes/stock-info.js'
 const app = express();
 const port = 3000;
 
