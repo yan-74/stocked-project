@@ -29,3 +29,5 @@ router.get('/:symbol', cacheMiddleware, async (req, res) => {
     });
   }
 });
+
+export default router;

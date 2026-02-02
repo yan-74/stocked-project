@@ -1,5 +1,5 @@
 import express from 'express';
-
+import stockRouter from './routes/stock-info'
 const app = express();
 const port = 3000;
 
@@ -7,6 +7,8 @@ const port = 3000;
 app.get('/api/test', (req, res) => {
   res.json({ message: "Hello from express!" });
 });
+
+app.use('/api/stock', stockRouter);
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);
