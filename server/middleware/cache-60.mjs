@@ -1,6 +1,6 @@
 import NodeCache from "node-cache";
 // 60s TTL Cache
-const cache = new NodeCache({ stdTTL: 60, checkperiod: 65 });
+const cache = new NodeCache({ stdTTL: 10, checkperiod: 6155 });
 
 const cacheMiddleware = (req, res, next) => {
   const key = req.originalUrl;
