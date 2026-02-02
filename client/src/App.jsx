@@ -3,6 +3,7 @@ import Layout from './Layout'
 import Dashboard from './pages/Dashboard'
 import Courses from './pages/Courses'
 import Course from './pages/Course'
+import IrtVisualizer from './components/Visualizers/Irt-Visualizer.jsx'
 
 export default function App(){
   return(
@@ -14,6 +15,7 @@ export default function App(){
           <Route path="course1" element={<Course/>} />
         </Route>
       </Routes>
+      <IrtVisualizer symbol="AAPL" />
     </Router>
   )
 }
