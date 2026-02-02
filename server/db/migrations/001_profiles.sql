@@ -1,7 +1,41 @@
--- 001_profiles.sql
--- Creates public.profiles that will be linked linked to auth.users
--- Enables RLS (row level security) and adds basic policies
--- Auto-creates a profile row on signup
+/*
+  Migration: 001_profiles.sql
+  (written by Artem)
+  Purpose:
+  --------
+  This creates the `public.profiles` table used to store public user profile data
+  (username, avatar, etc.) for authenticated users.
+
+  This table is separate from Supabase Auth on purpose:
+  - Supabase Auth manages credentials, sessions, and user identity
+  - `public.profiles` stores application-specific user metadata for profile tab etc.
+
+  Applied via:
+  ------------
+  You can run this manually through the Supabase Dashboard
+  using the SQL Editor.
+
+  Steps:
+  - Supabase Dashboard → SQL Editor
+  - Paste the contents of this file
+  - Execute the query
+    -> Will give warning about destructive changes, but I think it's mainly
+       because of the DROP POLICY statements & triggers. It's safe to proceed.
+
+  Behavior:
+  ---------
+  - Each profile row is linked 1:1 with a Supabase Auth user (auth.users.id)
+  - A trigger automatically creates a profile row when a new user signs up
+  - Row Level Security (RLS) is enabled to protect client-side access
+  - The policies that we have here ensure that:
+      - authenticated users can read profiles (might be useful for later functionality)
+      - users can only update their own profile
+
+  Notes:
+  ------
+  - This migration is idempotent and safe to re-run
+  - Do not disable RLS on this table
+*/
 
 begin;
 
