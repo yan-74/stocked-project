@@ -8,27 +8,30 @@ export default function IrtViz({ symbol = 'AAPL' }) {
     const containerRef = useRef(null);
     const candlesRef = useRef(null);
     
-    // Gets a single candle from finnhub API and adds to chart
-    async function addSingleCandle() {
-        const url = `/api/stocks/${symbol}`;
-        const res = await fetch(url);
-
-        if (!res.ok) return;
-
-        const data = await res.json();
-        console.log(data);
-        console.log(res);
-
-        candlesRef.current.update({
-            time: data.t,
-            open: data.o,
-            high: data.h,
-            low: data.l,
-            close: data.c,
-        });
-    }
 
     useEffect(() => {
+        // Gets a single candle from finnhub API and adds to chart
+        async function addSingleCandle() {
+            const url = `/api/stocks/${symbol}`;
+            const res = await fetch(url);
+
+            if (!res.ok) return;
+
+            const data = await res.json();
+            console.log(data);
+            console.log(res);
+
+            candlesRef.current.update({
+                time: data.t,
+                open: data.o,
+                high: data.h,
+                low: data.l,
+                close: data.c,
+            });
+        }
+
+        addSingleCandle();
+
         // Chart Creation
         const chart = createChart(containerRef.current, {
         height: 500,
@@ -73,7 +76,7 @@ export default function IrtViz({ symbol = 'AAPL' }) {
             clearInterval(interval);
             chart.remove();
         };
-    }, []);
+    }, [ symbol ]);
 
     return (
         <div
