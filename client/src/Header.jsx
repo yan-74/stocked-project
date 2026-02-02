@@ -5,11 +5,11 @@ function Header() {
   return (
     <nav>
       <p><strong>📈Stocked</strong></p>
-      <NavLink to="/">Dashboard</NavLink>
-      <NavLink to="/courses">Courses</NavLink>
-      <NavLink to="/portfolio">Portfolio</NavLink>
-      <NavLink to="/sandbox">Sandbox</NavLink>
-      <NavLink to="/about">About Us</NavLink>
+      <NavLink to="/">Dashboard </NavLink>
+      <NavLink to="/courses">Courses </NavLink>
+      <NavLink to="/">Portfolio </NavLink>
+      <NavLink to="/">Sandbox </NavLink>
+      <NavLink to="/">About Us </NavLink>
     </nav>
   );
 }
