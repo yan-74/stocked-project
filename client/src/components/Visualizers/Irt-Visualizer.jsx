@@ -4,14 +4,13 @@ import {
   CandlestickSeries,
 } from 'lightweight-charts';
 
-export default function IrtViz() {
+export default function IrtViz({ symbol = 'AAPL' }) {
     const containerRef = useRef(null);
     const candlesRef = useRef(null);
     
     // Gets a single candle from finnhub API and adds to chart
     async function addSingleCandle() {
-        const apiKey = import.meta.env.VITE_FINNHUB_API_KEY;
-        const url = `https://finnhub.io/api/v1/quote?symbol=AAPL&token=${apiKey}`;
+        const url = `/api/stocks/${symbol}`;
         const res = await fetch(url);
 
         if (!res.ok) return;
@@ -68,7 +67,7 @@ export default function IrtViz() {
         ]);
 
         chart.timeScale().fitContent();
-        const interval = setInterval(addSingleCandle, 5000);
+        const interval = setInterval(addSingleCandle, 60000);
         
         return () => {
             clearInterval(interval);
