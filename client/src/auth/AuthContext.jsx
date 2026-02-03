@@ -47,4 +47,49 @@ export function AuthProvider ({ children }) {
             subscription?.subscription?.unsubscribe?.();
         };
     }, []);
+
+    // These are the actions we expose to the rest of the app
+    // useMemo -> so they are not recreated on every render
+    const actions = useMemo(() => {
+        return {
+            async register(email, password) {
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password,
+                });
+
+                if (error) throw error;
+                return data;
+            },
+
+            async login(email, password) {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password,
+                });
+
+                if (error) throw error;
+                return data;
+            },
+
+            async logout() {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+            },
+
+            // Manually refresh session
+            // MIGHT be useful in cases of long inactivity,
+            // after profile or auth-related side effects
+            async refreshSession() {
+                const { data, error } = await supabase.auth.getSession();
+                if (error) throw error;
+
+                setSession(data?.session ?? null);
+                setUser(data?.session?.user ?? null);
+
+                return data?.session ?? null;
+            },
+        };
+    }, []);
+
 }
