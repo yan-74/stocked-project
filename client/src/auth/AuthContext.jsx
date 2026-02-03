@@ -1,5 +1,5 @@
 // AuthContext.jsx - Context for managing authentication state in the client app
-import { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import { createContext, useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";
 
 const AuthContext = createContext();
@@ -109,16 +109,4 @@ export function AuthProvider ({ children }) {
         {children}
         </AuthContext.Provider>
     );
-}
-
-// Custom hook to consume the AuthContext
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-
-  //(calling useAuth outside AuthProvider)
-  if (!ctx) {
-    throw new Error("useAuth must be used inside <AuthProvider>");
-  }
-
-  return ctx;
 }
