@@ -92,4 +92,33 @@ export function AuthProvider ({ children }) {
         };
     }, []);
 
+    // This is the value exposed to all consumers of useAuth()
+    // useMemo -> to ensure stable reference unless something actually changes
+    const value = useMemo(() => {
+        return {
+        session,             
+        user,                 
+        initializing,         
+        isLoggedIn: !!user,   
+        ...actions,           
+        };
+    }, [session, user, initializing, actions]);
+
+    return (
+        <AuthContext.Provider value={value}>
+        {children}
+        </AuthContext.Provider>
+    );
+}
+
+// Custom hook to consume the AuthContext
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+
+  //(calling useAuth outside AuthProvider)
+  if (!ctx) {
+    throw new Error("useAuth must be used inside <AuthProvider>");
+  }
+
+  return ctx;
 }
