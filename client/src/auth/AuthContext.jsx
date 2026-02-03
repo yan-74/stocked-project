@@ -2,7 +2,7 @@
 import { createContext, useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";
 
-const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
 // Authprovider -> wrapper component
 // Owns and manages all auth state and logic
