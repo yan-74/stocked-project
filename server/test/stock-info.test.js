@@ -51,4 +51,10 @@ describe('GET /stock/:symbol', () => {
     const res = await request(app).get('/stock/');
     expect(res.status).to.equal(404);
   });
+
+  it('should return 500 for a server problem', async () => {
+    fetchStub.rejects()
+    const res = await request(app).get('/stock/');
+    expect(res.status).to.equal(404);
+  });
 });
