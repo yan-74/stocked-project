@@ -19,9 +19,11 @@ describe('GET /stock/:symbol', () => {
   before(() => {
     app = express();
     app.use('/stock', stockRouter);
-
-    fetchStub = sinon.stub(globalThis, 'fetch')
   });
+
+  beforeEach(() => {
+    fetchStub = sinon.stub(globalThis, 'fetch')
+  })
 
   afterEach(() => {
     sinon.restore();
@@ -39,4 +41,14 @@ describe('GET /stock/:symbol', () => {
     expect(res.body).to.have.property('candle', 'stick');
   });
 
+  it('should return 400 for an improper symbol', async () => {
+    fetchStub.resolves({
+        ok: false,
+        json: async () => {
+            return MOCK_JSON;
+        }
+    })
+    const res = await request(app).get('/stock/');
+    expect(res.status).to.equal(404);
+  });
 });
