@@ -1,5 +1,6 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
+import { useEffect, useState } from 'react'
 
 function Course() {
   const data = [
@@ -21,6 +22,16 @@ function Course() {
     // After BOS (confirmation)
     { time: '2024-01-08', open: 103, high: 105, low: 100, close: 101 },
   ];
+
+  const [answer, setAnswer] = useState('');
+  const [result, setResult] = useState('');
+
+  const getResult = async(e) => {
+    e.preventDefault();
+    fetch('/api/check-answer')
+      .then(response => response.json())
+      .then(data => setAnswer(data.message));
+  };
 
   //IN THE FUTURE, IMPORT CONTENTS AS JSON FILE AND MAKE COMPONENTS FOR EACH COURSE
   return (
@@ -68,7 +79,7 @@ function Course() {
       <BTViz data={data}/>
       <br></br>
       <p><strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong></p>
-      <form>
+      <form method="POST">
         <fieldset>
           <legend>Identify the candle that <strong>breaks the structure.</strong></legend>
           <ul>
@@ -90,6 +101,7 @@ function Course() {
           </div>
         </fieldset>
       </form>
+
     </>
 
   );

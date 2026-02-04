@@ -8,6 +8,7 @@ app.get('/api/test', (req, res) => {
   res.json({ message: "Hello from express!" });
 });
 
+app.use(express.urlencoded({ extended: true }));
 app.use('/api/stock', stockRouter);
 
 app.listen(port, () => {
