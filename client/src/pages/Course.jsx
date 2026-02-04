@@ -28,9 +28,17 @@ function Course() {
 
   const getResult = async(e) => {
     e.preventDefault();
-    fetch('/api/check-answer')
-      .then(response => response.json())
-      .then(data => setAnswer(data.message));
+    const res = await fetch('/api/question/check-answer', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(answer)
+    });
+    console.log(res);
+    
+    const data = await res.json()
+    setResult(data.message);
   };
 
   //IN THE FUTURE, IMPORT CONTENTS AS JSON FILE AND MAKE COMPONENTS FOR EACH COURSE
@@ -79,29 +87,30 @@ function Course() {
       <BTViz data={data}/>
       <br></br>
       <p><strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong></p>
-      <form method="POST">
+      <form onSubmit={getResult}>
         <fieldset>
           <legend>Identify the candle that <strong>breaks the structure.</strong></legend>
           <ul>
             <li>
-              <input type="radio" id="option1" name="question1" value="2024-01-05"></input>
+              <input type="radio" id="option1" name="question1" value="2024-01-05" onChange={(e) => setAnswer(e.target.value)}></input>
               <label for="option1">2024-01-05</label>
             </li>
             <li>
-              <input type="radio" id="option2" name="question1" value="2024-01-06"></input>
+              <input type="radio" id="option2" name="question1" value="2024-01-06" onChange={(e) => setAnswer(e.target.value)}></input>
               <label for="option2">2024-01-06</label>
             </li>
             <li>
-              <input type="radio" id="option3" name="question1" value="2024-01-07"></input>
+              <input type="radio" id="option3" name="question1" value="2024-01-07" onChange={(e) => setAnswer(e.target.value)}></input>
               <label for="option3">2024-01-07</label>
             </li>
           </ul>
           <div>
-            <button type="submit">Submit</button>
+            <button type="submit">Check</button>
           </div>
+          {result && <p>{result}</p>}
         </fieldset>
       </form>
-
+      <br/>
     </>
 
   );

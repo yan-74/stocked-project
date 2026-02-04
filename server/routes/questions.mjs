@@ -3,7 +3,7 @@ import express  from 'express';
 const router = express.Router();
 
 router.get('/check-answer', async (req, res) => {
-  const input = req.body.answer;
+  const input = req.body;
   const correct = '2024-01-07'
 
   if(!input){
