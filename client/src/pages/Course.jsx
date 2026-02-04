@@ -3,16 +3,23 @@ import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 
 function Course() {
   const data = [
-    { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 },
-    { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 },
-    { time: '2018-12-24', open: 60.71, high: 60.71, low: 53.39, close: 59.29 },
-    { time: '2018-12-25', open: 68.26, high: 68.26, low: 59.04, close: 60.50 },
-    { time: '2018-12-26', open: 67.71, high: 105.85, low: 66.67, close: 91.04 },
-    { time: '2018-12-27', open: 91.04, high: 121.40, low: 82.70, close: 111.40 },
-    { time: '2018-12-28', open: 111.51, high: 142.83, low: 103.34, close: 131.25 },
-    { time: '2018-12-29', open: 131.33, high: 151.17, low: 77.68, close: 96.43 },
-    { time: '2018-12-30', open: 106.33, high: 110.20, low: 90.39, close: 98.10 },
-    { time: '2018-12-31', open: 109.87, high: 114.69, low: 85.66, close: 111.26 },
+    // Uptrend begins
+    { time: '2024-01-01', open: 100, high: 105, low: 98, close: 104 }, // HH
+    { time: '2024-01-02', open: 104, high: 108, low: 102, close: 106 }, // HH
+    { time: '2024-01-03', open: 106, high: 110, low: 104, close: 108 }, // HH
+
+    // Pullback → Higher Low
+    { time: '2024-01-04', open: 108, high: 109, low: 105, close: 107 }, // HL
+    { time: '2024-01-05', open: 107, high: 112, low: 106, close: 111 }, // New HH
+
+    // Another Higher Low
+    { time: '2024-01-06', open: 111, high: 113, low: 108, close: 110 }, // HL
+
+    // 🚨 BREAK OF STRUCTURE
+    { time: '2024-01-07', open: 110, high: 111, low: 102, close: 103 }, // BOS candle
+
+    // After BOS (confirmation)
+    { time: '2024-01-08', open: 103, high: 105, low: 100, close: 101 },
   ];
 
   //IN THE FUTURE, IMPORT CONTENTS AS JSON FILE AND MAKE COMPONENTS FOR EACH COURSE
@@ -58,8 +65,31 @@ function Course() {
       BOS matters because it signals that the trend is <strong>weakening or changing.</strong></p>
 
       <h3>Exercise: Identify the Trend</h3>
-
       <BTViz data={data}/>
+      <br></br>
+      <p><strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong></p>
+      <form>
+        <fieldset>
+          <legend>Identify the candle that <strong>breaks the structure.</strong></legend>
+          <ul>
+            <li>
+              <input type="radio" id="option1" name="question1" value="2024-01-05"></input>
+              <label for="option1">2024-01-05</label>
+            </li>
+            <li>
+              <input type="radio" id="option2" name="question1" value="2024-01-06"></input>
+              <label for="option2">2024-01-06</label>
+            </li>
+            <li>
+              <input type="radio" id="option3" name="question1" value="2024-01-07"></input>
+              <label for="option3">2024-01-07</label>
+            </li>
+          </ul>
+          <div>
+            <button type="submit">Submit</button>
+          </div>
+        </fieldset>
+      </form>
     </>
 
   );
