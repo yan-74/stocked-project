@@ -11,17 +11,18 @@ router.get('/:symbol', cacheMiddleware, async (req, res) => {
     const { symbol } = req.params;
     const apiKey = process.env.FINNHUB_API_KEY;
     const url = `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`;
-    const response = await fetch(url);
 
     console.log(url)
-    if (response.ok) {
-        const data = await response.json();
-        return res.status(200).send(data)
-    }
-    else if(symbol.length < 1) {
+    if(symbol.length < 1 || symbol.length > 5) {
       return res.status(404).json({
         Error: 'Incorrect Stock Symbol'
       });
+    } else {
+      const response = await fetch(url);
+      if (response.ok) {
+          const data = await response.json();
+          return res.status(200).send(data)
+      }
     }
   } catch  (error) {
     return res.status(500).json({
