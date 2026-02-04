@@ -9,7 +9,7 @@ function Courses() {
       <h2>Available Courses</h2>
       <div>
         <div className="course-block">
-          <h3>Stock Market Fundamental</h3>
+          <h3>Stock Market Fundamentals</h3>
           <button onClick={() => navigate("/course1")}>Course 1</button>
         </div>
         <div className="course-block">
