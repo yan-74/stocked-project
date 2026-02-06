@@ -1,0 +1,20 @@
+import app from '../app.mjs'
+
+const port = 3000;
+
+try{
+  const server = app.listen(port, () => {
+    console.log(`Example app listening at http://localhost:${port}`);
+  });
+  //shut down server gracefully
+  process.on('SIGINT', () => {
+    console.debug('SIGINT signal received: closing HTTP server');
+    server.close(() => {
+      console.debug('HTTP server closed');
+      process.exit(0);
+    });
+  });
+} catch (error){
+  console.error('Failed to start server:', error)
+  process.exit(1);
+}
