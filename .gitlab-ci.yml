@@ -12,6 +12,7 @@ workflow:
       when: always
 
 stages:
+  - install
   - lint
   - build
   - test
@@ -32,9 +33,24 @@ default:
   # run this before every job; will check the cache first
   before_script:
    - cd server && npm ci --cache .npm --prefer-offline && cd ../client && npm ci --cache .npm --prefer-offline && cd ..
-   - npm install chai chai-as-promised --save-dev
+  
+# ADD DUMMY .ENV FILE SO PIPELINE DOESN'T COMPLAIN
+install-server:
+  stage: install
+  script:
+    - cd server && touch .env
 
-run-tests:
+build-frontend:
+  stage: build
+  script:
+    - cd client && npm run build
+  artifacts:
+    expire_in: 1 days
+    when: on_success
+    paths:
+      - client/dist
+
+test:
   stage: test
   script:
     - cd server && npm run test
