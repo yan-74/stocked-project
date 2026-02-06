@@ -97,7 +97,6 @@ export default function Profile() {
     const load = async () => {
       setLoadingProfile(true);
       setStatus({ type: "", text: "" });
-
       // Fetch profile data from Supabase here
       const { data, error } = await supabase
         .from("profiles")
