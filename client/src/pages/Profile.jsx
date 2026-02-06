@@ -105,4 +105,130 @@ export default function Profile() {
   if (initializing) return <div style={{ padding: 16 }}>Loading auth…</div>;
   if (!user) return <div style={{ padding: 16 }}>Not logged in.</div>;
 
+  // Main profile UI
+  return (
+    <div style={{ padding: 16, maxWidth: 900, margin: "0 auto" }}>
+      <h1 style={{ marginBottom: 8 }}>Profile</h1>
+
+      <div style={{ marginBottom: 16, opacity: 0.85 }}>
+        <div><strong>Email:</strong> {user.email}</div>
+        <div><strong>User ID:</strong> {user.id}</div>
+      </div>
+
+      {showStartUnlocked && (
+        <div style={{ padding: 12, border: "1px solid #ddd", marginBottom: 16 }}>
+          Unlocked: <strong>Start</strong> badge (thanks for registering!)
+        </div>
+      )}
+
+      {status.text && (
+        <div
+          style={{
+            padding: 12,
+            border: "1px solid #ddd",
+            marginBottom: 16,
+            color: status.type === "error" ? "crimson" : "inherit",
+          }}
+        >
+          {status.text}
+        </div>
+      )}
+
+      {loadingProfile && !profile ? (
+        <div>Loading profile…</div>
+      ) : (
+        <>
+          {/* Profile editor */}
+          <form onSubmit={onSave} style={{ display: "grid", gap: 12, marginBottom: 28 }}>
+            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+              <img
+                src={profile?.avatar_url || defaultAvatar}
+                alt="avatar"
+                style={{ width: 72, height: 72, borderRadius: 12, objectFit: "cover", border: "1px solid #ddd" }}
+              />
+
+              <div style={{ display: "grid", gap: 6, width: "100%" }}>
+                <label style={{ display: "grid", gap: 4 }}>
+                  <span>Avatar URL (paste an image link)</span>
+                  <input
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    placeholder="https://..."
+                    style={{ padding: 8 }}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setAvatarUrl("")}
+                  style={{ padding: 8, width: "fit-content" }}
+                >
+                  Reset to default avatar
+                </button>
+              </div>
+            </div>
+
+            <label style={{ display: "grid", gap: 4 }}>
+              <span>Username</span>
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="optional"
+                style={{ padding: 8 }}
+              />
+            </label>
+
+            <button type="submit" disabled={loadingProfile} style={{ padding: 10, width: "fit-content" }}>
+              {loadingProfile ? "Saving…" : "Save changes"}
+            </button>
+          </form>
+
+          {/* Badges */}
+          <h2 style={{ marginBottom: 12 }}>Badges</h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {BADGES.map((b) => {
+              const unlocked = unlockedBadges.has(b.key);
+
+              return (
+                <div
+                  key={b.key}
+                  style={{
+                    border: "1px solid #ddd",
+                    borderRadius: 12,
+                    padding: 12,
+                    textAlign: "center",
+                    position: "relative",
+                    overflow: "hidden",
+                    opacity: unlocked ? 1 : 0.5,
+                  }}
+                  title={unlocked ? "Unlocked" : "Locked: do more courses to unlock"}
+                >
+                  <img
+                    src={b.img}
+                    alt={b.label}
+                    style={{ width: 88, height: 88, objectFit: "contain", marginBottom: 8 }}
+                  />
+                  <div style={{ fontWeight: 600 }}>{b.label}</div>
+
+                  {!unlocked && (
+                    <div style={{ marginTop: 6, fontSize: 12 }}>
+                      Locked — complete more courses
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
 }
