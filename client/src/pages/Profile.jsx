@@ -22,7 +22,6 @@ export default function Profile() {
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
   }, [profile]);
-<<<<<<< HEAD
 
   const getPublicAvatarUrl = (path) => {
     const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
@@ -91,95 +90,14 @@ export default function Profile() {
   };
 
   // Load profile on mount (and when user changes)
-<<<<<<< HEAD
   useEffect(() => {
-=======
-   useEffect(() => {
-=======
->>>>>>> faaea25 (Profile.jsx: remove url avatar upload and make file upload standart)
-
-  const getPublicAvatarUrl = (path) => {
-    const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
-    return data.publicUrl;
-  };
-
-  const uploadAvatar = async (file) => {
-    if (!user) return null;
-    if (!file) return null;
-
-    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-    const filePath = `${user.id}/avatar.${ext}`;
-
-    setUploadingAvatar(true);
-    setStatus({ type: "", text: "" });
-
-    const { error: uploadError } = await supabase.storage
-      .from("profile-avatars")
-      .upload(filePath, file, {
-        upsert: true,
-        contentType: file.type,
-        cacheControl: "3600",
-      });
-
-    if (uploadError) {
-      setUploadingAvatar(false);
-      setStatus({ type: "error", text: uploadError.message });
-      return null;
-    }
-
-    const publicUrl = getPublicAvatarUrl(filePath);
-
-    const { data: updated, error: dbError } = await supabase
-      .from("profiles")
-      .update({ avatar_url: publicUrl })
-      .eq("id", user.id)
-      .select("id, username, avatar_url, created_at, badges")
-      .single();
-
-    setUploadingAvatar(false);
-
-<<<<<<< HEAD
->>>>>>> f66cfca (Profile.jsx: add state for avatar and add helpers in useEffect() to interact with avatar icon)
-=======
-    if (dbError) {
-      setStatus({ type: "error", text: dbError.message });
-      return null;
-    }
-
-    setProfile(updated);
-    setStatus({ type: "success", text: "Avatar updated." });
-
-    return publicUrl;
-  };
-
-  const onAvatarFileChange = (e) => {
-    const file = e.target.files?.[0] ?? null;
-    setAvatarFile(file);
-  };
-
-  const onUploadAvatar = async (e) => {
-    e.preventDefault();
-    if (!avatarFile) {
-      setStatus({ type: "error", text: "Please choose an image file first." });
-      return;
-    }
-    await uploadAvatar(avatarFile);
-    setAvatarFile(null);
-  };
-
-  // Load profile on mount (and when user changes)
-  useEffect(() => {
->>>>>>> faaea25 (Profile.jsx: remove url avatar upload and make file upload standart)
     if (initializing) return;
     if (!user) return;
 
     const load = async () => {
       setLoadingProfile(true);
       setStatus({ type: "", text: "" });
-<<<<<<< HEAD
-=======
 
->>>>>>> faaea25 (Profile.jsx: remove url avatar upload and make file upload standart)
       // Fetch profile data from Supabase here
       const { data, error } = await supabase
         .from("profiles")
