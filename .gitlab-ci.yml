@@ -17,6 +17,7 @@ workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
 default:
   cache:  # Cache modules in between jobs for the same branch if package-lock.json file changes
