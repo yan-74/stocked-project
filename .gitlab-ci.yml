@@ -9,7 +9,7 @@ stages:
   - install
   - lint
   - build
-  # - test
+  - test
   - release
   - deploy
 
