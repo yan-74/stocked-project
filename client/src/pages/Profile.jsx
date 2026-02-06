@@ -63,4 +63,46 @@ export default function Profile() {
     load();
   }, [initializing, user]);
 
+  // Save profile changes
+  const onSave = async (e) => {
+    e.preventDefault();
+    setStatus({ type: "", text: "" });
+
+    if (!user) return;
+
+    const trimmedUsername = username.trim();
+
+    if (trimmedUsername.length > 0 && trimmedUsername.length < 3) {
+      setStatus({ type: "error", text: "Username must be at least 3 characters (or leave it empty)." });
+      return;
+    }
+
+    setLoadingProfile(true);
+
+    const updates = {
+      username: trimmedUsername.length === 0 ? null : trimmedUsername,
+      avatar_url: avatarUrl.trim().length === 0 ? null : avatarUrl.trim(),
+    };
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update(updates)
+      .eq("id", user.id)
+      .select("id, username, avatar_url, created_at, badges")
+      .single();
+
+    if (error) {
+      setStatus({ type: "error", text: error.message });
+      setLoadingProfile(false);
+      return;
+    }
+
+    setProfile(data);
+    setStatus({ type: "success", text: "Profile updated." });
+    setLoadingProfile(false);
+  };
+
+  if (initializing) return <div style={{ padding: 16 }}>Loading auth…</div>;
+  if (!user) return <div style={{ padding: 16 }}>Not logged in.</div>;
+
 }
