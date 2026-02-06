@@ -1,6 +1,5 @@
 -- Allow authenticated users to upload to bucket "profile-avatars" only inside their own folder: <uid>/...
-
-alter table storage.objects enable row level security;
+-- Note: RLS is already enabled on storage.objects by Supabase
 
 drop policy if exists "profile_avatars_read_public" on storage.objects;
 create policy "profile_avatars_read_public"
@@ -42,4 +41,3 @@ using (
   bucket_id = 'profile-avatars'
   and auth.uid()::text = (storage.foldername(name))[1]
 );
-
