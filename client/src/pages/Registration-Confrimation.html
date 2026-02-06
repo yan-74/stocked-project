@@ -3,6 +3,7 @@
      Used on Supabase Stocked Project -> Authentication -> Notifications -> Emails -> Confirm sign up
 -->
 
+<<<<<<< HEAD
 <!-- For now the logo image had to be removed.
     Reason: the image was stored in public images storage on supabase, 
     however because we don't have a public domain yet, supabase doesn't allow 
@@ -10,6 +11,8 @@
     will get marked as spam.
     So I believe we can change this after actually deploying first.
 -->
+=======
+>>>>>>> fc052ef (Customize registration confrimation email)
 <!DOCTYPE html>
 <html>
   <head>
@@ -23,6 +26,7 @@
         <td align="center" style="padding:40px 0;">
           
           <!-- Card -->
+<<<<<<< HEAD
           <table
             width="100%"
             cellpadding="0"
@@ -35,6 +39,21 @@
               color:#ffffff;
             "
           >
+=======
+          <table width="100%" max-width="480" cellpadding="0" cellspacing="0" style="background:#1a1a1a; border-radius:8px; padding:32px; color:#ffffff;">
+            
+            <!-- Logo -->
+            <tr>
+              <td align="center" style="padding-bottom:24px;">
+                <img
+                  src="https://cybilqoggrjwvpifujot.supabase.co/storage/v1/object/public/images/Stocked-Badge-Start.png"
+                  alt="Stocked"
+                  width="120"
+                  style="display:block;"
+                />
+              </td>
+            </tr>
+>>>>>>> fc052ef (Customize registration confrimation email)
 
             <!-- Title -->
             <tr>
@@ -46,7 +65,11 @@
             <!-- Message -->
             <tr>
               <td style="font-size:14px; line-height:1.6; color:#d1d1d1; padding-bottom:24px;">
+<<<<<<< HEAD
                 Thanks for signing up for <strong>Stocked</strong> 👋
+=======
+                Thanks for signing up for <strong>Stocked</strong> 👋  
+>>>>>>> fc052ef (Customize registration confrimation email)
                 <br /><br />
                 Please confirm your email address to activate your account and unlock your first badge.
               </td>
@@ -59,7 +82,11 @@
                   href="{{ .ConfirmationURL }}"
                   style="
                     display:inline-block;
+<<<<<<< HEAD
                     padding:12px 28px;
+=======
+                    padding:12px 24px;
+>>>>>>> fc052ef (Customize registration confrimation email)
                     background:#4f46e5;
                     color:#ffffff;
                     text-decoration:none;
@@ -72,11 +99,22 @@
               </td>
             </tr>
 
+<<<<<<< HEAD
             <!-- Fallback (NO raw URL) -->
             <tr>
               <td style="font-size:12px; color:#9a9a9a; line-height:1.5; text-align:center;">
                 If the button doesn’t work, try opening this email in another browser
                 or request a new confirmation email from the app.
+=======
+            <!-- Fallback link -->
+            <tr>
+              <td style="font-size:12px; color:#9a9a9a; line-height:1.5;">
+                If the button doesn’t work, copy and paste this link into your browser:
+                <br />
+                <a href="{{ .ConfirmationURL }}" style="color:#8b87ff;">
+                  {{ .ConfirmationURL }}
+                </a>
+>>>>>>> fc052ef (Customize registration confrimation email)
               </td>
             </tr>
 
@@ -84,7 +122,11 @@
             <tr>
               <td style="padding-top:32px; font-size:11px; color:#777777; text-align:center;">
                 © 2026 Stocked<br />
+<<<<<<< HEAD
                 Built by Artem, Antoine, Riad, Yan Chi
+=======
+                Developed by Artem, Antoine, Riad, Yan Chi
+>>>>>>> fc052ef (Customize registration confrimation email)
               </td>
             </tr>
 
