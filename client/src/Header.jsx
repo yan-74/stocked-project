@@ -1,17 +1,33 @@
 import { NavLink } from "react-router-dom"
+import { useAuth } from "./auth/useAuth";
 import './Header.css'
 
-function Header() {
+export default function Header() {
+  const { isLoggedIn, logout } = useAuth();
+
   return (
-    <nav>
-      <p><strong>📈Stocked</strong></p>
-      <NavLink to="/">Dashboard </NavLink>
-      <NavLink to="/courses">Courses </NavLink>
-      <NavLink to="/">Portfolio </NavLink>
-      <NavLink to="/">Sandbox </NavLink>
-      <NavLink to="/">About Us </NavLink>
-    </nav>
+    <header>
+      <nav>
+        <p><strong>📈Stocked</strong></p>
+        <NavLink to="/">Dashboard</NavLink>
+        <NavLink to="/courses">Courses</NavLink>
+        <NavLink to="/portfolio">Portfolio</NavLink>
+        <NavLink to="/sandbox">Sandbox</NavLink>
+        <NavLink to="/about">About Us</NavLink>
+
+        {isLoggedIn ? (
+          <>
+            <NavLink to="/profile">Profile</NavLink>
+            <button onClick={logout}>Logout</button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/login">Login</NavLink>
+            <NavLink to="/register">Register</NavLink>
+          </>
+        )}
+      </nav>
+    </header>
   );
 }
 
-export default Header;
