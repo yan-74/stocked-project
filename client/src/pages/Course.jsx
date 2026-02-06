@@ -28,14 +28,13 @@ function Course() {
 
   const getResult = async(e) => {
     e.preventDefault();
-    const res = await fetch('/api/question/check-answer', {
+    const res = await fetch('http://localhost:3000/api/question/check-answer', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(answer)
+      body: JSON.stringify({ answer })
     });
-    console.log(res);
     
     const data = await res.json()
     setResult(data.message);
@@ -53,7 +52,7 @@ function Course() {
         <li>Open - where price started</li>
         <li>Close - where price ended</li>
         <li>High - highest price reached</li>
-        <li>Open - lowest price reached</li>
+        <li>Low - lowest price reached</li>
       </ul>
       <p>Green candle = Price went up <strong>(close &gt; open)</strong>, Red candle = Price went down <strong>(close &lt; open)</strong></p>
       
