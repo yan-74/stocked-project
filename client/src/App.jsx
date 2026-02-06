@@ -6,7 +6,6 @@ import Courses from "./pages/Courses";
 import Course from "./pages/Course";
 import Profile from "./pages/Profile";
 
-import IrtVisualizer from "./components/Visualizers/Irt-Visualizer.jsx";
 // import AuthDebug from "./auth/AuthDebug";
 
 import Login from "./pages/Login";
@@ -31,8 +30,6 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
-
-      <IrtVisualizer symbol="AAPL" />
     </>
   );
 }
