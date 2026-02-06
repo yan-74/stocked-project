@@ -1,105 +1,40 @@
-#inspiration: https://gist.github.com/rishitells/3c4536131819cff4eba2c8ab5bbb4570
-# build improvements from https://maciejz.dev/gitlab-ci-cd-series-building-angular-application/
+# use a specific version that matches your dev/prod environment
+image: node:24-bookworm-slim
 
-# Container image to use for all jobs.
-# Best-practice: use a specific version rather than "latest"
-image: node:24-bullseye
+# if any of the conditions below is satisfied, the pipeline runs  
+workflow:
+  rules:
+  # a merge request
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+  # commit made to the default branch (usually main)
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "staging"
+      when: always
 
 stages:
   - lint
   - build
   - test
-  - release
   - deploy
-
-# Run these jobs only when commits are pushed to main and staging
-workflow:
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "staging"
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+  - release
 
 default:
-  cache:  # Cache modules in between jobs for the same branch if package-lock.json file changes
+  cache:  # Cache modules in between jobs for the same branch based on package-lock.json file
     key: 
       prefix: $CI_COMMIT_REF_NAME
       files:
         - server/package-lock.json
         - client/package-lock.json
+    # npm stores cache data in .npm
     paths:
-    #.npm is a cache directory that contains packages already downloaded. npm will lookup packages in .npm first when installing.
       - server/.npm/
       - client/.npm
-  # run this before every job; will hit the cache first
+  # run this before every job; will check the cache first
   before_script:
-   # when a script gets long, you should put into a file 
-   # in your repo (e.g. ci/setup.sh) and call it here
-   # npm ci installs exactly the versions in the package-lock.json, this is important to ensure that testing/production environments match local dev environments
-   # Tell npm to cache modules in .npm
-   # The --prefer-offline option makes npm avoid fetching a module from the package repository unless it's missing from the cache
    - cd server && npm ci --cache .npm --prefer-offline && cd ../client && npm ci --cache .npm --prefer-offline && cd ..
-  
-build-frontend:
-  stage: build
-  script:
-    - cd client && npm run build
-  artifacts:
-    expire_in: 1 days
-    when: on_success
-    paths:
-      - client/dist
+   - npm install chai chai-as-promised --save-dev
 
-test:
+run-tests:
   stage: test
   script:
     - cd server && npm run test
-  allow_failure: false
-
-# https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package
-# https://maciejz.dev/gitlab-ci-cd-series-deploying-angular-application-to-azure-storage-static-app/
-# https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli
-# https://learn.microsoft.com/en-us/cli/azure/create-an-azure-service-principal-azure-cli
-
-build-app-archive:
-  stage: release
-  variables:
-    #name the zip file that is created
-    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
-  dependencies:
-    - build-frontend
-  before_script:
-    #assure there are no dev dependencies in server
-    - cd server && npm ci --cache .npm --omit=dev && rm -rf .npm && cd ..
-  script:
-    # zip (not tar) the required app files
-    - apt-get update
-    - apt-get install zip
-    - zip -r $RELEASE_FILE client/dist server ./package.json
-  artifacts:
-    expire_in: 1 days
-    when: on_success
-    paths:
-      - $RELEASE_FILE
-
-deploy:
-  stage: deploy
-  image:  mcr.microsoft.com/azure-cli
-  variables:
-    #the zip file that was created
-    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
-  dependencies:
-    - build-app-archive
-  before_script:
-    - "az login --allow-no-subscriptions --service-principal -u $AZ_SP_ID -p $AZ_SP_SECRET --tenant $AZ_TENANT"
-  script:
-    #set env variables on Azure
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1"
-    #variable to limit the number of zip files saved on Azure to save space
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SCM_MAX_ZIP_PACKAGE_COUNT=1"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings RESOURCE_GROUP_NAME=$RESOURCE_GROUP_NAME"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_ANON_KEY=$SUPA_ANON_KEY"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_SERVICE_KEY=$SUPA_SERVICE_KEY"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_URI=$SUPA_URI"
-    # add any additional env variables that are in your .env file as CI variables and here
-    #finally upload the zip file, add --verbose if desired with increased logging verbosity
-    - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
