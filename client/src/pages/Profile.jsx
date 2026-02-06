@@ -173,13 +173,8 @@ export default function Profile() {
 
   // Main profile UI
   return (
-    <div style={{ padding: 16, maxWidth: 900, margin: "0 auto" }}>
-      <h1 style={{ marginBottom: 8 }}>Profile</h1>
-
-      <div style={{ marginBottom: 16, opacity: 0.85 }}>
-        <div><strong>Email:</strong> {user.email}</div>
-        <div><strong>User ID:</strong> {user.id}</div>
-      </div>
+    <div style={{ padding: 16, maxWidth: 1100, margin: "0 auto" }}>
+      <h1 style={{ marginBottom: 12 }}>Profile</h1>
 
       {showStartUnlocked && (
         <div style={{ padding: 12, border: "1px solid #ddd", marginBottom: 16 }}>
@@ -203,17 +198,30 @@ export default function Profile() {
       {loadingProfile && !profile ? (
         <div>Loading profile…</div>
       ) : (
-        <>
-          {/* Profile editor */}
-          <form onSubmit={onSave} style={{ display: "grid", gap: 12, marginBottom: 28 }}>
-            <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "360px 1fr",
+            gap: 24,
+            alignItems: "start",
+          }}
+        >
+          {/* LEFT: profile info */}
+          <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16 }}>
+            <div style={{ display: "grid", gap: 12 }}>
               <img
                 src={profile?.avatar_url || defaultAvatar}
                 alt="avatar"
-                style={{ width: 72, height: 72, borderRadius: 12, objectFit: "cover", border: "1px solid #ddd" }}
+                style={{
+                  width: 160,
+                  height: 160,
+                  borderRadius: 16,
+                  objectFit: "cover",
+                  border: "1px solid #ddd",
+                }}
               />
 
-              <div style={{ display: "grid", gap: 10 }}>
+              <div style={{ display: "grid", gap: 8 }}>
                 <label style={{ display: "grid", gap: 4 }}>
                   <span>Upload profile picture</span>
                   <input
@@ -228,72 +236,87 @@ export default function Profile() {
                   type="button"
                   onClick={onUploadAvatar}
                   disabled={!avatarFile || uploadingAvatar}
-                  style={{ padding: 8, width: "fit-content" }}
+                  style={{ padding: 10, width: "fit-content" }}
                 >
                   {uploadingAvatar ? "Uploading…" : "Upload avatar"}
                 </button>
               </div>
-            </div>
 
-            <label style={{ display: "grid", gap: 4 }}>
-              <span>Username</span>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="optional"
-                style={{ padding: 8 }}
-              />
-            </label>
+              <div style={{ borderTop: "1px solid #ddd", paddingTop: 12, display: "grid", gap: 6, opacity: 0.9 }}>
+                <div><strong>Email:</strong> {user.email}</div>
+                <div style={{ wordBreak: "break-all" }}><strong>User ID:</strong> {user.id}</div>
+              </div>
 
-            <button type="submit" disabled={loadingProfile} style={{ padding: 10, width: "fit-content" }}>
-              {loadingProfile ? "Saving…" : "Save changes"}
-            </button>
-          </form>
-
-          {/* Badges */}
-          <h2 style={{ marginBottom: 12 }}>Badges</h2>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-              gap: 16,
-            }}
-          >
-            {BADGES.map((b) => {
-              const unlocked = unlockedBadges.has(b.key);
-
-              return (
-                <div
-                  key={b.key}
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: 12,
-                    padding: 12,
-                    textAlign: "center",
-                    position: "relative",
-                    overflow: "hidden",
-                    opacity: unlocked ? 1 : 0.5,
-                  }}
-                  title={unlocked ? "Unlocked" : "Locked: do more courses to unlock"}
-                >
-                  <img
-                    src={b.img}
-                    alt={b.label}
-                    style={{ width: 88, height: 88, objectFit: "contain", marginBottom: 8 }}
+              {/* Profile editor */}
+              <form onSubmit={onSave} style={{ display: "grid", gap: 10, marginTop: 8 }}>
+                <label style={{ display: "grid", gap: 4 }}>
+                  <span>Username</span>
+                  <input
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="optional"
+                    style={{ padding: 10 }}
                   />
-                  <div style={{ fontWeight: 600 }}>{b.label}</div>
+                </label>
 
-                  {!unlocked && (
-                    <div style={{ marginTop: 6, fontSize: 12 }}>
-                      Locked — complete more courses
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                <button type="submit" disabled={loadingProfile} style={{ padding: 10, width: "fit-content" }}>
+                  {loadingProfile ? "Saving…" : "Save changes"}
+                </button>
+              </form>
+            </div>
           </div>
-        </>
+
+          {/* RIGHT: badges */}
+          <div>
+            {/* Badges */}
+            <h2 style={{ marginBottom: 12 }}>Badges</h2>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                gap: 16,
+              }}
+            >
+              {BADGES.map((b) => {
+                const unlocked = unlockedBadges.has(b.key);
+
+                return (
+                  <div
+                    key={b.key}
+                    style={{
+                      border: "1px solid #ddd",
+                      borderRadius: 12,
+                      padding: 12,
+                      textAlign: "center",
+                      position: "relative",
+                      overflow: "hidden",
+                      opacity: unlocked ? 1 : 0.5,
+                      minHeight: 170,
+                      display: "grid",
+                      placeItems: "center",
+                      gap: 6,
+                    }}
+                    title={unlocked ? "Unlocked" : "Locked: do more courses to unlock"}
+                  >
+                    <img
+                      src={b.img}
+                      alt={b.label}
+                      style={{ width: 96, height: 96, objectFit: "contain" }}
+                    />
+                    <div style={{ fontWeight: 600 }}>{b.label}</div>
+
+                    {!unlocked && (
+                      <div style={{ fontSize: 12 }}>
+                        Locked — complete more courses
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
