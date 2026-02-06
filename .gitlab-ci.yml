@@ -8,11 +8,7 @@ image: node:24-bullseye
 stages:
   - lint
   - build
-<<<<<<< HEAD
   # - test
-=======
-  - test
->>>>>>> 8266b46f1639c42895e2e476cb42069478092397
   - release
   - deploy
 
