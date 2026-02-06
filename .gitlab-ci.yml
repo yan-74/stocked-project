@@ -12,11 +12,8 @@ workflow:
       when: always
 
 stages:
-  - lint
-  - build
   - test
   - deploy
-  - release
 
 default:
   cache:  # Cache modules in between jobs for the same branch based on package-lock.json file
