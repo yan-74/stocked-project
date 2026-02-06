@@ -12,7 +12,6 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
 
   const [username, setUsername] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
 
   const [status, setStatus] = useState({ type: "", text: "" });
   const [showStartUnlocked, setShowStartUnlocked] = useState(false);
@@ -23,68 +22,82 @@ export default function Profile() {
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
   }, [profile]);
-  
-  // Load profile on mount (and when user changes)
-   useEffect(() => {
 
-    const getPublicAvatarUrl = (path) => {
-      const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
-      return data.publicUrl;
-    };
+  const getPublicAvatarUrl = (path) => {
+    const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+    return data.publicUrl;
+  };
 
-    const uploadAvatar = async (file) => {
-      if (!user) return null;
+  const uploadAvatar = async (file) => {
+    if (!user) return null;
+    if (!file) return null;
 
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-      const filePath = `${user.id}/avatar.${ext}`;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const filePath = `${user.id}/avatar.${ext}`;
 
-      setUploadingAvatar(true);
-      setStatus({ type: "", text: "" });
+    setUploadingAvatar(true);
+    setStatus({ type: "", text: "" });
 
-      const { error: uploadError } = await supabase.storage
-        .from("profile-avatars")
-        .upload(filePath, file, {
-          upsert: true,
-          contentType: file.type,
-          cacheControl: "3600",
-        });
+    const { error: uploadError } = await supabase.storage
+      .from("profile-avatars")
+      .upload(filePath, file, {
+        upsert: true,
+        contentType: file.type,
+        cacheControl: "3600",
+      });
 
-      if (uploadError) {
-        setUploadingAvatar(false);
-        setStatus({ type: "error", text: uploadError.message });
-        return null;
-      }
-
-      const publicUrl = getPublicAvatarUrl(filePath);
-
-      const { data: updated, error: dbError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: publicUrl })
-        .eq("id", user.id)
-        .select("id, username, avatar_url, created_at, badges")
-        .single();
-
+    if (uploadError) {
       setUploadingAvatar(false);
+      setStatus({ type: "error", text: uploadError.message });
+      return null;
+    }
 
-      if (dbError) {
-        setStatus({ type: "error", text: dbError.message });
-        return null;
-      }
+    const publicUrl = getPublicAvatarUrl(filePath);
 
-      setProfile(updated);
-      setAvatarUrl(updated.avatar_url ?? "");
-      setStatus({ type: "success", text: "Avatar updated." });
+    const { data: updated, error: dbError } = await supabase
+      .from("profiles")
+      .update({ avatar_url: publicUrl })
+      .eq("id", user.id)
+      .select("id, username, avatar_url, created_at, badges")
+      .single();
 
-      return publicUrl;
-    };
+    setUploadingAvatar(false);
 
+    if (dbError) {
+      setStatus({ type: "error", text: dbError.message });
+      return null;
+    }
+
+    setProfile(updated);
+    setStatus({ type: "success", text: "Avatar updated." });
+
+    return publicUrl;
+  };
+
+  const onAvatarFileChange = (e) => {
+    const file = e.target.files?.[0] ?? null;
+    setAvatarFile(file);
+  };
+
+  const onUploadAvatar = async (e) => {
+    e.preventDefault();
+    if (!avatarFile) {
+      setStatus({ type: "error", text: "Please choose an image file first." });
+      return;
+    }
+    await uploadAvatar(avatarFile);
+    setAvatarFile(null);
+  };
+
+  // Load profile on mount (and when user changes)
+  useEffect(() => {
     if (initializing) return;
     if (!user) return;
 
     const load = async () => {
       setLoadingProfile(true);
       setStatus({ type: "", text: "" });
-      
+
       // Fetch profile data from Supabase here
       const { data, error } = await supabase
         .from("profiles")
@@ -101,7 +114,6 @@ export default function Profile() {
 
       setProfile(data);
       setUsername(data.username ?? "");
-      setAvatarUrl(data.avatar_url ?? "");
       setLoadingProfile(false);
 
       // One-time “Start badge unlocked” notification (per browser)
@@ -136,7 +148,6 @@ export default function Profile() {
 
     const updates = {
       username: trimmedUsername.length === 0 ? null : trimmedUsername,
-      avatar_url: avatarUrl.trim().length === 0 ? null : avatarUrl.trim(),
     };
 
     const { data, error } = await supabase
@@ -202,23 +213,24 @@ export default function Profile() {
                 style={{ width: 72, height: 72, borderRadius: 12, objectFit: "cover", border: "1px solid #ddd" }}
               />
 
-              <div style={{ display: "grid", gap: 6, width: "100%" }}>
+              <div style={{ display: "grid", gap: 10 }}>
                 <label style={{ display: "grid", gap: 4 }}>
-                  <span>Avatar URL (paste an image link)</span>
+                  <span>Upload profile picture</span>
                   <input
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    placeholder="https://..."
-                    style={{ padding: 8 }}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={onAvatarFileChange}
+                    disabled={uploadingAvatar}
                   />
                 </label>
 
                 <button
                   type="button"
-                  onClick={() => setAvatarUrl("")}
+                  onClick={onUploadAvatar}
+                  disabled={!avatarFile || uploadingAvatar}
                   style={{ padding: 8, width: "fit-content" }}
                 >
-                  Reset to default avatar
+                  {uploadingAvatar ? "Uploading…" : "Upload avatar"}
                 </button>
               </div>
             </div>
@@ -285,5 +297,4 @@ export default function Profile() {
       )}
     </div>
   );
-
 }
