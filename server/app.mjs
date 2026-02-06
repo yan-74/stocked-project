@@ -1,17 +1,21 @@
 import express from 'express';
 import cors from 'cors';
+import process from 'node:process';
 import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 
+process.loadEnvFile();
+
 const app = express();
+const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 //test route
-app.get('/api/test', (req, res) => {
-  res.json({ message: "Hello from express!" });
+app.get('/api/hello', (req, res) => {
+  res.json({ message: "Hello World" });
 });
 
 app.use('/api/stock', stockRouter);
