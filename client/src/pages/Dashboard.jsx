@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IrtVisualizer from '../components/Visualizers/Irt-Visualizer.jsx'
 import './Dashboard.css'
 
 function Dashboard() {
@@ -12,13 +13,11 @@ function Dashboard() {
 
   return (
     <>
-      <h1>Vite + React</h1>
+      <h1>Dashboard</h1>
       <div className="card">
         {message}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <IrtVisualizer symbol="AAPL" />
     </>
   )
 }
