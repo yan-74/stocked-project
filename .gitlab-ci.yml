@@ -95,6 +95,9 @@ deploy:
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1"
     #variable to limit the number of zip files saved on Azure to save space
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SCM_MAX_ZIP_PACKAGE_COUNT=1"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings RESOURCE_GROUP_NAME=$RESOURCE_GROUP_NAME"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_ANON_KEY=$SUPA_ANON_KEY"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_SERVICE_KEY=$SUPA_SERVICE_KEY"
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_URI=$SUPA_URI"
     # add any additional env variables that are in your .env file as CI variables and here
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
