@@ -17,12 +17,67 @@ export default function Profile() {
   const [status, setStatus] = useState({ type: "", text: "" });
   const [showStartUnlocked, setShowStartUnlocked] = useState(false);
 
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
   }, [profile]);
   
   // Load profile on mount (and when user changes)
    useEffect(() => {
+
+    const getPublicAvatarUrl = (path) => {
+      const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+      return data.publicUrl;
+    };
+
+    const uploadAvatar = async (file) => {
+      if (!user) return null;
+
+      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const filePath = `${user.id}/avatar.${ext}`;
+
+      setUploadingAvatar(true);
+      setStatus({ type: "", text: "" });
+
+      const { error: uploadError } = await supabase.storage
+        .from("profile-avatars")
+        .upload(filePath, file, {
+          upsert: true,
+          contentType: file.type,
+          cacheControl: "3600",
+        });
+
+      if (uploadError) {
+        setUploadingAvatar(false);
+        setStatus({ type: "error", text: uploadError.message });
+        return null;
+      }
+
+      const publicUrl = getPublicAvatarUrl(filePath);
+
+      const { data: updated, error: dbError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("id", user.id)
+        .select("id, username, avatar_url, created_at, badges")
+        .single();
+
+      setUploadingAvatar(false);
+
+      if (dbError) {
+        setStatus({ type: "error", text: dbError.message });
+        return null;
+      }
+
+      setProfile(updated);
+      setAvatarUrl(updated.avatar_url ?? "");
+      setStatus({ type: "success", text: "Avatar updated." });
+
+      return publicUrl;
+    };
+
     if (initializing) return;
     if (!user) return;
 
