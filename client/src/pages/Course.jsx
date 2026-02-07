@@ -1,5 +1,6 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
+import CommentSection from '../components/CommentSection.jsx'
 import { useEffect, useState } from 'react'
 
 function Course() {
@@ -110,6 +111,7 @@ function Course() {
         </fieldset>
       </form>
       <br/>
+      <CommentSection />
     </>
 
   );
