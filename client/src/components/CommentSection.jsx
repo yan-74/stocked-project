@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
+import { supabase } from '../supabaseClient';
 import { BADGES } from '../auth/badges';
 import './CommentSection.css';
 
@@ -27,6 +28,25 @@ export default function CommentSection() {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  // Auto-fill name from profile when logged in
+  useEffect(() => {
+    if (!isLoggedIn || !user) return;
+
+    const loadProfile = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', user.id)
+        .single();
+
+      if (data?.username) {
+        setUsername(data.username);
+      }
+    };
+
+    loadProfile();
+  }, [isLoggedIn, user]);
 
   // Fetch all comments
   const fetchComments = async () => {
