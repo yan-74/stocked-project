@@ -21,7 +21,6 @@ workflow:
 
 default:
   cache:  # Cache modules in between jobs for the same branch if package-lock.json file changes
-  cache:  # Cache modules in between jobs for the same branch if package-lock.json file changes
     key: 
       prefix: $CI_COMMIT_REF_NAME
       files:
@@ -29,10 +28,8 @@ default:
         - client/package-lock.json
     paths:
     #.npm is a cache directory that contains packages already downloaded. npm will lookup packages in .npm first when installing.
-    #.npm is a cache directory that contains packages already downloaded. npm will lookup packages in .npm first when installing.
       - server/.npm/
       - client/.npm
-  # run this before every job; will hit the cache first
   # run this before every job; will hit the cache first
   before_script:
    # when a script gets long, you should put into a file 
@@ -40,17 +37,9 @@ default:
    # npm ci installs exactly the versions in the package-lock.json, this is important to ensure that testing/production environments match local dev environments
    # Tell npm to cache modules in .npm
    # The --prefer-offline option makes npm avoid fetching a module from the package repository unless it's missing from the cache
-   # when a script gets long, you should put into a file 
-   # in your repo (e.g. ci/setup.sh) and call it here
-   # npm ci installs exactly the versions in the package-lock.json, this is important to ensure that testing/production environments match local dev environments
-   # Tell npm to cache modules in .npm
-   # The --prefer-offline option makes npm avoid fetching a module from the package repository unless it's missing from the cache
    - cd server && npm ci --cache .npm --prefer-offline && cd ../client && npm ci --cache .npm --prefer-offline && cd ..
   
-<<<<<<< HEAD
-=======
 
->>>>>>> 81339cb (move dummy .env file to test job)
 build-frontend:
   stage: build
   script:
@@ -117,3 +106,4 @@ deploy:
     # add any additional env variables that are in your .env file as CI variables and here
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
+\ No newline at end of file
