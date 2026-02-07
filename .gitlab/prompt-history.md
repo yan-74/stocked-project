@@ -17,6 +17,16 @@ Each entry should follow this structure:
 
 <!-- Entries will be appended below -->
 
+### 30/1/2026 - Lightweight charts Candlestick Chart extent
+**Prompt:** Make the most advanced and featured chart possible with this library (candles)
+**Changes:** None - Was used as inspiration when writing the code for the candlestick chart and general understanding of Lightweight charts
+**Files Modified:** No files modified - Used for Research
+
+### 2/4/2025 Lightweight charts : Baseline Chart
+**Prompt:** Show me how to make a baseline chart in Lightweight Charts V5
+**Changes:** None - Used as inspiration/explanation for the baseline chart
+**Files Modified:** No files modified - Used for Research
+
 ### 2/4/2026 - Generate example data for course 1
 
 **Prompt:** here is the structure of data we are using for our candlestick chart: const data = [ { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 }, { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 }, ]; give me data for an exercise relating to break of structure that has one candle that is the clear break of structure
