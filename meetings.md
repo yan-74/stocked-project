@@ -1,45 +1,61 @@
-# Team Meetings:
+# Meetings
 
-## PoC Retrospective Meeting (Feb 6)
+## Initial Meeting - 30/01/2026
 
-What is your stack?
+### Attendees
+- Riad Maaji (Author/Maintainer)
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
 
-- We are using Express and Node.js for the backend, React for the frontend, and Postgresql through Supabase for the database.
+### Summary
+As a team, we created our issue board, dividing the work for our POC.
 
-How are you using blob storage?
+### Work Distribution
+- **Yan Chi Ng**: Worked on the initial file structure/setup
+- **Antoine Labbe**: Took care of issue board structure with labels
+- **Artem Brandt**: Worked on logo/badges we want to implement in the POC
+- **Riad Maaji**: Worked on the database setup for today
 
-- We are using the free blob storage on Supabase to store the users' profile pictures, but it's only 50MB and we may have to switch to Azure Blob Storage in the future.
+---
 
-Have you deployed yet?
+## Stand up meeting - 04/02/2026
 
-- Antoine is currently attempting to deploy on Azure, but it's a little bit tricky. Yan Chi is going to also deploy on Render for dev so that we can test things out. 
+### Attendees
+- Riad Maaji (Author/Maintainer)
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
 
-Who is the scrum master and who is the product manager?
+### Progress Updates
 
-- We didn't exactly define roles for specific people, since the proof of concept was quite simple, we all did part of each roles' responsibilities. Riad was most like the product manager, he checked every merge request and helped ensure that all the features had been implemented. Antoine acted most like the scrum master, reminding everyone of their tasks and keeping track of deadlines.
+#### Completed
+- **Antoine Labbe**: Done with the visualizers
+- **Yan Chi Ng**: Finished the header and setting up the React Components
+- **Riad Maaji**: Set up the Supabase structure
 
-How is communication/teamwork going?
+#### In Progress
+- **Artem Brandt**: Auth system on track to be finished by tomorrow using Supabase's auth system
+- **Background logic**: Profile/authenticate creation is done
+- **Yan Chi Ng**: Working on the content of course 1
+- **Riad Maaji**: Working on individual course module structure
 
-- Communication is frequent and going well, the team morale is good, we haven't had any disagreements yet.
+---
 
-How did you separate tasks?
+## Stand up meeting - 06/02/2026
 
-- We separated tasks at the very beginning based on what we each wanted to do. Antoine really wanted to do the charts, while Artem wanted to do authentication.
+### Attendees
+- Riad Maaji (Author/Maintainer)
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
 
-How did you ensure that your features didn't cross over?
+### Items Left to Do for POC
 
-- It's still the proof of concept, so most of our features are quite separate from each other. The authentication and charts wouldn't conflict, for example. Yan Chi and Riad worked on the course modules, creating feature branches and using git rebase before implementing their features to avoid conflicts.
-
-What went well?
-
-- We figured out most of the new technology we had to implement right away, and a lot of the features we are implementing in this proof of concept can be directly used in the actual project.
-
-What could have gone better?
-
-- (Riad) Our GitLab Issues were a little bit confusing, some of them weren't labeled properly and it felt quite overwhelming at times to have big issues for entire features. 
-
-Any questions?
-
-- We are a little concerned that our project might be too simple, since we basically have the core of our app working in the proof of concept already.
-
-- Jaya: For some teams the proof of concept is really simple, that's a normal thing. You can decide for yourself if you want to change your tech stack, but when it comes to the actual project you can always add more features. You might not hit problems until you start implementing other features. 
+1. **Comments** - Riad Maaji (~2-3 hours)
+2. **Profile Pictures** - Artem Brandt (by today's class)
+3. **Automated Azure Prod Deployment** - Antoine Labbe (~2 hours)
+4. **Automated Render Dev Deployment** - Yan Chi Ng (~1 hour)
+5. **CI/CD pipeline** - Antoine Labbe (~20 minutes)
+6. **Meetings.md** - Riad Maaji (~10 minutes)
+7. **Retrospective.md** - Yan Chi Ng (~10 minutes)

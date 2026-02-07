@@ -1,0 +1,82 @@
+import express from 'express';
+import supabase from '../config/supabase.mjs';
+
+const router = express.Router();
+
+// GET /api/comments - fetch all comments with profile data, newest first
+router.get('/', async (req, res) => {
+  try {
+    const { data: comments, error } = await supabase
+      .from('comments')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    // Collect unique user_ids to fetch their profiles
+    const userIds = [...new Set(comments.map((c) => c.user_id).filter(Boolean))];
+
+    let profileMap = {};
+    if (userIds.length > 0) {
+      const { data: profiles, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username, avatar_url, badges')
+        .in('id', userIds);
+
+      if (!profileError && profiles) {
+        for (const p of profiles) {
+          profileMap[p.id] = p;
+        }
+      }
+    }
+
+    // Merge profile data into each comment
+    const enriched = comments.map((c) => ({
+      ...c,
+      profile: profileMap[c.user_id] || null,
+    }));
+
+    return res.status(200).json(enriched);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/comments - create a new comment
+router.post('/', async (req, res) => {
+  try {
+    const { username, comment, user_id } = req.body;
+
+    // Validate required fields
+    if (!username || !username.trim()) {
+      return res.status(400).json({ error: 'Username is required' });
+    }
+    if (!comment || !comment.trim()) {
+      return res.status(400).json({ error: 'Comment is required' });
+    }
+
+    const row = {
+      username: username.trim(),
+      comment: comment.trim(),
+    };
+
+    // Attach user_id if provided (logged-in user)
+    if (user_id) {
+      row.user_id = user_id;
+    }
+
+    const { data, error } = await supabase
+      .from('comments')
+      .insert(row)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return res.status(201).json(data);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+export default router;

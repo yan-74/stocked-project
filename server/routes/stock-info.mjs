@@ -3,7 +3,6 @@ import process from 'node:process';
 import cacheMiddleware from '../middleware/cache-60.mjs';
 
 const router = express.Router();
-process.loadEnvFile('.env');
 
 
 router.get('/:symbol', cacheMiddleware, async (req, res) => {
