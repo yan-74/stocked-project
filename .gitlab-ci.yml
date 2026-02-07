@@ -105,5 +105,9 @@ deploy:
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_URI=$SUPA_URI"
     # add any additional env variables that are in your .env file as CI variables and here
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
+<<<<<<< HEAD
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
 \ No newline at end of file
+=======
+    - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
+>>>>>>> 81339cb5b6c97066e8481e9e9d57633546dd1ddd
