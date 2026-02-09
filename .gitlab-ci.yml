@@ -104,6 +104,9 @@ deploy:
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_ANON_KEY=$SUPA_ANON_KEY"
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_SERVICE_KEY=$SUPA_SERVICE_KEY"
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_URI=$SUPA_URI"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings FINNHUB_API_KEY=$FINNHUB_API_KEY"
     # add any additional env variables that are in your .env file as CI variables and here
+    # ensure the web app is running before deploying
+    - "az webapp start --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME"
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
