@@ -108,5 +108,9 @@ deploy:
     # add any additional env variables that are in your .env file as CI variables and here
     # ensure the web app is running before deploying
     - "az webapp start --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME"
+    # verify the app state after starting (helps diagnose quota issues)
+    - "az webapp show --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --query state -o tsv"
+    # wait for the app and SCM site to fully warm up
+    - sleep 30
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
