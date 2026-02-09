@@ -5,7 +5,11 @@ import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
 
-process.loadEnvFile();
+try {
+  process.loadEnvFile();
+} catch {
+  // .env file not present (e.g. in production); env vars are set via Azure App Settings
+}
 
 const app = express();
 const port = process.env.PORT || 3000;
