@@ -131,3 +131,10 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** Create a full README guide for local development setup including Docker, Supabase CLI, env setup, reset instructions, links, and cheat sheet.
 **Changes:** Generated comprehensive .md covering prerequisites, first-time setup, recurring workflow, key URLs, env variables, and command cheat sheet.
 **Files Modified:** LocalEnv-Guide.md
+---
+
+### 2/11/2026 - Add JSDoc comments to stock-info.mjs and transactions.mjs
+**Prompt:** comment both of these files using JSDOC comments (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added JSDoc comments to server/routes/stock-info.mjs and server/routes/transactions.mjs for clarity and maintainability.
+**Files Modified:** server/routes/stock-info.mjs, server/routes/transactions.mjs
+>>>>>>> cbf1aaf (Add comments for routes code | AI)

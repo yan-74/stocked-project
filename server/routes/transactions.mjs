@@ -1,10 +1,26 @@
-import express  from 'express';
+/**
+ * @file transactions.mjs
+ * @description Express router for handling buy/sell stock transactions and updating Supabase tables.
+ * @module routes/transactions
+ */
+
+import express from 'express';
 import cacheMiddleware from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
-
+/**
+ * GET /buy/:symbol
+ * Handles buying a stock for a user. Validates parameters, checks balance, updates portfolios.
+ * @param {string} symbol - Stock ticker symbol (1-5 chars)
+ * @param {number} quant - Quantity to buy (1-1,000,000)
+ * @param {number} price - Price per share
+ * @param {string} user_id - User ID
+ * @returns {object} 200 - Success message
+ * @returns {object} 404 - Parameter error
+ * @returns {object} 500 - Internal server error
+ */
 router.get('/buy/:symbol', async (req, res) => {
   try {
     const { symbol } = req.params;
@@ -12,7 +28,7 @@ router.get('/buy/:symbol', async (req, res) => {
     const price = req.body.price;
     const user_id = req.body.id;
 
-    if(symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
+    if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -20,14 +36,14 @@ router.get('/buy/:symbol', async (req, res) => {
       //TODO Test/Verify
       //TODO update transactions table
       const user_balance = await supabase.from('profiles')
-                                        .select('balance')
-                                        .eq(id, user_id);
-      if(user_balance > quant*price) {
+        .select('balance')
+        .eq(id, user_id);
+      if (user_balance > quant * price) {
         await supabase.from('portfolios')
-                      .update({
-                        stock_symbol: symbol,
-                        quantity: quant
-                      });
+          .update({
+            stock_symbol: symbol,
+            quantity: quant
+          });
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} at price ${price}`
         });
@@ -35,11 +51,23 @@ router.get('/buy/:symbol', async (req, res) => {
     }
   } catch (error) {
     return res.status(500).json({
-      Error : error.message
+      Error: error.message
     });
   }
 });
 
+/**
+ * GET /sell/:symbol/:quant
+ * Handles selling a stock for a user. Validates parameters, checks holdings, updates portfolios and balance.
+ * @param {string} symbol - Stock ticker symbol (1-5 chars)
+ * @param {number} quant - Quantity to sell (1-1,000,000)
+ * @param {number} price - Price per share
+ * @param {string} user_id - User ID
+ * @returns {object} 200 - Success message
+ * @returns {object} 404 - Parameter error
+ * @returns {object} 400 - Not enough shares error
+ * @returns {object} 500 - Internal server error
+ */
 router.get('/sell/:symbol/:quant', async (req, res) => {
   try {
     const { symbol } = req.params;
@@ -47,7 +75,7 @@ router.get('/sell/:symbol/:quant', async (req, res) => {
     const price = req.body.price;
     const user_id = req.body.id;
 
-    if(symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
+    if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -55,34 +83,34 @@ router.get('/sell/:symbol/:quant', async (req, res) => {
       //TODO Test/Verify
       //TODO update transactions table
       const user_balance = await supabase.from('profiles')
-                                        .select('balance')
-                                        .eq(id, user_id);
+        .select('balance')
+        .eq(id, user_id);
       const user_stock_quantity = await supabase.from('portfolios')
-                                        .select('quantity')
-                                        .eq(stock_symbol, symbol);
-      if(user_stock_quantity >= quant) {
+        .select('quantity')
+        .eq(stock_symbol, symbol);
+      if (user_stock_quantity >= quant) {
         await supabase.from('portfolios')
-                      .update({
-                        stock_symbol: symbol,
-                        quantity: quantity-quant
-                      });
+          .update({
+            stock_symbol: symbol,
+            quantity: quantity - quant
+          });
         await supabase.from('profiles')
-                      .update({
-                        balance: user_balance + price * quant
-                      });
+          .update({
+            balance: user_balance + price * quant
+          });
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} for ${price}.`
         });
       }
       else {
         return res.status(400).json({
-          Error : `You do not own this many stocks, you only have ${user_stock_quantity} shares of ${symbol}.`
-        })
+          Error: `You do not own this many stocks, you only have ${user_stock_quantity} shares of ${symbol}.`
+        });
       }
     }
-  } catch  (error) {
+  } catch (error) {
     return res.status(500).json({
-      Error : error.message
+      Error: error.message
     });
   }
 });
