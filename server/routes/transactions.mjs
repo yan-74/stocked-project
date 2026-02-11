@@ -5,9 +5,11 @@ import cacheMiddleware from '../middleware/cache-60.mjs';
 const router = express.Router();
 
 
-router.get('/buy/:symbol/:quant', cacheMiddleware, async (req, res) => {
+router.get('/buy/:symbol', cacheMiddleware, async (req, res) => {
   try {
-    const { symbol, quant, price } = req.params;
+    const { symbol } = req.params;
+    const quant = req.body.quant;
+    const price = req.body.price;
 
     if(symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
@@ -15,7 +17,6 @@ router.get('/buy/:symbol/:quant', cacheMiddleware, async (req, res) => {
       });
     } else {
       //TODO Buying Logic
-      
       return res.status(200).json({
         Message: `Bought ${quant} of ${symbol} at price ${price}`
       });
@@ -29,7 +30,9 @@ router.get('/buy/:symbol/:quant', cacheMiddleware, async (req, res) => {
 
 router.get('/sell/:symbol/:quant', cacheMiddleware, async (req, res) => {
   try {
-    const { symbol, quant } = req.params;
+    const { symbol } = req.params;
+    const quant = req.body.quant;
+    const price = req.body.price;
 
     if(symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
         return res.status(404).json({
@@ -37,9 +40,8 @@ router.get('/sell/:symbol/:quant', cacheMiddleware, async (req, res) => {
         });
       } else {
         //TODO Selling Logic
-
         return res.status(200).json({
-          Message: `Bought ${quant} of ${symbol} at price ${price}`
+          Message: `Sold ${quant} of ${symbol} at price ${price}`
         });
       }
     } catch  (error) {
