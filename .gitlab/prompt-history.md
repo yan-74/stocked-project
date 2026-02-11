@@ -66,6 +66,10 @@ Each entry should follow this structure:
 **Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
 **Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
 **Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx
+### 2/11/2026 - Generate baseline test file for transactions API
+**Prompt:** generate a testfile for this (no need to test supabase as we have no dev environment yet) (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Provided a baseline server/test/transactions.test.js file using Supertest and Sinon to test route logic and error handling, without actual Supabase calls.
+**Files Modified:** server/test/transactions.test.js (to be created)
 ---
 
 ### 2/14/2026 - Polish dashboard CSS to match mockup

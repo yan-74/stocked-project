@@ -5,7 +5,7 @@ import supabase from '../config/supabase.mjs';
 const router = express.Router();
 
 
-router.get('/buy/:symbol', cacheMiddleware, async (req, res) => {
+router.get('/buy/:symbol', async (req, res) => {
   try {
     const { symbol } = req.params;
     const quant = req.body.quant;
@@ -40,7 +40,7 @@ router.get('/buy/:symbol', cacheMiddleware, async (req, res) => {
   }
 });
 
-router.get('/sell/:symbol/:quant', cacheMiddleware, async (req, res) => {
+router.get('/sell/:symbol/:quant', async (req, res) => {
   try {
     const { symbol } = req.params;
     const quant = req.body.quant;
