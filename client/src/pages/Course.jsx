@@ -1,10 +1,7 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../components/CommentSection.jsx'
-<<<<<<< HEAD
-import { useState } from 'react'
-import candlestickImg from '../assets/Images/candlestick.png'
-=======
+import parse from 'html-react-parser';
 //import { useEffect, useState } from 'react'
 >>>>>>> 0b64b4f (Change Courses to display course list based on json data)
 
@@ -73,45 +70,26 @@ function Course({ title, sections, exercises }) {
   return (
     <>
       <h1>{title}</h1>
-      <h2>What is a Candlestick?</h2>
-      <img src={candlestickImg} alt="Candlestick chart explanation" />
-      <p>A candlestick shows <strong>price movement over a period of time</strong> (1 minute, 5 minutes, 1 hour, etc...)</p>
-      <p>A single candlestick has four prices:</p>
-      <ul>
-        <li>Open - where price started</li>
-        <li>Close - where price ended</li>
-        <li>High - highest price reached</li>
-        <li>Low - lowest price reached</li>
-      </ul>
-      <p>Green candle = Price went up <strong>(close &gt; open)</strong>, Red candle = Price went down <strong>(close &lt; open)</strong></p>
-      
-      <hr></hr>
-      
-      <h2>Highs and Lows</h2>
-      <p>Markets move by creating <strong>Highs and Lows</strong> that tell us the direction of the market</p>
-      <ul>
-        <li>Higher High = price makes a new high above the previous one</li>
-        <li>Higher Low = price pulls back but stays higher than before</li>
-        <li>Lower High = price fails to reach the previous high</li>
-        <li>Lower Low = price makes a new low</li>
-      </ul>
-      
-      <hr></hr>
-      
-      <h2>Trends</h2>
-      <p><strong>Uptrend</strong> has Higher Highs and Higher Lows</p>
-      <p><strong>Downtrend</strong> has Lower Lows and Lower Highs</p>
-      <p><strong>Range (Sideways) </strong> is where price moves between a high and a low with no clear direction</p>
-      
-      <hr></hr>
+      {sections.map((section, index) => (
+        <div key={index}>
+          <h2>{section.heading}</h2>
+          {/*Only display image if section has one*/}
+          {section.image && <img src={section.image} alt={section.heading}></img>}
+          {section.paragraphs.map((paragraph, pIndex) => (
+            <p key={pIndex}>{parse(paragraph)}</p>
+          ))}
+          {section.list && (
+            <ul>
+              {section.list.map((item, lIndex) => (
+                <li key={lIndex}>{parse(item)}</li>
+              ))}
+            </ul>
+          )}
+          <hr></hr>
+        </div>
+      ))}
 
-      <h2>Confluence: Break of Structure (BOS)</h2>
-      <p>A Break of Structure happens when price breaks a key high or low that defined the current trend:<br/>
-      In an <strong>uptrend</strong> - BOS happens when price breaks a <strong>previous Higher Low</strong><br/>
-      In a <strong>downtrend</strong> - BOS happens when price breaks a <strong>previous Lower High</strong><br/>
-      BOS matters because it signals that the trend is <strong>weakening or changing.</strong></p>
-
-      <h3>Exercise: Identify the Trend</h3>
+      {/*<h3>Exercise: Identify the Trend</h3>
       <BTViz data={data}/>
       <br></br>
       <p><strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong></p>
@@ -137,7 +115,7 @@ function Course({ title, sections, exercises }) {
           </div>
           {result && <p>{result}</p>}
         </fieldset>
-      </form>
+      </form>*/}
       <br/>
       <CommentSection />
     </>

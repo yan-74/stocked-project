@@ -6,7 +6,8 @@ const courses = [
         heading: "What is a Candlestick?",
         image: "./src/assets/images/candlestick.png",
         paragraphs: [
-          "A candlestick shows price movement over a period of time (1 minute, 5 minutes, 1 hour, etc...).",
+          "A candlestick shows <strong> price movement over a period of time </strong>(1 minute, 5 minutes, 1 hour, etc...).",
+          "Green candle = Price went up <strong>(close &gt; open)</strong>, Red candle = Price went down <strong>(close &lt; open)</strong>",
           "A single candlestick has four prices:",
         ],
         list: [
@@ -19,21 +20,27 @@ const courses = [
       {
         heading: "Highs and Lows",
         paragraphs: [
-          "Markets move by creating Highs and Lows that tell us the direction of the market",
+          "Markets move by creating <strong>Highs</strong> and <strong>Lows</strong> that tell us the direction of the market",
         ],
         list: [
-          "Higher High = price makes a new high above the previous one",
-          "Higher Low = price pulls back but stays higher than before",
-          "Lower High = price fails to reach the previous high",
-          "Lower Low = price makes a new low",
+          "<strong>Higher High</strong> = price makes a new high above the previous one",
+          "<strong>Higher Low</strong> = price pulls back but stays higher than before",
+          "<strong>Lower High</strong> = price fails to reach the previous high",
+          "<strong>Lower Low</strong> = price makes a new low",
         ],
       },
       {
         heading: "Trends",
         paragraphs: [
-          "Uptrend has Higher Highs and Higher Lows",
-          "Downtrend has Lower Lows and Lower Highs",
-          "Range (Sideways) is where price moves between a high and a low with no clear direction",
+          "<strong>Uptrend</strong> has <strong>Higher Highs</strong> and <strong>Higher Lows</strong>",
+          "<strong>Downtrend</strong> has <strong>Lower Lows</strong> and <strong>Lower Highs</strong>",
+          "<strong>Range (Sideways)</strong> is where price moves between a high and a low with no clear direction",
+        ],
+      },
+      {
+        heading: "Confluence: Break of Structure (BOS)",
+        paragraphs: [
+          "A Break of Structure happens when price breaks a key high or low that defined the current trend:<br/>In an <strong>uptrend</strong> - BOS happens when price breaks a <strong>previous Higher Low</strong><br/>In a <strong>downtrend</strong> - BOS happens when price breaks a <strong>previous Lower High</strong><br/>BOS matters because it signals that the trend is <strong>weakening or changing.</strong>"
         ],
       },
     ],
@@ -53,7 +60,7 @@ const courses = [
         ],
         onSubmit: "handleExerciseSubmit",
         onChange: "handleExerciseChange",
-        legend: "Identify the candle that breaks the structure.",
+        legend: "Identify the candle that <strong>breaks the structure</strong>.",
         options: [
           { value: "2024-01-05", label: "2024-01-05" },
           { value: "2024-01-06", label: "2024-01-06" },
