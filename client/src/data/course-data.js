@@ -60,7 +60,7 @@ const courses = [
         ],
         onSubmit: "handleExerciseSubmit",
         onChange: "handleExerciseChange",
-        legend: "Identify the candle that <strong>breaks the structure</strong>.",
+        legend: "<strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong><br/>Identify the candle that <strong>breaks the structure</strong>.",
         options: [
           { value: "2024-01-05", label: "2024-01-05" },
           { value: "2024-01-06", label: "2024-01-06" },

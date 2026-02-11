@@ -5,7 +5,7 @@ import parse from 'html-react-parser';
 //import { useEffect, useState } from 'react'
 >>>>>>> 0b64b4f (Change Courses to display course list based on json data)
 
-function Course({ title, sections, exercises }) {
+function Course({ title, sections, exercises, onSubmit, onChange }) {
   /*const data = [
     // Uptrend begins
     { time: '2024-01-01', open: 100, high: 105, low: 98, close: 104 }, // HH
@@ -89,11 +89,20 @@ function Course({ title, sections, exercises }) {
         </div>
       ))}
 
-      {/*<h3>Exercise: Identify the Trend</h3>
-      <BTViz data={data}/>
-      <br></br>
-      <p><strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong></p>
-      <form onSubmit={getResult}>
+      {exercises && exercises.map((exercise, eIndex) => (
+        <div key={eIndex}>
+          <h3>{exercise.title}</h3>
+          <BTViz data={exercise.data}/>
+          <br></br>
+          <form onSubmit={onSubmit}>
+            <fieldset>
+              <legend>{parse(exercise.legend)}</legend>
+            </fieldset>
+          </form>
+        </div>
+      ))}
+
+      {/*<form onSubmit={getResult}>
         <fieldset>
           <legend>Identify the candle that <strong>breaks the structure.</strong></legend>
           <ul>
@@ -115,7 +124,7 @@ function Course({ title, sections, exercises }) {
           </div>
           {result && <p>{result}</p>}
         </fieldset>
-      </form>*/}
+      </form>/*/}
       <br/>
       <CommentSection />
     </>
