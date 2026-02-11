@@ -735,3 +735,4 @@ CREATE POLICY "Authenticated Upload" ON storage.objects FOR INSERT WITH CHECK (a
 8. **Finnhub API** - proxy through Express server to hide API key, respect rate limits
 9.  **No .env commits** - always use .env.example as template
 10. **Test coverage** - at least one unit test and one API test required for P0
+11. **Prompt history when proposing code changes** - When you propose or apply code changes (create/update/delete files or patches), append the full user prompt and a short action note to the repository's `prompt-history.md`. The project currently stores this file at `.gitlab/prompt-history.md`; create it if it doesn't exist. Follow the existing entry format in that file when appending.
