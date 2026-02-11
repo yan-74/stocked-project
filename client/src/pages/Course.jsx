@@ -1,11 +1,15 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../components/CommentSection.jsx'
+<<<<<<< HEAD
 import { useState } from 'react'
 import candlestickImg from '../assets/Images/candlestick.png'
+=======
+//import { useEffect, useState } from 'react'
+>>>>>>> 0b64b4f (Change Courses to display course list based on json data)
 
-function Course() {
-  const data = [
+function Course({ title, sections, exercises }) {
+  /*const data = [
     // Uptrend begins
     { time: '2024-01-01', open: 100, high: 105, low: 98, close: 104 }, // HH
     { time: '2024-01-02', open: 104, high: 108, low: 102, close: 106 }, // HH
@@ -30,6 +34,7 @@ function Course() {
 
   const getResult = async(e) => {
     e.preventDefault();
+<<<<<<< HEAD
     try {
       const res = await fetch('/api/question/check-answer', {
         method: 'POST',
@@ -51,11 +56,23 @@ function Course() {
       setResult('Could not reach the server. Please try again later.');
     }
   };
+=======
+    const res = await fetch('http://localhost:3000/api/question/check-answer', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ answer })
+    });
+    
+    const data = await res.json()
+    setResult(data.message);
+  };*/
+>>>>>>> 0b64b4f (Change Courses to display course list based on json data)
 
-  //IN THE FUTURE, IMPORT CONTENTS AS JSON FILE AND MAKE COMPONENTS FOR EACH COURSE
   return (
     <>
-      <h1>Course 1: Stock Market Fundamentals</h1>
+      <h1>{title}</h1>
       <h2>What is a Candlestick?</h2>
       <img src={candlestickImg} alt="Candlestick chart explanation" />
       <p>A candlestick shows <strong>price movement over a period of time</strong> (1 minute, 5 minutes, 1 hour, etc...)</p>
