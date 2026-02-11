@@ -16,7 +16,7 @@ router.get('/buy/:symbol', cacheMiddleware, async (req, res) => {
         Error: 'Error in Parameters'
       });
     } else {
-      //TODO Buying Logic
+      //TODO Buying Logic -- Updating Tables
       return res.status(200).json({
         Message: `Bought ${quant} of ${symbol} at price ${price}`
       });
@@ -39,7 +39,7 @@ router.get('/sell/:symbol/:quant', cacheMiddleware, async (req, res) => {
           Error: 'Error in Parameters'
         });
       } else {
-        //TODO Selling Logic
+        //TODO Selling Logic -- Updating Tables
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} at price ${price}`
         });
