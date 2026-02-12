@@ -1,22 +1,35 @@
 import './Courses.css'
 import Course from './Course.jsx'
 import courses from '../data/course-data.js'
-import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 import { useNavigate } from "react-router-dom"
+import { useState } from 'react'
 
 
 function Courses() {
-  //TEMPORARY FUNCTIONS, NEED TO ADD FETCH FOR ANSWER VALIDATION LATER
-  const handleExerciseSubmit = (e) => {
-    e.preventDefault();
-    console.log('Exercise submitted');
+  //list useState that represents list of answers
+  const [answers, setAnswers] = useState({})
+
+  //all other answers unchanged, just update answer based on exercise id
+  const handleExerciseChange = (exerciseId, value) => {
+    setAnswers(prev => ({
+      ...prev,
+      [exerciseId]: value
+    }));
   };
 
-  const handleExerciseChange = (e) => {
-    console.log('Selected answer:', e.target.value);
+  const handleExerciseSubmit = async (exerciseId) => {
+    const answer = answers[exerciseId];
+    //send answer to backend to check if correct
+    const res = await fetch('http://localhost:3000/api/question/check-answer', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ exerciseId, answer })
+    });
+    const data = await res.json()
+    console.log(data.message);
   };
-
-  let navigate = useNavigate();
 
   return (
     <>
@@ -30,7 +43,7 @@ function Courses() {
             exercises={course.exercises}
             onSubmit={handleExerciseSubmit}
             onChange={handleExerciseChange}
-          ></Course>
+          />
         ))}
       </div>
     </>
