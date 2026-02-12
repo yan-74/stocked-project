@@ -46,8 +46,9 @@ const courses = [
     ],
     exercises: [
       {
+        id: "bos-1",
         title: "Exercise: Identify the Trend",
-        visualizer: "BTViz",
+        type: "multiple-choice",
         data: [
           { time: "2024-01-01", open: 100, high: 105, low: 98, close: 104 },
           { time: "2024-01-02", open: 104, high: 108, low: 102, close: 106 },
@@ -58,16 +59,13 @@ const courses = [
           { time: "2024-01-07", open: 110, high: 111, low: 102, close: 103 },
           { time: "2024-01-08", open: 103, high: 105, low: 100, close: 101 },
         ],
-        onSubmit: "handleExerciseSubmit",
-        onChange: "handleExerciseChange",
         legend: "<strong>Given the following candlestick chart of a daily timeframe (one day's worth of movement per candle):</strong><br/>Identify the candle that <strong>breaks the structure</strong>.",
         options: [
           { value: "2024-01-05", label: "2024-01-05" },
           { value: "2024-01-06", label: "2024-01-06" },
           { value: "2024-01-07", label: "2024-01-07" },
         ],
-        submitLabel: "Check",
-        result: null,
+        correctAnswer: "2024-01-07",
       },
     ]
   },
