@@ -1,17 +1,33 @@
 import express  from 'express';
+import courses from '../../client/src/data/course-data.js'
 
 const router = express.Router();
 
 router.post('/check-answer', async (req, res) => {
-  const { answer } = req.body;
-  const correct = '2024-01-07'
+  const { exerciseId, answer } = req.body;
 
-  if(!answer){
+  if(!answer || !exerciseId){
     return res.status(400).json(
-      {error: "No answer given"}
+      {error: "Missing data"}
     );
   }
-  if(answer === correct){
+
+  //find correct answer based on exerciseId
+  let correctAnswer;
+  for(const course of courses){
+    for(const exercise of course.exercises){
+      if(exercise.id === exerciseId){
+        correctAnswer = exercise.correctAnswer;
+        break;
+      }
+    }
+  }
+
+  if (!correctAnswer) {
+    return res.status(404).json({ error: "Exercise not found" });
+  }
+  
+  if(answer === correctAnswer){
     res.json({ message: 'correct!' });
   } else{
     res.json({ message: 'incorrect!' });
