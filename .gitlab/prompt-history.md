@@ -18,11 +18,13 @@ Each entry should follow this structure:
 <!-- Entries will be appended below -->
 
 ### 30/1/2026 - Lightweight charts Candlestick Chart extent
+
 **Prompt:** Make the most advanced and featured chart possible with this library (candles)
 **Changes:** None - Was used as inspiration when writing the code for the candlestick chart and general understanding of Lightweight charts
 **Files Modified:** No files modified - Used for Research
 
 ### 2/4/2025 Lightweight charts : Baseline Chart
+
 **Prompt:** Show me how to make a baseline chart in Lightweight Charts V5
 **Changes:** None - Used as inspiration/explanation for the baseline chart
 **Files Modified:** No files modified - Used for Research
@@ -141,3 +143,12 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** comment both of these files using JSDOC comments (See <attachments> above for file contents. You may not need to search or read the file again.)
 **Changes:** Added JSDoc comments to server/routes/stock-info.mjs and server/routes/transactions.mjs for clarity and maintainability.
 **Files Modified:** server/routes/stock-info.mjs, server/routes/transactions.mjs
+
+---
+
+### 2/13/2026 - Retrieve logged-in user id for buy flow
+
+**Prompt:** Hi, how do I get the user's id when they're logged, I need to pass it as an argument when buying
+**Changes:** Suggested Changes to BuySell, read through them and refactored to my liking
+**Files Modified:** none
+**Targeted/Explained:** user.id is already available from useAuth[](client/src/auth/useAuth.js), which reads state from [](http://_vscodecontentref_/1)AuthProvider.
