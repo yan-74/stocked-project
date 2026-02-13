@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useAuth } from '../../auth/useAuth';
 
 export default function BuySell({ symbol}) {
     const [quantity, setQuantity] = useState(0);
+    const { user } = useAuth();
+
     return (
         <div className="flex flex-col items-center gap-4">
             <h2 className="text-2xl font-bold">Buy/Sell Here!</h2>
@@ -12,41 +15,49 @@ export default function BuySell({ symbol}) {
                     value={quantity} 
                     onChange={(e) => setQuantity((Number(e.target.value)))}
                 />
-                <BuyButton quantity={quantity} symbol={symbol} onClick={() => buy(quantity, symbol)} />
-                <SellButton quantity={quantity} symbol={symbol} onClick={() => sell(quantity, symbol)} />
+                <BuyButton quantity={quantity} symbol={symbol} userId={user?.id}/>
+                <SellButton quantity={quantity} symbol={symbol} userId={user?.id}/>
             </div>
         </div>
     )
 }
 
-function BuyButton({ quantity, symbol }) {
+function BuyButton({ quantity, symbol, userId }) {
     return (
-        <button className="bg-green-500 text-white px-4 py-2 rounded" onClick={(buy(quantity, symbol))}>Buy</button>
+        <button 
+            className="bg-green-500 text-white px-4 py-2 rounded" 
+            onClick={() => buy(quantity, symbol, userId)}>
+                Buy
+        </button>
     )
 }
 
-function SellButton({ quantity, symbol}) {
+function SellButton({ quantity, symbol, userId}) {
     return (
-        <button className="bg-red-500 text-white px-4 py-2 rounded" onClick={sell(quantity, symbol)}>Sell</button>
+        <button
+            className="bg-red-500 text-white px-4 py-2 rounded" 
+            onClick={() => sell(quantity, symbol, userId)}>
+                Sell
+        </button>
     )
 }
 
-function buy(quantity, symbol) {
+function buy(quant, symbol, userId) {
     fetch('/api/transactions/buy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity, symbol }),
+        body: JSON.stringify({ quant, symbol, id: userId }),
     })
     .then(response => response.json());
-    console.log(`Buying ${quantity} of ${symbol}`);
+    console.log(`Buying ${quant} of ${symbol} for user ${userId}`);
 }
 
-function sell(quantity, symbol) {
+function sell(quant, symbol, userId) {
     fetch('/api/transactions/sell', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity, symbol }),
+        body: JSON.stringify({ quant, symbol, id: userId }),
     })
     .then(response => response.json());
-    console.log(`Selling ${quantity} of ${symbol}`);
+    console.log(`Selling ${quant} of ${symbol}`);
 }
