@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../supabaseClient";
-import { useAuth } from "../auth/useAuth";
-import { BADGES } from "../auth/badges";
+import { supabase } from "../../supabaseClient";
+import { useAuth } from "../../auth/useAuth";
+import { BADGES } from "../../auth/badges";
 
-import defaultAvatar from "../assets/react.svg";
+import defaultAvatar from "../../assets/react.svg";
 
 export default function Profile() {
   const { user, initializing } = useAuth();

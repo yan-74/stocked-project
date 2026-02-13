@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import IrtVisualizer from '../components/Visualizers/Irt-Visualizer.jsx'
+import IrtVisualizer from '../Visualizers/Irt-Visualizer.jsx'
 import './Dashboard.css'
 
 function Dashboard() {
