@@ -3,7 +3,6 @@ import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
 import parse from 'html-react-parser';
 //import { useEffect, useState } from 'react'
->>>>>>> 0b64b4f (Change Courses to display course list based on json data)
 
 function Course({ title, sections, exercises, onSubmit, onChange }) {
 
