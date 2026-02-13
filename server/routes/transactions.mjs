@@ -68,7 +68,7 @@ router.get('/buy/:symbol', async (req, res) => {
  * @returns {object} 400 - Not enough shares error
  * @returns {object} 500 - Internal server error
  */
-router.get('/sell/:symbol/:quant', async (req, res) => {
+router.get('/sell/:symbol', async (req, res) => {
   try {
     const { symbol } = req.params;
     const quant = req.body.quant;

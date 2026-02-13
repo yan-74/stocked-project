@@ -35,7 +35,7 @@ describe('Transactions API', () => {
 
   it('should return 404 for invalid sell parameters', async () => {
     const res = await request(app)
-      .get('/transactions/sell/INVALID/0')
+      .get('/transactions/sell/INVALID')
       .send({ quant: 0, price: 100, id: 'user-id' });
     expect(res.status).to.equal(404);
     expect(res.body.Error).to.equal('Error in Parameters');
@@ -55,7 +55,7 @@ describe('Transactions API', () => {
   it('should return 500 for server errors on sell', async () => {
     sinon.stub(global, 'supabase').throws(new Error('Supabase error'));
     const res = await request(app)
-      .get('/transactions/sell/AAPL/10')
+      .get('/transactions/sell/AAPL')
       .send({ quant: 10, price: 100, id: 'user-id' });
     expect(res.status).to.equal(500);
     expect(res.body.Error).to.include('Supabase error');
