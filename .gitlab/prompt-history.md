@@ -46,3 +46,10 @@ Each entry should follow this structure:
 **Prompt:** Update AGENTS.md to match reality : fix tech references, file extensions, route filenames, project structure, env var references, and port numbers.
 **Changes:** Updated 12 sections across AGENTS.md: Tech Stack (removed TailwindCSS), Key Dependencies (Express 5, React 19, react-router 7, removed dotenv/finnhub/multer, added node-cache/lightweight-charts), Project Structure (complete rewrite to match actual .mjs files, routes, pages, directories), Environment Variables (PORT 5000→3000, removed VITE_API_URL), API Specification (stock endpoint path param, added questions endpoint), PoC Requirements (updated checkboxes to reflect completed work), Component Patterns (removed Tailwind classes), File Naming (.mjs), Testing (Jest→Mocha/Chai with ESM), Server Proxy Pattern (ESM), GitLab CI/CD (actual pipeline summary), Troubleshooting (index.js→app.mjs).
 **Files Modified:** AGENTS.md
+---
+
+### 2/13/2026 - Skip Draft MR pipelines and harden CI flow
+
+**Prompt:** Can you look at the .gitlab-ci.yml ? We don't want to run the pipeline for Draft MRs. Also check if there's any improvement to be made to it
+**Changes:** Updated pipeline workflow rules to skip `merge_request_event` pipelines when MR is Draft/WIP. Added `lint-client` job for the existing lint stage. Improved default job settings with `interruptible: true`, cache `policy: pull-push`, and normalized cache paths. Restricted `build-app-archive` and `deploy` jobs to `main`/`staging` branch pipelines so release/deploy do not run in MR pipelines.
+**Files Modified:** .gitlab-ci.yml
