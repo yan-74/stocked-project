@@ -31,9 +31,6 @@ router.post('/buy/:symbol', async (req, res) => {
     const price_data = await fetch(`http://localhost:3000/api/stock/${symbol}`);
     const price_json = await price_data.json();
     const price = price_json.c;
-    
-    console.log(`${quant}, ${price}, ${user_id}`)
-
 
     if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
@@ -94,7 +91,6 @@ router.post('/sell/:symbol', async (req, res) => {
     const quant = req.body.quant;
     const price = req.body.price;
     const user_id = req.body.id;
-
 
     if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
