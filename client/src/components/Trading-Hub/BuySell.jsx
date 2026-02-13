@@ -43,20 +43,20 @@ function SellButton({ quantity, symbol, userId}) {
 }
 
 function buy(quant, symbol, userId) {
-    fetch('/api/transactions/buy', {
+    fetch(`/api/transactions/buy/${symbol}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quant, symbol, id: userId }),
+        body: JSON.stringify({ quant, id: userId }),
     })
     .then(response => response.json());
     console.log(`Buying ${quant} of ${symbol} for user ${userId}`);
 }
 
 function sell(quant, symbol, userId) {
-    fetch('/api/transactions/sell', {
+    fetch(`/api/transactions/sell/${symbol}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quant, symbol, id: userId }),
+        body: JSON.stringify({ quant, id: userId }),
     })
     .then(response => response.json());
     console.log(`Selling ${quant} of ${symbol}`);
