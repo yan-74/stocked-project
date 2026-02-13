@@ -89,9 +89,12 @@ router.post('/sell/:symbol', async (req, res) => {
 
     //TODO Validate these paramters
     const quant = req.body.quant;
-    const price = req.body.price;
     const user_id = req.body.id;
 
+    const price_data = await fetch(`http://localhost:3000/api/stock/${symbol}`);
+    const price_json = await price_data.json();
+    const price = price_json.c;
+    
     if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
@@ -99,17 +102,28 @@ router.post('/sell/:symbol', async (req, res) => {
     } else {
       //TODO Test/Verify
       //TODO update transactions table
-      const user_balance = await supabase.from('profiles')
+      const {data: bal_data, error: bal_error } = await supabase.from('profiles')
         .select('balance')
-        .eq('id', user_id);
-      const user_stock_quantity = await supabase.from('portfolios')
+        .eq('id', user_id)
+        .single();
+      if(bal_error) throw error;
+      const user_balance = bal_data.balance;
+      console.log(user_balance);
+
+      const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
         .select('quantity')
-        .eq('stock_symbol', symbol);
+        .eq('stock_symbol', symbol)
+        .single();
+      if(quant_error) throw error;
+      
+      const user_stock_quantity = quant_data.quantity;
+      console.log(user_stock_quantity);
+
       if (user_stock_quantity >= quant) {
         await supabase.from('portfolios')
           .update({
             stock_symbol: symbol,
-            quantity: quantity - quant
+            quantity: user_stock_quantity - quant
           })
           .eq('user_id', user_id);
         await supabase.from('profiles')
