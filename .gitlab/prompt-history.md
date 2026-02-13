@@ -39,3 +39,10 @@ Each entry should follow this structure:
 **Prompt:** Add dark-themed CSS styles for the CommentSection component including form inputs, comment cards with avatar/badge display, and login prompt styling.
 **Changes:** Created CommentSection.css with dark theme styles for the comment form (inputs, textarea, submit button), comment card layout (avatar, username, badge, timestamp), and empty/login-prompt states. Consistent with the project's dark color palette (#242424, #2d2d2d, #374151, #4ade80).
 **Files Modified:** client/src/components/CommentSection.css
+---
+
+### 2/13/2026 - Update AGENTS.md to reflect actual codebase
+
+**Prompt:** Update AGENTS.md to match reality : fix tech references, file extensions, route filenames, project structure, env var references, and port numbers.
+**Changes:** Updated 12 sections across AGENTS.md: Tech Stack (removed TailwindCSS), Key Dependencies (Express 5, React 19, react-router 7, removed dotenv/finnhub/multer, added node-cache/lightweight-charts), Project Structure (complete rewrite to match actual .mjs files, routes, pages, directories), Environment Variables (PORT 5000→3000, removed VITE_API_URL), API Specification (stock endpoint path param, added questions endpoint), PoC Requirements (updated checkboxes to reflect completed work), Component Patterns (removed Tailwind classes), File Naming (.mjs), Testing (Jest→Mocha/Chai with ESM), Server Proxy Pattern (ESM), GitLab CI/CD (actual pipeline summary), Troubleshooting (index.js→app.mjs).
+**Files Modified:** AGENTS.md
