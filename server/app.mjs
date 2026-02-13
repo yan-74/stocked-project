@@ -3,8 +3,7 @@ import cors from 'cors';
 import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
-import dotenv from "dotenv";
-import process from "node:process";
+import transactionRouter from './routes/transactions.mjs'
 
 dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
@@ -26,5 +25,6 @@ app.get('/api/hello', (req, res) => {
 app.use('/api/stock', stockRouter);
 app.use('/api/question', questionRouter);
 app.use('/api/comments', commentRouter);
+app.use('/api/transactions', transactionRouter);
 
 export default app;

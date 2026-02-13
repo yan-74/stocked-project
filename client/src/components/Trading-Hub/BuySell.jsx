@@ -1,29 +1,30 @@
 
-export default function BuySell() {
+export default function BuySell({ symbol}) {
+    const [quantity, setQuantity] = useState(0);
     return (
         <div className="flex flex-col items-center gap-4">
             <h2 className="text-2xl font-bold">Buy/Sell Here!</h2>
             <div className="flex gap-4">
-                <input type="number" placeholder="Quantity" className="border p-2 rounded" />
+                <input type="number" step="1" placeholder="Quantity" className="border p-2 rounded" />
             </div>
         </div>
     )
 }
 
-function BuyButton({ quantity }) {
+function BuyButton({ quantity, symbol }) {
     return (
         <button className="bg-green-500 text-white px-4 py-2 rounded">Buy</button>
     )
 }
 
-function SellButton({ quantity}) {
+function SellButton({ quantity, symbol}) {
     return (
         <button className="bg-red-500 text-white px-4 py-2 rounded">Sell</button>
     )
 }
 
 function buy(quantity, symbol) {
-    fetch('/api/buy', {
+    fetch('/api/transactions/buy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quantity, symbol }),
@@ -33,7 +34,7 @@ function buy(quantity, symbol) {
 }
 
 function sell(quantity, symbol) {
-    fetch('/api/sell', {
+    fetch('/api/transactions/sell', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quantity, symbol }),

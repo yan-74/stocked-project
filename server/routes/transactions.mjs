@@ -5,7 +5,6 @@
  */
 
 import express from 'express';
-import cacheMiddleware from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
@@ -24,6 +23,8 @@ const router = express.Router();
 router.get('/buy/:symbol', async (req, res) => {
   try {
     const { symbol } = req.params;
+    
+    //TODO Validate these paramters
     const quant = req.body.quant;
     const price = req.body.price;
     const user_id = req.body.id;
@@ -71,9 +72,12 @@ router.get('/buy/:symbol', async (req, res) => {
 router.get('/sell/:symbol', async (req, res) => {
   try {
     const { symbol } = req.params;
+
+    //TODO Validate these paramters
     const quant = req.body.quant;
     const price = req.body.price;
     const user_id = req.body.id;
+
 
     if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
