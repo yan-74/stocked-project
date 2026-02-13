@@ -66,7 +66,10 @@ Each entry should follow this structure:
 **Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
 **Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
 **Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx
+---
+
 ### 2/11/2026 - Generate baseline test file for transactions API
+
 **Prompt:** generate a testfile for this (no need to test supabase as we have no dev environment yet) (See <attachments> above for file contents. You may not need to search or read the file again.)
 **Changes:** Provided a baseline server/test/transactions.test.js file using Supertest and Sinon to test route logic and error handling, without actual Supabase calls.
 **Files Modified:** server/test/transactions.test.js (to be created)
@@ -134,7 +137,7 @@ Enabled clean environment separation without manual file editing.
 ---
 
 ### 2/11/2026 - Add JSDoc comments to stock-info.mjs and transactions.mjs
+
 **Prompt:** comment both of these files using JSDOC comments (See <attachments> above for file contents. You may not need to search or read the file again.)
 **Changes:** Added JSDoc comments to server/routes/stock-info.mjs and server/routes/transactions.mjs for clarity and maintainability.
 **Files Modified:** server/routes/stock-info.mjs, server/routes/transactions.mjs
->>>>>>> cbf1aaf (Add comments for routes code | AI)
