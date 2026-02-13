@@ -33,5 +33,11 @@ function buy(quantity, symbol) {
 }
 
 function sell(quantity, symbol) {
+    fetch('/api/sell', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity, symbol }),
+    })
+    .then(response => response.json());
     console.log(`Selling ${quantity} of ${symbol}`);
 }
