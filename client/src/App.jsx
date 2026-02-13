@@ -1,18 +1,18 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./Layout";
 
-import Dashboard from "./pages/Dashboard";
-import Courses from "./pages/Courses";
-import Course from "./pages/Course";
-import Portfolio from "./pages/Portfolio";
-import Sandbox from "./pages/Sandbox";
-import About from "./pages/About";
-import Profile from "./pages/Profile";
+import Dashboard from "./components/pages/Dashboard";
+import Courses from "./components/pages/Courses";
+import Course from "./components/pages/Course";
+import Portfolio from "./components/pages/Portfolio";
+import Sandbox from "./components/pages/Sandbox";
+import About from "./components/pages/About";
+import Profile from "./components/pages/Profile";
 
 // import AuthDebug from "./auth/AuthDebug";
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Login from "./components/pages/Login";
+import Register from "./components/pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
 
 export default function App() {

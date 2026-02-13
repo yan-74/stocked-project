@@ -8,6 +8,7 @@ import { useState } from 'react'
 function Courses() {
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
+  const [results, setResults] = useState({}); // State to store result messages
 
   //all other answers unchanged, just update answer based on exercise id
   const handleExerciseChange = (exerciseId, value) => {
@@ -27,8 +28,11 @@ function Courses() {
       },
       body: JSON.stringify({ exerciseId, answer })
     });
-    const data = await res.json()
-    console.log(data.message);
+    const data = await res.json();
+    setResults(prev => ({
+      ...prev,
+      [exerciseId]: data.message // Store the result message
+    }));
   };
 
   return (
@@ -43,6 +47,7 @@ function Courses() {
             exercises={course.exercises}
             onSubmit={handleExerciseSubmit}
             onChange={handleExerciseChange}
+            results={results} // Pass result messages
           />
         ))}
       </div>

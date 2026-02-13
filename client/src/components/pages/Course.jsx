@@ -4,7 +4,7 @@ import CommentSection from '../CommentSection.jsx'
 import parse from 'html-react-parser';
 //import { useEffect, useState } from 'react'
 
-function Course({ title, sections, exercises, onSubmit, onChange }) {
+function Course({ title, sections, exercises, onSubmit, onChange, results }) {
 
   return (
     <>
@@ -61,6 +61,9 @@ function Course({ title, sections, exercises, onSubmit, onChange }) {
               <button type="submit">Answer</button>
             </fieldset>
           </form>
+
+          {/* Display result message */}
+          {results[exercise.id] && <p>{results[exercise.id]}</p>}
         </div>
       ))}
       <br/>
