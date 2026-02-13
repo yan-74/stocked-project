@@ -53,3 +53,10 @@ Each entry should follow this structure:
 **Prompt:** Can you look at the .gitlab-ci.yml ? We don't want to run the pipeline for Draft MRs. Also check if there's any improvement to be made to it
 **Changes:** Updated pipeline workflow rules to skip `merge_request_event` pipelines when MR is Draft/WIP. Added `lint-client` job for the existing lint stage. Improved default job settings with `interruptible: true`, cache `policy: pull-push`, and normalized cache paths. Restricted `build-app-archive` and `deploy` jobs to `main`/`staging` branch pipelines so release/deploy do not run in MR pipelines.
 **Files Modified:** .gitlab-ci.yml
+---
+
+### 2/13/2026 - Fix lint-client pipeline failures
+
+**Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
+**Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
+**Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx

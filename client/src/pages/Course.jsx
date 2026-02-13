@@ -1,7 +1,7 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../components/CommentSection.jsx'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import candlestickImg from '../assets/Images/candlestick.png'
 
 function Course() {
