@@ -15,21 +15,26 @@ stages:
 # Run these jobs only when commits are pushed to main and staging
 workflow:
   rules:
+    # Skip pipelines for Draft/WIP merge requests
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_DRAFT == "true" || $CI_MERGE_REQUEST_TITLE =~ /^(?:\[Draft\]|\(Draft\)|Draft:|WIP:)/i)
+      when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_BRANCH == "staging"
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
 default:
+  interruptible: true
   cache:  # Cache modules in between jobs for the same branch if package-lock.json file changes
     key: 
       prefix: $CI_COMMIT_REF_NAME
       files:
         - server/package-lock.json
         - client/package-lock.json
+    policy: pull-push
     paths:
     #.npm is a cache directory that contains packages already downloaded. npm will lookup packages in .npm first when installing.
       - server/.npm/
-      - client/.npm
+      - client/.npm/
   # run this before every job; will hit the cache first
   before_script:
    # when a script gets long, you should put into a file 
@@ -39,6 +44,11 @@ default:
    # The --prefer-offline option makes npm avoid fetching a module from the package repository unless it's missing from the cache
    - cd server && npm ci --cache .npm --prefer-offline && cd ../client && npm ci --cache .npm --prefer-offline && cd ..
   
+
+lint-client:
+  stage: lint
+  script:
+    - cd client && npm run lint
 
 build-frontend:
   stage: build
@@ -65,6 +75,9 @@ test:
 
 build-app-archive:
   stage: release
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "staging"
   variables:
     #name the zip file that is created
     RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
@@ -88,6 +101,9 @@ build-app-archive:
 deploy:
   stage: deploy
   image:  mcr.microsoft.com/azure-cli
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "staging"
   variables:
     #the zip file that was created
     RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
