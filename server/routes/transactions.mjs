@@ -26,8 +26,14 @@ router.post('/buy/:symbol', async (req, res) => {
     
     //TODO Validate these paramters
     const quant = req.body.quant;
-    const price = req.body.price;
     const user_id = req.body.id;
+
+    const price_data = await fetch(`http://localhost:3000/api/stock/${symbol}`);
+    const price_json = await price_data.json();
+    const price = price_json.c;
+    
+    console.log(`${quant}, ${price}, ${user_id}`)
+
 
     if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
       return res.status(404).json({
@@ -36,15 +42,26 @@ router.post('/buy/:symbol', async (req, res) => {
     } else {
       //TODO Test/Verify
       //TODO update transactions table
-      const user_balance = await supabase.from('profiles')
+      const {data, error} = await supabase.from('profiles')
         .select('balance')
-        .eq(id, user_id);
-      if (user_balance > quant * price) {
+        .eq('id', user_id)
+        .single();
+      if(error) throw error;
+      const user_balance = data.balance;
+      const transaction_costs = quant * price;
+      if (user_balance > transaction_costs) {
         await supabase.from('portfolios')
           .update({
             stock_symbol: symbol,
             quantity: quant
-          });
+          })
+          .eq('user_id', user_id);
+        await supabase.from('profiles')
+          .update({
+            balance: user_balance - transaction_costs
+          })
+          .eq('id', user_id);
+          console.log('success');
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} at price ${price}`
         });
@@ -88,20 +105,22 @@ router.post('/sell/:symbol', async (req, res) => {
       //TODO update transactions table
       const user_balance = await supabase.from('profiles')
         .select('balance')
-        .eq(id, user_id);
+        .eq('id', user_id);
       const user_stock_quantity = await supabase.from('portfolios')
         .select('quantity')
-        .eq(stock_symbol, symbol);
+        .eq('stock_symbol', symbol);
       if (user_stock_quantity >= quant) {
         await supabase.from('portfolios')
           .update({
             stock_symbol: symbol,
             quantity: quantity - quant
-          });
+          })
+          .eq('user_id', user_id);
         await supabase.from('profiles')
           .update({
             balance: user_balance + price * quant
-          });
+          })
+          .eq('id', user_id);
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} for ${price}.`
         });
