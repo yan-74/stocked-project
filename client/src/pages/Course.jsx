@@ -1,7 +1,8 @@
 import './Course.css'
 import BTViz from '../components/Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../components/CommentSection.jsx'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import candlestickImg from '../assets/Images/candlestick.png'
 
 function Course() {
   const data = [
@@ -29,16 +30,26 @@ function Course() {
 
   const getResult = async(e) => {
     e.preventDefault();
-    const res = await fetch('http://localhost:3000/api/question/check-answer', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ answer })
-    });
-    
-    const data = await res.json()
-    setResult(data.message);
+    try {
+      const res = await fetch('/api/question/check-answer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ answer })
+      });
+
+      if (!res.ok) {
+        setResult('Something went wrong. Please try again.');
+        return;
+      }
+
+      const data = await res.json()
+      setResult(data.message);
+    } catch (error) {
+      console.error('Error checking answer:', error);
+      setResult('Could not reach the server. Please try again later.');
+    }
   };
 
   //IN THE FUTURE, IMPORT CONTENTS AS JSON FILE AND MAKE COMPONENTS FOR EACH COURSE
@@ -46,7 +57,7 @@ function Course() {
     <>
       <h1>Course 1: Stock Market Fundamentals</h1>
       <h2>What is a Candlestick?</h2>
-      <img src="./src/assets/images/candlestick.png"></img>
+      <img src={candlestickImg} alt="Candlestick chart explanation" />
       <p>A candlestick shows <strong>price movement over a period of time</strong> (1 minute, 5 minutes, 1 hour, etc...)</p>
       <p>A single candlestick has four prices:</p>
       <ul>
@@ -93,15 +104,15 @@ function Course() {
           <ul>
             <li>
               <input type="radio" id="option1" name="question1" value="2024-01-05" onChange={(e) => setAnswer(e.target.value)}></input>
-              <label for="option1">2024-01-05</label>
+              <label htmlFor="option1">2024-01-05</label>
             </li>
             <li>
               <input type="radio" id="option2" name="question1" value="2024-01-06" onChange={(e) => setAnswer(e.target.value)}></input>
-              <label for="option2">2024-01-06</label>
+              <label htmlFor="option2">2024-01-06</label>
             </li>
             <li>
               <input type="radio" id="option3" name="question1" value="2024-01-07" onChange={(e) => setAnswer(e.target.value)}></input>
-              <label for="option3">2024-01-07</label>
+              <label htmlFor="option3">2024-01-07</label>
             </li>
           </ul>
           <div>

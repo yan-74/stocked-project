@@ -9,19 +9,30 @@ router.get('/:symbol', cacheMiddleware, async (req, res) => {
   try {
     const { symbol } = req.params;
     const apiKey = process.env.FINNHUB_API_KEY;
-    const url = `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        Error: 'FINNHUB_API_KEY is not configured'
+      });
+    }
 
     if(symbol.length < 1 || symbol.length > 5) {
-      return res.status(404).json({
+      return res.status(400).json({
         Error: 'Incorrect Stock Symbol'
       });
-    } else {
-      const response = await fetch(url);
-      if (response.ok) {
-          const data = await response.json();
-          return res.status(200).send(data)
-      }
     }
+
+    const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        Error: `Finnhub API returned status ${response.status}`
+      });
+    }
+
+    const data = await response.json();
+    return res.status(200).json(data);
   } catch  (error) {
     return res.status(500).json({
       Error : error.message

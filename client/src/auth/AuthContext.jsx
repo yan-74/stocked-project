@@ -1,8 +1,7 @@
 // AuthContext.jsx - Context for managing authentication state in the client app
-import { createContext, useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";
-
-export const AuthContext = createContext(null);
+import { AuthContext } from "./authContext";
 
 // Authprovider -> wrapper component
 // Owns and manages all auth state and logic

@@ -6,30 +6,62 @@
 
 Stocked is a real-time practice trading platform that provides backtrading courses using old stock data and real-time data. The real uniqueness to this platform is the free courses provided by Stocked Incorporated backed by real historical information allowing users to deepen their understanding of the stock market and how it fluctuates.
 
-## Project Setup:
+## Project Setup
 
-First, clone this git repository using HTTPS/SSH
+First, clone this git repository using HTTPS/SSH.
 
-Once cloned, cd into the /client directory.
-Run ```npm install```, then create a .env file following the .env.example
+### 1. Client Setup
 
-### Supabase Setup
+```bash
+cd client
+npm install
+```
+
+Create a `.env` file in `/client` following the `.env.example`.
+
+### 2. Server Setup
+
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file in `/server` following the `.env.example`.
+
+### 3. Supabase Setup
 
 - Create a Supabase account if you don't have one and login
-- Create an Organization, then Create a new project for your own Postgres database
-- Click the connect button at the top -> API Keys 
-- Copy the Project URL and Anon Key and put it in your .env file in /client.
+- Create an Organization, then create a new project for your own Postgres database
+- Click the Connect button at the top -> API Keys
+- Copy the **Project URL** and **Anon Key** into your `.env` file in `/client`
+- Copy the **Project URL**, **Anon Key**, and **Service Role Key** into your `.env` file in `/server`
 
-Then, cd into the /client directory, run ```npm install``` again, and create a .env file following the .env.example
+### 4. Finnhub Setup
 
-### Finnhub Setup
+- Create a Finnhub account on [finnhub.io](https://finnhub.io) if you don't have one and login
+- Copy your free API key and put it in your `.env` file in `/server`
 
-- Create a Finnhub account on finnhub.io if you don't have one and login
-- Copy your free API KEY and put it in your .env file in /server
+### To run the app in development
 
-### To run the app in development:
+In two separate terminals:
 
-- Run ```node app.mjs``` in /server directory to start the server
-- Run ```npm run dev``` in /client directory to start the app.
+```bash
+# Terminal 1 — Start the server (port 3000)
+cd server
+npm run dev
+```
 
-The app will be listening on ```http://localhost:5173```
+```bash
+# Terminal 2 — Start the client (port 5173)
+cd client
+npm run dev
+```
+
+The client will be available at `http://localhost:5173` and the API server at `http://localhost:3000`.
+
+### Running Tests
+
+```bash
+cd server
+npm test
+```

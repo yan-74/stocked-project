@@ -4,6 +4,9 @@ import Layout from "./Layout";
 import Dashboard from "./pages/Dashboard";
 import Courses from "./pages/Courses";
 import Course from "./pages/Course";
+import Portfolio from "./pages/Portfolio";
+import Sandbox from "./pages/Sandbox";
+import About from "./pages/About";
 import Profile from "./pages/Profile";
 
 // import AuthDebug from "./auth/AuthDebug";
@@ -21,6 +24,9 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
           <Route path="course1" element={<Course />} />
+          <Route path="portfolio" element={<Portfolio />} />
+          <Route path="sandbox" element={<Sandbox />} />
+          <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
 

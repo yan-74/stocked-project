@@ -40,7 +40,7 @@ Stocked is a real-time practice trading platform that combines financial educati
 
 | Layer | Technology |
 |-------|------------|
-| **Frontend** | React (Vite), React Router, TailwindCSS |
+| **Frontend** | React (Vite), React Router, CSS |
 | **Backend** | Node.js, Express.js |
 | **Database** | PostgreSQL via Supabase |
 | **File Storage** | Supabase Storage |
@@ -55,21 +55,21 @@ Stocked is a real-time practice trading platform that combines financial educati
 ```json
 {
   "server": {
-    "express": "^4.x",
+    "express": "^5.x",
     "cors": "^2.x",
-    "dotenv": "^16.x",
-    "@supabase/supabase-js": "^2.x",
-    "finnhub": "^1.x",
-    "multer": "^1.x"
+    "node-cache": "^5.x",
+    "@supabase/supabase-js": "^2.x"
   },
   "client": {
-    "react": "^18.x",
-    "react-router-dom": "^6.x",
-    "recharts": "for charts",
+    "react": "^19.x",
+    "react-router-dom": "^7.x",
+    "lightweight-charts": "for stock charts",
     "@supabase/supabase-js": "^2.x"
   }
 }
 ```
+
+> **Note:** The server uses Node 22+ `process.loadEnvFile()` instead of `dotenv`.
 
 ---
 
@@ -78,34 +78,64 @@ Stocked is a real-time practice trading platform that combines financial educati
 ```
 stocked-poc/
 ├── server/
+│   ├── bin/
+│   │   └── www                  # Server startup script (entry point)
 │   ├── config/
-│   │   └── supabase.js      # Supabase client (DB, Auth, Storage)
+│   │   └── supabase.mjs         # Supabase client (DB, Auth, Storage)
 │   ├── routes/
-│   │   ├── auth.js          # Auth routes (uses Supabase Auth)
-│   │   ├── comments.js      # Comment CRUD
-│   │   ├── images.js        # Image upload/retrieval (Supabase Storage)
-│   │   └── stocks.js        # Finnhub API proxy
+│   │   ├── stock-info.mjs       # Finnhub API proxy (GET /api/stock/:symbol)
+│   │   ├── comments.mjs         # Comment CRUD (GET/POST /api/comments)
+│   │   └── questions.mjs        # Quiz answer check (POST /api/question/check-answer)
 │   ├── middleware/
-│   │   └── auth.js          # Supabase session verification
-│   ├── .env                 # Environment variables (DO NOT COMMIT)
-│   ├── .env.example         # Template for .env
+│   │   └── cache-60.mjs         # 60-second TTL response cache
+│   ├── utils/
+│   │   └── formatStock.mjs      # Finnhub data formatters
+│   ├── test/
+│   │   ├── formatStock.test.js  # Unit tests for formatStock
+│   │   └── stock-info.test.js   # Integration tests for stock route
+│   ├── .env                     # Environment variables (DO NOT COMMIT)
+│   ├── .env.example             # Template for .env
 │   ├── package.json
-│   └── index.js             # Entry point
+│   └── app.mjs                  # Express app setup (exported, not run directly)
 ├── client/
 │   ├── src/
+│   │   ├── assets/
+│   │   │   └── Images/          # Badge PNGs, candlestick diagram
+│   │   ├── auth/
+│   │   │   ├── AuthContext.jsx   # Supabase Auth context provider
+│   │   │   ├── useAuth.js        # useAuth hook
+│   │   │   ├── ProtectedRoute.jsx
+│   │   │   └── badges.js         # Badge image imports
 │   │   ├── components/
+│   │   │   ├── CommentSection.jsx
+│   │   │   └── Visualizers/      # IRT and BT chart components
 │   │   ├── pages/
-│   │   ├── context/         # Auth context (Supabase session)
-│   │   ├── services/        # API calls
-│   │   ├── lib/
-│   │   │   └── supabase.js  # Supabase client for frontend
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Courses.jsx
+│   │   │   ├── Course.jsx
+│   │   │   ├── Portfolio.jsx     # Placeholder
+│   │   │   ├── Sandbox.jsx       # Placeholder
+│   │   │   ├── About.jsx
+│   │   │   ├── Profile.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Register.jsx
+│   │   ├── supabaseClient.js     # Supabase client for frontend
+│   │   ├── Header.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Layout.jsx
 │   │   └── App.jsx
 │   ├── .env
 │   └── package.json
-├── meetings.md              # Standup meeting logs (REQUIRED)
-├── README.md                # Setup instructions, task ownership
-├── AGENTS.md                # This file
-└── .gitlab-ci.yml           # CI/CD pipeline
+├── .gitlab/
+│   ├── prompt-history.md         # AI prompt history
+│   ├── merge_request_templates/
+│   └── issue_templates/
+├── meetings.md                   # Standup meeting logs (REQUIRED)
+├── retrospective_meetings.md     # Retrospective notes
+├── proposal.md                   # Project proposal
+├── README.md                     # Setup instructions
+├── AGENTS.md                     # This file
+└── .gitlab-ci.yml                # CI/CD pipeline
 ```
 
 ---
@@ -115,7 +145,7 @@ stocked-poc/
 ### Server (`/server/.env`)
 
 ```env
-PORT=5000
+PORT=3000
 NODE_ENV=development
 
 # Supabase (Required)
@@ -134,8 +164,9 @@ CLIENT_URL=http://localhost:5173
 
 ### Client (`/client/.env`)
 
+> **Note:** The client uses Vite's proxy (`vite.config.js`) to forward `/api` requests to the server. No `VITE_API_URL` is needed.
+
 ```env
-VITE_API_URL=http://localhost:5000/api
 VITE_SUPABASE_URL=https://xxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGci...
 ```
@@ -275,10 +306,18 @@ Response: { "id": 1, "username": "...", "image_uri": "https://xxx.supabase.co/st
 
 ### Stocks - Finnhub API (P2)
 ```
-# Get stock quote
-GET /api/stocks/quote?symbol=AAPL
+# Get stock quote (symbol as path parameter)
+GET /api/stock/AAPL
 Response: { "c": 178.42, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t": 1234567890 }
 # c = current, h = high, l = low, o = open, pc = previous close, t = timestamp
+# Responses are cached for 60 seconds via cache middleware
+```
+
+### Questions (Quiz)
+```
+POST /api/question/check-answer
+Body: { "answer": "2024-01-07" }
+Response: { "message": "correct!" } or { "message": "incorrect!" }
 ```
 
 ---
@@ -294,30 +333,30 @@ Response: { "c": 178.42, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t
 
 1. **Project Setup**
    - [x] Git repository with proper structure
-   - [ ] Node.js Express server
-   - [ ] React frontend (hello world)
-   - [ ] Hello World API endpoint
-   - [ ] Frontend calls API and displays result
+   - [x] Node.js Express server
+   - [x] React frontend (hello world)
+   - [x] Hello World API endpoint
+   - [x] Frontend calls API and displays result
 
 2. **User Authentication**
-   - [ ] Users can register
-   - [ ] Users can login
-   - [ ] PostgreSQL users table
+   - [x] Users can register
+   - [x] Users can login
+   - [x] PostgreSQL users table (profiles via Supabase Auth)
 
 3. **Comment System**
-   - [ ] Form with name + comment fields
-   - [ ] POST API stores to database
-   - [ ] GET API returns all comments
-   - [ ] Display all comments on page
+   - [x] Form with name + comment fields
+   - [x] POST API stores to database
+   - [x] GET API returns all comments
+   - [x] Display all comments on page
 
 4. **Testing & CI/CD**
-   - [ ] Unit test for pure function
-   - [ ] Unit test for GET API
-   - [ ] GitLab pipeline runs tests on merge
+   - [x] Unit test for pure function (formatStock)
+   - [x] Unit test for GET API (stock-info route)
+   - [x] GitLab pipeline runs tests on merge
 
 5. **Documentation**
-   - [ ] meetings.md with standup logs
-   - [ ] README.md with setup instructions
+   - [x] meetings.md with standup logs
+   - [x] README.md with setup instructions
 
 ### P1 - Important Features
 
@@ -330,21 +369,21 @@ Response: { "c": 178.42, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t
    - [ ] Display images on page
 
 2. **Deployment**
-   - [ ] Azure Web Service setup
-   - [ ] GitLab pipeline deploys on success
+   - [x] Azure Web Service setup
+   - [x] GitLab pipeline deploys on success
 
 3. **Auth State**
-   - [ ] React context for Supabase Auth session
-   - [ ] Protected routes using session
-   - [ ] Auto-use logged-in user info
+   - [x] React context for Supabase Auth session
+   - [x] Protected routes using session
+   - [x] Auto-use logged-in user info
 
 ### P2 - Nice to Have (Stocked-Specific)
 
-- [ ] Main page visualizer with stock chart
+- [x] Main page visualizer with stock chart (IRT Visualizer)
 - [ ] Stock list sidebar with search
-- [ ] Finnhub API integration for real-time quotes
-- [ ] Learn page with course grid
-- [ ] Sandbox trading environment
+- [x] Finnhub API integration for real-time quotes
+- [x] Learn page with course grid
+- [ ] Sandbox trading environment (placeholder page only)
 - [ ] Streak feature
 - [ ] Progress tracking
 
@@ -373,13 +412,13 @@ Response: { "c": 178.42, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t
 - Right side: Streak counter (logged in) OR Login/Sign Up buttons
 
 **Buttons:**
-- Primary (green): `bg-[#4ade80] text-black rounded-md px-4 py-2`
-- Secondary (outline): `border border-gray-600 text-white rounded-md px-4 py-2`
+- Primary (green): green background (#4ade80), black text, rounded corners
+- Secondary (outline): gray border, white text, rounded corners
 
 **Cards:**
-- Dark background with subtle border
-- Rounded corners (`rounded-lg`)
-- Consistent padding (`p-4` or `p-6`)
+- Dark background with subtle border (#374151)
+- Rounded corners
+- Consistent padding
 
 **Forms:**
 - Dark input backgrounds
@@ -466,7 +505,7 @@ export default function DashboardPage() { }
 
 - Components: `PascalCase.jsx` (e.g., `CommentForm.jsx`)
 - Utilities: `camelCase.js` (e.g., `formatDate.js`)
-- Routes: `kebab-case.js` (e.g., `auth-routes.js`)
+- Routes: `kebab-case.mjs` (e.g., `stock-info.mjs`)
 - CSS Modules: `ComponentName.module.css`
 
 ### Git Commit Messages
@@ -508,31 +547,37 @@ GET https://finnhub.io/api/v1/quote?symbol=AAPL&token=YOUR_API_KEY
 
 **Server-side Proxy Pattern:**
 ```javascript
-// server/routes/stocks.js
-const express = require('express');
+// server/routes/stock-info.mjs
+import express from 'express';
+import process from 'node:process';
+import cacheMiddleware from '../middleware/cache-60.mjs';
+
 const router = express.Router();
 
-const FINNHUB_BASE = 'https://finnhub.io/api/v1';
-const API_KEY = process.env.FINNHUB_API_KEY;
-
-router.get('/quote', async (req, res) => {
+router.get('/:symbol', cacheMiddleware, async (req, res) => {
   try {
-    const { symbol } = req.query;
-    if (!symbol) {
-      return res.status(400).json({ error: 'Symbol is required' });
+    const { symbol } = req.params;
+    const apiKey = process.env.FINNHUB_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({ Error: 'FINNHUB_API_KEY is not configured' });
     }
-    
-    const response = await fetch(
-      `${FINNHUB_BASE}/quote?symbol=${symbol}&token=${API_KEY}`
-    );
+
+    const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      return res.status(response.status).json({ Error: `Finnhub API returned status ${response.status}` });
+    }
+
     const data = await response.json();
-    res.json(data);
+    return res.status(200).json(data);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch quote' });
+    return res.status(500).json({ Error: error.message });
   }
 });
 
-module.exports = router;
+export default router;
 ```
 
 ### Secondary: Kaggle Datasets (Backtesting/Courses)
@@ -555,32 +600,51 @@ For historical backtesting and course content, use these offline datasets:
 
 ## Testing
 
-### Unit Tests (Jest)
+### Unit Tests (Mocha + Chai)
 
 ```javascript
+import * as chai from 'chai';
+const expect = chai.expect;
+
 // Example: Testing a pure function
-describe('calculateProfitLoss', () => {
-  it('should return positive profit', () => {
-    expect(calculateProfitLoss(100, 150)).toBe(50);
+describe('calculateChange', () => {
+  it('should return positive change when price goes up', () => {
+    const result = calculateChange(150, 100);
+    expect(result.change).to.equal(50);
   });
-  
-  it('should return negative loss', () => {
-    expect(calculateProfitLoss(100, 80)).toBe(-20);
+
+  it('should return negative change when price goes down', () => {
+    const result = calculateChange(80, 100);
+    expect(result.change).to.equal(-20);
   });
 });
 ```
 
-### API Tests (Supertest)
+### API Tests (Supertest + Sinon)
 
 ```javascript
-const request = require('supertest');
-const app = require('../index');
+import request from 'supertest';
+import sinon from 'sinon';
+import express from 'express';
+import stockRouter from '../routes/stock-info.mjs';
 
-describe('GET /api/hello', () => {
-  it('should return hello world message', async () => {
-    const res = await request(app).get('/api/hello');
-    expect(res.statusCode).toBe(200);
-    expect(res.body.message).toBe('Hello World');
+describe('GET /stock/:symbol', () => {
+  let app;
+
+  before(() => {
+    process.env.FINNHUB_API_KEY = 'test-key';
+    app = express();
+    app.use('/stock', stockRouter);
+  });
+
+  it('should return stock info for a proper symbol', async () => {
+    sinon.stub(globalThis, 'fetch').resolves({
+      ok: true,
+      json: async () => ({ c: 100 }),
+    });
+    const res = await request(app).get('/stock/AAPL');
+    expect(res.status).to.equal(200);
+    sinon.restore();
   });
 });
 ```
@@ -597,43 +661,15 @@ npm test
 ## GitLab CI/CD Pipeline
 
 ```yaml
-# .gitlab-ci.yml
-stages:
-  - build
-  - test
-  - deploy
-
-variables:
-  NODE_VERSION: "18"
-
-build:
-  stage: build
-  image: node:${NODE_VERSION}
-  script:
-    - cd server && npm ci
-    - cd ../client && npm ci && npm run build
-  artifacts:
-    paths:
-      - client/dist/
-
-test:
-  stage: test
-  image: node:${NODE_VERSION}
-  script:
-    - cd server && npm ci && npm test
-  only:
-    - merge_requests
-    - main
-
-deploy:
-  stage: deploy
-  image: node:${NODE_VERSION}
-  script:
-    - echo "Deploying to Azure..."
-    # Add Azure deployment commands
-  only:
-    - main
-  when: on_success
+# .gitlab-ci.yml (simplified overview — see actual file for full config)
+# Container: node:24-bullseye
+# Stages: lint, build, test, release, deploy
+# Workflow: runs on main, staging, and merge_request_event
+#
+# - build-frontend: builds client, artifacts client/dist
+# - test: touches server/.env, runs npm test in server/
+# - build-app-archive: creates release zip with client/dist + server
+# - deploy: Azure CLI deploys to Azure Web App with env vars
 ```
 
 ---
@@ -667,7 +703,7 @@ npx supabase gen types        # Generate TypeScript types
 
 ### CORS Errors
 ```javascript
-// In server/index.js
+// In server/app.mjs
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true
