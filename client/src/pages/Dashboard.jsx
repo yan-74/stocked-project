@@ -7,8 +7,15 @@ function Dashboard() {
 
   useEffect(() => {
     fetch('/api/hello')
-      .then(response => response.json())
-      .then(data => setMessage(data.message));
+      .then(response => {
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+        return response.json();
+      })
+      .then(data => setMessage(data.message))
+      .catch(error => {
+        console.error('Failed to fetch hello:', error);
+        setMessage('Could not connect to server.');
+      });
   }, []);
 
   return (
