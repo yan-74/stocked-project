@@ -155,6 +155,16 @@ const courses = [
       }
     ]
   },
+  {
+    id: 1,
+    title: "Course 2",
+    sections: [
+      {
+        heading: "Overview",
+        paragraphs: ["This is Course 2."],
+      },
+    ],
+  },
 ];
 
 export default courses;
