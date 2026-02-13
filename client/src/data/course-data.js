@@ -1,5 +1,6 @@
 const courses = [
   {
+    id: 0,
     title: "Stock Market Fundamentals",
     sections: [
       {
@@ -68,6 +69,16 @@ const courses = [
         correctAnswer: "2024-01-07",
       },
     ]
+  },
+  {
+    id: 1,
+    title: "Course 2",
+    sections: [
+      {
+        heading: "Overview",
+        paragraphs: ["This is Course 2."],
+      },
+    ],
   },
 ];
 
