@@ -1,6 +1,6 @@
 import './Courses.css'
 import Course from './Course.jsx'
-import courses from '../data/course-data.js'
+import courses from '../../data/course-data.js'
 import { useNavigate } from "react-router-dom"
 import { useState } from 'react'
 
