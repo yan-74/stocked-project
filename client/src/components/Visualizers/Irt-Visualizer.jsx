@@ -14,9 +14,10 @@ export default function IrtViz({ symbol = 'AAPL' }) {
         // Gets a single candle from finnhub API and adds to chart
         async function addPoint() {
             const res = await fetch(`/api/stock/${symbol}`);
-            console.log(`Fetching data for ${symbol} from /api/stocks/${symbol}`);
-            if (!res.ok) return;
-            console.log(res);
+            if (!res.ok) {
+                console.error(`Failed to fetch stock data for ${symbol}: ${res.status}`);
+                return;
+            }
 
             const data = await res.json();
             pointsRef.current.update({
@@ -27,7 +28,6 @@ export default function IrtViz({ symbol = 'AAPL' }) {
                 time: data.t,
                 value: data.l,
             });
-            console.log(`Added point for ${symbol} at time ${data.t}, data low: ${data.l}, c: ${data.c}`);
         }
 
 
