@@ -1,7 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import process from 'node:process';
 
-// .env is already loaded by app.mjs; no need to call loadEnvFile() again -Riad
+// Some imports can execute before app.mjs runs process.loadEnvFile(), so load here as a fallback.
+if ((!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) && typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // Ignore when .env is not present.
+  }
+}
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY; // Use service key for server-side
