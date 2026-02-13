@@ -24,7 +24,7 @@ router.post('/check-answer', async (req, res) => {
   }
 
   if (!correctAnswer) {
-    return res.status(404).json({ error: "Exercise not found" });
+    return res.status(400).json({ error: "Exercise not found" });
   }
   
   if(answer === correctAnswer){
