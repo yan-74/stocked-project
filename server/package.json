@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node bin/www",
     "dev": "nodemon bin/www",
+    "dev:local": "set ENV_FILE=.env.local&& nodemon bin/www",
     "test": "mocha --timeout 10000"
   },
   "keywords": [],
