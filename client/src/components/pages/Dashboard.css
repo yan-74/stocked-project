@@ -93,34 +93,14 @@
   text-align: left;
 }
 
-.dashboard-chart-toolbar {
-  display: flex;
-  gap: 0.45rem;
-  margin-bottom: 0.7rem;
-}
-
-.dashboard-chart-toolbar > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.2rem;
-  min-height: 1.9rem;
-  padding: 0 0.5rem;
-  border-radius: 0.35rem;
-  border: 1px solid var(--dashboard-border);
-  background-color: rgba(18, 18, 18, 0.6);
-  color: var(--dashboard-text-muted);
-  font-size: 0.76rem;
-}
-
-.dashboard-chart-toolbar > span.is-active {
-  border-color: rgba(34, 197, 94, 0.5);
-  color: #052e16;
-  background-color: var(--dashboard-accent);
-}
-
 .dashboard-chart-placeholder {
   min-height: 15.5rem;
+}
+
+.dashboard-stats-note {
+  margin: 0;
+  color: var(--dashboard-text-muted);
+  font-size: 0.82rem;
 }
 
 .dashboard-stats-row {

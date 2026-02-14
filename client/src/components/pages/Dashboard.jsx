@@ -34,29 +34,25 @@ function Dashboard() {
 
         <fieldset className="dashboard-panel">
           <legend>Price Chart</legend>
-          <div className="dashboard-chart-toolbar" aria-hidden="true">
-            <span>1D</span>
-            <span>1W</span>
-            <span className="is-active">1M</span>
-            <span>3M</span>
-            <span>1Y</span>
-          </div>
           <div className="dashboard-panel-placeholder dashboard-chart-placeholder">
             Stock Price Chart Area (placeholder)
           </div>
         </fieldset>
 
+        <p className="dashboard-stats-note">
+          Open, high, and low values represent the current trading day.
+        </p>
         <div className="dashboard-stats-row" aria-label="Stock stats placeholders">
           <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>Open</legend>
+            <legend>Open (Day)</legend>
             <div className="dashboard-panel-placeholder">Value placeholder</div>
           </fieldset>
           <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>High</legend>
+            <legend>High (Day)</legend>
             <div className="dashboard-panel-placeholder">Value placeholder</div>
           </fieldset>
           <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>Low</legend>
+            <legend>Low (Day)</legend>
             <div className="dashboard-panel-placeholder">Value placeholder</div>
           </fieldset>
           <fieldset className="dashboard-panel dashboard-stat-card">
