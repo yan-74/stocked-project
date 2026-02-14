@@ -66,3 +66,17 @@ Each entry should follow this structure:
 **Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
 **Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
 **Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx
+---
+
+### 2/14/2026 - Polish dashboard CSS to match mockup
+
+**Prompt:** Refine the CSS to match our mockups.
+**Changes:** Refined dashboard styling to better match the logged-in mockup: added panel shell styles with `fieldset/legend`, tuned spacing/typography, added sidebar filter/list placeholder styling, and improved chart/stat section visual structure while keeping footer visible.
+**Files Modified:** client/src/components/pages/Dashboard.css
+---
+
+### 2/14/2026 - Remove chart interval CSS and add daily-stats note style
+
+**Prompt:** Look at these comments my teammate left and implement them. Remove the chart intervals entirely.
+**Changes:** Removed chart interval toolbar styles from `Dashboard.css` and added `.dashboard-stats-note` styling to support daily-context copy for open/high/low values.
+**Files Modified:** client/src/components/pages/Dashboard.css
