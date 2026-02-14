@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import process from 'node:process';
 import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
