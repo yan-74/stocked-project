@@ -1,31 +1,29 @@
-import { useEffect, useState } from 'react'
-import IrtVisualizer from '../Visualizers/Irt-Visualizer.jsx'
 import './Dashboard.css'
 
 function Dashboard() {
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    fetch('/api/hello')
-      .then(response => {
-        if (!response.ok) throw new Error(`Server error: ${response.status}`);
-        return response.json();
-      })
-      .then(data => setMessage(data.message))
-      .catch(error => {
-        console.error('Failed to fetch hello:', error);
-        setMessage('Could not connect to server.');
-      });
-  }, []);
-
   return (
-    <>
-      <h1>Dashboard</h1>
-      <div className="card">
-        {message}
-      </div>
-      <IrtVisualizer symbol="AAPL" />
-    </>
+    <section className="dashboard-page" aria-label="Dashboard">
+      <aside className="dashboard-sidebar" aria-label="Stock sidebar">
+        <div className="dashboard-panel-placeholder">
+          Stock List + Search + Filters (placeholder)
+        </div>
+      </aside>
+
+      <main className="dashboard-main" aria-label="Stock details area">
+        <div className="dashboard-panel-placeholder">
+          Stock Info (placeholder)
+        </div>
+        <div className="dashboard-panel-placeholder dashboard-chart-placeholder">
+          Price Chart (placeholder)
+        </div>
+        <div className="dashboard-stats-row" aria-label="Stock stats placeholders">
+          <div className="dashboard-panel-placeholder">Open</div>
+          <div className="dashboard-panel-placeholder">High</div>
+          <div className="dashboard-panel-placeholder">Low</div>
+          <div className="dashboard-panel-placeholder">Volume</div>
+        </div>
+      </main>
+    </section>
   )
 }
 
