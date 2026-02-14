@@ -80,3 +80,50 @@ Each entry should follow this structure:
 **Prompt:** Look at these comments my teammate left and implement them. Remove the chart intervals entirely.
 **Changes:** Removed chart interval toolbar styles from `Dashboard.css` and added `.dashboard-stats-note` styling to support daily-context copy for open/high/low values.
 **Files Modified:** client/src/components/pages/Dashboard.css
+---
+
+### 2/11/2026 - Fix CORS configuration review
+
+**Prompt:** Our teacher asked about our CORS usage. Is there an issue with how we configured it?
+**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.
+**Files Modified:** No files modified — Code review discussion
+---
+
+### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
+
+**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
+**Changes:** Designed environment-based switching strategy using: 
+.env for cloud, 
+.env.local for local, 
+dotenv.config({ path: process.env.ENV_FILE || '.env' }),
+dev and dev:local scripts in root/server/client
+Enabled clean environment separation without manual file editing.
+**Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
+---
+
+### 2/12/2026 - Configure Vite modes for local Supabase
+
+**Prompt:** If we use Vite, how do we load different env files for local Supabase?
+**Changes:**  Implemented Vite mode usage (vite --mode localdev) so .env.localdev (or .env.local) loads automatically. Confirmed use of import.meta.env.VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+**Files Modified:** client/package.json
+---
+
+### 2/13/2026 - Fix Vite proxy ECONNREFUSED error
+
+**Prompt:** Client shows Vite proxy ECONNREFUSED errors even though server is running.
+**Changes:** Identified port mismatch between Express server and Vite proxy target. Aligned server port to 3000 to match vite.config.js proxy configuration.
+**Files Modified:** local .env (not exposed to ai, just pointed out the port might be wrong)
+---
+
+### 2/14/2026 - Create Supabase storage bucket for local environment
+
+**Prompt:**  Local Supabase shows “Bucket not found” for avatars. How do we create a bucket locally?
+**Changes:** Created profile-avatars storage bucket via Supabase Studio (localhost:54323). Documented bucket naming consistency between cloud and local.
+**Files Modified:** No code files modified — Local Supabase configuration
+---
+
+### 2/14/2026 - Create Local Development Environment Guide
+
+**Prompt:** Create a full README guide for local development setup including Docker, Supabase CLI, env setup, reset instructions, links, and cheat sheet.
+**Changes:** Generated comprehensive .md covering prerequisites, first-time setup, recurring workflow, key URLs, env variables, and command cheat sheet.
+**Files Modified:** LocalEnv-Guide.md
