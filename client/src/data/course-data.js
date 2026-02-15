@@ -9,7 +9,7 @@ const courses = [
         sections: [
           {
             heading: "What is a Candlestick?",
-            image: "../src/assets/images/candlestick.png",
+            image: "/images/candlestick.png",
             paragraphs: [
               "A candlestick shows <strong> price movement over a period of time </strong>(1 minute, 5 minutes, 1 hour, etc...).",
               "Green candle = Price went up <strong>(close &gt; open)</strong>, Red candle = Price went down <strong>(close &lt; open)</strong>",
