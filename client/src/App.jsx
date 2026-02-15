@@ -23,7 +23,7 @@ export default function App() {
           {/* Public routes */}
           <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
-          <Route path="course1" element={<Course />} />
+          <Route path="course/:id" element={<Course />} />
           <Route path="portfolio" element={<Portfolio />} />
           <Route path="sandbox" element={<Sandbox />} />
           <Route path="about" element={<About />} />

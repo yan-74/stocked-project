@@ -1,11 +1,12 @@
 import './Courses.css'
-import Course from './Course.jsx'
+//import Course from './Course.jsx'
 import courses from '../../data/course-data.js'
-//import { useNavigate } from "react-router-dom"
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
+//import { useState } from 'react'
 
 
 function Courses() {
+  /*
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
   const [results, setResults] = useState({}); // State to store result messages
@@ -33,14 +34,19 @@ function Courses() {
       ...prev,
       [exerciseId]: data.message // Store the result message
     }));
-  };
+  };*/
 
   return (
     <>
       <h2>Available Courses</h2>
       <div>
-        { courses.map((course, index) => (
-          <Course
+        { courses.map((course) => (
+          <div key={course.id}>
+            <Link to={`/course/${course.id}`}>
+              <h3>{course.title}</h3>
+            </Link>
+          </div>
+          /*<Course
             key={index}
             title={course.title}
             sections={course.sections}
@@ -48,7 +54,7 @@ function Courses() {
             onSubmit={handleExerciseSubmit}
             onChange={handleExerciseChange}
             results={results} // Pass result messages
-          />
+          />*/
         ))}
       </div>
     </>
