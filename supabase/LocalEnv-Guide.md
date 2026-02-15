@@ -147,6 +147,34 @@ Apply migrations + seed:
 npx supabase db reset
 ```
 
+## Why We Use Migrations (Important)
+
+The `supabase/migrations/` folder contains version-controlled SQL files that define our database schema.
+
+Each migration represents a specific schema change, such as:
+
+- Creating tables  
+- Adding columns  
+- Adding policies (RLS)  
+- Creating triggers  
+- Modifying constraints  
+
+So when you run the above command, Supabase will:
+1) Recreate the local database
+2) Apply all migration files in order
+3) Rebuild the exact same schema for everyone
+
+## **Important Rule!!**
+
+Do NOT manually create tables in Supabase Studio.
+
+If you need to change the database schema:
+
+1) Create a new migration file in supabase/migrations
+2) Commit it
+
+Migrations are the single source of truth for our database structure.
+
 ------------------------------------------------------------------------
 
 # ▶️ Starting Local Dev (Daily Use)
