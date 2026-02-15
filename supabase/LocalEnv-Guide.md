@@ -85,6 +85,7 @@ Add your **local Supabase keys** (see below for where to get them):
     SUPABASE_URL=http://127.0.0.1:54321
     SUPABASE_SERVICE_KEY=YOUR_LOCAL_SECRET_KEY
     CLIENT_URL=http://localhost:5173
+    FINNHUB_API_KEY=
     PORT=3000
 
 ### Client
