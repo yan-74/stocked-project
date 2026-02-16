@@ -134,10 +134,9 @@ router.post('/sell/:symbol', async (req, res) => {
         .eq('stock_symbol', symbol)
         .single();
       //Usually happens when no stocks
-      if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own that many of this stock");
+      if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own any of this stock");
       
       const user_stock_quantity = quant_data.quantity;
-      console.log(user_stock_quantity);
 
       if (user_stock_quantity >= quant) {
         const remainingQuantity = user_stock_quantity - quant;

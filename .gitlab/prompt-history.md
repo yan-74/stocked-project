@@ -168,3 +168,11 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** Can you make it delete the row if the sell sells all the user's shares
 **Changes:** Updated `POST /sell/:symbol` so when `remainingQuantity === 0`, it deletes the user/symbol row from `portfolios`; otherwise it updates quantity to the remaining amount.
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+### 2/16/2026 - Add mocked tests for transactions buy/sell routes
+
+**Prompt:** can you generate test cases for these two routes, using the local dev environment or mocking. Feel free to overwrite the currents tests for this file located at ./test/**.js | refer to the localEng-guide if necessary
+**Changes:** Replaced transactions API tests with route-accurate POST tests using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
+**Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
+---
