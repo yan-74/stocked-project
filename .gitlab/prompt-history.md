@@ -160,3 +160,11 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** For the buy route, if the row does not exist for that user, insert it
 **Changes:** Updated `POST /buy/:symbol` logic to query `portfolios` by `user_id` + `stock_symbol` using `maybeSingle()`. If a row exists, it increments quantity; if not, it inserts a new row for that user/symbol before updating profile balance.
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+
+### 2/16/2026 - Delete portfolio row on full sell
+
+**Prompt:** Can you make it delete the row if the sell sells all the user's shares
+**Changes:** Updated `POST /sell/:symbol` so when `remainingQuantity === 0`, it deletes the user/symbol row from `portfolios`; otherwise it updates quantity to the remaining amount.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md

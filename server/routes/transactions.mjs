@@ -137,12 +137,22 @@ router.post('/sell/:symbol', async (req, res) => {
       console.log(user_stock_quantity);
 
       if (user_stock_quantity >= quant) {
-        await supabase.from('portfolios')
-          .update({
-            stock_symbol: symbol,
-            quantity: user_stock_quantity - quant
-          })
-          .eq('user_id', user_id);
+        const remainingQuantity = user_stock_quantity - quant;
+
+        if (remainingQuantity === 0) {
+          await supabase.from('portfolios')
+            .delete()
+            .eq('user_id', user_id)
+            .eq('stock_symbol', symbol);
+        } else {
+          await supabase.from('portfolios')
+            .update({
+              stock_symbol: symbol,
+              quantity: remainingQuantity
+            })
+            .eq('user_id', user_id)
+            .eq('stock_symbol', symbol);
+        }
         await supabase.from('profiles')
           .update({
             balance: user_balance + price * quant
