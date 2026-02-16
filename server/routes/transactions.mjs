@@ -133,6 +133,7 @@ router.post('/sell/:symbol', async (req, res) => {
         .select('quantity')
         .eq('stock_symbol', symbol)
         .single();
+      //Usually happens when no stocks
       if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own that many of this stock");
       
       const user_stock_quantity = quant_data.quantity;
@@ -166,7 +167,7 @@ router.post('/sell/:symbol', async (req, res) => {
       }
       else {
         return res.status(400).json({
-          Error: `You do not own this many stocks, you only have ${user_stock_quantity} share(s)s of ${symbol}.`
+          Error: `You do not own this many stocks, you only have ${user_stock_quantity} share(s) of ${symbol}.`
         });
       }
     }
