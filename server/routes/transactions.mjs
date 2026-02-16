@@ -78,8 +78,10 @@ router.post('/buy/:symbol', async (req, res) => {
           })
           .eq('id', user_id);
         return res.status(200).json({
-          Message: `Bought ${quant} of ${symbol} at price ${price}`
+          Message: `Bought ${quant} of ${symbol} for $${transaction_costs} at $${price} per share`
         });
+      } else {
+        throw new Error("Insufficient User Balance");
       }
     }
   } catch (error) {
@@ -119,19 +121,19 @@ router.post('/sell/:symbol', async (req, res) => {
       });
     } else {
       //TODO update transactions table
+      //TODO validate money > purchase
       const {data: bal_data, error: bal_error } = await supabase.from('profiles')
         .select('balance')
         .eq('id', user_id)
         .single();
-      if(bal_error) throw error;
+      if(bal_error) throw new Error("Error In Fetching user balance");
       const user_balance = bal_data.balance;
-      console.log(user_balance);
 
       const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
         .select('quantity')
         .eq('stock_symbol', symbol)
         .single();
-      if(quant_error) throw error;
+      if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own that many of this stock");
       
       const user_stock_quantity = quant_data.quantity;
       console.log(user_stock_quantity);
@@ -159,12 +161,12 @@ router.post('/sell/:symbol', async (req, res) => {
           })
           .eq('id', user_id);
         return res.status(200).json({
-          Message: `Sold ${quant} of ${symbol} for ${price}.`
+          Message: `Sold ${quant} of ${symbol} for $${quant * price} at $${price} per share.`
         });
       }
       else {
         return res.status(400).json({
-          Error: `You do not own this many stocks, you only have ${user_stock_quantity} shares of ${symbol}.`
+          Error: `You do not own this many stocks, you only have ${user_stock_quantity} share(s)s of ${symbol}.`
         });
       }
     }
