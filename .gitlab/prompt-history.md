@@ -152,3 +152,11 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Suggested Changes to BuySell, read through them and refactored to my liking
 **Files Modified:** none
 **Targeted/Explained:** user.id is already available from useAuth[](client/src/auth/useAuth.js), which reads state from [](http://_vscodecontentref_/1)AuthProvider.
+
+---
+
+### 2/16/2026 - Insert portfolio row on first buy
+
+**Prompt:** For the buy route, if the row does not exist for that user, insert it
+**Changes:** Updated `POST /buy/:symbol` logic to query `portfolios` by `user_id` + `stock_symbol` using `maybeSingle()`. If a row exists, it increments quantity; if not, it inserts a new row for that user/symbol before updating profile balance.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md

@@ -7,8 +7,8 @@ function Sandbox() {
       <h1>Sandbox</h1>
       <div className="card">
         <p>The sandbox trading environment is coming soon.</p>
-        <IrtVisualizer symbol={'AAPL'}/>
-        <BuySellForm symbol={'AAPL'}/>
+        <IrtVisualizer symbol={'GOOG'}/>
+        <BuySellForm symbol={'GOOG'}/>
       </div>
     </>
   );

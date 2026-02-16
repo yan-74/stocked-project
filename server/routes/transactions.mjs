@@ -46,26 +46,37 @@ router.post('/buy/:symbol', async (req, res) => {
       const user_balance = data.balance;
       const transaction_costs = quant * price;
       if (user_balance > transaction_costs) {
-        const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
+        const { data: portfolioRow, error: portfolioError } = await supabase
+          .from('portfolios')
           .select('quantity')
+          .eq('user_id', user_id)
           .eq('stock_symbol', symbol)
-          .single();
-        if(quant_error) throw error;
-      
-        const user_stock_quantity = quant_data.quantity;
-        await supabase.from('portfolios')
-          .update({
-            stock_symbol: symbol,
-            quantity: user_stock_quantity + quant
-          })
-          .eq('user_id', user_id);
+          .maybeSingle();
+        if (portfolioError) throw portfolioError;
+
+        if (portfolioRow) {
+          await supabase
+            .from('portfolios')
+            .update({
+              quantity: portfolioRow.quantity + quant
+            })
+            .eq('user_id', user_id)
+            .eq('stock_symbol', symbol);
+        } else {
+          await supabase
+            .from('portfolios')
+            .insert({
+              user_id,
+              stock_symbol: symbol,
+              quantity: quant
+            });
+        }
         
         await supabase.from('profiles')
           .update({
             balance: user_balance - transaction_costs
           })
           .eq('id', user_id);
-          console.log('success');
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} at price ${price}`
         });
