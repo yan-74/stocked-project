@@ -4,6 +4,7 @@ import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
+import dotenv from 'dotenv';
 
 dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
