@@ -5,7 +5,8 @@ import './Dashboard.css'
 
 function Dashboard() {
   const [message, setMessage] = useState('');
-  const [symbol, setSymbol] = useState('AAPL');
+  
+  const symbol = 'AAPL';
 
   useEffect(() => {
     fetch('/api/hello')
