@@ -65,7 +65,7 @@ test:
   stage: test
   script:
     - cd server && touch .env
-    - npm run test
+    - NODE_ENV=test npm run test
   allow_failure: false
 
 # https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package
