@@ -29,6 +29,4 @@ if (process.env.NODE_ENV === "test") {
   supabase = createClient(supabaseUrl, supabaseKey);
 }
 
-supabase = createClient(supabaseUrl, supabaseKey);
-
 export default supabase;
