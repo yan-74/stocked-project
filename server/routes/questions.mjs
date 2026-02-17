@@ -15,12 +15,14 @@ router.post('/check-answer', async (req, res) => {
   //find correct answer based on exerciseId
   let correctAnswer;
   for(const course of courses){
-    //if course has no exercises, skip
-    if (!Array.isArray(course.exercises)) continue;
-    for(const exercise of course.exercises){
-      if(exercise.id === exerciseId){
-        correctAnswer = exercise.correctAnswer;
-        break;
+    for(const lesson of course.lessons){
+      //if course has no exercises, skip
+      if (!Array.isArray(lesson.exercises)) continue;
+      for(const exercise of lesson.exercises){
+        if(exercise.id === exerciseId){
+          correctAnswer = exercise.correctAnswer;
+          break;
+        }
       }
     }
   }
