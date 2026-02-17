@@ -7,16 +7,28 @@ process.loadEnvFile();
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY; // Use service key for server-side
 
-if (
-  (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) &&
-  process.env.NODE_ENV !== "test"
-) {
-  throw new Error(
-    "Missing Supabase environment variables. Ensure SUPABASE_URL and SUPABASE_SERVICE_KEY are set in .env"
-  );
+let supabase;
+
+if (process.env.NODE_ENV === "test") {
+  // Return a minimal mockable object
+  supabase = {
+    from: () => {
+      throw new Error("Supabase should be stubbed in tests.");
+    },
+  };
+} else {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+      "Missing Supabase environment variables."
+    );
+  }
+
+  supabase = createClient(supabaseUrl, supabaseKey);
 }
 
-
-const supabase = createClient(supabaseUrl, supabaseKey);
+supabase = createClient(supabaseUrl, supabaseKey);
 
 export default supabase;
