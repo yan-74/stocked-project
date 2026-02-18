@@ -213,3 +213,13 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** So apparently there's an issue that local supabase in the server loads regular ,env instead of .env.local So we have some issues related to that How can we fix it?
 **Changes:** added centralized .env loading and used it in both supabase.mjs and app.mjs.
 **Files Modified:** server -> app.mjs, config/supabase.mjs, config/env.mjs
+---
+
+### 2/18/2026 - batch stocks quotes endpoints
+
+**Prompt:** 
+Implement batch stocks quotes endpoints
+
+**Changes:** Added new backend stock batch route with a shared 5-minute in-memory cache and partial failure handling. Implemented `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, using a top-5 educational symbol set (configurable via env var override) and cache metadata (`cachedAt`, `expiresAt`).
+**Files Modified:** server/routes/stocks.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
