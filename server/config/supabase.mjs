@@ -33,6 +33,15 @@ if (!supabaseUrl || !supabaseKey) {
   );
 }
 
+if (process.env.NODE_ENV === "test") {
+  // Return a minimal mockable object
+  supabase = {
+    from: () => {
+      throw new Error("Supabase should be stubbed in tests.");
+    },
+  };
+}
+
 export default createClient(supabaseUrl, supabaseKey);
 
 // export default supabase;
