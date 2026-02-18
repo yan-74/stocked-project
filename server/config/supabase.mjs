@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import process from 'node:process';
-import "./config/env.mjs";
+import "./env.mjs";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY; // Use service key for server-side
