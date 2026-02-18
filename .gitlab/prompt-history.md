@@ -18,11 +18,13 @@ Each entry should follow this structure:
 <!-- Entries will be appended below -->
 
 ### 30/1/2026 - Lightweight charts Candlestick Chart extent
+
 **Prompt:** Make the most advanced and featured chart possible with this library (candles)
 **Changes:** None - Was used as inspiration when writing the code for the candlestick chart and general understanding of Lightweight charts
 **Files Modified:** No files modified - Used for Research
 
 ### 2/4/2025 Lightweight charts : Baseline Chart
+
 **Prompt:** Show me how to make a baseline chart in Lightweight Charts V5
 **Changes:** None - Used as inspiration/explanation for the baseline chart
 **Files Modified:** No files modified - Used for Research
@@ -66,6 +68,13 @@ Each entry should follow this structure:
 **Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
 **Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
 **Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx
+---
+
+### 2/11/2026 - Generate baseline test file for transactions API
+
+**Prompt:** generate a testfile for this (no need to test supabase as we have no dev environment yet) (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Provided a baseline server/test/transactions.test.js file using Supertest and Sinon to test route logic and error handling, without actual Supabase calls.
+**Files Modified:** server/test/transactions.test.js (to be created)
 ---
 
 ### 2/14/2026 - Polish dashboard CSS to match mockup
@@ -127,3 +136,43 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** Create a full README guide for local development setup including Docker, Supabase CLI, env setup, reset instructions, links, and cheat sheet.
 **Changes:** Generated comprehensive .md covering prerequisites, first-time setup, recurring workflow, key URLs, env variables, and command cheat sheet.
 **Files Modified:** LocalEnv-Guide.md
+---
+
+### 2/11/2026 - Add JSDoc comments to stock-info.mjs and transactions.mjs
+
+**Prompt:** comment both of these files using JSDOC comments (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added JSDoc comments to server/routes/stock-info.mjs and server/routes/transactions.mjs for clarity and maintainability.
+**Files Modified:** server/routes/stock-info.mjs, server/routes/transactions.mjs
+
+---
+
+### 2/13/2026 - Retrieve logged-in user id for buy flow
+
+**Prompt:** Hi, how do I get the user's id when they're logged, I need to pass it as an argument when buying
+**Changes:** Suggested Changes to BuySell, read through them and refactored to my liking
+**Files Modified:** none
+**Targeted/Explained:** user.id is already available from useAuth[](client/src/auth/useAuth.js), which reads state from [](http://_vscodecontentref_/1)AuthProvider.
+
+---
+
+### 2/16/2026 - Insert portfolio row on first buy
+
+**Prompt:** For the buy route, if the row does not exist for that user, insert it
+**Changes:** Updated `POST /buy/:symbol` logic to query `portfolios` by `user_id` + `stock_symbol` using `maybeSingle()`. If a row exists, it increments quantity; if not, it inserts a new row for that user/symbol before updating profile balance.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+
+### 2/16/2026 - Delete portfolio row on full sell
+
+**Prompt:** Can you make it delete the row if the sell sells all the user's shares
+**Changes:** Updated `POST /sell/:symbol` so when `remainingQuantity === 0`, it deletes the user/symbol row from `portfolios`; otherwise it updates quantity to the remaining amount.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+### 2/16/2026 - Add mocked tests for transactions buy/sell routes
+
+**Prompt:** can you generate test cases for these two routes, using the local dev environment or mocking. Feel free to overwrite the currents tests for this file located at ./test/**.js | refer to the localEng-guide if necessary
+**Changes:** Replaced transactions API tests with route-accurate POST tests using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
+**Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
+---
