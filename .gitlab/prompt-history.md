@@ -217,3 +217,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added new backend stock batch route with a shared 5-minute in-memory cache and partial failure handling. Implemented `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, using a top-5 educational symbol set (configurable via env var override) and cache metadata (`cachedAt`, `expiresAt`).
 **Files Modified:** server/routes/stocks.mjs, server/app.mjs, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Add tests for stocks batch routes
+
+**Prompt:** Add tests for stocks batch routes
+**Changes:** Added backend tests for `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, covering response shape, cache reuse within TTL, partial failure behavior, all-fail 500 behavior, and invalid symbol validation.
+**Files Modified:** server/test/stocks.test.js, .gitlab/prompt-history.md
+---
