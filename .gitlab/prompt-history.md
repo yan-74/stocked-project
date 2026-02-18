@@ -208,3 +208,8 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Fixed site-wide horizontal overflow by applying a global `box-sizing: border-box` reset and resetting `body` margin to `0` in `index.css`, then adding explicit `box-sizing: border-box` to `.app-header` so its width and horizontal padding no longer exceed viewport width.
 **Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
 ---
+
+### 2/16/2026 - Fix local .env loading
+**Prompt:** So apparently there's an issue that local supabase in the server loads regular ,env instead of .env.local So we have some issues related to that How can we fix it?
+**Changes:** added centralized .env loading and used it in both supabase.mjs and app.mjs.
+**Files Modified:** server -> app.mjs, config/supabase.mjs, config/env.mjs
