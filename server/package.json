@@ -7,6 +7,7 @@
     "start": "node bin/www",
     "dev": "nodemon bin/www",
     "dev:local": "cross-env ENV_FILE=.env.local nodemon bin/www",
+    "seed:courses": "node scripts/seed-courses.mjs",
     "test": "mocha --timeout 10000"
   },
   "keywords": [],

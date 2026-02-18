@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "concurrently -k --kill-signal SIGINT --success first -n server,client \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "dev:local": "concurrently -n supabase,server,client \"npx supabase start\" \"npm --prefix server run dev:local\" \"npm --prefix client run dev:local\"",
+    "seed:courses": "npm --prefix server run seed:courses",
     "supabase:start": "npx supabase start",
     "supabase:stop": "npx supabase stop",
     "supabase:reset": "npx supabase db reset",

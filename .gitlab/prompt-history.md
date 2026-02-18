@@ -682,4 +682,8 @@ make sure to use green as that is our website's main contrast colour
 **Prompt:** oh gitlab mr ci/cd test job fails [...] Exception during run: Error: supabaseUrl is required. [...] do you have any idea why? .env loading is always tricky in our project for some reason  
 **Changes:** Fixed module-load-time Supabase client instantiation that was failing in CI when .env was empty. Changed `auth.mjs` to conditionally create the real Supabase admin client only when env vars exist (dev/prod), otherwise export a mock object structure that tests can stub (CI/test). This prevents the "supabaseUrl is required" error during test module imports while preserving test stubbing behavior.  
 **Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md  
+### 2/18/2026 - Add course tables seeding script
+**Prompt:** can you build a seeding script to seed the course tables?
+**Changes:** Added a server-side Supabase seeding script that reads `client/src/data/course-data.js` and seeds `courses`, `lessons`, `sections`, `exercises`, `exercises_data`, and `exercises_options` in the correct order. The script is rerunnable by clearing `courses` first (cascading deletes) and reinserting mapped data. Added `seed:courses` npm scripts in root and server. Fixed `supabase/migrations/009_courses.sql` syntax/type issues so course tables can be created correctly during resets.
+**Files Modified:** server/scripts/seed-courses.mjs, server/package.json, package.json, supabase/migrations/009_courses.sql, .gitlab/prompt-history.md
 ---

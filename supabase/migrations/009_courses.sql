@@ -21,22 +21,22 @@ CREATE TABLE lessons (
 -- create sections table, many sections in one lesson
 CREATE TABLE sections(
     id SERIAL PRIMARY KEY,
-    lesson_id INT REFERENCES lessons(id) ON DELETE CASCADE,
+    lesson_id text REFERENCES lessons(id) ON DELETE CASCADE,
     heading VARCHAR(255),
     image TEXT,
     paragraphs TEXT[],
     list TEXT[]
-)
+);
 
 -- create exercises table, many exercises in one lesson
 CREATE TABLE exercises(
     id text PRIMARY KEY,
-    lesson_id INT REFERENCES lessons(id) ON DELETE CASCADE,
+    lesson_id text REFERENCES lessons(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     type VARCHAR(50) NOT NULL,
-    legend TEXT
+    legend TEXT,
     correct_answer VARCHAR(255) NOT NULL
-)
+);
 
 -- create exercises_data table, many data in one exercise
 CREATE TABLE exercises_data(
@@ -46,8 +46,8 @@ CREATE TABLE exercises_data(
     open INT NOT NULL,
     close INT NOT NULL,
     high INT NOT NULL,
-    low INT NOT NULL,
-)
+    low INT NOT NULL
+);
 
 -- create exercises_options table, many options in one exercise
 CREATE TABLE exercises_options(
@@ -55,7 +55,7 @@ CREATE TABLE exercises_options(
     exercise_id text REFERENCES exercises(id) ON DELETE CASCADE,
     value text NOT NULL,
     label text NOT NULL
-)
+);
 
 -- create bridge table between users and courses
 CREATE TABLE users_courses(
@@ -63,7 +63,7 @@ CREATE TABLE users_courses(
     course_id int NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
     progress INT NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, course_id)
-)
+);
 
 -- create bridge table between users and exercises
 CREATE TABLE users_exercises(
@@ -71,4 +71,4 @@ CREATE TABLE users_exercises(
     exercise_id text NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
     progress INT NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, exercise_id)
-)
+);
