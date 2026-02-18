@@ -193,3 +193,11 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Added JSDoc comments to `server/routes/user-info.mjs` (helpers and route handlers) and created `server/test/user-info.test.js` with Mocha/Sinon/Supertest coverage for balance retrieval, invalid share symbol, share count no-row case, net worth calculation, and missing-user behavior.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Style shared navbar component for Issue 2
+
+**Prompt:** Can you style the header per mockups?
+
+**Changes:** Updated CSS.
+**Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
+---
