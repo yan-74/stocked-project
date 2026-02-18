@@ -201,3 +201,10 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Updated CSS.
 **Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Fix global horizontal overflow across pages
+
+**Prompt:** When on the site, from any page, you can scroll left to right and the full site is not seen at all times, can you fix that?
+**Changes:** Fixed site-wide horizontal overflow by applying a global `box-sizing: border-box` reset and resetting `body` margin to `0` in `index.css`, then adding explicit `box-sizing: border-box` to `.app-header` so its width and horizontal padding no longer exceed viewport width.
+**Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
+---
