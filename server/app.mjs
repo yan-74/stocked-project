@@ -4,6 +4,7 @@ import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
+import userInfoRouter from './routes/user-info.mjs'
 import dotenv from 'dotenv';
 
 dotenv.config({ path: process.env.ENV_FILE || ".env" });
@@ -23,5 +24,6 @@ app.use('/api/stock', stockRouter);
 app.use('/api/question', questionRouter);
 app.use('/api/comments', commentRouter);
 app.use('/api/transactions', transactionRouter);
+app.use('/api/user-info', userInfoRouter);
 
 export default app;
