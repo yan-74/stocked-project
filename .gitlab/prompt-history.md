@@ -193,3 +193,18 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Added JSDoc comments to `server/routes/user-info.mjs` (helpers and route handlers) and created `server/test/user-info.test.js` with Mocha/Sinon/Supertest coverage for balance retrieval, invalid share symbol, share count no-row case, net worth calculation, and missing-user behavior.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Style shared navbar component for Issue 2
+
+**Prompt:** Can you style the header per mockups?
+
+**Changes:** Updated CSS.
+**Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Fix global horizontal overflow across pages
+
+**Prompt:** When on the site, from any page, you can scroll left to right and the full site is not seen at all times, can you fix that?
+**Changes:** Fixed site-wide horizontal overflow by applying a global `box-sizing: border-box` reset and resetting `body` margin to `0` in `index.css`, then adding explicit `box-sizing: border-box` to `.app-header` so its width and horizontal padding no longer exceed viewport width.
+**Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
+---
