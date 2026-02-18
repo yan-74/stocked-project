@@ -132,6 +132,7 @@ router.post('/sell/:symbol', async (req, res) => {
       const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
         .select('quantity')
         .eq('stock_symbol', symbol)
+        .eq('user_id', user_id)
         .single();
       //Usually happens when no stocks
       if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own any of this stock");
