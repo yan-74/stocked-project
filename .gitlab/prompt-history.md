@@ -208,3 +208,12 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Fixed site-wide horizontal overflow by applying a global `box-sizing: border-box` reset and resetting `body` margin to `0` in `index.css`, then adding explicit `box-sizing: border-box` to `.app-header` so its width and horizontal padding no longer exceed viewport width.
 **Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - batch stocks quotes endpoints
+
+**Prompt:** 
+Implement batch stocks quotes endpoints
+
+**Changes:** Added new backend stock batch route with a shared 5-minute in-memory cache and partial failure handling. Implemented `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, using a top-5 educational symbol set (configurable via env var override) and cache metadata (`cachedAt`, `expiresAt`).
+**Files Modified:** server/routes/stocks.mjs, server/app.mjs, .gitlab/prompt-history.md
+---

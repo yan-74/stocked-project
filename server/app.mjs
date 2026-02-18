@@ -1,6 +1,7 @@
 import express from 'express';
 import process from 'node:process';
 import stockRouter from './routes/stock-info.mjs'
+import stocksRouter from './routes/stocks.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
@@ -21,6 +22,7 @@ app.get('/api/hello', (req, res) => {
 });
 
 app.use('/api/stock', stockRouter);
+app.use('/api/stocks', stocksRouter);
 app.use('/api/question', questionRouter);
 app.use('/api/comments', commentRouter);
 app.use('/api/transactions', transactionRouter);
