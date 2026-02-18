@@ -1,33 +1,96 @@
-import { NavLink } from "react-router-dom"
+import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
-import './Header.css'
+import "./Header.css";
+
+const NAV_ITEMS = [
+  { to: "/", label: "Dashboard", end: true },
+  { to: "/courses", label: "Learn" },
+  { to: "/portfolio", label: "Portfolio" },
+  { to: "/sandbox", label: "Sandbox" },
+  { to: "/about", label: "About Us" },
+];
+
+const TEMP_STREAK = 0;
+
+function getAvatarInitials(user) {
+  const metadataName =
+    user?.user_metadata?.username ||
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    "";
+  const fallbackName = user?.email ? user.email.split("@")[0] : "";
+  const source = (metadataName || fallbackName).trim();
+
+  if (!source) return "U";
+
+  const words = source
+    .split(/[\s._-]+/)
+    .map((word) => word.trim())
+    .filter(Boolean);
+
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+
+  return source.slice(0, 2).toUpperCase();
+}
+
+function navLinkClass({ isActive }) {
+  return `app-nav-link${isActive ? " active" : ""}`;
+}
 
 export default function Header() {
-  const { isLoggedIn, logout } = useAuth();
+  const { isLoggedIn, logout, user } = useAuth();
+  const initials = getAvatarInitials(user);
 
   return (
-    <header>
-      <nav>
-        <p><strong>📈Stocked</strong></p>
-        <NavLink to="/">Dashboard </NavLink>
-        <NavLink to="/courses">Courses </NavLink>
-        <NavLink to="/portfolio">Portfolio </NavLink>
-        <NavLink to="/sandbox">Sandbox </NavLink>
-        <NavLink to="/about">About Us </NavLink>
+    <header className="app-header">
+      <nav className="app-nav" aria-label="Primary">
+        <NavLink to="/" className="app-logo" end>
+          <strong>📈 Stocked</strong>
+        </NavLink>
 
+        <div className="app-nav-links">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={navLinkClass}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="app-nav-actions">
         {isLoggedIn ? (
           <>
-            <NavLink to="/profile">Profile</NavLink>
-            <button onClick={logout}>Logout</button>
+            <div className="streak-pill" aria-label="Current streak">
+              🔥 Streak: {TEMP_STREAK}
+            </div>
+            <div className="avatar-circle" aria-label="User avatar initials">
+              {initials}
+            </div>
+            <NavLink to="/profile" className="profile-link">
+              Profile
+            </NavLink>
+            <button type="button" className="btn-outline" onClick={logout}>
+              Logout
+            </button>
           </>
         ) : (
           <>
-            <NavLink to="/login">Login</NavLink>
-            <NavLink to="/register">Register</NavLink>
+            <NavLink to="/login" className="btn-outline">
+              Log In
+            </NavLink>
+            <NavLink to="/register" className="btn-primary">
+              Sign Up Free
+            </NavLink>
           </>
         )}
+        </div>
       </nav>
     </header>
   );
 }
-
