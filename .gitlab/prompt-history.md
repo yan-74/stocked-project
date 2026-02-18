@@ -693,3 +693,9 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Added JSDoc documentation to all helper functions in the course seeder and refactored `server/scripts/seed-courses.mjs` for testability by exporting helper builders and lazy-loading Supabase only inside `run()`. Added unit tests covering difficulty mapping, course/lesson/section/exercise row builders, flattening of exercise data/options, and missing course-id error handling.
 **Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Add progress router
+**Prompt:** Help me write the router/endpoints needed for fetching and updating progress for courses and exercises
+**Changes:** Added progressRouter to app.mjs, added four endpoints: two that retrieve the progress column from the courses and exercises tables, and two that update the progress column. 
+**Files Modified:** server/app.mjs, server/routes/progress.mjs
+---

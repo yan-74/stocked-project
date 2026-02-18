@@ -6,6 +6,7 @@ import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
 import userInfoRouter from './routes/user-info.mjs'
+import progressRouter from './routes/progress.mjs'
 import dotenv from 'dotenv';
 import "./config/env.mjs";
 import authRouter from "./routes/auth.mjs";
