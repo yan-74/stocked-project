@@ -687,3 +687,9 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Added a server-side Supabase seeding script that reads `client/src/data/course-data.js` and seeds `courses`, `lessons`, `sections`, `exercises`, `exercises_data`, and `exercises_options` in the correct order. The script is rerunnable by clearing `courses` first (cascading deletes) and reinserting mapped data. Added `seed:courses` npm scripts in root and server. Fixed `supabase/migrations/009_courses.sql` syntax/type issues so course tables can be created correctly during resets.
 **Files Modified:** server/scripts/seed-courses.mjs, server/package.json, package.json, supabase/migrations/009_courses.sql, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Comment and test course seeding script
+**Prompt:** can you comment and test this code
+**Changes:** Added JSDoc documentation to all helper functions in the course seeder and refactored `server/scripts/seed-courses.mjs` for testability by exporting helper builders and lazy-loading Supabase only inside `run()`. Added unit tests covering difficulty mapping, course/lesson/section/exercise row builders, flattening of exercise data/options, and missing course-id error handling.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---

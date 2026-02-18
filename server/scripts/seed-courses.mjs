@@ -1,13 +1,26 @@
-import supabase from '../config/supabase.mjs';
 import coursesData from '../../client/src/data/course-data.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-function getDifficultyByIndex(index) {
+/**
+ * Returns a deterministic difficulty label from the course array index.
+ *
+ * @param {number} index - Course position in the source dataset.
+ * @returns {'beginner' | 'intermediate' | 'advanced'} Difficulty label.
+ */
+export function getDifficultyByIndex(index) {
   if (index === 0) return 'beginner';
   if (index === 1) return 'intermediate';
   return 'advanced';
 }
 
-function buildCourseRows(courses) {
+/**
+ * Maps raw course objects into rows for the `courses` table.
+ *
+ * @param {Array<{title: string, lessons?: Array<object>}>} courses - Source courses.
+ * @returns {Array<{title: string, description: string | null, difficulty: string, lesson_count: number}>} Course insert payload.
+ */
+export function buildCourseRows(courses) {
   return courses.map((course, index) => ({
     title: course.title,
     description: null,
@@ -16,7 +29,14 @@ function buildCourseRows(courses) {
   }));
 }
 
-function buildLessonRows(courses, titleToCourseId) {
+/**
+ * Maps lesson data into rows for the `lessons` table.
+ *
+ * @param {Array<{title: string, lessons?: Array<object>}>} courses - Source courses.
+ * @param {Map<string, number>} titleToCourseId - Resolved mapping from course title to inserted DB id.
+ * @returns {Array<{id: string, course_id: number, title: string, description: string | null, exercise_count: number}>} Lesson insert payload.
+ */
+export function buildLessonRows(courses, titleToCourseId) {
   return courses.flatMap((course) => {
     const courseId = titleToCourseId.get(course.title);
     if (!courseId) {
@@ -33,7 +53,13 @@ function buildLessonRows(courses, titleToCourseId) {
   });
 }
 
-function buildSectionRows(courses) {
+/**
+ * Maps section content into rows for the `sections` table.
+ *
+ * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
+ * @returns {Array<{lesson_id: string, heading: string | null, image: string | null, paragraphs: string[], list: string[]}>} Section insert payload.
+ */
+export function buildSectionRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.sections ?? []).map((section) => ({
@@ -47,7 +73,13 @@ function buildSectionRows(courses) {
   );
 }
 
-function buildExerciseRows(courses) {
+/**
+ * Maps exercise metadata into rows for the `exercises` table.
+ *
+ * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
+ * @returns {Array<{id: string, lesson_id: string, title: string, type: string, legend: string | null, correct_answer: string}>} Exercise insert payload.
+ */
+export function buildExerciseRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.exercises ?? []).map((exercise) => ({
@@ -62,7 +94,13 @@ function buildExerciseRows(courses) {
   );
 }
 
-function buildExerciseDataRows(courses) {
+/**
+ * Maps exercise candlestick values into rows for the `exercises_data` table.
+ *
+ * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
+ * @returns {Array<{exercise_id: string, time: string, open: number, close: number, high: number, low: number}>} Exercise data insert payload.
+ */
+export function buildExerciseDataRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.exercises ?? []).flatMap((exercise) =>
@@ -79,7 +117,13 @@ function buildExerciseDataRows(courses) {
   );
 }
 
-function buildExerciseOptionRows(courses) {
+/**
+ * Maps exercise options into rows for the `exercises_options` table.
+ *
+ * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
+ * @returns {Array<{exercise_id: string, value: string, label: string}>} Exercise option insert payload.
+ */
+export function buildExerciseOptionRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.exercises ?? []).flatMap((exercise) =>
@@ -93,7 +137,17 @@ function buildExerciseOptionRows(courses) {
   );
 }
 
-async function run() {
+/**
+ * Seeds all course-related tables in dependency order.
+ *
+ * The operation is rerunnable: it clears `courses` first and relies on
+ * cascading foreign keys to remove dependent records.
+ *
+ * @returns {Promise<void>} Resolves when all inserts complete.
+ */
+export async function run() {
+  const { default: supabase } = await import('../config/supabase.mjs');
+
   console.log('Seeding course tables...');
 
   const { error: clearError } = await supabase
@@ -168,11 +222,17 @@ async function run() {
   );
 }
 
-run()
-  .then(() => {
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('Course seeding failed:', error.message);
-    process.exit(1);
-  });
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  run()
+    .then(() => {
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('Course seeding failed:', error.message);
+      process.exit(1);
+    });
+}
