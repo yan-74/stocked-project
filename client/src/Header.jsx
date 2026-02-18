@@ -39,6 +39,10 @@ function navLinkClass({ isActive }) {
   return `app-nav-link${isActive ? " active" : ""}`;
 }
 
+function authLinkClass(baseClass) {
+  return ({ isActive }) => `${baseClass}${isActive ? " active" : ""}`;
+}
+
 export default function Header() {
   const { isLoggedIn, logout, user } = useAuth();
   const initials = getAvatarInitials(user);
@@ -72,7 +76,7 @@ export default function Header() {
             <div className="avatar-circle" aria-label="User avatar initials">
               {initials}
             </div>
-            <NavLink to="/profile" className="profile-link">
+            <NavLink to="/profile" className={authLinkClass("profile-link")}>
               Profile
             </NavLink>
             <button type="button" className="btn-outline" onClick={logout}>
@@ -81,10 +85,10 @@ export default function Header() {
           </>
         ) : (
           <>
-            <NavLink to="/login" className="btn-outline">
+            <NavLink to="/login" className={authLinkClass("btn-outline")}>
               Log In
             </NavLink>
-            <NavLink to="/register" className="btn-primary">
+            <NavLink to="/register" className={authLinkClass("btn-primary")}>
               Sign Up Free
             </NavLink>
           </>

@@ -102,6 +102,11 @@
   color: #22c55e;
 }
 
+.btn-outline.active {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
 .btn-primary {
   background: #22c55e;
   color: #0b0b0b;
@@ -111,6 +116,12 @@
 .btn-primary:hover {
   background: #33d16a;
   border-color: #33d16a;
+  color: #0b0b0b;
+}
+
+.btn-primary.active {
+  background: #1db95a;
+  border-color: #1db95a;
   color: #0b0b0b;
 }
 
