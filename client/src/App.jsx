@@ -4,6 +4,7 @@ import Layout from "./Layout";
 import Dashboard from "./components/pages/Dashboard";
 import Courses from "./components/pages/Courses";
 import Course from "./components/pages/Course";
+import Lesson from "./components/pages/Lesson";
 import Portfolio from "./components/pages/Portfolio";
 import Sandbox from "./components/pages/Sandbox";
 import About from "./components/pages/About";
@@ -22,8 +23,11 @@ export default function App() {
         <Route path="/" element={<Layout />}>
           {/* Public routes */}
           <Route index element={<Dashboard />} />
+
           <Route path="courses" element={<Courses />} />
-          <Route path="course1" element={<Course />} />
+          <Route path="courses/:courseId" element={<Course />} />
+          <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+
           <Route path="portfolio" element={<Portfolio />} />
           <Route path="sandbox" element={<Sandbox />} />
           <Route path="about" element={<About />} />

@@ -1,5 +1,5 @@
 import express from 'express';
-import cors from 'cors';
+import process from 'node:process';
 import stockRouter from './routes/stock-info.mjs'
 import questionRouter from './routes/questions.mjs'
 import commentRouter from './routes/comments.mjs'
@@ -11,10 +11,6 @@ dotenv.config({ path: process.env.ENV_FILE || ".env" });
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  credentials: true
-}));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
