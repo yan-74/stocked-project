@@ -61,6 +61,7 @@ CREATE TABLE exercises_options(
 CREATE TABLE users_courses(
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     course_id int NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    progress INT NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, course_id)
 )
 
@@ -68,5 +69,6 @@ CREATE TABLE users_courses(
 CREATE TABLE users_exercises(
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     exercise_id text NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+    progress INT NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, exercise_id)
 )
