@@ -3,10 +3,22 @@ import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
+/**
+ * Validates stock ticker symbol format.
+ * @param {string} symbol - Stock ticker symbol.
+ * @returns {boolean} True when symbol is 1-5 alphabetic characters.
+ */
 function isValidSymbol(symbol) {
 	return typeof symbol === 'string' && /^[a-z]{1,5}$/i.test(symbol);
 }
 
+/**
+ * Fetches the latest market price for a stock symbol through the existing stock route.
+ * @param {import('express').Request} req - Express request object.
+ * @param {string} symbol - Stock ticker symbol.
+ * @returns {Promise<number>} Current stock price.
+ * @throws {Error} When upstream fetch fails or returns invalid price data.
+ */
 async function fetchCurrentPrice(req, symbol) {
 	const stockResponse = await fetch(`${req.protocol}://${req.get('host')}/api/stock/${encodeURIComponent(symbol)}`);
 
@@ -24,6 +36,10 @@ async function fetchCurrentPrice(req, symbol) {
 	return currentPrice;
 }
 
+/**
+ * GET /:userId/balance
+ * Returns a user's current virtual balance.
+ */
 router.get('/:userId/balance', async (req, res) => {
 	try {
 		const { userId } = req.params;
@@ -52,6 +68,10 @@ router.get('/:userId/balance', async (req, res) => {
 	}
 });
 
+/**
+ * GET /:userId/shares/:symbol
+ * Returns how many shares of a specific symbol the user owns.
+ */
 router.get('/:userId/shares/:symbol', async (req, res) => {
 	try {
 		const { userId, symbol } = req.params;
@@ -80,6 +100,10 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 	}
 });
 
+/**
+ * GET /:userId/networth
+ * Returns a user's total net worth (cash balance + market value of holdings).
+ */
 router.get('/:userId/networth', async (req, res) => {
 	try {
 		const { userId } = req.params;
