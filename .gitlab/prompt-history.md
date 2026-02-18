@@ -176,3 +176,13 @@ Enabled clean environment separation without manual file editing.
 **Changes:** Replaced transactions API tests with route-accurate POST tests using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
 **Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
+
+### 2/18/2026 - Add user info API routes for balance, shares, and net worth
+
+**Prompt:** create routes to get a user's information in user-info.mjs
+- 1 for the balance
+- 1 for share count of a specific stock
+- 1 for a user's networth (cumulative of their share's valuation + balance)
+**Changes:** Implemented `user-info` Express routes for `GET /:userId/balance`, `GET /:userId/shares/:symbol`, and `GET /:userId/networth` with input validation, Supabase queries, and stock-price-based holdings valuation. Registered the router in `server/app.mjs` at `/api/user-info`.
+**Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
