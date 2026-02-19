@@ -82,6 +82,20 @@ describe('Stocks Batch API', () => {
     }
   });
 
+  it('GET /stocks/quotes -> respects partial custom symbol config and fills to top 5', async () => {
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'TSLA,AMZN';
+
+    const res = await request(app).get('/stocks/quotes');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.symbols).to.have.length(5);
+    expect(res.body.symbols[0]).to.equal('TSLA');
+    expect(res.body.symbols[1]).to.equal('AMZN');
+    expect(res.body.symbols).to.include('SPY');
+    expect(res.body.symbols).to.include('AAPL');
+    expect(res.body.symbols).to.include('MSFT');
+  });
+
   it('GET /stocks/quotes -> uses cache on repeated calls within ttl', async () => {
     const first = await request(app).get('/stocks/quotes');
     const second = await request(app).get('/stocks/quotes');

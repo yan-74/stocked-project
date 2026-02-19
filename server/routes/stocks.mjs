@@ -36,14 +36,15 @@ function getTargetSymbols() {
     .map((symbol) => symbol.trim().toUpperCase())
     .filter((symbol) => isValidSymbol(symbol));
 
-  const unique = [...new Set(parsed)];
-
-  // Keep this endpoint predictable for Sprint 1: always exactly top 5 symbols.
-  if (unique.length >= 5) {
-    return unique.slice(0, 5);
+  const uniqueConfigured = [...new Set(parsed)];
+  if (uniqueConfigured.length === 0) {
+    return DEFAULT_EDUCATIONAL_STOCKS;
   }
 
-  return DEFAULT_EDUCATIONAL_STOCKS;
+  // Keep this endpoint predictable for Sprint 1: always exactly top 5 symbols.
+  // Prefer configured symbols first, then fill the remainder from defaults.
+  const merged = [...new Set([...uniqueConfigured, ...DEFAULT_EDUCATIONAL_STOCKS])];
+  return merged.slice(0, 5);
 }
 
 async function fetchQuote(symbol, apiKey) {
