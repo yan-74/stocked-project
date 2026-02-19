@@ -250,3 +250,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Resolved Windows case-insensitive module collision between `StockDataContext.jsx` and `stockDataContext.js` by moving the shared context object to `stockDataContextValue.js`, updating imports, and removing the conflicting file.
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/useStockData.js, client/src/context/stockDataContextValue.js, client/src/context/stockDataContext.js (deleted), .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add tests to finish Issue 10
+
+**Prompt:** Perfect it works and correctly displays the stocks. You can proceed with making the required tests.
+**Changes:** Added minimal client test setup (Vitest + Testing Library), configured Vite test environment, and added `StockDataProvider` tests for default selection, initial mount fetch/population, error state, no fetch on `setSelectedStock`, and 5-minute auto-refresh behavior.
+**Files Modified:** client/package.json, client/vite.config.js, client/src/test/setupTests.js, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
