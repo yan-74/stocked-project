@@ -20,6 +20,8 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// route test: http://localhost:3000/auth/email-exists?email=test@gmail.com
+
 router.get("/email-exists", async (req, res) => {
   try {
     const email = String(req.query.email || "").trim().toLowerCase();
