@@ -128,7 +128,9 @@ export default function Login() {
 
             {msgKind === "invalid_password" && (
               <div style={{ fontSize: 13 }}>
-                <Link to="/reset-password-request">Forgot password?</Link>
+                <Link to="/reset-password-request">
+                  Forgot password?
+                </Link>
               </div>
             )}
 
@@ -143,13 +145,18 @@ export default function Login() {
         )}
       </form>
 
-      <div style={{ marginTop: 8 }}>
-        <Link to="/reset-password-request">Forgot password?</Link>
-      </div>
+      {/* Only show generic links when we are NOT already showing contextual ones */}
+      {!msg && (
+        <>
+          <div style={{ marginTop: 8 }}>
+            <Link to="/reset-password-request">Forgot password?</Link>
+          </div>
 
-      <div style={{ marginTop: 12 }}>
-        No account? <Link to="/register">Register</Link>
-      </div>
+          <div style={{ marginTop: 12 }}>
+            No account? <Link to="/register">Register</Link>
+          </div>
+        </>
+      )}
     </div>
   );
 }
