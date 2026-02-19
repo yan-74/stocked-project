@@ -437,3 +437,17 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated the persisted-history test fixture to store a local-time-normalized point timestamp so the appended live quote remains chronologically ordered under the new chart timestamp strategy.
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add chart update diagnostics status line
+
+**Prompt:** Yes I like that suggestion, fix it
+**Changes:** Added a live chart diagnostics status line showing quote refresh state and latest source timestamp in local+UTC format, while keeping chart history append behavior intact and surfacing refresh/source errors directly in the chart panel.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Sync chart error test with diagnostics output
+
+**Prompt:** (follow-up test fix) update chart test expectation after diagnostics line added duplicate error text output
+**Changes:** Updated the quote-error test to expect two matching error message nodes (status line + explicit error message) while still asserting that the generic missing-data helper is suppressed.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---

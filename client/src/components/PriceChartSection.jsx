@@ -11,7 +11,6 @@ const CHART_FONT_SIZE = 11;
 const HISTORY_STORAGE_KEY = 'dashboard_price_history_v3';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
-
 function normalizePoint(point) {
   const time = Number(point?.time);
   const value = Number(point?.value);
@@ -80,49 +79,97 @@ function toChartLocalTimestamp(epochSeconds) {
   return epochSeconds - date.getTimezoneOffset() * 60;
 }
 
-function getQuoteTimestamp(quote) {
-  const rawTimestamp =
-    typeof quote?.t === 'number' && Number.isFinite(quote.t)
-      ? quote.t
-      : Math.floor(Date.now() / 1000);
-
-  return toChartLocalTimestamp(rawTimestamp);
+function getQuoteSourceTimestamp(quote) {
+  if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) {
+    return quote.t;
+  }
+  return Math.floor(Date.now() / 1000);
 }
 
-function buildInitialHistory(quote) {
-  const timestampSec = getQuoteTimestamp(quote);
+function getLivePointTimestamp(receivedAtSec, quote) {
+  const baseSeconds = Number.isFinite(receivedAtSec)
+    ? receivedAtSec
+    : getQuoteSourceTimestamp(quote);
+  const minuteBucketSeconds = Math.floor(baseSeconds / 60) * 60;
+  return toChartLocalTimestamp(minuteBucketSeconds);
+}
+
+function buildInitialHistory(quote, pointTimestampSec) {
   return [{
-    time: timestampSec,
+    time: pointTimestampSec,
     value: quote.c
   }];
 }
 
-function appendLiveQuote(history, quote) {
-  if (!quote || quote.error || typeof quote.c !== 'number') return history;
-
-  if (history.length === 0) {
-    return buildInitialHistory(quote);
+function inspectQuoteUpdate(history, quote, receivedAtSec) {
+  if (!quote || quote.error || typeof quote.c !== 'number') {
+    return {
+      action: 'invalid',
+      nextPoint: null
+    };
   }
 
-  const timestampSec = getQuoteTimestamp(quote);
+  const timestampSec = getLivePointTimestamp(receivedAtSec, quote);
   const nextPoint = { time: timestampSec, value: quote.c };
-  const updated = [...history];
-  const last = updated[updated.length - 1];
+
+  if (history.length === 0) {
+    return {
+      action: 'seeded',
+      nextPoint
+    };
+  }
+
+  const last = history[history.length - 1];
 
   // Ignore stale ticks to keep time values strictly non-decreasing.
   if (last && nextPoint.time < last.time) {
-    return history;
+    return {
+      action: 'skipped_stale',
+      nextPoint
+    };
   }
 
   if (last && last.time === nextPoint.time) {
-    if (last.value === nextPoint.value) return history;
+    return {
+      action: last.value === nextPoint.value ? 'skipped_duplicate' : 'updated_same_timestamp',
+      nextPoint
+    };
+  }
+
+  return {
+    action: 'appended',
+    nextPoint
+  };
+}
+
+function appendLiveQuote(history, quote) {
+  const receivedAtSec = Math.floor(Date.now() / 1000);
+  const { action, nextPoint } = inspectQuoteUpdate(history, quote, receivedAtSec);
+
+  if (action === 'invalid' || action === 'skipped_stale' || action === 'skipped_duplicate') {
+    return { history, action };
+  }
+
+  if (action === 'seeded') {
+    return {
+      history: buildInitialHistory(quote, nextPoint.time),
+      action
+    };
+  }
+
+  const updated = [...history];
+  if (action === 'updated_same_timestamp') {
     updated[updated.length - 1] = nextPoint;
   } else {
     updated.push(nextPoint);
   }
 
+  const timestampSec = nextPoint.time;
   const earliestAllowedTime = timestampSec - HISTORY_RETENTION_SECONDS;
-  return updated.filter((point) => point.time >= earliestAllowedTime).slice(-MAX_HISTORY_POINTS);
+  return {
+    history: updated.filter((point) => point.time >= earliestAllowedTime).slice(-MAX_HISTORY_POINTS),
+    action
+  };
 }
 
 function getChartViewport(element) {
@@ -132,8 +179,16 @@ function getChartViewport(element) {
   };
 }
 
+function formatSourceTimestamp(rawEpochSeconds) {
+  if (!Number.isFinite(rawEpochSeconds)) return '--';
+  const date = new Date(rawEpochSeconds * 1000);
+  const local = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const utc = date.toISOString().slice(11, 16);
+  return `${local} local (${utc} UTC)`;
+}
+
 export default function PriceChartSection() {
-  const { selectedStock, quotesCache, loading } = useStockData();
+  const { selectedStock, quotesCache, loading, error } = useStockData();
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
@@ -230,7 +285,7 @@ export default function PriceChartSection() {
   useEffect(() => {
     if (hasValidQuote) {
       const existingHistory = historyBySymbolRef.current[selectedStock] || [];
-      const nextHistory = appendLiveQuote(existingHistory, quote);
+      const { history: nextHistory } = appendLiveQuote(existingHistory, quote);
       if (nextHistory !== existingHistory) {
         historyBySymbolRef.current = {
           ...historyBySymbolRef.current,
@@ -291,6 +346,18 @@ export default function PriceChartSection() {
           <div ref={chartContainerRef} className="price-chart-canvas" />
         </div>
       </div>
+
+      <p className={`price-chart-status ${error || isQuoteError ? 'error' : ''}`} role="status" aria-live="polite">
+        {loading
+          ? 'Waiting for quote refresh...'
+          : error
+            ? `Refresh error: ${error}`
+            : isQuoteError
+              ? quote.message || 'Quote source unavailable.'
+              : hasValidQuote
+                ? `Latest quote source time: ${formatSourceTimestamp(quote.t)}`
+                : 'No quote data yet.'}
+      </p>
 
       {showMissingDataHelper && (
         <p className="price-chart-helper">Price data unavailable. Values shown as --.</p>

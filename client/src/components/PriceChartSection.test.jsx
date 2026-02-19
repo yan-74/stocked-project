@@ -127,7 +127,7 @@ describe('PriceChartSection', () => {
       }
     });
 
-    expect(screen.getByText('Finnhub rate limit reached')).toBeInTheDocument();
+    expect(screen.getAllByText('Finnhub rate limit reached')).toHaveLength(2);
     expect(screen.queryByText('Price data unavailable. Values shown as --.')).not.toBeInTheDocument();
   });
 
