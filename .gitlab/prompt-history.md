@@ -451,3 +451,10 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated `Sandbox.jsx` so the shares-fetch effect also listens to the `sandbox-trade-complete` event and immediately re-fetches `/api/user-info/:userId/shares/:symbol` after successful buy/sell actions. This keeps the displayed share count in sync without waiting for hover or symbol changes.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
