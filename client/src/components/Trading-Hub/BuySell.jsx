@@ -29,7 +29,7 @@ export default function BuySell({ symbol}) {
                     setMessage={setMessage}
                 />
                 {message && (
-                    <p className="text-red-500">{message}</p>
+                    <p>{message}</p>
                 )}
             </div>
         </div>
@@ -41,7 +41,6 @@ export default function BuySell({ symbol}) {
 function BuyButton({ quantity, symbol, userId, setMessage }) {
     return (
         <button 
-            className="bg-green-500 text-white px-4 py-2 rounded" 
             onClick={async () => await buy(quantity, symbol, userId, setMessage)}>
                 Buy
         </button>
@@ -51,7 +50,6 @@ function BuyButton({ quantity, symbol, userId, setMessage }) {
 function SellButton({ quantity, symbol, userId, setMessage }) {
     return (
         <button
-            className="bg-red-500 text-white px-4 py-2 rounded" 
             onClick={async () => await sell(quantity, symbol, userId, setMessage)}>
                 Sell
         </button>
