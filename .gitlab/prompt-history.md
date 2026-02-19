@@ -213,3 +213,68 @@ Enabled clean environment separation without manual file editing.
 **Prompt:** So apparently there's an issue that local supabase in the server loads regular ,env instead of .env.local So we have some issues related to that How can we fix it?
 **Changes:** added centralized .env loading and used it in both supabase.mjs and app.mjs.
 **Files Modified:** server -> app.mjs, config/supabase.mjs, config/env.mjs
+---
+
+### 2/18/2026 - batch stocks quotes endpoints
+
+**Prompt:** 
+Implement batch stocks quotes endpoints
+
+**Changes:** Added new backend stock batch route with a shared 5-minute in-memory cache and partial failure handling. Implemented `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, using a top-5 educational symbol set (configurable via env var override) and cache metadata (`cachedAt`, `expiresAt`).
+**Files Modified:** server/routes/stocks.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+### 2/18/2026 - Add tests for stocks batch routes
+
+**Prompt:** Add tests for stocks batch routes
+**Changes:** Added backend tests for `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, covering response shape, cache reuse within TTL, partial failure behavior, all-fail 500 behavior, and invalid symbol validation.
+**Files Modified:** server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Create StockDataContext for Issue 10
+
+**Prompt:** Create the StockDataContext mentioned in this issue
+**Changes:** Added a dashboard-scoped `StockDataProvider` and `useStockData` hook with Issue 10 contract (`selectedStock`, `stockList`, `quotesCache`, `setSelectedStock`, `loading`, `error`). Implemented initial batch fetch from `GET /api/stocks/quotes` and 5-minute auto-refresh. Wrapped only the dashboard route with the provider in `App.jsx`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/stockDataContext.js, client/src/context/useStockData.js, client/src/App.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Wire dashboard to StockDataContext
+
+**Prompt:** Now connect it to the dashboard.
+**Changes:** Connected `Dashboard.jsx` to `useStockData` so the sidebar now renders from context with live ticker/name/price/change, selected-stock highlighting, and error handling. Updated dashboard styles for interactive stock rows, selected accent state, change-color coding, and a scrollable list.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix white page case-collision in context imports
+
+**Prompt:** Even after doing a hard refresh, restarting both the client and server still shows a blac white page
+**Changes:** Resolved Windows case-insensitive module collision between `StockDataContext.jsx` and `stockDataContext.js` by moving the shared context object to `stockDataContextValue.js`, updating imports, and removing the conflicting file.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/useStockData.js, client/src/context/stockDataContextValue.js, client/src/context/stockDataContext.js (deleted), .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add tests to finish Issue 10
+
+**Prompt:** Perfect it works and correctly displays the stocks. You can proceed with making the required tests.
+**Changes:** Added minimal client test setup (Vitest + Testing Library), configured Vite test environment, and added `StockDataProvider` tests for default selection, initial mount fetch/population, error state, no fetch on `setSelectedStock`, and 5-minute auto-refresh behavior.
+**Files Modified:** client/package.json, client/vite.config.js, client/src/test/setupTests.js, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Extract Stock List Sidebar component for Issue 3
+
+**Prompt:** Proceed with extracting Stock List Sidebar component
+**Changes:** Extracted stock sidebar UI/logic from `Dashboard.jsx` into a dedicated `StockListSidebar` component while preserving search and filter placeholders. `Dashboard` now composes the sidebar component and keeps shared selected-stock context display in the main panel.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 3 sidebar tests and loading tweak
+
+**Prompt:** Proceed with sidebar tests
+**Changes:** Added focused tests for `StockListSidebar` (rendered row count, click-to-select behavior, selected CSS class behavior) and tweaked sidebar loading UI to display while context is loading.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Final Issue 3 accessibility and UX polish
+
+**Prompt:** Proceed with the final issue 3 pass
+**Changes:** Added accessibility and UX refinements to stock rows: loading state now uses `role="status"` with `aria-live`, selected stock exposes `aria-current`, and keyboard focus visibility was improved with a `:focus-visible` accent outline. Expanded sidebar tests to cover selected-row accessibility semantics.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---

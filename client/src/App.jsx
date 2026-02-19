@@ -15,6 +15,7 @@ import Profile from "./components/pages/Profile";
 import Login from "./components/pages/Login";
 import Register from "./components/pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
+import { StockDataProvider } from "./context/StockDataContext";
 
 export default function App() {
   return (
@@ -22,7 +23,14 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Public routes */}
-          <Route index element={<Dashboard />} />
+          <Route
+            index
+            element={(
+              <StockDataProvider>
+                <Dashboard />
+              </StockDataProvider>
+            )}
+          />
 
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<Course />} />
