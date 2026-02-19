@@ -102,5 +102,61 @@ describe('StockListSidebar', () => {
     expect(spyButton).toHaveAttribute('aria-current', 'true');
     expect(aaplButton).not.toHaveAttribute('aria-current');
   });
+
+  it('typing AAPL filters list to Apple only', async () => {
+    renderSidebarWithProvider();
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByPlaceholderText('Search stocks...'), {
+      target: { value: 'AAPL' }
+    });
+
+    expect(screen.getByRole('button', { name: /AAPL/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /NVDA/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /MSFT/i })).not.toBeInTheDocument();
+  });
+
+  it('typing micro matches Microsoft by company name', async () => {
+    renderSidebarWithProvider();
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByPlaceholderText('Search stocks...'), {
+      target: { value: 'micro' }
+    });
+
+    expect(screen.getByRole('button', { name: /MSFT/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /AAPL/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /GOOGL/i })).not.toBeInTheDocument();
+  });
+
+  it('clearing search input restores full stock list', async () => {
+    renderSidebarWithProvider();
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    const searchInput = screen.getByPlaceholderText('Search stocks...');
+
+    fireEvent.change(searchInput, {
+      target: { value: 'AAPL' }
+    });
+    expect(screen.queryByRole('button', { name: /NVDA/i })).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, {
+      target: { value: '' }
+    });
+
+    const stockButtons = screen.getAllByRole('button', { pressed: true }).concat(
+      screen.getAllByRole('button', { pressed: false })
+    );
+    expect(stockButtons).toHaveLength(5);
+  });
 });
 
