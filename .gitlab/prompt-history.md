@@ -423,3 +423,17 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Removed the old multi-offset seed pattern (`t-24h`, `t-6h`, `t`) and now seed with only the real current quote timestamp/value. Added a stale-tick guard so out-of-order timestamps are ignored, and bumped chart history storage key to v2 so old malformed cached series are discarded.
 **Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Use local timezone for chart timestamps
+
+**Prompt:** The first chart timestamp is still incorrect (showing 21:00 while local time is around 5:47pm).
+**Changes:** Added timestamp normalization for chart rendering so Finnhub epoch timestamps are shifted to local-time display in the chart, and bumped the chart history storage key to v3 to prevent mixing previously cached UTC-based points.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Align persisted-history test with local-time timestamps
+
+**Prompt:** (follow-up test fix) adjust chart persistence test data after local-time timestamp normalization
+**Changes:** Updated the persisted-history test fixture to store a local-time-normalized point timestamp so the appended live quote remains chronologically ordered under the new chart timestamp strategy.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---

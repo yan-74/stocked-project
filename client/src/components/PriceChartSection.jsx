@@ -8,7 +8,7 @@ const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
 const CHART_FONT_SIZE = 11;
-const HISTORY_STORAGE_KEY = 'dashboard_price_history_v2';
+const HISTORY_STORAGE_KEY = 'dashboard_price_history_v3';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
 
@@ -75,9 +75,18 @@ function persistHistory(historyBySymbol) {
   }
 }
 
+function toChartLocalTimestamp(epochSeconds) {
+  const date = new Date(epochSeconds * 1000);
+  return epochSeconds - date.getTimezoneOffset() * 60;
+}
+
 function getQuoteTimestamp(quote) {
-  if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) return quote.t;
-  return Math.floor(Date.now() / 1000);
+  const rawTimestamp =
+    typeof quote?.t === 'number' && Number.isFinite(quote.t)
+      ? quote.t
+      : Math.floor(Date.now() / 1000);
+
+  return toChartLocalTimestamp(rawTimestamp);
 }
 
 function buildInitialHistory(quote) {

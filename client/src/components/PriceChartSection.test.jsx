@@ -152,10 +152,11 @@ describe('PriceChartSection', () => {
 
   it('reuses persisted history from localStorage when available', async () => {
     const nowSec = Math.floor(Date.now() / 1000);
+    const localAdjustedNow = nowSec - new Date(nowSec * 1000).getTimezoneOffset() * 60;
     localStorage.setItem(
-      'dashboard_price_history_v2',
+      'dashboard_price_history_v3',
       JSON.stringify({
-        AAPL: [{ time: nowSec - 3600, value: 188.12 }]
+        AAPL: [{ time: localAdjustedNow - 3600, value: 188.12 }]
       })
     );
 
