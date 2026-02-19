@@ -2,9 +2,25 @@ import './Courses.css'
 import courses from '../../data/course-data.js'
 import { Link } from 'react-router-dom'
 
+/**
+ * Display labels used to tag course cards by level in the Learn grid.
+ * The index cycles through these values as cards are rendered.
+ * @type {string[]}
+ */
 const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
 
+/**
+ * Learn page component.
+ * Renders continue-learning content, course cards with lesson shortcuts,
+ * and right-side placeholder progress panels matching the mockup layout.
+ *
+ * @returns {JSX.Element} Learn/Courses page UI.
+ */
 function Courses() {
+  /**
+   * Placeholder continue-learning source.
+   * Uses the first available course and lesson until real progress is wired.
+   */
   const continueCourse = courses[0]
   const continueLesson = continueCourse?.lessons?.[0]
 

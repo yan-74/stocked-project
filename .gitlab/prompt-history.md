@@ -540,3 +540,10 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Reworked `Courses.jsx` and `Courses.css` into a mockup-style Learn layout with a main content area (Continue Learning + All Courses cards) and a right sidebar (Progress, Achievements, Practice Stats, Sandbox Mode). Kept numerical metrics as placeholders set to `0`/`0%`/`0h 0m`, while preserving direct links to courses and lessons.
 **Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add component comments to learn page
+
+**Prompt:** add comments for the components
+**Changes:** Added JSDoc-style comments in `Courses.jsx` for the difficulty label constant, the `Courses` component, and the placeholder continue-learning selection logic.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
