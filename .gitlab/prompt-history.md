@@ -341,3 +341,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added focused `PriceChartSection` tests with mocked `lightweight-charts` covering static period buttons/default active state, fallback helper/error states, initial viewport configuration, persisted history reuse, and chart updates when selected stock changes.
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Stabilize dashboard test with chart mocking
+
+**Prompt:** Yes, fix dashboard tests
+**Changes:** Updated `Dashboard.test.jsx` to mock `lightweight-charts` and stub `ResizeObserver` so dashboard integration tests remain stable under jsdom after introducing the chart section.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+---

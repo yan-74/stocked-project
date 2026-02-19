@@ -4,6 +4,35 @@ import { AuthContext } from '../../auth/authContext';
 import { StockDataProvider } from '../../context/StockDataContext';
 import Dashboard from './Dashboard';
 
+const chartMocks = vi.hoisted(() => {
+  const setData = vi.fn();
+  const applySeriesOptions = vi.fn();
+  const setVisibleLogicalRange = vi.fn();
+  const applyChartOptions = vi.fn();
+  const remove = vi.fn();
+
+  const chart = {
+    addSeries: vi.fn(() => ({
+      setData,
+      applyOptions: applySeriesOptions
+    })),
+    applyOptions: applyChartOptions,
+    timeScale: vi.fn(() => ({
+      setVisibleLogicalRange
+    })),
+    remove
+  };
+
+  return {
+    createChart: vi.fn(() => chart)
+  };
+});
+
+vi.mock('lightweight-charts', () => ({
+  BaselineSeries: {},
+  createChart: chartMocks.createChart
+}));
+
 const AUTH_LOGGED_OUT = {
   session: null,
   user: null,
@@ -40,6 +69,11 @@ function renderDashboard() {
 
 describe('Dashboard stock info integration', () => {
   beforeEach(() => {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      disconnect() {}
+    };
+
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => SUCCESS_PAYLOAD
