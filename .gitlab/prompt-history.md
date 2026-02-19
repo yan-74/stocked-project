@@ -229,3 +229,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added backend tests for `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, covering response shape, cache reuse within TTL, partial failure behavior, all-fail 500 behavior, and invalid symbol validation.
 **Files Modified:** server/test/stocks.test.js, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Create StockDataContext for Issue 10
+
+**Prompt:** Create the StockDataContext mentioned in this issue
+**Changes:** Added a dashboard-scoped `StockDataProvider` and `useStockData` hook with Issue 10 contract (`selectedStock`, `stockList`, `quotesCache`, `setSelectedStock`, `loading`, `error`). Implemented initial batch fetch from `GET /api/stocks/quotes` and 5-minute auto-refresh. Wrapped only the dashboard route with the provider in `App.jsx`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/stockDataContext.js, client/src/context/useStockData.js, client/src/App.jsx, .gitlab/prompt-history.md
+---
