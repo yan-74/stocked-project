@@ -7,6 +7,7 @@ const ACTIVE_PERIOD = null;
 const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
+const CHART_FONT_SIZE = 11;
 const HISTORY_STORAGE_KEY = 'dashboard_price_history_v1';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
@@ -160,7 +161,8 @@ export default function PriceChartSection() {
       height: initialViewport.height,
       layout: {
         background: { color: '#050b1f' },
-        textColor: '#9ca3af'
+        textColor: '#9ca3af',
+        fontSize: CHART_FONT_SIZE
       },
       grid: {
         vertLines: { color: 'rgba(255, 255, 255, 0.05)' },
@@ -168,13 +170,13 @@ export default function PriceChartSection() {
       },
       rightPriceScale: {
         borderColor: 'rgba(156, 163, 175, 0.22)',
-        minimumWidth: 48
+        minimumWidth: 42
       },
       timeScale: {
         borderColor: 'rgba(156, 163, 175, 0.22)',
         timeVisible: true,
         secondsVisible: false,
-        minimumHeight: 20,
+        minimumHeight: 16,
         rightOffset: 0,
         barSpacing: 8,
         minBarSpacing: 4,
@@ -282,7 +284,6 @@ export default function PriceChartSection() {
             className={`price-chart-period-button ${ACTIVE_PERIOD === period ? 'active' : ''}`}
             aria-pressed={false}
             title={PERIOD_PLACEHOLDER_TOOLTIP}
-            aria-label={`${period}. ${PERIOD_PLACEHOLDER_TOOLTIP}`}
           >
             {period}
           </button>

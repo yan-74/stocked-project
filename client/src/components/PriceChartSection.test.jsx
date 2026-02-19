@@ -105,12 +105,12 @@ describe('PriceChartSection', () => {
     cleanup();
   });
 
-  it('renders all period buttons and keeps 1M active by default', () => {
+  it('renders all period buttons with no default active state', () => {
     renderChart();
 
     expect(screen.getByRole('button', { name: '1D' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: '1W' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: '1M' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '1M' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'false');
   });

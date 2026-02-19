@@ -395,3 +395,24 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated chart period buttons to use a blocked cursor (`not-allowed`) and added a hover tooltip/title + aria label text: `Placeholder, feature is coming.` to clearly indicate placeholder behavior.
 **Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Further tune chart pane proportions
+
+**Prompt:** Can you fix the chart canvas proportions so the main chart area takes more visual space than axis panes?
+**Changes:** Reduced axis footprint (`rightPriceScale.minimumWidth`, `timeScale.minimumHeight`), lowered chart font size for tighter scale labels, and adjusted chart panel spacing/padding + canvas minimum height so more of the panel is dedicated to the main plot area.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Preserve period button names with tooltip
+
+**Prompt:** (follow-up regression fix) keep placeholder tooltip behavior without breaking button accessible names
+**Changes:** Removed custom `aria-label` from chart period buttons so their accessible names remain `1D/1W/1M/3M/1Y`, while keeping the `title` tooltip text and blocked cursor behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Update chart test for no default active period
+
+**Prompt:** (follow-up test sync) align PriceChartSection tests with unselected default period buttons
+**Changes:** Updated `PriceChartSection` test expectations so all period buttons assert `aria-pressed="false"` on initial render, matching the new no-default-selection behavior.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
