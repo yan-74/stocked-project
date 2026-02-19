@@ -18,7 +18,7 @@ function Courses() {
           </header>
 
           <section className="courses-panel courses-continue" aria-label="Continue learning">
-            <p className="courses-panel-label">Continue Learning</p>
+            <p className="courses-panel-label">Continue Learning (Placeholder)</p>
             <p className="courses-status">● IN PROGRESS</p>
             <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
             <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
