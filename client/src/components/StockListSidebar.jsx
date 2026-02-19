@@ -45,7 +45,7 @@ export default function StockListSidebar() {
         </div>
         {error && <p className="dashboard-sidebar-message error">{error}</p>}
         <div className="dashboard-sidebar-list" aria-label="Stock list">
-          {loading && stockList.length === 0 ? (
+          {loading ? (
             <div className="dashboard-panel-placeholder dashboard-list-item">Loading stocks...</div>
           ) : (
             stockList.map((stock) => {

@@ -264,3 +264,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Extracted stock sidebar UI/logic from `Dashboard.jsx` into a dedicated `StockListSidebar` component while preserving search and filter placeholders. `Dashboard` now composes the sidebar component and keeps shared selected-stock context display in the main panel.
 **Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add Issue 3 sidebar tests and loading tweak
+
+**Prompt:** Proceed with sidebar tests
+**Changes:** Added focused tests for `StockListSidebar` (rendered row count, click-to-select behavior, selected CSS class behavior) and tweaked sidebar loading UI to display while context is loading.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
