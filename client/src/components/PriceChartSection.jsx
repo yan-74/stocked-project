@@ -8,7 +8,7 @@ const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
 const CHART_FONT_SIZE = 11;
-const HISTORY_STORAGE_KEY = 'dashboard_price_history_v1';
+const HISTORY_STORAGE_KEY = 'dashboard_price_history_v2';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
 
@@ -82,28 +82,10 @@ function getQuoteTimestamp(quote) {
 
 function buildInitialHistory(quote) {
   const timestampSec = getQuoteTimestamp(quote);
-  const points = [];
-
-  if (typeof quote.pc === 'number') {
-    points.push({
-      time: timestampSec - 24 * 60 * 60,
-      value: quote.pc
-    });
-  }
-
-  if (typeof quote.o === 'number') {
-    points.push({
-      time: timestampSec - 6 * 60 * 60,
-      value: quote.o
-    });
-  }
-
-  points.push({
+  return [{
     time: timestampSec,
     value: quote.c
-  });
-
-  return points;
+  }];
 }
 
 function appendLiveQuote(history, quote) {
@@ -117,6 +99,11 @@ function appendLiveQuote(history, quote) {
   const nextPoint = { time: timestampSec, value: quote.c };
   const updated = [...history];
   const last = updated[updated.length - 1];
+
+  // Ignore stale ticks to keep time values strictly non-decreasing.
+  if (last && nextPoint.time < last.time) {
+    return history;
+  }
 
   if (last && last.time === nextPoint.time) {
     if (last.value === nextPoint.value) return history;

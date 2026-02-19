@@ -416,3 +416,10 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated `PriceChartSection` test expectations so all period buttons assert `aria-pressed="false"` on initial render, matching the new no-default-selection behavior.
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Fix chart time ordering regression
+
+**Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
+**Changes:** Removed the old multi-offset seed pattern (`t-24h`, `t-6h`, `t`) and now seed with only the real current quote timestamp/value. Added a stale-tick guard so out-of-order timestamps are ignored, and bumped chart history storage key to v2 so old malformed cached series are discarded.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
