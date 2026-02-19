@@ -128,7 +128,10 @@ export default function Login() {
 
             {msgKind === "invalid_password" && (
               <div style={{ fontSize: 13 }}>
-                <Link to="/reset-password-request">
+                <Link
+                  to="/reset-password-request"
+                  state={{ prefillEmail: trimmedEmail }}
+                >
                   Forgot password?
                 </Link>
               </div>
@@ -136,7 +139,10 @@ export default function Login() {
 
             {msgKind === "email_not_found" && (
               <div style={{ fontSize: 13 }}>
-                <Link to="/register" state={{ prefillEmail: trimmedEmail }}>
+                <Link
+                  to="/register"
+                  state={{ prefillEmail: trimmedEmail }}
+                >
                   Create an account
                 </Link>
               </div>
@@ -145,15 +151,23 @@ export default function Login() {
         )}
       </form>
 
-      {/* Only show generic links when we are NOT already showing contextual ones */}
+      {/* Show generic links only if no contextual error is displayed */}
       {!msg && (
         <>
           <div style={{ marginTop: 8 }}>
-            <Link to="/reset-password-request">Forgot password?</Link>
+            <Link
+              to="/reset-password-request"
+              state={{ prefillEmail: trimmedEmail }}
+            >
+              Forgot password?
+            </Link>
           </div>
 
           <div style={{ marginTop: 12 }}>
-            No account? <Link to="/register">Register</Link>
+            No account?{" "}
+            <Link to="/register" state={{ prefillEmail: trimmedEmail }}>
+              Register
+            </Link>
           </div>
         </>
       )}

@@ -1,19 +1,32 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export default function ResetPasswordRequest() {
+  const location = useLocation();
+
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const prefill = location.state?.prefillEmail;
+    if (prefill) setEmail(prefill);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const trimmedEmail = useMemo(() => email.trim().toLowerCase(), [email]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
 
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setMsg("Email is required.");
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setMsg("Please enter a valid email.");
       return;
     }
 
@@ -21,13 +34,12 @@ export default function ResetPasswordRequest() {
     try {
       const redirectTo = `${window.location.origin}/reset-password`;
 
-      const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
         redirectTo,
       });
 
       if (error) throw error;
 
-      // Security-friendly message (we should avoid leaking if email exists for security reasons)
       setMsg("If that email exists, we sent a password reset link. Check your inbox.");
     } catch (err) {
       setMsg(err?.message || "Failed to send reset email.");
