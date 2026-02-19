@@ -285,3 +285,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added Issue 4-focused sidebar tests covering ticker search (`AAPL`), company-name partial search (`micro` -> `MSFT`), and clear-input reset behavior restoring the full list.
 **Files Modified:** client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Implement Issue 5 stock info panel
+
+**Prompt:** Implement unit tests for the stock info panel
+**Changes:** added focused unit tests for logged-in/out variants and change formatting/styling.
+**Files Modified:** client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
