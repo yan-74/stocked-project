@@ -48,50 +48,53 @@ function Lesson() {
   };
 
   return (
-    <>
-      <h1>{lesson.title}</h1>
-      <Link to={`/courses/${courseId}`}>← Back to {course.title}</Link>
+    <section className="lesson-page" aria-label="Lesson page">
+      <header className="lesson-header">
+        <Link className="lesson-back-link" to={`/courses/${courseId}`}>← Back to {course.title}</Link>
+        <h1 className="lesson-title">{lesson.title}</h1>
+      </header>
+
+      <section className="lesson-content" aria-label="Lesson content">
       {lesson.sections.map((section, index) => (
-        <div key={index}>
-          <h2>{section.heading}</h2>
+        <article key={index} className="lesson-section-card">
+          <h2 className="lesson-section-heading">{section.heading}</h2>
 
           {/*Only display image if section has one*/}
-          {section.image && <img src={section.image} alt={section.heading}></img>}
+          {section.image && <img className="lesson-section-image" src={section.image} alt={section.heading}></img>}
           {section.paragraphs.map((paragraph, pIndex) => (
-            <p key={pIndex}>{parse(paragraph)}</p>
+            <p className="lesson-section-paragraph" key={pIndex}>{parse(paragraph)}</p>
           ))}
 
           {section.list && (
-            <ul>
+            <ul className="lesson-section-list">
               {section.list.map((item, lIndex) => (
                 <li key={lIndex}>{parse(item)}</li>
               ))}
             </ul>
           )}
 
-          <hr></hr>
-        </div>
+        </article>
       ))}
+      </section>
 
       {lesson.exercises && lesson.exercises.map((exercise) => (
-        <div key={exercise.id}>
-          <h3>{exercise.title}</h3>
+        <section key={exercise.id} className="lesson-exercise-card">
+          <h3 className="lesson-exercise-title">{exercise.title}</h3>
 
           {exercise.data && <BTViz data={exercise.data}/>}
-          <br></br>
 
-          <form onSubmit={(e) => {
+          <form className="lesson-exercise-form" onSubmit={(e) => {
             e.preventDefault();
             handleExerciseSubmit(exercise.id);
           }}>
-            <fieldset>
+            <fieldset className="lesson-exercise-fieldset">
               <legend>{parse(exercise.legend)}</legend>
 
               {/* MULTIPLE CHOICE QUESTION */}
               {exercise.type === 'multiple-choice' && (
-                <ul>
+                <ul className="lesson-options-list">
                   {exercise.options.map((option, oIndex) => (
-                    <li key={oIndex}>
+                    <li key={oIndex} className="lesson-option-item">
                       <input
                         type="radio"
                         name={`exercise-${exercise.id}`}
@@ -103,17 +106,18 @@ function Lesson() {
                   ))}
                 </ul>
               )}
-              <button type="submit">Answer</button>
+              <button className="lesson-submit-btn" type="submit">Answer</button>
             </fieldset>
           </form>
 
           {/* Display result message */}
-          {results && results[exercise.id] && <p>{results[exercise.id]}</p>}
-        </div>
+          {results && results[exercise.id] && <p className="lesson-result-message">{results[exercise.id]}</p>}
+        </section>
       ))}
-      <br/>
+      <div className="lesson-comments-wrap">
       <CommentSection />
-    </>
+      </div>
+    </section>
 
   );
 }

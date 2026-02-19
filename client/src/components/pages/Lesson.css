@@ -1,0 +1,153 @@
+.lesson-page {
+	min-height: 100%;
+	padding: 1rem 1.25rem;
+	background-color: #121212;
+	color: #f3f4f6;
+	display: grid;
+	gap: 0.95rem;
+}
+
+.lesson-header {
+	border: 1px solid #374151;
+	border-radius: 0.5rem;
+	background: linear-gradient(180deg, rgba(30, 30, 47, 0.55) 0%, rgba(18, 18, 18, 0.9) 100%);
+	padding: 0.9rem;
+	display: grid;
+	gap: 0.6rem;
+}
+
+.lesson-back-link {
+	color: #9ca3af;
+	text-decoration: none;
+	font-size: 0.88rem;
+}
+
+.lesson-title {
+	margin: 0;
+	font-size: 1.85rem;
+}
+
+.lesson-content {
+	display: grid;
+	gap: 0.85rem;
+}
+
+.lesson-section-card {
+	border: 1px solid #374151;
+	border-left: 3px solid #4ade80;
+	border-radius: 0.5rem;
+	background-color: rgba(18, 18, 18, 0.72);
+	padding: 0.9rem;
+	display: grid;
+	gap: 0.6rem;
+}
+
+.lesson-section-heading {
+	margin: 0;
+	font-size: 1.35rem;
+}
+
+.lesson-section-image {
+	width: min(100%, 700px);
+	height: auto;
+	border: 1px solid #374151;
+	border-radius: 0.45rem;
+}
+
+.lesson-section-paragraph {
+	margin: 0;
+	line-height: 1.5;
+	color: #d1d5db;
+}
+
+.lesson-section-list {
+	margin: 0;
+	padding-left: 1.1rem;
+	color: #d1d5db;
+	display: grid;
+	gap: 0.3rem;
+}
+
+.lesson-exercise-card {
+	border: 1px solid #374151;
+	border-radius: 0.5rem;
+	background: linear-gradient(180deg, rgba(30, 30, 47, 0.3) 0%, rgba(18, 18, 18, 0.9) 100%);
+	padding: 0.9rem;
+	display: grid;
+	gap: 0.75rem;
+}
+
+.lesson-exercise-title {
+	margin: 0;
+	font-size: 1.2rem;
+}
+
+.lesson-exercise-form {
+	display: grid;
+}
+
+.lesson-exercise-fieldset {
+	margin: 0;
+	border: 1px solid #374151;
+	border-radius: 0.45rem;
+	padding: 0.75rem;
+	display: grid;
+	gap: 0.65rem;
+}
+
+.lesson-exercise-fieldset legend {
+	color: #9ca3af;
+	padding: 0 0.35rem;
+}
+
+.lesson-options-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.45rem;
+}
+
+.lesson-option-item {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: #e5e7eb;
+}
+
+.lesson-submit-btn {
+	justify-self: start;
+	border: 1px solid rgba(74, 222, 128, 0.55);
+	border-radius: 0.35rem;
+	background-color: #4ade80;
+	color: #0b1020;
+	font-weight: 700;
+	padding: 0.45rem 0.85rem;
+	cursor: pointer;
+}
+
+.lesson-result-message {
+	margin: 0;
+	color: #dcfce7;
+	border-left: 3px solid #4ade80;
+	background-color: rgba(74, 222, 128, 0.14);
+	border-radius: 0.35rem;
+	padding: 0.5rem 0.65rem;
+}
+
+.lesson-comments-wrap {
+	border: 1px solid #374151;
+	border-radius: 0.5rem;
+	padding: 0.75rem;
+	background-color: rgba(18, 18, 18, 0.72);
+}
+
+.lesson-back-link:hover {
+	text-decoration: underline;
+}
+
+.lesson-back-link:focus-visible,
+.lesson-submit-btn:focus-visible {
+	outline: 2px solid #4ade80;
+	outline-offset: 2px;
+}

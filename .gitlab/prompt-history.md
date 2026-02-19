@@ -482,3 +482,17 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Reworked `Courses.jsx` and `Courses.css` into a mockup-style Learn layout with a main content area (Continue Learning + All Courses cards) and a right sidebar (Progress, Achievements, Practice Stats, Sandbox Mode). Kept numerical metrics as placeholders set to `0`/`0%`/`0h 0m`, while preserving direct links to courses and lessons.
 **Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add component comments to learn page
+
+**Prompt:** add comments for the components
+**Changes:** Added JSDoc-style comments in `Courses.jsx` for the difficulty label constant, the `Courses` component, and the placeholder continue-learning selection logic.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add linear green-themed layouts for Course and Lesson pages
+
+**Prompt:** Can you generate an on-theme style/layout for both courses and lessons, use green as the contrast colour please. Both styles should be linear as a lesson is the child of a course
+**Changes:** Reworked `Course.jsx` into a linear course flow with a themed header, progress indicator, and vertically ordered lesson step cards. Reworked `Lesson.jsx` into a linear content layout with section cards, styled exercise blocks, and integrated comment area wrapper. Replaced old global CSS with scoped dark-theme green-accent styles in `Course.css` and added full themed styles in `Lesson.css`.
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
