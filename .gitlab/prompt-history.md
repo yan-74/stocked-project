@@ -299,3 +299,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Refined `StockInfoPanel` visual hierarchy to better match mockups by tightening right-aligned quote presentation, switched bookmark copy to neutral placeholder text, added a data-unavailable helper line when quote values are missing, and updated unit tests to cover the new behavior.
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add reactive stock info test and panel polish
+
+**Prompt:** Proceed with reactive stock info tests and include ui polish
+**Changes:** Added a reactive `StockInfoPanel` test harness to verify ticker/price/change updates when `selectedStock` changes, and polished panel presentation with quote badges, action-row divider, button interaction states, and live-region semantics for quote updates.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---

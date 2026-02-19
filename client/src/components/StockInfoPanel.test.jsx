@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../auth/authContext';
 import StockInfoPanel from './StockInfoPanel';
@@ -31,6 +32,35 @@ function renderPanel({ authOverrides = {}, stockOverrides = {} } = {}) {
     <AuthContext.Provider value={{ ...BASE_AUTH, ...authOverrides }}>
       <StockDataContext.Provider value={{ ...BASE_STOCK_DATA, ...stockOverrides }}>
         <StockInfoPanel />
+      </StockDataContext.Provider>
+    </AuthContext.Provider>
+  );
+}
+
+function ReactiveSelectionHarness() {
+  const [selectedStock, setSelectedStock] = useState('AAPL');
+
+  return (
+    <AuthContext.Provider value={{ ...BASE_AUTH, isLoggedIn: false }}>
+      <StockDataContext.Provider
+        value={{
+          ...BASE_STOCK_DATA,
+          selectedStock,
+          setSelectedStock,
+          stockList: [
+            { ticker: 'AAPL', name: 'Apple' },
+            { ticker: 'NVDA', name: 'NVIDIA' }
+          ],
+          quotesCache: {
+            AAPL: { c: 190.25, d: 1.2, dp: 0.63 },
+            NVDA: { c: 820.4, d: -3.8, dp: -0.46 }
+          }
+        }}
+      >
+        <StockInfoPanel />
+        <button type="button" onClick={() => setSelectedStock('NVDA')}>
+          Select NVDA
+        </button>
       </StockDataContext.Provider>
     </AuthContext.Provider>
   );
@@ -88,5 +118,22 @@ describe('StockInfoPanel', () => {
 
     expect(screen.getAllByText('--')).toHaveLength(2);
     expect(screen.getByText('Data unavailable. Values shown as --.')).toBeInTheDocument();
+  });
+
+  it('updates rendered quote details when selectedStock changes', () => {
+    render(<ReactiveSelectionHarness />);
+
+    expect(screen.getByText('AAPL')).toBeInTheDocument();
+    expect(screen.getByText('$190.25')).toBeInTheDocument();
+    expect(screen.getByText('+1.20 (+0.63%)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select NVDA' }));
+
+    expect(screen.getByText('NVDA')).toBeInTheDocument();
+    expect(screen.getByText('NVIDIA')).toBeInTheDocument();
+    expect(screen.getByText('$820.40')).toBeInTheDocument();
+
+    const downChange = screen.getByText('-3.80 (-0.46%)');
+    expect(downChange).toHaveClass('negative');
   });
 });

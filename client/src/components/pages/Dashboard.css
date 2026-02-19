@@ -65,6 +65,7 @@
 .stock-info-panel {
   display: grid;
   gap: 0.45rem;
+  min-height: 8.75rem;
 }
 
 .stock-info-header {
@@ -110,6 +111,20 @@
   font-size: 0.84rem;
   font-weight: 600;
   text-align: right;
+  border-radius: 999px;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid rgba(156, 163, 175, 0.25);
+  background-color: rgba(18, 18, 18, 0.45);
+}
+
+.stock-info-change.positive {
+  background-color: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.stock-info-change.negative {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.32);
 }
 
 .stock-info-actions {
@@ -117,6 +132,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
+  border-top: 1px solid rgba(156, 163, 175, 0.16);
+  padding-top: 0.45rem;
 }
 
 .stock-info-bookmark {
@@ -133,10 +150,17 @@
   font-weight: 700;
   cursor: pointer;
   padding: 0.42rem 0.72rem;
+  transition: filter 120ms ease, transform 120ms ease;
 }
 
 .stock-info-trade-button:hover {
   filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.stock-info-trade-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 2px;
 }
 
 .stock-info-helper {

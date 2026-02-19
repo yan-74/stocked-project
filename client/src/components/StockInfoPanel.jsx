@@ -47,7 +47,7 @@ export default function StockInfoPanel() {
           <strong className="stock-info-ticker">{stock.ticker}</strong>
           <span className="stock-info-name">{stock.name}</span>
         </div>
-        <div className="stock-info-quote">
+        <div className="stock-info-quote" aria-live="polite">
           <p className="stock-info-price">{formatPrice(quote?.c)}</p>
           <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
             {formatChange(quote)}
