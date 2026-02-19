@@ -320,3 +320,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Refined `StockInfoPanel` edge-case behavior so the generic missing-data helper is not shown during loading or explicit quote-error responses, and added tests covering loading suppression and quote-error messaging.
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Adjust chart initial viewport behavior
+
+**Prompt:** Can you make the price chart not start as zoomed in and start from the left around like how I set it up in the screenshot?
+**Changes:** Tuned `lightweight-charts` time-scale defaults and initial logical range so the chart opens less zoomed, anchored from the left, with room to the right similar to the requested screenshot.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---

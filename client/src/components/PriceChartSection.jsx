@@ -4,6 +4,7 @@ import { useStockData } from '../context/useStockData';
 
 const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
 const ACTIVE_PERIOD = '1M';
+const INITIAL_VISIBLE_BARS = 64;
 
 function getQuoteTimestamp(quote) {
   if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) return quote.t;
@@ -90,7 +91,12 @@ export default function PriceChartSection() {
       timeScale: {
         borderColor: 'rgba(156, 163, 175, 0.22)',
         timeVisible: true,
-        secondsVisible: false
+        secondsVisible: false,
+        rightOffset: 0,
+        barSpacing: 8,
+        minBarSpacing: 4,
+        fixLeftEdge: true,
+        lockVisibleTimeRangeOnResize: true
       },
       crosshair: {
         vertLine: {
@@ -161,7 +167,12 @@ export default function PriceChartSection() {
       }
     });
     seriesRef.current.setData(chartData);
-    chartRef.current.timeScale().fitContent();
+
+    const visibleBars = Math.max(INITIAL_VISIBLE_BARS, chartData.length + 12);
+    chartRef.current.timeScale().setVisibleLogicalRange({
+      from: -0.5,
+      to: visibleBars
+    });
   }, [selectedStock, quote?.pc, quote?.c, quote?.t, hasValidQuote]);
 
   return (
