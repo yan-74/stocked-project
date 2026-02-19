@@ -257,3 +257,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added minimal client test setup (Vitest + Testing Library), configured Vite test environment, and added `StockDataProvider` tests for default selection, initial mount fetch/population, error state, no fetch on `setSelectedStock`, and 5-minute auto-refresh behavior.
 **Files Modified:** client/package.json, client/vite.config.js, client/src/test/setupTests.js, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Extract Stock List Sidebar component for Issue 3
+
+**Prompt:** Proceed with extracting Stock List Sidebar component
+**Changes:** Extracted stock sidebar UI/logic from `Dashboard.jsx` into a dedicated `StockListSidebar` component while preserving search and filter placeholders. `Dashboard` now composes the sidebar component and keeps shared selected-stock context display in the main panel.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
