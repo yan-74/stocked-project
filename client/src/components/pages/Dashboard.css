@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: minmax(220px, 20%) minmax(0, 80%);
   gap: 1rem;
-  min-height: calc(100vh - 11rem);
+  min-height: 100%;
   padding: 1rem 1.25rem;
   background-color: var(--dashboard-bg);
   color: var(--dashboard-text);
@@ -18,6 +18,18 @@
 .dashboard-sidebar,
 .dashboard-main {
   min-width: 0;
+}
+
+.dashboard-sidebar {
+  display: flex;
+  min-height: 0;
+}
+
+.dashboard-sidebar > .dashboard-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .dashboard-main {
@@ -329,8 +341,10 @@
 
 .dashboard-sidebar-list {
   display: grid;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
   gap: 0.55rem;
-  max-height: 50vh;
   overflow-y: auto;
 }
 

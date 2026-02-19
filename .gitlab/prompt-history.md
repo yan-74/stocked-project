@@ -367,3 +367,17 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Added a full-height app shell layout with a flex column structure so pages fill the viewport and the footer stays anchored to the bottom on short pages. Cleaned global CSS by removing conflicting Vite light-mode defaults, enforcing full-height root/body setup, and applying a consistent dark background across the app.
 **Files Modified:** client/src/Layout.jsx, client/src/Layout.css, client/src/index.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Force routed page to fill main container
+
+**Prompt:** The Dashboard section still doesn't fill the layout main section
+**Changes:** Updated layout structure so `app-main` is a flex column and its direct routed child expands with `flex: 1`, ensuring dashboard (and other routed pages) fill the full main container height.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Make stock list panel fill sidebar height
+
+**Prompt:** Can you make the stocklist fieldset take the whole dashboard sidebar section while keeping stock button proportions unchanged?
+**Changes:** Updated sidebar layout so the sidebar `fieldset` stretches to the full `aside` height and the stock list area becomes the scrollable flex region, without changing stock button sizing/proportions.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
