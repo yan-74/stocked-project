@@ -381,3 +381,10 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated sidebar layout so the sidebar `fieldset` stretches to the full `aside` height and the stock list area becomes the scrollable flex region, without changing stock button sizing/proportions.
 **Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Expand chart canvas usage inside panel
+
+**Prompt:** Can you make the price chart canvas take more place in the chart panel and fit better?
+**Changes:** Increased chart panel content utilization by switching the price chart panel to a stretching grid, making the canvas wrapper flex to available height, and updating `lightweight-charts` sizing logic to use container-driven width/height (with a minimum chart height) instead of a fixed 220px chart.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---

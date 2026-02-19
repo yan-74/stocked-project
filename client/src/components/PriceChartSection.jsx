@@ -5,6 +5,7 @@ import { useStockData } from '../context/useStockData';
 const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
 const ACTIVE_PERIOD = '1M';
 const INITIAL_VISIBLE_BARS = 64;
+const MIN_CHART_HEIGHT = 260;
 const HISTORY_STORAGE_KEY = 'dashboard_price_history_v1';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
@@ -126,6 +127,13 @@ function appendLiveQuote(history, quote) {
   return updated.filter((point) => point.time >= earliestAllowedTime).slice(-MAX_HISTORY_POINTS);
 }
 
+function getChartViewport(element) {
+  return {
+    width: Math.max(element?.clientWidth || 0, 1),
+    height: Math.max(element?.clientHeight || 0, MIN_CHART_HEIGHT)
+  };
+}
+
 export default function PriceChartSection() {
   const { selectedStock, quotesCache, loading } = useStockData();
   const chartContainerRef = useRef(null);
@@ -144,10 +152,11 @@ export default function PriceChartSection() {
 
   useEffect(() => {
     if (!chartContainerRef.current) return;
+    const initialViewport = getChartViewport(chartContainerRef.current);
 
     const chart = createChart(chartContainerRef.current, {
-      width: chartContainerRef.current.clientWidth,
-      height: 220,
+      width: initialViewport.width,
+      height: initialViewport.height,
       layout: {
         background: { color: '#050b1f' },
         textColor: '#9ca3af'
@@ -157,12 +166,14 @@ export default function PriceChartSection() {
         horzLines: { color: 'rgba(255, 255, 255, 0.05)' }
       },
       rightPriceScale: {
-        borderColor: 'rgba(156, 163, 175, 0.22)'
+        borderColor: 'rgba(156, 163, 175, 0.22)',
+        minimumWidth: 48
       },
       timeScale: {
         borderColor: 'rgba(156, 163, 175, 0.22)',
         timeVisible: true,
         secondsVisible: false,
+        minimumHeight: 20,
         rightOffset: 0,
         barSpacing: 8,
         minBarSpacing: 4,
@@ -198,11 +209,16 @@ export default function PriceChartSection() {
 
     const resizeChart = () => {
       if (!chartContainerRef.current) return;
-      chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+      const viewport = getChartViewport(chartContainerRef.current);
+      chart.applyOptions({
+        width: viewport.width,
+        height: viewport.height
+      });
     };
 
     const resizeObserver = new ResizeObserver(resizeChart);
     resizeObserver.observe(chartContainerRef.current);
+    requestAnimationFrame(resizeChart);
 
     return () => {
       resizeObserver.disconnect();
