@@ -519,3 +519,17 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
