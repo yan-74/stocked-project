@@ -1,0 +1,73 @@
+// This file defines an Express router for authentication-related endpoints.
+// server/routes/auth.mjs
+
+
+import express from "express";
+import { createClient } from "@supabase/supabase-js";
+import env from "../config/env.mjs";
+
+const router = express.Router();
+
+const supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, {
+  auth: { persistSession: false },
+});
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+router.get("/email-exists", async (req, res) => {
+  try {
+    const email = String(req.query.email || "").trim().toLowerCase();
+
+    if (!email || !isValidEmail(email)) {
+      return res.status(400).json({ error: "Valid email query param required." });
+    }
+
+    // Attempt 1 (best): query auth.users via schema('auth')
+    // Works when service role has access (typically yes).
+    try {
+      const { data, error } = await supabaseAdmin
+        .schema("auth")
+        .from("users")
+        .select("id")
+        .eq("email", email)
+        .limit(1);
+
+      if (!error) {
+        return res.json({ exists: Array.isArray(data) && data.length > 0 });
+      }
+      // If this fails (some setups block schema access), fall through to fallback.
+    } catch (_) {
+      // fall through
+    }
+
+    // Attempt 2 (fallback): list users and search
+    // Note: listUsers is paginated, so we scan a few pages.
+    let page = 1;
+    const perPage = 1000;
+    for (let i = 0; i < 10; i++) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+        page,
+        perPage,
+      });
+
+      if (error) {
+        return res.status(500).json({ error: error.message });
+      }
+
+      const users = data?.users || [];
+      const exists = users.some((u) => (u?.email || "").toLowerCase() === email);
+      if (exists) return res.json({ exists: true });
+
+      if (users.length < perPage) break; // no more pages
+      page += 1;
+    }
+
+    return res.json({ exists: false });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "Server error" });
+  }
+});
+
+export default router;
