@@ -39,7 +39,7 @@ export default function StockInfoPanel() {
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
 
   return (
-    <fieldset className="dashboard-panel stock-info-panel">
+    <fieldset className="dashboard-panel stock-info-panel" aria-label="Stock Info Panel">
       <legend>{isLoggedIn ? 'Stock Info + Actions' : 'Stock Info'}</legend>
 
       <div className="stock-info-header">

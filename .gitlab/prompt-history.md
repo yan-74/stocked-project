@@ -306,3 +306,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added a reactive `StockInfoPanel` test harness to verify ticker/price/change updates when `selectedStock` changes, and polished panel presentation with quote badges, action-row divider, button interaction states, and live-region semantics for quote updates.
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add dashboard integration test for stock info reactivity
+
+**Prompt:** Proceed with dashboard integration tests for stock info reactive
+**Changes:** Added a focused Dashboard integration test proving that selecting a new stock in the sidebar updates the `StockInfoPanel` ticker/company/price/change without triggering another API request, and added an explicit `aria-label` on the stock info fieldset to improve accessibility and test targeting.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, client/src/components/StockInfoPanel.jsx, .gitlab/prompt-history.md
+---
