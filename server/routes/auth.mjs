@@ -4,13 +4,17 @@
 
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
-import env from "../config/env.mjs";
+import "../config/env.mjs";
 
 const router = express.Router();
 
-const supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_KEY, {
-  auth: { persistSession: false },
-});
+const supabaseAdmin = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY,
+  {
+    auth: { persistSession: false },
+  }
+);
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
