@@ -46,18 +46,26 @@ export default function StockListSidebar() {
         {error && <p className="dashboard-sidebar-message error">{error}</p>}
         <div className="dashboard-sidebar-list" aria-label="Stock list">
           {loading ? (
-            <div className="dashboard-panel-placeholder dashboard-list-item">Loading stocks...</div>
+            <div
+              className="dashboard-panel-placeholder dashboard-list-item"
+              role="status"
+              aria-live="polite"
+            >
+              Loading stock list...
+            </div>
           ) : (
             stockList.map((stock) => {
               const quote = quotesCache[stock.ticker];
               const changeClass = getChangeClass(quote);
+              const isSelected = selectedStock === stock.ticker;
               return (
                 <button
                   type="button"
                   key={stock.ticker}
-                  className={`dashboard-list-item-button ${selectedStock === stock.ticker ? 'selected' : ''}`}
+                  className={`dashboard-list-item-button ${isSelected ? 'selected' : ''}`}
                   onClick={() => setSelectedStock(stock.ticker)}
-                  aria-pressed={selectedStock === stock.ticker}
+                  aria-pressed={isSelected}
+                  aria-current={isSelected ? 'true' : undefined}
                 >
                   <div className="dashboard-list-item-left">
                     <strong>{stock.ticker}</strong>

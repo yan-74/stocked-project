@@ -271,3 +271,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added focused tests for `StockListSidebar` (rendered row count, click-to-select behavior, selected CSS class behavior) and tweaked sidebar loading UI to display while context is loading.
 **Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Final Issue 3 accessibility and UX polish
+
+**Prompt:** Proceed with the final issue 3 pass
+**Changes:** Added accessibility and UX refinements to stock rows: loading state now uses `role="status"` with `aria-live`, selected stock exposes `aria-current`, and keyboard focus visibility was improved with a `:focus-visible` accent outline. Expanded sidebar tests to cover selected-row accessibility semantics.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---

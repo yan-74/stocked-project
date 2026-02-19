@@ -109,6 +109,11 @@
   cursor: pointer;
 }
 
+.dashboard-list-item-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 1px;
+}
+
 .dashboard-list-item-button.selected {
   border-left-color: var(--dashboard-accent);
   background: linear-gradient(

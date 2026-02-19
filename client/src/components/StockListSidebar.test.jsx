@@ -48,7 +48,7 @@ describe('StockListSidebar', () => {
     renderSidebarWithProvider();
 
     await waitFor(() => {
-      expect(screen.queryByText('Loading stocks...')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
     });
 
     const stockButtons = screen.getAllByRole('button', { pressed: true }).concat(
@@ -62,7 +62,7 @@ describe('StockListSidebar', () => {
     renderSidebarWithProvider();
 
     await waitFor(() => {
-      expect(screen.queryByText('Loading stocks...')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: /NVDA/i }));
@@ -73,7 +73,7 @@ describe('StockListSidebar', () => {
     renderSidebarWithProvider();
 
     await waitFor(() => {
-      expect(screen.queryByText('Loading stocks...')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
     });
 
     const aaplButton = screen.getByRole('button', { name: /AAPL/i });
@@ -84,6 +84,23 @@ describe('StockListSidebar', () => {
 
     expect(msftButton).toHaveClass('selected');
     expect(aaplButton).not.toHaveClass('selected');
+  });
+
+  it('selected stock row exposes current semantics for accessibility', async () => {
+    renderSidebarWithProvider();
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    const aaplButton = screen.getByRole('button', { name: /AAPL/i });
+    expect(aaplButton).toHaveAttribute('aria-current', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /SPY/i }));
+    const spyButton = screen.getByRole('button', { name: /SPY/i });
+
+    expect(spyButton).toHaveAttribute('aria-current', 'true');
+    expect(aaplButton).not.toHaveAttribute('aria-current');
   });
 });
 
