@@ -417,6 +417,13 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Fix chart time ordering regression
 
 **Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34

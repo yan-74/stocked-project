@@ -1,0 +1,81 @@
+.sandbox-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 1rem 1.25rem;
+}
+
+.sandbox-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.8rem;
+  color: #f3f4f6;
+}
+
+.sandbox-card {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 47, 0.6) 0%,
+    rgba(18, 18, 18, 0.9) 100%
+  );
+  padding: 0.9rem;
+}
+
+.sandbox-subtitle {
+  margin: 0 0 0.8rem;
+  color: #9ca3af;
+}
+
+.sandbox-stock-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.sandbox-stock-button {
+  border: 1px solid #374151;
+  border-radius: 999px;
+  background-color: rgba(18, 18, 18, 0.7);
+  color: #d1d5db;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.sandbox-stock-button:hover {
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+.sandbox-stock-button.active {
+  border-color: rgba(74, 222, 128, 0.65);
+  background-color: rgba(74, 222, 128, 0.18);
+  color: #dcfce7;
+}
+
+.sandbox-stock-button:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.sandbox-selected-stock {
+  margin: 0 0 0.6rem;
+  color: #e5e7eb;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.sandbox-chart-wrap {
+  border: 1px solid rgba(156, 163, 175, 0.22);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.sandbox-trade-wrap {
+  border-top: 1px solid rgba(156, 163, 175, 0.2);
+  padding-top: 0.8rem;
+}
