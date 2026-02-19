@@ -56,7 +56,7 @@ export default function Register() {
     setLoading(true);
     try {
       // 1) precheck email exists (server-side, reliable)
-      const res = await fetch(`/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
+      const res = await fetch(`/api/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
       const json = await res.json();
 
       if (!res.ok) {

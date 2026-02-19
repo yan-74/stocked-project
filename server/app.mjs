@@ -28,6 +28,6 @@ app.use('/api/question', questionRouter);
 app.use('/api/comments', commentRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/user-info', userInfoRouter);
-app.use("/auth", authRouter);
+app.use("/api/auth", authRouter);
 
 export default app;
