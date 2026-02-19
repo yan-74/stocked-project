@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
+import PasswordField from "../common/PasswordField";
 
 function validatePassword(pw) {
   // simple but strong password rules
@@ -77,21 +78,27 @@ export default function ResetPassword() {
       <h2>Choose a new password</h2>
 
       <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <input
-          placeholder="New password"
-          type="password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          autoComplete="new-password"
+        <PasswordField
+        placeholder="New password"
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+        autoComplete="new-password"
+        showRules={true}
         />
 
-        <input
-          placeholder="Confirm new password"
-          type="password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          autoComplete="new-password"
+        <PasswordField
+        placeholder="Confirm new password"
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+        autoComplete="new-password"
         />
+
+        {confirm.length > 0 && (
+        <div style={{ fontSize: 12, opacity: 0.9 }}>
+            <span style={{ marginRight: 8 }}>{newPassword === confirm ? "✅" : "✗"}</span>
+            Passwords match
+        </div>
+        )}
 
         <button type="submit" disabled={loading}>
           {loading ? "Updating..." : "Update password"}

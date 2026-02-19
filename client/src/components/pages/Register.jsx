@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { validatePassword } from "../../auth/passwordRules";
+import PasswordField from "../common/PasswordField";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -97,21 +98,27 @@ export default function Register() {
           autoComplete="email"
         />
 
-        <input
-          placeholder="Password (min 8 chars, upper/lower/number)"
-          type="password"
+        <PasswordField
+          placeholder="Password"
           value={pw}
           onChange={(e) => setPw(e.target.value)}
           autoComplete="new-password"
+          showRules={true}
         />
 
-        <input
+        <PasswordField
           placeholder="Confirm password"
-          type="password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           autoComplete="new-password"
         />
+
+        {confirm.length > 0 && (
+          <div style={{ fontSize: 12, opacity: 0.9 }}>
+            <span style={{ marginRight: 8 }}>{pw === confirm ? "✅" : "✗"}</span>
+            Passwords match
+          </div>
+        )}
 
         <button type="submit" disabled={loading || !canSubmit}>
           {loading ? "Registering..." : "Register"}

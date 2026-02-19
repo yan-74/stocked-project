@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useEffect } from "react";
+import PasswordField from "../common/PasswordField";
 
 export default function Login() {
   const { login, isLoggedIn } = useAuth();
@@ -62,9 +63,8 @@ export default function Login() {
           autoComplete="email"
         />
 
-        <input
+        <PasswordField
           placeholder="Password"
-          type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
