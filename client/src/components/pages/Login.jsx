@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
+import { useEffect } from "react";
 
 export default function Login() {
   const { login, isLoggedIn } = useAuth();
@@ -14,6 +15,15 @@ export default function Login() {
 
   // If user was redirected here, this is where they originally tried to go.
   const redirectTo = location.state?.from?.pathname || "/";
+
+  useEffect(() => {
+    const prefill = location.state?.prefillEmail;
+    const incomingMsg = location.state?.msg;
+
+    if (prefill) setEmail(prefill);
+    if (incomingMsg) setMsg(incomingMsg);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSubmit = async (e) => {
     e.preventDefault();
