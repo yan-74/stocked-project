@@ -348,3 +348,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Updated `Dashboard.test.jsx` to mock `lightweight-charts` and stub `ResizeObserver` so dashboard integration tests remain stable under jsdom after introducing the chart section.
 **Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add Issue 7 stats bar tests
+
+**Prompt:** Perfect, continue with stock stats bar coverage tests for fallback and reactivity
+**Changes:** Added focused `StockStatsBar` tests covering labels, currency formatting, missing/loading fallbacks, quote-error messaging, and reactive updates when selected stock changes.
+**Files Modified:** client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
+---
