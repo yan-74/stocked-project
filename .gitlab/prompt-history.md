@@ -424,6 +424,13 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
 ---
 
+### 2/19/2026 - Style sandbox trading actions and notifications
+
+**Prompt:** Can you make the buy button green, the sell button red (or a corresponding colour of your choice) and try to make the page aesthetic more similar to that of the dashboard. Please make the message displayed when buying or selling a notification appearing either in the top right or bottom right.
+**Changes:** Updated `BuySell.jsx` to use styled action classes, semantic success/error message state, and auto-dismissing toast notifications pinned to the bottom-right corner. Added full styling in `buySell.css` for quantity input, green Buy button, red Sell button, and notification variants. Tuned `Sandbox.css` theme tokens and panel/button styling to better align with the dashboard dark aesthetic.
+**Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/buySell.css, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Fix chart time ordering regression
 
 **Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
