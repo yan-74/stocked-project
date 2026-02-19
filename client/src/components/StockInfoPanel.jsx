@@ -1,0 +1,73 @@
+import { useAuth } from '../auth/useAuth';
+import { useStockData } from '../context/useStockData';
+
+function formatPrice(price) {
+  if (typeof price !== 'number') return '--';
+  return `$${price.toFixed(2)}`;
+}
+
+function formatSigned(value) {
+  if (typeof value !== 'number') return '--';
+  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
+}
+
+function formatChange(quote) {
+  if (!quote || quote.error) return '--';
+
+  const dollarPart = formatSigned(quote.d);
+  const percentPart = `${formatSigned(quote.dp)}%`;
+
+  if (dollarPart === '--' && percentPart === '--%') return '--';
+  return `${dollarPart} (${percentPart})`;
+}
+
+function getChangeClass(quote) {
+  if (!quote || quote.error || typeof quote.d !== 'number') return 'neutral';
+  return quote.d >= 0 ? 'positive' : 'negative';
+}
+
+export default function StockInfoPanel() {
+  const { selectedStock, stockList, quotesCache } = useStockData();
+  const { isLoggedIn } = useAuth();
+
+  const stock =
+    stockList.find((item) => item.ticker === selectedStock) || {
+      ticker: selectedStock,
+      name: selectedStock
+    };
+  const quote = quotesCache[selectedStock];
+  const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
+
+  return (
+    <fieldset className="dashboard-panel stock-info-panel">
+      <legend>{isLoggedIn ? 'Stock Info + Actions' : 'Stock Info'}</legend>
+
+      <div className="stock-info-header">
+        <div className="stock-info-meta">
+          <strong className="stock-info-ticker">{stock.ticker}</strong>
+          <span className="stock-info-name">{stock.name}</span>
+        </div>
+        <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+      </div>
+
+      <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
+        {formatChange(quote)}
+      </p>
+
+      {isLoggedIn && (
+        <div className="stock-info-actions">
+          <span className="stock-info-bookmark">★ Bookmarked</span>
+          <button type="button" className="stock-info-trade-button" disabled={!hasValidQuote}>
+            Practice Trade
+          </button>
+        </div>
+      )}
+
+      {quote?.error && (
+        <p className="stock-info-error" role="status">
+          {quote.message || 'Quote data is currently unavailable.'}
+        </p>
+      )}
+    </fieldset>
+  );
+}

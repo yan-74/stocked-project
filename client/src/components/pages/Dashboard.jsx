@@ -1,21 +1,14 @@
 import './Dashboard.css'
-import { useStockData } from '../../context/useStockData'
 import StockListSidebar from '../StockListSidebar'
+import StockInfoPanel from '../StockInfoPanel'
 
 function Dashboard() {
-  const { selectedStock } = useStockData()
-
   return (
     <section className="dashboard-page" aria-label="Dashboard">
       <StockListSidebar />
 
       <main className="dashboard-main" aria-label="Stock details area">
-        <fieldset className="dashboard-panel">
-          <legend>Stock Info + Actions</legend>
-          <div className="dashboard-panel-placeholder">
-            Selected stock: {selectedStock}
-          </div>
-        </fieldset>
+        <StockInfoPanel />
 
         <fieldset className="dashboard-panel">
           <legend>Price Chart</legend>
