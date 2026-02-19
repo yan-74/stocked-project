@@ -458,3 +458,27 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Redesign courses page with table-like shortcuts
+
+**Prompt:** Can we add a nice UI to this page? Ideally display the lessons in a table-like structure with shortcuts to the courses directly under:
+course1 | course2 | etc
+c1:lesson | c2:lesson | etc
+make sure to use green as that is our website's main contrast colour
+**Changes:** Rebuilt `Courses.jsx` into a table-style layout where each course appears as a column header link and each column contains direct lesson shortcut links beneath it. Added a dedicated dark-themed green-accent UI in `Courses.css` with bordered table columns, highlighted course headers, and lesson shortcut cards using the site contrast color.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add column spacing and rounded corners to courses table
+
+**Prompt:** can you add a gap between the table columns? some nice rounded corners too ideally
+**Changes:** Updated `Courses.css` table layout to use separated borders with horizontal column spacing (`border-spacing`) and added rounded card-style borders for each course header and lesson column cell to create visible gaps and softer corners.
+**Files Modified:** client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Redesign learn page to match provided mockup
+
+**Prompt:** Can you format the UI similar to this mockup image? Placeholder values can all be 0.
+**Changes:** Reworked `Courses.jsx` and `Courses.css` into a mockup-style Learn layout with a main content area (Continue Learning + All Courses cards) and a right sidebar (Progress, Achievements, Practice Stats, Sandbox Mode). Kept numerical metrics as placeholders set to `0`/`0%`/`0h 0m`, while preserving direct links to courses and lessons.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
