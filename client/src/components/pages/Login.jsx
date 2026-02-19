@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
-import { useEffect } from "react";
 import PasswordField from "../common/PasswordField";
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 export default function Login() {
   const { login, isLoggedIn } = useAuth();
@@ -11,7 +14,14 @@ export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  // msgKind controls what CTA we show
+  // "invalid_password" => show reset link
+  // "email_not_found"  => show register link
+  // "generic"          => just show message
   const [msg, setMsg] = useState("");
+  const [msgKind, setMsgKind] = useState("generic");
+
   const [loading, setLoading] = useState(false);
 
   // If user was redirected here, this is where they originally tried to go.
@@ -22,34 +32,72 @@ export default function Login() {
     const incomingMsg = location.state?.msg;
 
     if (prefill) setEmail(prefill);
-    if (incomingMsg) setMsg(incomingMsg);
+    if (incomingMsg) {
+      setMsg(incomingMsg);
+      setMsgKind("generic");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Avoid navigating during render
+  useEffect(() => {
+    if (isLoggedIn) navigate("/", { replace: true });
+  }, [isLoggedIn, navigate]);
+
+  const trimmedEmail = useMemo(() => email.trim().toLowerCase(), [email]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
+    setMsgKind("generic");
 
-    if (!email.trim() || !password) {
-      setMsg("Email and password are required.");
+    if (!trimmedEmail || !isValidEmail(trimmedEmail) || !password) {
+      setMsg("Please enter a valid email and password.");
       return;
     }
 
     setLoading(true);
     try {
-      await login(email.trim(), password);
+      await login(trimmedEmail, password);
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setMsg(err?.message || "Login failed.");
+      // 1) login failed; now we decide what message to show
+      // 2) we call server precheck endpoint to differentiate:
+      //    - email exists => invalid password
+      //    - email missing => suggest register
+      try {
+        const res = await fetch(
+          `/api/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`
+        );
+
+        // we don't blindly res.json() because if route isn't mounted,
+        // Express/Vite may return HTML (<!DOCTYPE...>) which causes "not valid JSON".
+        const contentType = res.headers.get("content-type") || "";
+        const payload = contentType.includes("application/json")
+          ? await res.json()
+          : null;
+
+        if (!res.ok || !payload || typeof payload.exists !== "boolean") {
+          setMsg(err?.message || "Login failed.");
+          setMsgKind("generic");
+          return;
+        }
+
+        if (payload.exists) {
+          setMsg("Invalid password.");
+          setMsgKind("invalid_password");
+        } else {
+          setMsg("This email is not registered.");
+          setMsgKind("email_not_found");
+        }
+      } catch (_) {
+        setMsg(err?.message || "Login failed.");
+        setMsgKind("generic");
+      }
     } finally {
       setLoading(false);
     }
   };
-
-  // if already logged in, bounce to dashboard/root instead 
-  if (isLoggedIn) {
-    navigate("/", { replace: true });
-  }
 
   return (
     <div style={{ padding: 16, maxWidth: 420 }}>
@@ -74,7 +122,25 @@ export default function Login() {
           {loading ? "Logging in..." : "Login"}
         </button>
 
-        {msg && <div>{msg}</div>}
+        {msg && (
+          <div style={{ display: "grid", gap: 6 }}>
+            <div>{msg}</div>
+
+            {msgKind === "invalid_password" && (
+              <div style={{ fontSize: 13 }}>
+                <Link to="/reset-password-request">Forgot password?</Link>
+              </div>
+            )}
+
+            {msgKind === "email_not_found" && (
+              <div style={{ fontSize: 13 }}>
+                <Link to="/register" state={{ prefillEmail: trimmedEmail }}>
+                  Create an account
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </form>
 
       <div style={{ marginTop: 8 }}>
