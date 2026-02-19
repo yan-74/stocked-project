@@ -1,3 +1,5 @@
+// client/src/auth/AuthDebug.jsx
+
 import { useState } from "react";
 import { useAuth } from "./useAuth";
 
