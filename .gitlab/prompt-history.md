@@ -327,3 +327,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Tuned `lightweight-charts` time-scale defaults and initial logical range so the chart opens less zoomed, anchored from the left, with room to the right similar to the requested screenshot.
 **Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Persist rolling dashboard chart history
+
+**Prompt:** Would it be doable to continuously cache stock info data and show more than the last 5 minutes?
+**Changes:** Added rolling per-symbol chart history persistence in `localStorage`, including sanitization, retention pruning, and deduplication so the dashboard chart can accumulate and reuse quote points across refreshes instead of resetting to only the latest snapshots.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---

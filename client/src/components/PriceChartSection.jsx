@@ -5,6 +5,72 @@ import { useStockData } from '../context/useStockData';
 const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
 const ACTIVE_PERIOD = '1M';
 const INITIAL_VISIBLE_BARS = 64;
+const HISTORY_STORAGE_KEY = 'dashboard_price_history_v1';
+const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
+const MAX_HISTORY_POINTS = 576;
+
+function normalizePoint(point) {
+  const time = Number(point?.time);
+  const value = Number(point?.value);
+  if (!Number.isFinite(time) || !Number.isFinite(value)) return null;
+  return { time, value };
+}
+
+function sanitizeHistoryMap(rawHistory) {
+  if (!rawHistory || typeof rawHistory !== 'object') return {};
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const earliestAllowedTime = nowSec - HISTORY_RETENTION_SECONDS;
+  const nextHistory = {};
+
+  Object.entries(rawHistory).forEach(([symbol, points]) => {
+    if (!Array.isArray(points)) return;
+
+    const cleaned = points
+      .map(normalizePoint)
+      .filter(Boolean)
+      .filter((point) => point.time >= earliestAllowedTime)
+      .sort((a, b) => a.time - b.time);
+
+    if (cleaned.length === 0) return;
+
+    const deduped = [];
+    cleaned.forEach((point) => {
+      const lastPoint = deduped[deduped.length - 1];
+      if (lastPoint && lastPoint.time === point.time) {
+        deduped[deduped.length - 1] = point;
+      } else {
+        deduped.push(point);
+      }
+    });
+
+    nextHistory[symbol] = deduped.slice(-MAX_HISTORY_POINTS);
+  });
+
+  return nextHistory;
+}
+
+function readPersistedHistory() {
+  if (typeof window === 'undefined') return {};
+
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return {};
+    return sanitizeHistoryMap(JSON.parse(raw));
+  } catch {
+    return {};
+  }
+}
+
+function persistHistory(historyBySymbol) {
+  if (typeof window === 'undefined') return;
+
+  try {
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyBySymbol));
+  } catch {
+    // Ignore storage failures to keep chart rendering resilient.
+  }
+}
 
 function getQuoteTimestamp(quote) {
   if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) return quote.t;
@@ -56,7 +122,8 @@ function appendLiveQuote(history, quote) {
     updated.push(nextPoint);
   }
 
-  return updated.slice(-120);
+  const earliestAllowedTime = timestampSec - HISTORY_RETENTION_SECONDS;
+  return updated.filter((point) => point.time >= earliestAllowedTime).slice(-MAX_HISTORY_POINTS);
 }
 
 export default function PriceChartSection() {
@@ -64,7 +131,11 @@ export default function PriceChartSection() {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
-  const historyBySymbolRef = useRef({});
+  const historyBySymbolRef = useRef(null);
+
+  if (historyBySymbolRef.current === null) {
+    historyBySymbolRef.current = readPersistedHistory();
+  }
 
   const quote = quotesCache[selectedStock];
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
@@ -144,7 +215,14 @@ export default function PriceChartSection() {
   useEffect(() => {
     if (hasValidQuote) {
       const existingHistory = historyBySymbolRef.current[selectedStock] || [];
-      historyBySymbolRef.current[selectedStock] = appendLiveQuote(existingHistory, quote);
+      const nextHistory = appendLiveQuote(existingHistory, quote);
+      if (nextHistory !== existingHistory) {
+        historyBySymbolRef.current = {
+          ...historyBySymbolRef.current,
+          [selectedStock]: nextHistory
+        };
+        persistHistory(historyBySymbolRef.current);
+      }
     }
   }, [selectedStock, quote, hasValidQuote]);
 
