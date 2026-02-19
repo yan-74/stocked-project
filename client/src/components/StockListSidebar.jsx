@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { useStockData } from '../context/useStockData';
 
 function formatPrice(quote) {
@@ -30,13 +31,38 @@ export default function StockListSidebar() {
     loading,
     error
   } = useStockData();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredStockList = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    if (!normalizedQuery) return stockList;
+
+    return stockList.filter((stock) => {
+      const tickerMatch = stock.ticker.toLowerCase().includes(normalizedQuery);
+      const companyMatch = stock.name.toLowerCase().includes(normalizedQuery);
+      return tickerMatch || companyMatch;
+    });
+  }, [searchQuery, stockList]);
 
   return (
     <aside className="dashboard-sidebar" aria-label="Stock sidebar">
       <fieldset className="dashboard-panel">
         <legend>Stock List</legend>
-        <div className="dashboard-panel-placeholder dashboard-sidebar-search">
-          Search stocks... (placeholder)
+        <div className="dashboard-sidebar-search">
+          <label className="dashboard-sr-only" htmlFor="stock-search-input">
+            Search stocks
+          </label>
+          <div className="dashboard-sidebar-search-input-wrap">
+            <span className="dashboard-search-icon" aria-hidden="true" />
+            <input
+              id="stock-search-input"
+              className="dashboard-sidebar-search-input"
+              type="search"
+              placeholder="Search stocks..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </div>
         </div>
         <div className="dashboard-sidebar-filter-row" aria-hidden="true">
           <span>All</span>
@@ -44,6 +70,9 @@ export default function StockListSidebar() {
           <span>ETFs</span>
         </div>
         {error && <p className="dashboard-sidebar-message error">{error}</p>}
+        {!loading && filteredStockList.length === 0 && (
+          <p className="dashboard-sidebar-message">No stocks match this search.</p>
+        )}
         <div className="dashboard-sidebar-list" aria-label="Stock list">
           {loading ? (
             <div
@@ -54,7 +83,7 @@ export default function StockListSidebar() {
               Loading stock list...
             </div>
           ) : (
-            stockList.map((stock) => {
+            filteredStockList.map((stock) => {
               const quote = quotesCache[stock.ticker];
               const changeClass = getChangeClass(quote);
               const isSelected = selectedStock === stock.ticker;

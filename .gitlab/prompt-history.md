@@ -278,3 +278,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added accessibility and UX refinements to stock rows: loading state now uses `role="status"` with `aria-live`, selected stock exposes `aria-current`, and keyboard focus visibility was improved with a `:focus-visible` accent outline. Expanded sidebar tests to cover selected-row accessibility semantics.
 **Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Issue 4 search tests 
+
+**Prompt:** Can you implement the necessary outlined tests for the search function?
+**Changes:** Added Issue 4-focused sidebar tests covering ticker search (`AAPL`), company-name partial search (`micro` -> `MSFT`), and clear-input reset behavior restoring the full list.
+**Files Modified:** client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
