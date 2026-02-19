@@ -27,7 +27,7 @@ function getChangeClass(quote) {
 }
 
 export default function StockInfoPanel() {
-  const { selectedStock, stockList, quotesCache } = useStockData();
+  const { selectedStock, stockList, quotesCache, loading } = useStockData();
   const { isLoggedIn } = useAuth();
 
   const stock =
@@ -37,6 +37,8 @@ export default function StockInfoPanel() {
     };
   const quote = quotesCache[selectedStock];
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
+  const isQuoteError = Boolean(quote?.error);
+  const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError;
 
   return (
     <fieldset className="dashboard-panel stock-info-panel" aria-label="Stock Info Panel">
@@ -55,7 +57,7 @@ export default function StockInfoPanel() {
         </div>
       </div>
 
-      {!hasValidQuote && <p className="stock-info-helper">Data unavailable. Values shown as --.</p>}
+      {showMissingDataHelper && <p className="stock-info-helper">Data unavailable. Values shown as --.</p>}
 
       {isLoggedIn && (
         <div className="stock-info-actions">
@@ -66,7 +68,7 @@ export default function StockInfoPanel() {
         </div>
       )}
 
-      {quote?.error && (
+      {isQuoteError && (
         <p className="stock-info-error" role="status">
           {quote.message || 'Quote data is currently unavailable.'}
         </p>

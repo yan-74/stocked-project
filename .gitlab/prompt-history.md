@@ -313,3 +313,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added a focused Dashboard integration test proving that selecting a new stock in the sidebar updates the `StockInfoPanel` ticker/company/price/change without triggering another API request, and added an explicit `aria-label` on the stock info fieldset to improve accessibility and test targeting.
 **Files Modified:** client/src/components/pages/Dashboard.test.jsx, client/src/components/StockInfoPanel.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Finalize stock info edge-case messaging
+
+**Prompt:** Proceed with refining tests
+**Changes:** Refined `StockInfoPanel` edge-case behavior so the generic missing-data helper is not shown during loading or explicit quote-error responses, and added tests covering loading suppression and quote-error messaging.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---

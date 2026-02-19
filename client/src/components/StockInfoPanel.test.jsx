@@ -120,6 +120,30 @@ describe('StockInfoPanel', () => {
     expect(screen.getByText('Data unavailable. Values shown as --.')).toBeInTheDocument();
   });
 
+  it('does not show missing-data helper while stock data is still loading', () => {
+    renderPanel({
+      stockOverrides: {
+        quotesCache: {},
+        loading: true
+      }
+    });
+
+    expect(screen.queryByText('Data unavailable. Values shown as --.')).not.toBeInTheDocument();
+  });
+
+  it('shows quote error message and suppresses generic helper when quote fails', () => {
+    renderPanel({
+      stockOverrides: {
+        quotesCache: {
+          AAPL: { error: true, message: 'Finnhub rate limit reached' }
+        }
+      }
+    });
+
+    expect(screen.getByText('Finnhub rate limit reached')).toBeInTheDocument();
+    expect(screen.queryByText('Data unavailable. Values shown as --.')).not.toBeInTheDocument();
+  });
+
   it('updates rendered quote details when selectedStock changes', () => {
     render(<ReactiveSelectionHarness />);
 
