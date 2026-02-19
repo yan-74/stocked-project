@@ -2,6 +2,7 @@ import './Dashboard.css'
 import StockListSidebar from '../StockListSidebar'
 import StockInfoPanel from '../StockInfoPanel'
 import PriceChartSection from '../PriceChartSection'
+import StockStatsBar from '../StockStatsBar'
 
 function Dashboard() {
   return (
@@ -13,26 +14,9 @@ function Dashboard() {
         <PriceChartSection />
 
         <p className="dashboard-stats-note">
-          Open, high, and low values represent the current trading day.
+          Open, high, and low values reflect the latest daily quote snapshot.
         </p>
-        <div className="dashboard-stats-row" aria-label="Stock stats placeholders">
-          <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>Open (Day)</legend>
-            <div className="dashboard-panel-placeholder">Value placeholder</div>
-          </fieldset>
-          <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>High (Day)</legend>
-            <div className="dashboard-panel-placeholder">Value placeholder</div>
-          </fieldset>
-          <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>Low (Day)</legend>
-            <div className="dashboard-panel-placeholder">Value placeholder</div>
-          </fieldset>
-          <fieldset className="dashboard-panel dashboard-stat-card">
-            <legend>Volume</legend>
-            <div className="dashboard-panel-placeholder">Value placeholder</div>
-          </fieldset>
-        </div>
+        <StockStatsBar />
       </main>
     </section>
   )
