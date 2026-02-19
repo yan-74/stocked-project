@@ -98,7 +98,7 @@ function Sandbox() {
     if (!userId) {
       setShareCount(0);
       setSharesError('Sign in to view owned shares.');
-      return;
+      return undefined;
     }
 
     let cancelled = false;
@@ -132,8 +132,14 @@ function Sandbox() {
 
     fetchShares();
 
+    const onTradeComplete = () => {
+      fetchShares();
+    };
+    window.addEventListener('sandbox-trade-complete', onTradeComplete);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('sandbox-trade-complete', onTradeComplete);
     };
   }, [displaySymbol, userId]);
 

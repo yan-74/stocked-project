@@ -445,6 +445,13 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
 ---
 
+### 2/19/2026 - Refresh sandbox share count after trades
+
+**Prompt:** Please make sure to update the share count on purchase/sell
+**Changes:** Updated `Sandbox.jsx` so the shares-fetch effect also listens to the `sandbox-trade-complete` event and immediately re-fetches `/api/user-info/:userId/shares/:symbol` after successful buy/sell actions. This keeps the displayed share count in sync without waiting for hover or symbol changes.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Fix chart time ordering regression
 
 **Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
