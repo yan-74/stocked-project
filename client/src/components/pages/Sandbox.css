@@ -17,6 +17,10 @@
 
 .sandbox-title {
   margin: 0;
+}
+
+.sandbox-title {
+  margin: 0 0 0.75rem;
   font-size: 1.9rem;
   color: var(--sandbox-text);
 }
@@ -87,6 +91,8 @@
   margin: 0.45rem 0 0;
   color: #fca5a5;
   font-size: 0.78rem;
+  margin: 0 0 0.8rem;
+  color: var(--sandbox-text-muted);
 }
 
 .sandbox-stock-toggle {
@@ -126,6 +132,7 @@
 
 .sandbox-selected-stock {
   margin: 0 0 0.7rem;
+  margin: 0 0 0.6rem;
   color: var(--sandbox-text);
   font-size: 0.92rem;
   font-weight: 600;
