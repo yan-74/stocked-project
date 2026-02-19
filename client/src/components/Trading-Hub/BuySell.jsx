@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
 import './buySell.css';
 
+/**
+ * Buy/Sell trade form for the selected stock symbol.
+ * Handles quantity input, action feedback, and trade notifications.
+ *
+ * @param {{ symbol: string }} props - Component props.
+ * @returns {JSX.Element} Buy/sell controls.
+ */
 export default function BuySell({ symbol}) {
     const [quantity, setQuantity] = useState(1);
     const [message, setMessage] = useState(null);
@@ -48,6 +55,12 @@ export default function BuySell({ symbol}) {
     )
 }
 
+/**
+ * Buy action button.
+ *
+ * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
+ * @returns {JSX.Element} Buy button element.
+ */
 function BuyButton({ quantity, symbol, userId, setMessage }) {
     return (
         <button
@@ -58,6 +71,12 @@ function BuyButton({ quantity, symbol, userId, setMessage }) {
     )
 }
 
+/**
+ * Sell action button.
+ *
+ * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
+ * @returns {JSX.Element} Sell button element.
+ */
 function SellButton({ quantity, symbol, userId, setMessage }) {
     return (
         <button
@@ -68,6 +87,15 @@ function SellButton({ quantity, symbol, userId, setMessage }) {
     )
 }
 
+/**
+ * Executes a buy trade request for the user.
+ *
+ * @param {number} quant - Quantity to buy.
+ * @param {string} symbol - Target stock symbol.
+ * @param {string | undefined} userId - Authenticated user id.
+ * @param {(value: { text: string, type: 'success' | 'error' }) => void} setMessage - Toast message setter.
+ * @returns {Promise<void>} Resolves after request completion.
+ */
 async function buy(quant, symbol, userId, setMessage) {
     try {
         const resp = await fetch(`/api/transactions/buy/${symbol}`, {
@@ -89,6 +117,15 @@ async function buy(quant, symbol, userId, setMessage) {
     }
 }
 
+/**
+ * Executes a sell trade request for the user.
+ *
+ * @param {number} quant - Quantity to sell.
+ * @param {string} symbol - Target stock symbol.
+ * @param {string | undefined} userId - Authenticated user id.
+ * @param {(value: { text: string, type: 'success' | 'error' }) => void} setMessage - Toast message setter.
+ * @returns {Promise<void>} Resolves after request completion.
+ */
 async function sell(quant, symbol, userId, setMessage) {
     try {
         const resp = await fetch(`/api/transactions/sell/${symbol}`, {

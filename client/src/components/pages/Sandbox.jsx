@@ -16,6 +16,12 @@ const sharesFormatter = new Intl.NumberFormat('en-CA', {
   maximumFractionDigits: 4,
 });
 
+/**
+ * Sandbox trading page.
+ * Renders stock selection, account overview stats, live chart, and buy/sell actions.
+ *
+ * @returns {JSX.Element} Sandbox page UI.
+ */
 function Sandbox() {
   const [selectedSymbol, setSelectedSymbol] = useState('GOOG');
   const [hoveredSymbol, setHoveredSymbol] = useState(null);
@@ -32,6 +38,10 @@ function Sandbox() {
 
   const userId = user?.id || null;
 
+  /**
+   * Fetches core account metrics for the signed-in user.
+   * Metrics include available balance and overall net worth.
+   */
   useEffect(() => {
     if (!userId) {
       setBalance(0);
@@ -94,6 +104,10 @@ function Sandbox() {
     };
   }, [userId]);
 
+  /**
+   * Fetches owned share count for the currently displayed symbol.
+   * The symbol follows hover state first, then selected trade symbol.
+   */
   useEffect(() => {
     if (!userId) {
       setShareCount(0);

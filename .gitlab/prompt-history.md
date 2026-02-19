@@ -506,4 +506,9 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button > a ... Can you make the font more readable? it seems too bold and hard to read
 **Changes:** Reduced `Practice Trade` CTA typography weight from extra-bold to semibold, slightly increased font size, and normalized letter spacing so the button label is clearer and easier to read while keeping the same visual style and behavior.
 **Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---
