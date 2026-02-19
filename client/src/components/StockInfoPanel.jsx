@@ -47,17 +47,20 @@ export default function StockInfoPanel() {
           <strong className="stock-info-ticker">{stock.ticker}</strong>
           <span className="stock-info-name">{stock.name}</span>
         </div>
-        <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+        <div className="stock-info-quote">
+          <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+          <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
+            {formatChange(quote)}
+          </p>
+        </div>
       </div>
 
-      <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
-        {formatChange(quote)}
-      </p>
+      {!hasValidQuote && <p className="stock-info-helper">Data unavailable. Values shown as --.</p>}
 
       {isLoggedIn && (
         <div className="stock-info-actions">
-          <span className="stock-info-bookmark">★ Bookmarked</span>
-          <button type="button" className="stock-info-trade-button" disabled={!hasValidQuote}>
+          <span className="stock-info-bookmark">☆ Bookmark</span>
+          <button type="button" className="stock-info-trade-button">
             Practice Trade
           </button>
         </div>

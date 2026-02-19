@@ -292,3 +292,10 @@ Implement batch stocks quotes endpoints
 **Changes:** added focused unit tests for logged-in/out variants and change formatting/styling.
 **Files Modified:** client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Refine Issue 5 stock info panel UX
+
+**Prompt:** Refine StockInfoPanel for better mockup alignment and clearer fallback UX
+**Changes:** Refined `StockInfoPanel` visual hierarchy to better match mockups by tightening right-aligned quote presentation, switched bookmark copy to neutral placeholder text, added a data-unavailable helper line when quote values are missing, and updated unit tests to cover the new behavior.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---

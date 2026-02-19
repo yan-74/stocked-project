@@ -54,15 +54,15 @@ describe('StockInfoPanel', () => {
     renderPanel();
 
     expect(screen.getByText('Stock Info + Actions')).toBeInTheDocument();
-    expect(screen.getByText('★ Bookmarked')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Practice Trade' })).toBeInTheDocument();
+    expect(screen.getByText('☆ Bookmark')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Practice Trade' })).toBeEnabled();
   });
 
   it('hides actions and uses simplified legend for logged-out users', () => {
     renderPanel({ authOverrides: { isLoggedIn: false } });
 
     expect(screen.getByText('Stock Info')).toBeInTheDocument();
-    expect(screen.queryByText('★ Bookmarked')).not.toBeInTheDocument();
+    expect(screen.queryByText('☆ Bookmark')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Practice Trade' })).not.toBeInTheDocument();
   });
 
@@ -77,5 +77,16 @@ describe('StockInfoPanel', () => {
 
     const changeText = screen.getByText('-1.20 (-0.50%)');
     expect(changeText).toHaveClass('negative');
+  });
+
+  it('shows helper copy and fallback values when quote data is missing', () => {
+    renderPanel({
+      stockOverrides: {
+        quotesCache: {}
+      }
+    });
+
+    expect(screen.getAllByText('--')).toHaveLength(2);
+    expect(screen.getByText('Data unavailable. Values shown as --.')).toBeInTheDocument();
   });
 });
