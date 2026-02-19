@@ -40,6 +40,9 @@ Create a `.env` file in `/server` following the `.env.example`.
 
 - Create a Finnhub account on [finnhub.io](https://finnhub.io) if you don't have one and login
 - Copy your free API key and put it in your `.env` file in `/server`
+- Optional: set `EDUCATIONAL_STOCK_SYMBOLS` in `/server/.env` as a comma-separated list.
+  - Example: `EDUCATIONAL_STOCK_SYMBOLS=SPY,AAPL,MSFT,NVDA,GOOGL`
+  - The server always uses exactly 5 symbols: custom symbols first, then defaults as fallback.
 
 ### To run the app in development
 
@@ -65,3 +68,18 @@ The client will be available at `http://localhost:5173` and the API server at `h
 cd server
 npm test
 ```
+
+## Stock Quote API 
+
+The backend now supports both single and batch quote access:
+
+- `GET /api/stock/:symbol` -> single Finnhub quote (legacy route)
+- `GET /api/stocks/quotes` -> batch quotes for the configured educational top 5 symbols
+- `GET /api/stocks/quote/:symbol` -> convenience single-symbol read from the shared batch cache
+
+Batch response includes cache metadata:
+
+- `symbols`: active top-5 symbols used by the batch route
+- `quotes`: map keyed by symbol, with Finnhub fields (`c`, `d`, `dp`, `h`, `l`, `o`, `pc`, `t`)
+- `cachedAt`: cache creation timestamp (ms)
+- `expiresAt`: cache expiry timestamp (ms)
