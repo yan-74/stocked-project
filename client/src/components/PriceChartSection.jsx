@@ -3,7 +3,8 @@ import { BaselineSeries, createChart } from 'lightweight-charts';
 import { useStockData } from '../context/useStockData';
 
 const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
-const ACTIVE_PERIOD = '1M';
+const ACTIVE_PERIOD = null;
+const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
 const HISTORY_STORAGE_KEY = 'dashboard_price_history_v1';
@@ -279,7 +280,9 @@ export default function PriceChartSection() {
             key={period}
             type="button"
             className={`price-chart-period-button ${ACTIVE_PERIOD === period ? 'active' : ''}`}
-            aria-pressed={ACTIVE_PERIOD === period}
+            aria-pressed={false}
+            title={PERIOD_PLACEHOLDER_TOOLTIP}
+            aria-label={`${period}. ${PERIOD_PLACEHOLDER_TOOLTIP}`}
           >
             {period}
           </button>

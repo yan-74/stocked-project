@@ -388,3 +388,10 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Increased chart panel content utilization by switching the price chart panel to a stretching grid, making the canvas wrapper flex to available height, and updating `lightweight-charts` sizing logic to use container-driven width/height (with a minimum chart height) instead of a fixed 220px chart.
 **Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Mark chart period buttons as placeholders
+
+**Prompt:** Can you also make it so when you hover over them your cursor turns to the blocked icon and some text saying Placeholder, feature is coming?
+**Changes:** Updated chart period buttons to use a blocked cursor (`not-allowed`) and added a hover tooltip/title + aria label text: `Placeholder, feature is coming.` to clearly indicate placeholder behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
