@@ -1,5 +1,7 @@
 import { useAuth } from '../auth/useAuth';
 import { useStockData } from '../context/useStockData';
+import { NavLink } from "react-router-dom";
+
 
 function formatPrice(price) {
   if (typeof price !== 'number') return '--';
@@ -63,7 +65,9 @@ export default function StockInfoPanel() {
         <div className="stock-info-actions">
           <span className="stock-info-bookmark">☆ Bookmark</span>
           <button type="button" className="stock-info-trade-button">
-            Practice Trade
+            <NavLink to={`/sandbox`}>
+              Practice Trade
+            </NavLink>
           </button>
         </div>
       )}
