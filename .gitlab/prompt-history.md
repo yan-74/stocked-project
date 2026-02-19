@@ -355,3 +355,15 @@ Implement batch stocks quotes endpoints
 **Changes:** Added focused `StockStatsBar` tests covering labels, currency formatting, missing/loading fallbacks, quote-error messaging, and reactive updates when selected stock changes.
 **Files Modified:** client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Fix full-page layout background and sticky footer
+
+**Prompt:** 
+Right now the html doesnt take the whole page. Can you fix that
+
+Right now the site doesn't have a background as seen in the attached image, Can you add one?
+
+Also, as seen in the image, the footer doesn't stay at the bottom can you fix that
+**Changes:** Added a full-height app shell layout with a flex column structure so pages fill the viewport and the footer stays anchored to the bottom on short pages. Cleaned global CSS by removing conflicting Vite light-mode defaults, enforcing full-height root/body setup, and applying a consistent dark background across the app.
+**Files Modified:** client/src/Layout.jsx, client/src/Layout.css, client/src/index.css, .gitlab/prompt-history.md
+---
