@@ -1,41 +1,83 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
+import { validatePassword } from "../../auth/passwordRules";
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [pw, setPw] = useState("");
+  const [confirm, setConfirm] = useState("");
+
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const pwError = useMemo(() => validatePassword(pw), [pw]);
+
+  const canSubmit = useMemo(() => {
+    const e = email.trim();
+    if (!e || !isValidEmail(e)) return false;
+    if (!pw || !confirm) return false;
+    if (pw !== confirm) return false;
+    if (pwError) return false;
+    return true;
+  }, [email, pw, confirm, pwError]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
 
-    if (!email.trim() || !password) {
-      setMsg("Email and password are required.");
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setMsg("Please enter a valid email.");
       return;
     }
-
-    if (password.length < 6) {
-      setMsg("Password must be at least 6 characters.");
+    if (!pw || !confirm) {
+      setMsg("Password and confirm password are required.");
+      return;
+    }
+    if (pw !== confirm) {
+      setMsg("Passwords do not match.");
+      return;
+    }
+    if (pwError) {
+      setMsg(pwError);
       return;
     }
 
     setLoading(true);
     try {
-      const data = await register(email.trim(), password);
+      // 1) precheck email exists (server-side, reliable)
+      const res = await fetch(`/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
+      const json = await res.json();
 
-      // confirmation is enabled, so Supabase may not create a session yet
-      if (!data?.session) {
-        setMsg("Registered. Check your email to confirm, then log in.");
+      if (!res.ok) {
+        throw new Error(json?.error || "Failed to verify email.");
+      }
+
+      if (json.exists) {
+        // Redirect to login with helpful message + prefilled email
+        navigate("/login", {
+          replace: true,
+          state: {
+            prefillEmail: trimmedEmail,
+            msg: "This email is already registered. Please log in instead.",
+          },
+        });
         return;
       }
 
-      navigate("/", { replace: true });
+      // 2) create account
+      await register(trimmedEmail, pw);
+
+      setMsg("Registered. Check your email to confirm, then log in.");
     } catch (err) {
       setMsg(err?.message || "Registration failed.");
     } finally {
@@ -56,18 +98,30 @@ export default function Register() {
         />
 
         <input
-          placeholder="Password (min 6 chars)"
+          placeholder="Password (min 8 chars, upper/lower/number)"
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
           autoComplete="new-password"
         />
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating account..." : "Register"}
+        <input
+          placeholder="Confirm password"
+          type="password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          autoComplete="new-password"
+        />
+
+        <button type="submit" disabled={loading || !canSubmit}>
+          {loading ? "Registering..." : "Register"}
         </button>
 
         {msg && <div>{msg}</div>}
+
+        {!msg && pwError && (
+          <div style={{ fontSize: 12, opacity: 0.85 }}>{pwError}</div>
+        )}
       </form>
 
       <div style={{ marginTop: 12 }}>
