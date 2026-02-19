@@ -1,16 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import process from 'node:process';
-
-// .env is already loaded by app.mjs; no need to call loadEnvFile() again -Riad
-process.loadEnvFile();
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_KEY; // Use service key for server-side
+import "./env.mjs";
 
 let supabase;
 
+// Check for test mode first, before validating env vars
 if (process.env.NODE_ENV === "test") {
-  // Return a minimal mockable object
+  // Return a minimal mockable object for tests
   supabase = {
     from: () => {
       throw new Error("Supabase should be stubbed in tests.");
@@ -18,11 +14,11 @@ if (process.env.NODE_ENV === "test") {
   };
 } else {
   const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
+  const supabaseKey = process.env.SUPABASE_SERVICE_KEY; // Use service key for server-side
 
   if (!supabaseUrl || !supabaseKey) {
     throw new Error(
-      "Missing Supabase environment variables."
+      "Missing Supabase environment variables. Ensure SUPABASE_URL and SUPABASE_SERVICE_KEY are set."
     );
   }
 

@@ -43,15 +43,22 @@ docker --version
 
 ## 3️. Supabase CLI
 
-Install globally:
+**Supabase CLI is required to run the local Supabase stack.**
 
-``` bash
-npx supabase init
+You **do NOT need to run supabase init** if the project already contains a supabase/ folder in the root directory.
+
+```bash
+npx supabase --version
+```
+If it prints a version, you're good.
+
+If not, install it globally:
+```bash
+npm install -g supabase
 ```
 
 Verify:
-
-``` bash
+```bash
 supabase --version
 ```
 

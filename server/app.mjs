@@ -6,8 +6,8 @@ import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
 import userInfoRouter from './routes/user-info.mjs'
 import dotenv from 'dotenv';
+import "./config/env.mjs";
 
-dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
 const app = express();
 const port = process.env.PORT || 3000;
