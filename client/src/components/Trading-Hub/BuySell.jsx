@@ -83,6 +83,7 @@ async function buy(quant, symbol, userId, setMessage) {
         }
 
         setMessage({ text: response.Message || 'Buy successful', type: 'success' });
+        window.dispatchEvent(new CustomEvent('sandbox-trade-complete'));
     } catch (error) {
         setMessage({ text: error.message || 'Buy failed', type: 'error' });
     }
@@ -103,6 +104,7 @@ async function sell(quant, symbol, userId, setMessage) {
         }
 
         setMessage({ text: response.Message || 'Sell successful', type: 'success' });
+        window.dispatchEvent(new CustomEvent('sandbox-trade-complete'));
     } catch (error) {
         setMessage({ text: error.message || 'Sell failed', type: 'error' });
     }

@@ -1,18 +1,170 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import IrtVisualizer from '../Visualizers/Irt-Visualizer';
 import BuySellForm from '../Trading-Hub/BuySell';
+import { useAuth } from '../../auth/useAuth';
 import './Sandbox.css';
 
 const STOCK_OPTIONS = ['AAPL', 'GOOG', 'MSFT', 'NVDA', 'TSLA'];
 
+const currencyFormatter = new Intl.NumberFormat('en-CA', {
+  style: 'currency',
+  currency: 'CAD',
+  maximumFractionDigits: 2,
+});
+
+const sharesFormatter = new Intl.NumberFormat('en-CA', {
+  maximumFractionDigits: 4,
+});
+
 function Sandbox() {
   const [selectedSymbol, setSelectedSymbol] = useState('GOOG');
+  const [hoveredSymbol, setHoveredSymbol] = useState(null);
+  const [balance, setBalance] = useState(0);
+  const [netWorth, setNetWorth] = useState(0);
+  const [shareCount, setShareCount] = useState(0);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [sharesLoading, setSharesLoading] = useState(false);
+  const [statsError, setStatsError] = useState(null);
+  const [sharesError, setSharesError] = useState(null);
+  const { user } = useAuth();
+
+  const displaySymbol = hoveredSymbol || selectedSymbol;
+
+  const userId = user?.id || null;
+
+  useEffect(() => {
+    if (!userId) {
+      setBalance(0);
+      setNetWorth(0);
+      setStatsError('Sign in to view account stats.');
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    async function fetchCoreStats() {
+      setStatsLoading(true);
+
+      try {
+        const [balanceResponse, netWorthResponse] = await Promise.all([
+          fetch(`/api/user-info/${encodeURIComponent(userId)}/balance`),
+          fetch(`/api/user-info/${encodeURIComponent(userId)}/networth`),
+        ]);
+
+        const [balanceJson, netWorthJson] = await Promise.all([
+          balanceResponse.json(),
+          netWorthResponse.json(),
+        ]);
+
+        if (!balanceResponse.ok) {
+          throw new Error(balanceJson?.Error || 'Failed to load balance');
+        }
+
+        if (!netWorthResponse.ok) {
+          throw new Error(netWorthJson?.Error || 'Failed to load net worth');
+        }
+
+        if (cancelled) return;
+        setBalance(Number(balanceJson.balance) || 0);
+        setNetWorth(Number(netWorthJson.net_worth) || 0);
+        setStatsError(null);
+      } catch (error) {
+        if (!cancelled) {
+          setStatsError(error.message || 'Unable to load account stats');
+        }
+      } finally {
+        if (!cancelled) {
+          setStatsLoading(false);
+        }
+      }
+    }
+
+    fetchCoreStats();
+
+    const interval = setInterval(fetchCoreStats, 30000);
+    const onTradeComplete = () => {
+      fetchCoreStats();
+    };
+    window.addEventListener('sandbox-trade-complete', onTradeComplete);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener('sandbox-trade-complete', onTradeComplete);
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) {
+      setShareCount(0);
+      setSharesError('Sign in to view owned shares.');
+      return;
+    }
+
+    let cancelled = false;
+
+    async function fetchShares() {
+      setSharesLoading(true);
+
+      try {
+        const response = await fetch(
+          `/api/user-info/${encodeURIComponent(userId)}/shares/${encodeURIComponent(displaySymbol)}`
+        );
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.Error || 'Failed to load shares');
+        }
+
+        if (cancelled) return;
+        setShareCount(Number(payload.shares) || 0);
+        setSharesError(null);
+      } catch (error) {
+        if (!cancelled) {
+          setSharesError(error.message || 'Unable to load shares');
+        }
+      } finally {
+        if (!cancelled) {
+          setSharesLoading(false);
+        }
+      }
+    }
+
+    fetchShares();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [displaySymbol, userId]);
 
   return (
     <section className="sandbox-page">
-      <h1 className="sandbox-title">Sandbox</h1>
       <div className="sandbox-card">
-        <p className="sandbox-subtitle">Choose a stock to practice trading.</p>
+        <header className="sandbox-top-row">
+          <div className="sandbox-title-wrap">
+            <h1 className="sandbox-title">Sandbox</h1>
+            <p className="sandbox-subtitle">Choose a stock to practice trading.</p>
+          </div>
+
+          <aside className="sandbox-account-panel" aria-label="Account overview">
+            <h2 className="sandbox-account-title">Account</h2>
+            <p className="sandbox-account-item">
+              <span>Net worth</span>
+              <strong>{statsLoading ? 'Loading...' : currencyFormatter.format(netWorth)}</strong>
+            </p>
+            <p className="sandbox-account-item">
+              <span>Balance</span>
+              <strong>{statsLoading ? 'Loading...' : currencyFormatter.format(balance)}</strong>
+            </p>
+            <p className="sandbox-account-item">
+              <span>{displaySymbol} shares</span>
+              <strong>{sharesLoading ? 'Loading...' : sharesFormatter.format(shareCount)}</strong>
+            </p>
+            {(statsError || sharesError) && (
+              <p className="sandbox-account-error">{statsError || sharesError}</p>
+            )}
+          </aside>
+        </header>
 
         <div className="sandbox-stock-toggle" role="tablist" aria-label="Stock symbols">
           {STOCK_OPTIONS.map((symbol) => {
@@ -25,6 +177,8 @@ function Sandbox() {
                 aria-selected={isActive}
                 className={`sandbox-stock-button${isActive ? ' active' : ''}`}
                 onClick={() => setSelectedSymbol(symbol)}
+                onMouseEnter={() => setHoveredSymbol(symbol)}
+                onMouseLeave={() => setHoveredSymbol(null)}
               >
                 {symbol}
               </button>
@@ -32,7 +186,10 @@ function Sandbox() {
           })}
         </div>
 
-        <p className="sandbox-selected-stock">Trading: {selectedSymbol}</p>
+        <p className="sandbox-selected-stock">
+          Trading: {selectedSymbol}
+          {hoveredSymbol ? ` • Hovering: ${hoveredSymbol}` : ''}
+        </p>
 
         <div className="sandbox-chart-wrap">
           <IrtVisualizer symbol={selectedSymbol} />
