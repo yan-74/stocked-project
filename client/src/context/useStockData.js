@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { StockDataContext } from './stockDataContext';
+import { StockDataContext } from './stockDataContextValue';
 
 export function useStockData() {
   const context = useContext(StockDataContext);

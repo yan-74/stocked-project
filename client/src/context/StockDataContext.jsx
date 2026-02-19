@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StockDataContext } from './stockDataContext';
+import { StockDataContext } from './stockDataContextValue';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 

@@ -236,3 +236,17 @@ Implement batch stocks quotes endpoints
 **Changes:** Added a dashboard-scoped `StockDataProvider` and `useStockData` hook with Issue 10 contract (`selectedStock`, `stockList`, `quotesCache`, `setSelectedStock`, `loading`, `error`). Implemented initial batch fetch from `GET /api/stocks/quotes` and 5-minute auto-refresh. Wrapped only the dashboard route with the provider in `App.jsx`.
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/stockDataContext.js, client/src/context/useStockData.js, client/src/App.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Wire dashboard to StockDataContext
+
+**Prompt:** Now connect it to the dashboard.
+**Changes:** Connected `Dashboard.jsx` to `useStockData` so the sidebar now renders from context with live ticker/name/price/change, selected-stock highlighting, and error handling. Updated dashboard styles for interactive stock rows, selected accent state, change-color coding, and a scrollable list.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix white page case-collision in context imports
+
+**Prompt:** Even after doing a hard refresh, restarting both the client and server still shows a blac white page
+**Changes:** Resolved Windows case-insensitive module collision between `StockDataContext.jsx` and `stockDataContext.js` by moving the shared context object to `stockDataContextValue.js`, updating imports, and removing the conflicting file.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/useStockData.js, client/src/context/stockDataContextValue.js, client/src/context/stockDataContext.js (deleted), .gitlab/prompt-history.md
+---

@@ -15,7 +15,7 @@ import Profile from "./components/pages/Profile";
 import Login from "./components/pages/Login";
 import Register from "./components/pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
-import { StockDataProvider } from "./context/stockDataContext";
+import { StockDataProvider } from "./context/StockDataContext";
 
 export default function App() {
   return (
