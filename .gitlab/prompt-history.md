@@ -334,3 +334,10 @@ Implement batch stocks quotes endpoints
 **Changes:** Added rolling per-symbol chart history persistence in `localStorage`, including sanitization, retention pruning, and deduplication so the dashboard chart can accumulate and reuse quote points across refreshes instead of resetting to only the latest snapshots.
 **Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add Issue 6 chart tests
+
+**Prompt:** Perfect. Proceed with chart tests now
+**Changes:** Added focused `PriceChartSection` tests with mocked `lightweight-charts` covering static period buttons/default active state, fallback helper/error states, initial viewport configuration, persisted history reuse, and chart updates when selected stock changes.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
