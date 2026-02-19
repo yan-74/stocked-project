@@ -175,6 +175,72 @@
   font-size: 0.78rem;
 }
 
+.price-chart-panel {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-height: 18.25rem;
+}
+
+.price-chart-periods {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.price-chart-period-button {
+  border: 1px solid var(--dashboard-border);
+  border-radius: 0.3rem;
+  background-color: rgba(18, 18, 18, 0.65);
+  color: var(--dashboard-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.22rem 0.5rem;
+}
+
+.price-chart-period-button.active {
+  border-color: rgba(34, 197, 94, 0.55);
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #d1fae5;
+}
+
+.price-chart-period-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 1px;
+}
+
+.price-chart-content {
+  min-height: 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.price-chart-canvas-wrap {
+  border: 1px solid rgba(156, 163, 175, 0.2);
+  border-radius: 0.35rem;
+  overflow: hidden;
+  background-color: #050b1f;
+}
+
+.price-chart-canvas {
+  width: 100%;
+  height: 13.2rem;
+}
+
+.price-chart-helper {
+  margin: 0;
+  color: var(--dashboard-text-muted);
+  font-size: 0.78rem;
+}
+
+.price-chart-error {
+  margin: 0;
+  color: #ef4444;
+  font-size: 0.78rem;
+}
+
 .dashboard-sidebar-search {
   margin-bottom: 0.6rem;
 }
@@ -372,6 +438,10 @@
   .stock-info-actions {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .price-chart-periods {
+    flex-wrap: wrap;
   }
 
   .dashboard-stats-row {
