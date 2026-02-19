@@ -67,6 +67,10 @@ export default function Login() {
         {msg && <div>{msg}</div>}
       </form>
 
+      <div style={{ marginTop: 8 }}>
+        <Link to="/reset-password-request">Forgot password?</Link>
+      </div>
+
       <div style={{ marginTop: 12 }}>
         No account? <Link to="/register">Register</Link>
       </div>
