@@ -128,11 +128,23 @@
 
 .lesson-result-message {
 	margin: 0;
-	color: #dcfce7;
-	border-left: 3px solid #4ade80;
-	background-color: rgba(74, 222, 128, 0.14);
+ color: #e5e7eb;
+ border-left: 3px solid #6b7280;
+ background-color: rgba(107, 114, 128, 0.14);
 	border-radius: 0.35rem;
 	padding: 0.5rem 0.65rem;
+}
+
+.lesson-result-message.success {
+ color: #dcfce7;
+ border-left-color: #4ade80;
+ background-color: rgba(74, 222, 128, 0.14);
+}
+
+.lesson-result-message.error {
+ color: #fee2e2;
+ border-left-color: #ef4444;
+ background-color: rgba(239, 68, 68, 0.14);
 }
 
 .lesson-comments-wrap {

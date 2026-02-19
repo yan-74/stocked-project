@@ -81,6 +81,18 @@ function Lesson() {
         <section key={exercise.id} className="lesson-exercise-card">
           <h3 className="lesson-exercise-title">{exercise.title}</h3>
 
+          {(() => {
+            const resultMessage = results?.[exercise.id];
+            const normalizedResult = String(resultMessage || '').toLowerCase();
+            const resultState = normalizedResult.includes('incorrect')
+              ? 'error'
+              : normalizedResult.includes('correct')
+                ? 'success'
+                : '';
+
+            return (
+              <>
+
           {exercise.data && <BTViz data={exercise.data}/>}
 
           <form className="lesson-exercise-form" onSubmit={(e) => {
@@ -111,7 +123,14 @@ function Lesson() {
           </form>
 
           {/* Display result message */}
-          {results && results[exercise.id] && <p className="lesson-result-message">{results[exercise.id]}</p>}
+          {resultMessage && (
+            <p className={`lesson-result-message${resultState ? ` ${resultState}` : ''}`}>
+              {resultMessage}
+            </p>
+          )}
+              </>
+            );
+          })()}
         </section>
       ))}
       <div className="lesson-comments-wrap">

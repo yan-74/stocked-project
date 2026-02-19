@@ -496,3 +496,10 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Reworked `Course.jsx` into a linear course flow with a themed header, progress indicator, and vertically ordered lesson step cards. Reworked `Lesson.jsx` into a linear content layout with section cards, styled exercise blocks, and integrated comment area wrapper. Replaced old global CSS with scoped dark-theme green-accent styles in `Course.css` and added full themed styles in `Lesson.css`.
 **Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Color lesson answer feedback by correctness
+
+**Prompt:** can you make the message be red if you get it wrong and green when you get it right
+**Changes:** Updated `Lesson.jsx` result rendering to assign success/error classes based on the returned answer message (`correct` vs `incorrect`). Updated `Lesson.css` with explicit `.lesson-result-message.success` (green) and `.lesson-result-message.error` (red) styles.
+**Files Modified:** client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
