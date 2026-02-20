@@ -1,0 +1,96 @@
+.login-prompt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-prompt-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: blur(8px);
+  background: rgba(18, 18, 18, 0.5);
+  z-index: 1;
+}
+
+.login-prompt-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 480px;
+  background: linear-gradient(180deg, rgba(30, 30, 47, 0.95) 0%, rgba(18, 18, 18, 0.95) 100%);
+  border: 1px solid #374151;
+  border-radius: 0.75rem;
+  padding: 3rem 2rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.login-prompt-icon {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  opacity: 0.9;
+}
+
+.login-prompt-title {
+  margin: 0 0 1rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #f3f4f6;
+}
+
+.login-prompt-message {
+  margin: 0 0 2rem 0;
+  color: #9ca3af;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.login-prompt-button {
+  display: inline-block;
+  padding: 0.875rem 2.5rem;
+  background-color: #4ade80;
+  color: #000;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+}
+
+.login-prompt-button:hover {
+  background-color: #22c55e;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 222, 128, 0.4);
+}
+
+.login-prompt-button:active {
+  transform: translateY(0);
+}
+
+.login-prompt-register {
+  margin: 1.5rem 0 0 0;
+  color: #9ca3af;
+  font-size: 0.95rem;
+}
+
+.login-prompt-register-link {
+  color: #4ade80;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.login-prompt-register-link:hover {
+  color: #22c55e;
+  text-decoration: underline;
+}
