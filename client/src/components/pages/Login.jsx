@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import PasswordField from "../common/PasswordField";
+import "./Login.css";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -100,77 +101,86 @@ export default function Login() {
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 420 }}>
-      <h2>Login</h2>
+    <div className="login-page">
+      <div className="login-container">
+        <div className="login-card">
+          <h2 className="login-title">Login</h2>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-        />
+          <form onSubmit={onSubmit} className="login-form">
+            <input
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              disabled={loading}
+            />
 
-        <PasswordField
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-        />
+            <PasswordField
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
+            <button type="submit" disabled={loading} className="login-submit-btn">
+              {loading ? "Logging in..." : "Login"}
+            </button>
 
-        {msg && (
-          <div style={{ display: "grid", gap: 6 }}>
-            <div>{msg}</div>
+            {msg && (
+              <div className="login-error-container">
+                <p className="login-error-message">{msg}</p>
 
-            {msgKind === "invalid_password" && (
-              <div style={{ fontSize: 13 }}>
-                <Link
-                  to="/reset-password-request"
-                  state={{ prefillEmail: trimmedEmail }}
-                >
-                  Forgot password?
-                </Link>
+                {msgKind === "invalid_password" && (
+                  <p className="login-error-action">
+                    <Link
+                      to="/reset-password-request"
+                      state={{ prefillEmail: trimmedEmail }}
+                    >
+                      Forgot password?
+                    </Link>
+                  </p>
+                )}
+
+                {msgKind === "email_not_found" && (
+                  <p className="login-error-action">
+                    <Link
+                      to="/register"
+                      state={{ prefillEmail: trimmedEmail }}
+                    >
+                      Create an account
+                    </Link>
+                  </p>
+                )}
               </div>
             )}
+          </form>
 
-            {msgKind === "email_not_found" && (
-              <div style={{ fontSize: 13 }}>
-                <Link
-                  to="/register"
-                  state={{ prefillEmail: trimmedEmail }}
-                >
-                  Create an account
-                </Link>
+          {/* Show generic links only if no contextual error is displayed */}
+          {!msg && (
+            <>
+              <hr className="login-divider" />
+              <div className="login-links">
+                <div className="login-link">
+                  <Link
+                    to="/reset-password-request"
+                    state={{ prefillEmail: trimmedEmail }}
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+
+                <div className="login-link">
+                  No account?{" "}
+                  <Link to="/register" state={{ prefillEmail: trimmedEmail }}>
+                    Register
+                  </Link>
+                </div>
               </div>
-            )}
-          </div>
-        )}
-      </form>
-
-      {/* Show generic links only if no contextual error is displayed */}
-      {!msg && (
-        <>
-          <div style={{ marginTop: 8 }}>
-            <Link
-              to="/reset-password-request"
-              state={{ prefillEmail: trimmedEmail }}
-            >
-              Forgot password?
-            </Link>
-          </div>
-
-          <div style={{ marginTop: 12 }}>
-            No account?{" "}
-            <Link to="/register" state={{ prefillEmail: trimmedEmail }}>
-              Register
-            </Link>
-          </div>
-        </>
-      )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
