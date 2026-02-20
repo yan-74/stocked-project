@@ -512,3 +512,38 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Redesign learn page to match provided mockup
+
+**Prompt:** Can you format the UI similar to this mockup image? Placeholder values can all be 0.
+**Changes:** Reworked `Courses.jsx` and `Courses.css` into a mockup-style Learn layout with a main content area (Continue Learning + All Courses cards) and a right sidebar (Progress, Achievements, Practice Stats, Sandbox Mode). Kept numerical metrics as placeholders set to `0`/`0%`/`0h 0m`, while preserving direct links to courses and lessons.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add component comments to learn page
+
+**Prompt:** add comments for the components
+**Changes:** Added JSDoc-style comments in `Courses.jsx` for the difficulty label constant, the `Courses` component, and the placeholder continue-learning selection logic.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
