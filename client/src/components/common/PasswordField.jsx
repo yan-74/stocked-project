@@ -53,7 +53,7 @@ export default function PasswordField({
         </label>
       )}
 
-      <div style={{ position: "relative" }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
         <input
           id={id}
           placeholder={placeholder}
@@ -62,8 +62,7 @@ export default function PasswordField({
           onChange={onChange}
           autoComplete={autoComplete}
           style={{
-            paddingRight: 44,
-            width: "100%",
+            flex: 1,
           }}
         />
 
@@ -72,24 +71,27 @@ export default function PasswordField({
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
           style={{
-            position: "absolute",
-            right: 8,
-            top: "50%",
-            transform: "translateY(-50%)",
-            padding: 6,
-            border: "1px solid #444",
-            borderRadius: 8,
-            background: "transparent",
+            height: "auto",
+            width: 44,
+            padding: 8,
+            border: "1px solid var(--border, #374151)",
+            background: "var(--bg-tertiary, #2d2d2d)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            borderRadius: 4,
           }}
         >
           <img
             src={show ? eyeOffIcon : eyeIcon}
             alt=""
-            style={{ width: 18, height: 18 }}
+            style={{
+              width: 18,
+              height: 18,
+              display: "block",
+              filter: "brightness(0) invert(1)",
+            }}
           />
         </button>
       </div>
