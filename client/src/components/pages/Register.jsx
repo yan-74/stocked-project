@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { validatePassword } from "../../auth/passwordRules";
 import PasswordField from "../common/PasswordField";
+import "./Register.css";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -87,52 +88,67 @@ export default function Register() {
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 420 }}>
-      <h2>Register</h2>
+    <div className="register-page">
+      <div className="register-container">
+        <div className="register-card">
+          <h2 className="register-title">Register</h2>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-        />
+          <form onSubmit={onSubmit} className="register-form">
+            <input
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              disabled={loading}
+            />
 
-        <PasswordField
-          placeholder="Password"
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-          autoComplete="new-password"
-          showRules={true}
-        />
+            <PasswordField
+              placeholder="Password"
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+              autoComplete="new-password"
+              showRules={true}
+            />
 
-        <PasswordField
-          placeholder="Confirm password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          autoComplete="new-password"
-        />
+            <PasswordField
+              placeholder="Confirm password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+            />
 
-        {confirm.length > 0 && (
-          <div style={{ fontSize: 12, opacity: 0.9 }}>
-            <span style={{ marginRight: 8 }}>{pw === confirm ? "✅" : "✗"}</span>
-            Passwords match
+            {confirm.length > 0 && (
+              <div className={`register-password-match ${pw !== confirm ? "no-match" : ""}`}>
+                <span className="register-password-match-icon">
+                  {pw === confirm ? "✅" : "✗"}
+                </span>
+                <span>Passwords match</span>
+              </div>
+            )}
+
+            <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
+              {loading ? "Registering..." : "Register"}
+            </button>
+
+            {msg && (
+              <div className={`register-message ${msg.includes("failed") || msg.includes("required") ? "error" : "success"}`}>
+                {msg}
+              </div>
+            )}
+
+            {!msg && pwError && (
+              <div className="register-message warning">{pwError}</div>
+            )}
+          </form>
+
+          <hr className="register-divider" />
+          <div className="register-links">
+            <div className="register-link">
+              Already have an account? <Link to="/login">Login</Link>
+            </div>
           </div>
-        )}
-
-        <button type="submit" disabled={loading || !canSubmit}>
-          {loading ? "Registering..." : "Register"}
-        </button>
-
-        {msg && <div>{msg}</div>}
-
-        {!msg && pwError && (
-          <div style={{ fontSize: 12, opacity: 0.85 }}>{pwError}</div>
-        )}
-      </form>
-
-      <div style={{ marginTop: 12 }}>
-        Already have an account? <Link to="/login">Login</Link>
+        </div>
       </div>
     </div>
   );
