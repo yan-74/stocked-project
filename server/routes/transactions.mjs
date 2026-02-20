@@ -5,9 +5,30 @@
  */
 
 import express from 'express';
+import process from 'node:process';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
+
+async function fetchLivePrice(symbol) {
+  const apiKey = process.env.FINNHUB_API_KEY;
+  if (!apiKey) {
+    throw new Error('FINNHUB_API_KEY is not configured');
+  }
+
+  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+  const response = await fetch(url);
+  if (response.ok === false) {
+    throw new Error(`Finnhub API returned status ${response.status}`);
+  }
+
+  const quote = await response.json();
+  const price = Number(quote?.c);
+  if (!Number.isFinite(price) || price <= 0) {
+    throw new Error('Invalid stock price returned by market data API');
+  }
+  return price;
+}
 
 /**
  * GET /buy/:symbol
@@ -22,21 +43,18 @@ const router = express.Router();
  */
 router.post('/buy/:symbol', async (req, res) => {
   try {
-    const { symbol } = req.params;
+    const symbol = String(req.params.symbol || '').toUpperCase();
     
     //TODO Validate these paramters
-    const quant = req.body.quant;
+    const quant = Number(req.body.quant);
     const user_id = req.body.id;
 
-    const price_data = await fetch(`http://localhost:3000/api/stock/${symbol}`);
-    const price_json = await price_data.json();
-    const price = price_json.c;
-
-    if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
     } else {
+      const price = await fetchLivePrice(symbol);
       //TODO update transactions table
       const {data, error} = await supabase.from('profiles')
         .select('balance')
@@ -105,21 +123,18 @@ router.post('/buy/:symbol', async (req, res) => {
  */
 router.post('/sell/:symbol', async (req, res) => {
   try {
-    const { symbol } = req.params;
+    const symbol = String(req.params.symbol || '').toUpperCase();
 
     //TODO Validate these paramters
-    const quant = req.body.quant;
+    const quant = Number(req.body.quant);
     const user_id = req.body.id;
 
-    const price_data = await fetch(`http://localhost:3000/api/stock/${symbol}`);
-    const price_json = await price_data.json();
-    const price = price_json.c;
-
-    if (symbol.length < 1 || symbol.length > 5 || quant < 1 || quant > 1000000) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
     } else {
+      const price = await fetchLivePrice(symbol);
       //TODO update transactions table
       //TODO validate money > purchase
       const {data: bal_data, error: bal_error } = await supabase.from('profiles')

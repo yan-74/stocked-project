@@ -771,3 +771,10 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Investigated Azure App Service logs (`az webapp log tail` and downloaded diagnostics) and identified startup crash: `ERR_MODULE_NOT_FOUND` for `/home/site/wwwroot/client/src/data/course-data.js` imported by `server/routes/questions.mjs`. Updated release packaging in `.gitlab-ci.yml` to include `client/src/data/course-data.js` in the deployment zip so the server can import it at runtime.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
 ---
+
+### 20/2/2026 - Fix sandbox buy/sell fetch failures in production
+
+**Prompt:** Now it's deployed but when trying to buy stocks in the sandbox, we get a fetch failed message
+**Changes:** Identified production-only failure in `server/routes/transactions.mjs` caused by hardcoded `http://localhost:3000` stock-price fetches inside buy/sell routes. Replaced internal localhost calls with direct Finnhub quote fetching using `FINNHUB_API_KEY`, added safer input parsing/validation, and kept existing API response contracts. Verified with full server test run (`56 passing`).
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+---
