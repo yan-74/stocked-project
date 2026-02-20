@@ -1,3 +1,5 @@
+// client/src/auth/AuthContext.jsx
+
 // AuthContext.jsx - Context for managing authentication state in the client app
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";

@@ -1,6 +1,8 @@
 import './Courses.css'
 import courses from '../../data/course-data.js'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../auth/useAuth'
+import LoginPrompt from '../common/LoginPrompt'
 
 /**
  * Display labels used to tag course cards by level in the Learn grid.
@@ -17,6 +19,8 @@ const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
  * @returns {JSX.Element} Learn/Courses page UI.
  */
 function Courses() {
+  const { isLoggedIn } = useAuth();
+  
   /**
    * Placeholder continue-learning source.
    * Uses the first available course and lesson until real progress is wired.
@@ -26,6 +30,7 @@ function Courses() {
 
   return (
     <section className="courses-page" aria-label="Courses page">
+      {!isLoggedIn && <LoginPrompt pageName="the courses" />}
       <div className="courses-layout">
         <main className="courses-main" aria-label="Course content">
           <header className="courses-header">

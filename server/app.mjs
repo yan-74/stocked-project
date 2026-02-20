@@ -8,6 +8,7 @@ import transactionRouter from './routes/transactions.mjs'
 import userInfoRouter from './routes/user-info.mjs'
 import dotenv from 'dotenv';
 import "./config/env.mjs";
+import authRouter from "./routes/auth.mjs";
 
 
 const app = express();
@@ -27,5 +28,6 @@ app.use('/api/question', questionRouter);
 app.use('/api/comments', commentRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/user-info', userInfoRouter);
+app.use("/api/auth", authRouter);
 
 export default app;

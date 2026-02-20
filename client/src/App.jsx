@@ -9,6 +9,8 @@ import Portfolio from "./components/pages/Portfolio";
 import Sandbox from "./components/pages/Sandbox";
 import About from "./components/pages/About";
 import Profile from "./components/pages/Profile";
+import ResetPasswordRequest from "./components/pages/ResetPasswordRequest";
+import ResetPassword from "./components/pages/ResetPassword";
 
 // import AuthDebug from "./auth/AuthDebug";
 
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="reset-password-request" element={<ResetPasswordRequest />} />
+          <Route path="reset-password" element={<ResetPassword />} />
 
           {/* Protected routes */}
           <Route element={<ProtectedRoute />}>

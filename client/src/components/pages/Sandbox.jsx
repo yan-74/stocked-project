@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import IrtVisualizer from '../Visualizers/Irt-Visualizer';
 import BuySellForm from '../Trading-Hub/BuySell';
 import { useAuth } from '../../auth/useAuth';
+import LoginPrompt from '../common/LoginPrompt';
 import './Sandbox.css';
 
 const STOCK_OPTIONS = ['AAPL', 'GOOG', 'MSFT', 'NVDA', 'TSLA'];
@@ -32,7 +33,7 @@ function Sandbox() {
   const [sharesLoading, setSharesLoading] = useState(false);
   const [statsError, setStatsError] = useState(null);
   const [sharesError, setSharesError] = useState(null);
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
 
   const displaySymbol = hoveredSymbol || selectedSymbol;
 
@@ -159,6 +160,7 @@ function Sandbox() {
 
   return (
     <section className="sandbox-page">
+      {!isLoggedIn && <LoginPrompt pageName="Sandbox" />}
       <div className="sandbox-card">
         <header className="sandbox-top-row">
           <div className="sandbox-title-wrap">

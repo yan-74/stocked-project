@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
+import candlestickLogo from "./assets/Icons/candlestick-logo.png";
 import "./Header.css";
 
 const NAV_ITEMS = [
@@ -51,7 +52,8 @@ export default function Header() {
     <header className="app-header">
       <nav className="app-nav" aria-label="Primary">
         <NavLink to="/" className="app-logo" end>
-          <strong>📈 Stocked</strong>
+          <img src={candlestickLogo} alt="" style={{ width: 28, height: 28 }} />
+          <strong>Stocked</strong>
         </NavLink>
 
         <div className="app-nav-links">
@@ -89,7 +91,7 @@ export default function Header() {
               Log In
             </NavLink>
             <NavLink to="/register" className={authLinkClass("btn-primary")}>
-              Sign Up Free
+              Register
             </NavLink>
           </>
         )}

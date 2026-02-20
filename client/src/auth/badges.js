@@ -1,5 +1,4 @@
-// This will probbaly be moved in another folder later on for the actual project
-// For now for POC I'll keep it under auth/
+// client/src/auth/badges.js
 
 import startBadge from "../assets/Images/Badges/Stocked-Badge-Start.png";
 import bronzeBadge from "../assets/Images/Badges/Stocked-Badge-Bronze.png";

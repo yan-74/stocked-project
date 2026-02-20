@@ -592,3 +592,94 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Identified global layout viewport lock in `Layout.css` (`height: 100dvh` and hidden overflow). Updated layout containers to allow vertical scrolling by removing shell overflow lock, enabling `overflow-y: auto` on `.app-main`, and removing child overflow clipping.
 **Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Implement password reset request page
+
+**Prompt:** Can you help me implement a forgot password flow with Supabase that sends a reset link and redirects to a reset-password page  
+**Changes:** Created `ResetPasswordRequest.jsx` to collect user email and call `supabase.auth.resetPasswordForEmail()` with a proper `redirectTo` URL. Added success messaging that avoids account enumeration. Linked page from Login via “Forgot password?” route.  
+**Files Modified:** client/src/components/auth/ResetPasswordRequest.jsx, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Implement reset password page with token handling
+
+**Prompt:** How do I handle the Supabase recovery token on the reset-password page and update the password properly?  
+**Changes:** Implemented `ResetPassword.jsx` to detect recovery flow, establish session from URL, and call `supabase.auth.updateUser({ password })`. Added confirm password validation and error handling.  
+**Files Modified:** client/src/components/auth/ResetPassword.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add confirm password and strength validation to registration
+
+**Prompt:** Can we add confirm password and enforce stronger password rules on the register page?  
+**Changes:** Updated `Register.jsx` to include confirm password field, password strength validation (min length, uppercase, lowercase, number), and blocked submission until valid. Reused `PasswordField` with rules display enabled.  
+**Files Modified:** client/src/components/auth/Register.jsx, client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Prevent fake success on existing email registration
+
+**Prompt:** Supabase shows success even if the email already exists. How can we detect that reliably?  
+**Changes:** Created server endpoint `GET /api/auth/email-exists` using Supabase Admin API (service role). Updated registration flow to precheck email existence before attempting sign-up and redirect to login with contextual message if email already exists.  
+**Files Modified:** server/routes/auth.mjs, client/src/components/auth/Register.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Improve login error messaging (invalid password vs email not found)
+
+**Prompt:** Can we differentiate between invalid password and email not registered on login?  
+**Changes:** Updated `Login.jsx` to attempt `signInWithPassword`, and on failure call `/api/auth/email-exists`. Displayed contextual error messages: “Invalid password” with reset link or “Email not registered” with register link.  
+**Files Modified:** client/src/components/auth/Login.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add contextual reset and register links based on login errors
+
+**Prompt:** Can we show reset link next to invalid password and register link when email doesn’t exist?  
+**Changes:** Introduced `msgKind` state in `Login.jsx` to conditionally render contextual CTAs under error message. Removed duplicate generic links when contextual ones are shown.  
+**Files Modified:** client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Prefill email when navigating to reset password
+
+**Prompt:** Can we prefill the email on the reset password page from the login screen?  
+**Changes:** Passed `prefillEmail` via React Router `state` from `Login.jsx` to `ResetPasswordRequest.jsx`. Used `useLocation()` to auto-fill email input on mount.  
+**Files Modified:** client/src/components/auth/Login.jsx, client/src/components/auth/ResetPasswordRequest.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Adjust password toggle icon positioning
+
+**Prompt:** The eye icon positioning is off. Can we fix the alignment inside the password input?  
+**Changes:** Updated `PasswordField.jsx` button positioning using absolute centering (`top: 50%`, `transform: translateY(-50%)`) and adjusted input `paddingRight` to prevent overlap. Reduced button size for proper vertical alignment.  
+**Files Modified:** client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Apply white styling to password toggle icons for dark theme
+
+**Prompt:** Can we make the eye icon white to match the dark theme?  
+**Changes:** Applied CSS filter (`brightness(0) invert(1)`) to password toggle images to render icons in white without modifying source assets.  
+**Files Modified:** client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add loading and disabled states to authentication forms
+
+**Prompt:** Can we improve UX with proper loading and disabled states during authentication requests?  
+**Changes:** Disabled submit buttons and inputs while loading in Login, Register, and Reset forms. Added `aria-busy` on forms to improve accessibility.  
+**Files Modified:** client/src/components/auth/Login.jsx, client/src/components/auth/Register.jsx, client/src/components/auth/ResetPasswordRequest.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Standardize API routes under /api prefix
+
+**Prompt:** Should we standardize our backend routes under /api for Vite proxy compatibility?  
+**Changes:** Updated server route mounting to `/api/auth` and adjusted frontend fetch calls accordingly. Ensured Vite proxy configuration matches backend route structure.  
+**Files Modified:** server/routes/auth.mjs, client/vite.config.js, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Fix ESLint no-unused-vars errors in authentication pages
+
+**Prompt:** Can you fix 2 linting issues? Afterwards append this prompt and actions you took similar to other entries in our prompt-history.md  
+**Changes:** Fixed unused variable lint errors by changing `catch (_)` to `catch (err)` in Login.jsx (since `err` was referenced in the catch block) and removed unused `data` from destructuring in ResetPassword.jsx updateUser call (only `error` is checked).  
+**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/ResetPassword.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Fix CI test job failing due to missing Supabase env vars
+
+**Prompt:** oh gitlab mr ci/cd test job fails [...] Exception during run: Error: supabaseUrl is required. [...] do you have any idea why? .env loading is always tricky in our project for some reason  
+**Changes:** Fixed module-load-time Supabase client instantiation that was failing in CI when .env was empty. Changed `auth.mjs` to conditionally create the real Supabase admin client only when env vars exist (dev/prod), otherwise export a mock object structure that tests can stub (CI/test). This prevents the "supabaseUrl is required" error during test module imports while preserving test stubbing behavior.  
+**Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md  
+---
