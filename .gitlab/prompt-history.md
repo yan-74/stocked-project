@@ -417,6 +417,41 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Style sandbox trading actions and notifications
+
+**Prompt:** Can you make the buy button green, the sell button red (or a corresponding colour of your choice) and try to make the page aesthetic more similar to that of the dashboard. Please make the message displayed when buying or selling a notification appearing either in the top right or bottom right.
+**Changes:** Updated `BuySell.jsx` to use styled action classes, semantic success/error message state, and auto-dismissing toast notifications pinned to the bottom-right corner. Added full styling in `buySell.css` for quantity input, green Buy button, red Sell button, and notification variants. Tuned `Sandbox.css` theme tokens and panel/button styling to better align with the dashboard dark aesthetic.
+**Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/buySell.css, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Refresh sandbox share count after trades
+
+**Prompt:** Please make sure to update the share count on purchase/sell
+**Changes:** Updated `Sandbox.jsx` so the shares-fetch effect also listens to the `sandbox-trade-complete` event and immediately re-fetches `/api/user-info/:userId/shares/:symbol` after successful buy/sell actions. This keeps the displayed share count in sync without waiting for hover or symbol changes.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Fix chart time ordering regression
 
 **Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
@@ -471,4 +506,9 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button > a ... Can you make the font more readable? it seems too bold and hard to read
 **Changes:** Reduced `Practice Trade` CTA typography weight from extra-bold to semibold, slightly increased font size, and normalized letter spacing so the button label is clearer and easier to read while keeping the same visual style and behavior.
 **Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---

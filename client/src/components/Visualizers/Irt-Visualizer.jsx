@@ -9,6 +9,7 @@ export default function IrtViz({ symbol = 'AAPL' }) {
     const containerRef = useRef(null);
     const pointsRef = useRef(null);
     const lowRef = useRef(null);
+    const chartRef = useRef(null);
     
     useEffect(() => {
         // Gets a single candle from finnhub API and adds to chart
@@ -31,10 +32,13 @@ export default function IrtViz({ symbol = 'AAPL' }) {
         }
 
 
+        const container = containerRef.current;
+        const { width, height } = container.getBoundingClientRect();
+
         // Chart Creation
-        const chart = createChart(containerRef.current, {
-            width: 800,
-            height: 300,
+        const chart = createChart(container, {
+            width: Math.max(Math.floor(width), 320),
+            height: Math.max(Math.floor(height), 320),
             layout: {
                 background: { color: '#0b1020' },
                 textColor: '#d1d4dc',
@@ -44,6 +48,7 @@ export default function IrtViz({ symbol = 'AAPL' }) {
                 horzLines: { color: 'rgba(255,255,255,0.05)' },
             },
         });
+        chartRef.current = chart;
 
         const baselineSeries = chart.addSeries(BaselineSeries, {
             baseValue: { type: 'price', price: 100},
@@ -72,17 +77,35 @@ export default function IrtViz({ symbol = 'AAPL' }) {
 
         chart.timeScale().fitContent();
         const interval = setInterval(addPoint, 60000);
+
+        const resizeChart = () => {
+            if (!containerRef.current || !chartRef.current) {
+                return;
+            }
+
+            const { width: nextWidth, height: nextHeight } = containerRef.current.getBoundingClientRect();
+            chartRef.current.resize(
+                Math.max(Math.floor(nextWidth), 320),
+                Math.max(Math.floor(nextHeight), 320)
+            );
+        };
+
+        const rafId = requestAnimationFrame(resizeChart);
+        window.addEventListener('resize', resizeChart);
         
         return () => {
             clearInterval(interval);
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resizeChart);
             chart.remove();
+            chartRef.current = null;
         };
     }, [ symbol ]);
 
     return (
         <div
         ref={containerRef}
-        style={{ width: '100%', height: '500px' }}
+        style={{ width: '100%', height: '100%', minHeight: '320px' }}
         />
     );
 }
