@@ -9,8 +9,7 @@ Each entry should follow this structure:
 ### [Date] - [Brief Description]
 **Prompt:** [The actual prompt/request]
 **Changes:** [Summary of changes made]
-**Files Modified:** [List of files]
----
+**Files Modified:** [List of files]---
 ```
 
 ## History
@@ -698,4 +697,16 @@ make sure to use green as that is our website's main contrast colour
 **Prompt:** Help me write the router/endpoints needed for fetching and updating progress for courses and exercises
 **Changes:** Added progressRouter to app.mjs, added four endpoints: two that retrieve the progress column from the courses and exercises tables, and two that update the progress column. 
 **Files Modified:** server/app.mjs, server/routes/progress.mjs
+---
+
+### 20/2/2026 - Add `progress` to bridge tables migration
+
+**Prompt:** the production database has an old version of the courses tables stuff without the progress field in the bridge tables
+
+i want to apply this migration, but dont want to reset the database since theres data in it already (See <attachments> above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added new migration `supabase/migrations/010_add_progress_bridge_tables.sql` which safely adds `progress INT NOT NULL DEFAULT 0` to `users_courses` and `users_exercises` using `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`. Included instructions to run the SQL against production (psql or supabase sql) rather than resetting DB.
+
+**Files Modified:** supabase/migrations/010_add_progress_bridge_tables.sql, .gitlab/prompt-history.md
+
 ---
