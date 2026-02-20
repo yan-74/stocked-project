@@ -741,3 +741,19 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Added `server/test/progress.test.js` with Mocha/Sinon/Supertest tests covering missing auth, `GET /course/:courseId` computed progress, `GET /exercise/:exerciseId`, and POST upsert endpoints for exercise and course progress. Tests mock `supabase.auth.getUser` and `supabase.from` chains to avoid external dependencies.
 **Files Modified:** server/test/progress.test.js
 ---
+
+### 20/2/2026 - Serve built frontend in Express and standardize Azure env names
+
+**Prompt:** 1. Can you fix this : Important: your server/app.mjs currently exposes API routes only; it does not serve client/dist, so / may 404 unless you add static serving (or host frontend separately).
+
+2. Streamline my variable names and give me a list of every variable thats needed on gitlab ci and on azure
+**Changes:** Updated `server/app.mjs` to serve static assets from `client/dist` when available and added SPA fallback routing for non-API GET requests. Updated `.gitlab-ci.yml` deploy app-settings commands to use consistent `SUPABASE_*` variable names expected by server code, and added production defaults (`NODE_ENV`, `CLIENT_URL`) for Azure runtime.
+**Files Modified:** server/app.mjs, .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Streamline Azure runtime variables in pipeline
+
+**Prompt:** Here are the variables I put on gitlab. Can you make it so that every needed variable in Azure is set through the pipeline? Also, investigate if the CI is correct, is there anything not needed?
+**Changes:** Simplified `.gitlab-ci.yml` by removing dummy `.env` creation in test/release jobs, removing `.env` from release zip, switching release package installation to non-interactive `apt-get install -y zip`, and consolidating Azure app-settings configuration into one command that sets all runtime-required settings (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `FINNHUB_API_KEY`, `NODE_ENV`, `CLIENT_URL`, package settings, and optional `EDUCATIONAL_STOCK_SYMBOLS`). Added fail-fast CI checks for required build-time (`VITE_*`) and deploy-time variables, removed Azure runtime setting for unused `SUPABASE_ANON_KEY`, and documented that `VITE_*` values are build-time only.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---

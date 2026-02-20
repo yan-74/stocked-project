@@ -1,5 +1,7 @@
 import express from 'express';
-import process from 'node:process';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import stockRouter from './routes/stock-info.mjs'
 import stocksRouter from './routes/stocks.mjs'
 import questionRouter from './routes/questions.mjs'
@@ -7,16 +9,23 @@ import commentRouter from './routes/comments.mjs'
 import transactionRouter from './routes/transactions.mjs'
 import userInfoRouter from './routes/user-info.mjs'
 import progressRouter from './routes/progress.mjs'
-import dotenv from 'dotenv';
 import "./config/env.mjs";
 import authRouter from "./routes/auth.mjs";
 
 
 const app = express();
-const port = process.env.PORT || 3000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.resolve(__dirname, "../client/dist");
+const clientIndexPath = path.join(clientDistPath, "index.html");
+const hasClientBuild = fs.existsSync(clientIndexPath);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+if (hasClientBuild) {
+  app.use(express.static(clientDistPath));
+}
 
 //test route
 app.get('/api/hello', (req, res) => {
@@ -31,5 +40,14 @@ app.use('/api/transactions', transactionRouter);
 app.use('/api/user-info', userInfoRouter);
 app.use("/api/auth", authRouter);
 app.use('/api/progress', progressRouter);
+
+if (hasClientBuild) {
+  app.get(/.*/, (req, res, next) => {
+    if (req.path.startsWith("/api") || path.extname(req.path)) {
+      return next();
+    }
+    return res.sendFile(clientIndexPath);
+  });
+}
 
 export default app;
