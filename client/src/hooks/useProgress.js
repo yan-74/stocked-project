@@ -3,7 +3,7 @@ import { useAuth } from '../auth/useAuth';
 
 const API_BASE = '/api/progress';
 
-export function useProgress(courseId) {
+export function useProgress(courseId, courseTitle) {
   const { session } = useAuth();
   const [courseProgress, setCourseProgress] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -14,7 +14,14 @@ export function useProgress(courseId) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/course/${courseId}`, {
+      // Map client 0-based index to DB 1-based id when courseId is numeric
+      const numericCourseId = Number(courseId);
+      const effectiveCourseId = Number.isInteger(numericCourseId) ? numericCourseId + 1 : courseId;
+
+      const url = new URL(`${API_BASE}/course/${effectiveCourseId}`, window.location.origin);
+      if (courseTitle) url.searchParams.set('title', courseTitle);
+
+      const res = await fetch(url.toString(), {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -26,7 +33,7 @@ export function useProgress(courseId) {
     } finally {
       setLoading(false);
     }
-  }, [session, courseId]);
+  }, [session, courseId, courseTitle]);
 
   useEffect(() => {
     fetchProgress();

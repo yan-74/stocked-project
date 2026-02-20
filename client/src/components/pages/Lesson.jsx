@@ -5,6 +5,7 @@ import parse from 'html-react-parser';
 import courses from "../../data/course-data.js";
 import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
+import { useProgress } from '../../hooks/useProgress';
 
 
 function Lesson() {
@@ -17,6 +18,8 @@ function Lesson() {
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
   const [results, setResults] = useState({}); 
+
+  const { markExerciseComplete } = useProgress(courseId);
 
   if (!lesson) {
     return <h2>Lesson not found</h2>;
@@ -45,6 +48,16 @@ function Lesson() {
       ...prev,
       [exerciseId]: data.message // Store the result message
     }));
+
+    // If correct, notify progress service so the exercise is marked complete
+    try {
+      if (data.message === 'correct!') {
+        await markExerciseComplete(exerciseId);
+      }
+    } catch (err) {
+      // non-fatal: show a console warning and keep the result shown
+      console.warn('Failed to mark exercise complete', err);
+    }
   };
 
   return (
