@@ -451,3 +451,17 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Changes:** Updated the quote-error test to expect two matching error message nodes (status line + explicit error message) while still asserting that the generic missing-data helper is suppressed.
 **Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Fit dashboard and footer without page scroll
+
+**Prompt:** When youre on the Dashboard, you can still scroll down because its now longer. Can you make it so you can't scroll so that both and the dashboard and footer fit
+**Changes:** Constrained the app shell to viewport height and disabled document-level overflow so header/main/footer always fit on screen, then updated dashboard sizing rules to use available main height with internal overflow handling and reduced panel minimum heights to prevent vertical page scrolling.
+**Files Modified:** client/src/Layout.css, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Polish Practice Trade CTA styling
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button ... Can you style this button better according to our @mockups/landing-loggedin.png mockup
+**Changes:** Restyled the `Practice Trade` CTA to better match the logged-in mockup by using a brighter green gradient, stronger contrast text, refined border radius, subtle elevation/glow, smoother hover/active transitions, and a right-arrow affordance while preserving the existing action behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---

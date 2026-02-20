@@ -158,24 +158,61 @@
 }
 
 .stock-info-trade-button {
-  border: 1px solid transparent;
-  border-radius: 0.3rem;
-  background-color: var(--dashboard-accent);
-  color: #101010;
-  font-size: 0.82rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  border: 1px solid #16a34a;
+  border-radius: 0.42rem;
+  background: linear-gradient(180deg, #38ee86 0%, #22c55e 100%);
+  color: #0a0f0d;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
   cursor: pointer;
-  padding: 0.42rem 0.72rem;
-  transition: filter 120ms ease, transform 120ms ease;
+  padding: 0.42rem 0.82rem;
+  box-shadow:
+    0 6px 14px rgba(34, 197, 94, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    filter 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.stock-info-trade-button > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stock-info-trade-button > a::after {
+  content: "\2192";
+  font-size: 0.82rem;
+  transform: translateY(-0.02rem);
 }
 
 .stock-info-trade-button:hover {
-  filter: brightness(1.04);
+  border-color: #16a34a;
+  filter: brightness(1.05);
   transform: translateY(-1px);
+  box-shadow:
+    0 8px 16px rgba(34, 197, 94, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.stock-info-trade-button:active {
+  transform: translateY(0);
+  box-shadow:
+    0 4px 10px rgba(34, 197, 94, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .stock-info-trade-button:focus-visible {
-  outline: 2px solid var(--dashboard-accent);
+  outline: 2px solid #86efac;
   outline-offset: 2px;
 }
 
