@@ -8,8 +8,15 @@ let supabase;
 if (process.env.NODE_ENV === "test") {
   // Return a minimal mockable object for tests
   supabase = {
+    // leave `from` present so tests can stub it
     from: () => {
       throw new Error("Supabase should be stubbed in tests.");
+    },
+    // provide `auth.getUser` so tests can stub auth behavior
+    auth: {
+      getUser: async () => {
+        throw new Error("Supabase auth.getUser should be stubbed in tests.");
+      },
     },
   };
 } else {
