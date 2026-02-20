@@ -30,5 +30,6 @@ app.use('/api/comments', commentRouter);
 app.use('/api/transactions', transactionRouter);
 app.use('/api/user-info', userInfoRouter);
 app.use("/api/auth", authRouter);
+app.use('/api/progress', progressRouter);
 
 export default app;
