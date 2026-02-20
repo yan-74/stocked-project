@@ -1,9 +1,21 @@
 import { useId, useMemo, useState } from "react";
+import eyeIcon from "../../assets/Icons/eye.png";
+import eyeOffIcon from "../../assets/Icons/eye-off.png";
 
 function RuleRow({ ok, label }) {
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12, opacity: 0.9 }}>
-      <span style={{ width: 16, textAlign: "center" }}>{ok ? "✅" : "✗"}</span>
+    <div
+      style={{
+        display: "flex",
+        gap: 8,
+        alignItems: "center",
+        fontSize: 12,
+        opacity: 0.9,
+      }}
+    >
+      <span style={{ width: 16, textAlign: "center" }}>
+        {ok ? "✅" : "✗"}
+      </span>
       <span>{label}</span>
     </div>
   );
@@ -25,14 +37,12 @@ export default function PasswordField({
     if (!showRules) return null;
 
     const v = value || "";
-    const base = rules || {
+    return rules || {
       min8: v.length >= 8,
       upper: /[A-Z]/.test(v),
       lower: /[a-z]/.test(v),
       number: /[0-9]/.test(v),
     };
-
-    return base;
   }, [value, showRules, rules]);
 
   return (
@@ -51,7 +61,10 @@ export default function PasswordField({
           value={value}
           onChange={onChange}
           autoComplete={autoComplete}
-          style={{ paddingRight: 44 }}
+          style={{
+            paddingRight: 44,
+            width: "100%",
+          }}
         />
 
         <button
@@ -63,17 +76,21 @@ export default function PasswordField({
             right: 8,
             top: "50%",
             transform: "translateY(-50%)",
-            padding: "6px 8px",
+            padding: 6,
             border: "1px solid #444",
             borderRadius: 8,
             background: "transparent",
-            color: "inherit",
             cursor: "pointer",
-            fontSize: 12,
-            opacity: 0.9,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          {show ? "🙈" : "👁️"}
+          <img
+            src={show ? eyeOffIcon : eyeIcon}
+            alt=""
+            style={{ width: 18, height: 18 }}
+          />
         </button>
       </div>
 
