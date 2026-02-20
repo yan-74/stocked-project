@@ -54,7 +54,7 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       // This requires a recovery session (user arrived via email link)
-      const { data, error } = await supabase.auth.updateUser({
+      const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
 

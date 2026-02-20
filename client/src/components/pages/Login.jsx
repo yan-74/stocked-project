@@ -91,7 +91,7 @@ export default function Login() {
           setMsg("This email is not registered.");
           setMsgKind("email_not_found");
         }
-      } catch (_) {
+      } catch (err) {
         setMsg(err?.message || "Login failed.");
         setMsgKind("generic");
       }
