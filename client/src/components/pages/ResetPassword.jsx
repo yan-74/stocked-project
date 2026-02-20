@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import PasswordField from "../common/PasswordField";
+import "./ResetPassword.css";
 
 function validatePassword(pw) {
   // simple but strong password rules
@@ -74,45 +75,61 @@ export default function ResetPassword() {
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 420 }}>
-      <h2>Choose a new password</h2>
+    <div className="reset-password-page">
+      <div className="reset-password-container">
+        <div className="reset-password-card">
+          <h2 className="reset-password-title">Choose a New Password</h2>
+          <p className="reset-password-subtitle">
+            Enter your new password below. Make sure it's strong and secure.
+          </p>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <PasswordField
-        placeholder="New password"
-        value={newPassword}
-        onChange={(e) => setNewPassword(e.target.value)}
-        autoComplete="new-password"
-        showRules={true}
-        />
+          <form onSubmit={onSubmit} className="reset-password-form">
+            <PasswordField
+              placeholder="New password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              autoComplete="new-password"
+              showRules={true}
+            />
 
-        <PasswordField
-        placeholder="Confirm new password"
-        value={confirm}
-        onChange={(e) => setConfirm(e.target.value)}
-        autoComplete="new-password"
-        />
+            <PasswordField
+              placeholder="Confirm new password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+            />
 
-        {confirm.length > 0 && (
-        <div style={{ fontSize: 12, opacity: 0.9 }}>
-            <span style={{ marginRight: 8 }}>{newPassword === confirm ? "✅" : "✗"}</span>
-            Passwords match
+            {confirm.length > 0 && (
+              <div className={`reset-password-match ${newPassword !== confirm ? "no-match" : ""}`}>
+                <span className="reset-password-match-icon">
+                  {newPassword === confirm ? "✅" : "✗"}
+                </span>
+                <span>Passwords match</span>
+              </div>
+            )}
+
+            <button type="submit" disabled={loading} className="reset-password-submit-btn">
+              {loading ? "Updating..." : "Update password"}
+            </button>
+
+            {msg && (
+              <div className={`reset-password-message ${msg.includes("Failed") || msg.includes("not") ? "error" : "success"}`}>
+                {msg}
+              </div>
+            )}
+
+            {!msg && pwError && (
+              <div className="reset-password-message warning">{pwError}</div>
+            )}
+          </form>
+
+          <hr className="reset-password-divider" />
+          <div className="reset-password-links">
+            <div className="reset-password-link">
+              <Link to="/login">Back to login</Link>
+            </div>
+          </div>
         </div>
-        )}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Updating..." : "Update password"}
-        </button>
-
-        {msg && <div>{msg}</div>}
-
-        {!msg && pwError && (
-          <div style={{ fontSize: 12, opacity: 0.85 }}>{pwError}</div>
-        )}
-      </form>
-
-      <div style={{ marginTop: 12 }}>
-        <Link to="/login">Back to login</Link>
       </div>
     </div>
   );

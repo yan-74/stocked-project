@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
+import "./ResetPasswordRequest.css";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -49,26 +50,42 @@ export default function ResetPasswordRequest() {
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 420 }}>
-      <h2>Reset password</h2>
+    <div className="reset-password-request-page">
+      <div className="reset-password-request-container">
+        <div className="reset-password-request-card">
+          <h2 className="reset-password-request-title">Reset Password</h2>
+          <p className="reset-password-request-subtitle">
+            Enter your email address and we'll send you a link to reset your password.
+          </p>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-        />
+          <form onSubmit={onSubmit} className="reset-password-request-form">
+            <input
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              disabled={loading}
+            />
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Sending..." : "Send reset link"}
-        </button>
+            <button type="submit" disabled={loading} className="reset-password-request-submit-btn">
+              {loading ? "Sending..." : "Send reset link"}
+            </button>
 
-        {msg && <div>{msg}</div>}
-      </form>
+            {msg && (
+              <div className={`reset-password-request-message ${msg.includes("Failed") || msg.includes("valid") ? "error" : "success"}`}>
+                {msg}
+              </div>
+            )}
+          </form>
 
-      <div style={{ marginTop: 12 }}>
-        <Link to="/login">Back to login</Link>
+          <hr className="reset-password-request-divider" />
+          <div className="reset-password-request-links">
+            <div className="reset-password-request-link">
+              <Link to="/login">Back to login</Link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
