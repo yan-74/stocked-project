@@ -509,7 +509,7 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 ### 2/19/2026 - Add JSDoc comments to sandbox trading files
 
 **Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
-**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+@@ -513,25 +459,21 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---
 
@@ -525,13 +525,37 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
 **Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
----
+
+
 
 ### 2/19/2026 - Fix sandbox chart infinite vertical scaling
 
 **Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
 **Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
 **Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Redesign courses page with table-like shortcuts
+
+**Prompt:** Can we add a nice UI to this page? Ideally display the lessons in a table-like structure with shortcuts to the courses directly under:
+course1 | course2 | etc
+c1:lesson | c2:lesson | etc
+make sure to use green as that is our website's main contrast colour
+**Changes:** Rebuilt `Courses.jsx` into a table-style layout where each course appears as a column header link and each column contains direct lesson shortcut links beneath it. Added a dedicated dark-themed green-accent UI in `Courses.css` with bordered table columns, highlighted course headers, and lesson shortcut cards using the site contrast color.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add column spacing and rounded corners to courses table
+
+**Prompt:** can you add a gap between the table columns? some nice rounded corners too ideally
+**Changes:** Updated `Courses.css` table layout to use separated borders with horizontal column spacing (`border-spacing`) and added rounded card-style borders for each course header and lesson column cell to create visible gaps and softer corners.
+**Files Modified:** client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---
 
 ### 2/19/2026 - Redesign learn page to match provided mockup
@@ -546,4 +570,25 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Prompt:** add comments for the components
 **Changes:** Added JSDoc-style comments in `Courses.jsx` for the difficulty label constant, the `Courses` component, and the placeholder continue-learning selection logic.
 **Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add linear green-themed layouts for Course and Lesson pages
+
+**Prompt:** Can you generate an on-theme style/layout for both courses and lessons, use green as the contrast colour please. Both styles should be linear as a lesson is the child of a course
+**Changes:** Reworked `Course.jsx` into a linear course flow with a themed header, progress indicator, and vertically ordered lesson step cards. Reworked `Lesson.jsx` into a linear content layout with section cards, styled exercise blocks, and integrated comment area wrapper. Replaced old global CSS with scoped dark-theme green-accent styles in `Course.css` and added full themed styles in `Lesson.css`.
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Color lesson answer feedback by correctness
+
+**Prompt:** can you make the message be red if you get it wrong and green when you get it right
+**Changes:** Updated `Lesson.jsx` result rendering to assign success/error classes based on the returned answer message (`correct` vs `incorrect`). Updated `Lesson.css` with explicit `.lesson-result-message.success` (green) and `.lesson-result-message.error` (red) styles.
+**Files Modified:** client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Restore global vertical scrolling across app
+
+**Prompt:** in the entirety of the project, something is stopping me from scrolling
+**Changes:** Identified global layout viewport lock in `Layout.css` (`height: 100dvh` and hidden overflow). Updated layout containers to allow vertical scrolling by removing shell overflow lock, enabling `overflow-y: auto` on `.app-main`, and removing child overflow clipping.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
 ---

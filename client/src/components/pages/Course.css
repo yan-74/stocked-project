@@ -1,8 +1,129 @@
-img{
-    width: 500px;
-    height: auto;
+.course-page {
+    min-height: 100%;
+    padding: 1rem 1.25rem;
+    background-color: #121212;
+    color: #f3f4f6;
+    display: grid;
+    gap: 1rem;
 }
 
-ul{
-    list-style-type: none;
+.course-header {
+    border: 1px solid #374151;
+    border-radius: 0.5rem;
+    background: linear-gradient(180deg, rgba(30, 30, 47, 0.55) 0%, rgba(18, 18, 18, 0.9) 100%);
+    padding: 0.9rem;
+    display: grid;
+    gap: 0.65rem;
+}
+
+.course-back-link {
+    color: #9ca3af;
+    text-decoration: none;
+    font-size: 0.88rem;
+}
+
+.course-title {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.course-progress {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.course-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    color: #d1d5db;
+    font-size: 0.9rem;
+}
+
+.course-progress-meta strong {
+    color: #4ade80;
+}
+
+.course-progress-track {
+    height: 0.42rem;
+    border-radius: 999px;
+    background-color: #2a2a2a;
+    overflow: hidden;
+}
+
+.course-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: #4ade80;
+}
+
+.course-lessons {
+    border: 1px solid #374151;
+    border-radius: 0.5rem;
+    background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.9) 100%);
+    padding: 0.9rem;
+}
+
+.course-section-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.28rem;
+}
+
+.course-lesson-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+}
+
+.course-lesson-item {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 0.7rem;
+    align-items: start;
+    border: 1px solid #374151;
+    border-left: 3px solid #4ade80;
+    border-radius: 0.45rem;
+    background-color: rgba(18, 18, 18, 0.55);
+    padding: 0.7rem;
+}
+
+.course-lesson-index {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    background-color: rgba(74, 222, 128, 0.12);
+    color: #dcfce7;
+    font-weight: 700;
+}
+
+.course-lesson-content {
+    min-width: 0;
+}
+
+.course-lesson-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.03rem;
+}
+
+.course-lesson-link {
+    color: #4ade80;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.course-back-link:hover,
+.course-lesson-link:hover {
+    text-decoration: underline;
+}
+
+.course-back-link:focus-visible,
+.course-lesson-link:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
 }
