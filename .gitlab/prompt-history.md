@@ -452,6 +452,88 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
 **Files Modified:** client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
 
+### 2/19/2026 - Fix chart time ordering regression
+
+**Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
+**Changes:** Removed the old multi-offset seed pattern (`t-24h`, `t-6h`, `t`) and now seed with only the real current quote timestamp/value. Added a stale-tick guard so out-of-order timestamps are ignored, and bumped chart history storage key to v2 so old malformed cached series are discarded.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Use local timezone for chart timestamps
+
+**Prompt:** The first chart timestamp is still incorrect (showing 21:00 while local time is around 5:47pm).
+**Changes:** Added timestamp normalization for chart rendering so Finnhub epoch timestamps are shifted to local-time display in the chart, and bumped the chart history storage key to v3 to prevent mixing previously cached UTC-based points.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Align persisted-history test with local-time timestamps
+
+**Prompt:** (follow-up test fix) adjust chart persistence test data after local-time timestamp normalization
+**Changes:** Updated the persisted-history test fixture to store a local-time-normalized point timestamp so the appended live quote remains chronologically ordered under the new chart timestamp strategy.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add chart update diagnostics status line
+
+**Prompt:** Yes I like that suggestion, fix it
+**Changes:** Added a live chart diagnostics status line showing quote refresh state and latest source timestamp in local+UTC format, while keeping chart history append behavior intact and surfacing refresh/source errors directly in the chart panel.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Sync chart error test with diagnostics output
+
+**Prompt:** (follow-up test fix) update chart test expectation after diagnostics line added duplicate error text output
+**Changes:** Updated the quote-error test to expect two matching error message nodes (status line + explicit error message) while still asserting that the generic missing-data helper is suppressed.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fit dashboard and footer without page scroll
+
+**Prompt:** When youre on the Dashboard, you can still scroll down because its now longer. Can you make it so you can't scroll so that both and the dashboard and footer fit
+**Changes:** Constrained the app shell to viewport height and disabled document-level overflow so header/main/footer always fit on screen, then updated dashboard sizing rules to use available main height with internal overflow handling and reduced panel minimum heights to prevent vertical page scrolling.
+**Files Modified:** client/src/Layout.css, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Polish Practice Trade CTA styling
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button ... Can you style this button better according to our @mockups/landing-loggedin.png mockup
+**Changes:** Restyled the `Practice Trade` CTA to better match the logged-in mockup by using a brighter green gradient, stronger contrast text, refined border radius, subtle elevation/glow, smoother hover/active transitions, and a right-arrow affordance while preserving the existing action behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Improve CTA font readability
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button > a ... Can you make the font more readable? it seems too bold and hard to read
+**Changes:** Reduced `Practice Trade` CTA typography weight from extra-bold to semibold, slightly increased font size, and normalized letter spacing so the button label is clearer and easier to read while keeping the same visual style and behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+@@ -513,25 +459,21 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+
+
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+
 ### 2/19/2026 - Add JSDoc comments to sandbox trading files
 
 **Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
