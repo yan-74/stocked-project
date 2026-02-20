@@ -757,3 +757,10 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Simplified `.gitlab-ci.yml` by removing dummy `.env` creation in test/release jobs, removing `.env` from release zip, switching release package installation to non-interactive `apt-get install -y zip`, and consolidating Azure app-settings configuration into one command that sets all runtime-required settings (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `FINNHUB_API_KEY`, `NODE_ENV`, `CLIENT_URL`, package settings, and optional `EDUCATIONAL_STOCK_SYMBOLS`). Added fail-fast CI checks for required build-time (`VITE_*`) and deploy-time variables, removed Azure runtime setting for unused `SUPABASE_ANON_KEY`, and documented that `VITE_*` values are build-time only.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
 ---
+
+### 20/2/2026 - Align CI branch rules to dev and push-only deploy
+
+**Prompt:** I changed @.gitlab-ci.yml:105 to be "dev" but the deploy stage still doesn't run. 'dev' is the name of our staging branch
+**Changes:** Updated branch rules to consistently use `dev` instead of `staging` and adjusted `build-app-archive` + `deploy` rules to run only on `push` pipelines for `dev` and default branch. This prevents deploy from attempting to run in merge request pipelines while preserving CI checks for MRs.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
