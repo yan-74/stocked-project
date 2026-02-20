@@ -585,3 +585,10 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Updated `Lesson.jsx` result rendering to assign success/error classes based on the returned answer message (`correct` vs `incorrect`). Updated `Lesson.css` with explicit `.lesson-result-message.success` (green) and `.lesson-result-message.error` (red) styles.
 **Files Modified:** client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Restore global vertical scrolling across app
+
+**Prompt:** in the entirety of the project, something is stopping me from scrolling
+**Changes:** Identified global layout viewport lock in `Layout.css` (`height: 100dvh` and hidden overflow). Updated layout containers to allow vertical scrolling by removing shell overflow lock, enabling `overflow-y: auto` on `.app-main`, and removing child overflow clipping.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
+---
