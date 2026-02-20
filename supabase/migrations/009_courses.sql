@@ -43,10 +43,10 @@ CREATE TABLE exercises_data(
     id SERIAL PRIMARY KEY,
     exercise_id text REFERENCES exercises(id) ON DELETE CASCADE,
     time DATE NOT NULL,
-    open INT NOT NULL,
-    close INT NOT NULL,
-    high INT NOT NULL,
-    low INT NOT NULL
+    open NUMERIC NOT NULL,
+    close NUMERIC NOT NULL,
+    high NUMERIC NOT NULL,
+    low NUMERIC NOT NULL
 );
 
 -- create exercises_options table, many options in one exercise

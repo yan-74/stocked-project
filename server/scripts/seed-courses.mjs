@@ -82,14 +82,16 @@ export function buildSectionRows(courses) {
 export function buildExerciseRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? []).map((exercise) => ({
-        id: exercise.id,
-        lesson_id: lesson.id,
-        title: exercise.title,
-        type: exercise.type,
-        legend: exercise.legend ?? null,
-        correct_answer: exercise.correctAnswer,
-      }))
+      (lesson.exercises ?? [])
+        .filter((exercise) => exercise.correctAnswer != null) // skip invalid exercises
+        .map((exercise) => ({
+          id: exercise.id,
+          lesson_id: lesson.id,
+          title: exercise.title,
+          type: exercise.type,
+          legend: exercise.legend ?? null,
+          correct_answer: String(exercise.correctAnswer),
+        }))
     )
   );
 }
