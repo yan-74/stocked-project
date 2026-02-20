@@ -90,7 +90,7 @@ build-app-archive:
     # zip (not tar) the required app files
     - apt-get update
     - apt-get install -y zip
-    - zip -r $RELEASE_FILE client/dist server ./package.json
+    - zip -r $RELEASE_FILE client/dist client/src/data/course-data.js server ./package.json
   artifacts:
     expire_in: 1 days
     when: on_success

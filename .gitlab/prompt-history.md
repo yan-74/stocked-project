@@ -764,3 +764,10 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Updated branch rules to consistently use `dev` instead of `staging` and adjusted `build-app-archive` + `deploy` rules to run only on `push` pipelines for `dev` and default branch. This prevents deploy from attempting to run in merge request pipelines while preserving CI checks for MRs.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
 ---
+
+### 20/2/2026 - Investigate Azure startup failure and include missing runtime data file
+
+**Prompt:** I upgraded the plan and it still does the same thing investigate please
+**Changes:** Investigated Azure App Service logs (`az webapp log tail` and downloaded diagnostics) and identified startup crash: `ERR_MODULE_NOT_FOUND` for `/home/site/wwwroot/client/src/data/course-data.js` imported by `server/routes/questions.mjs`. Updated release packaging in `.gitlab-ci.yml` to include `client/src/data/course-data.js` in the deployment zip so the server can import it at runtime.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
