@@ -91,7 +91,7 @@ export default function Header() {
               Log In
             </NavLink>
             <NavLink to="/register" className={authLinkClass("btn-primary")}>
-              Sign Up Free
+              Register
             </NavLink>
           </>
         )}
