@@ -699,6 +699,30 @@ make sure to use green as that is our website's main contrast colour
 **Files Modified:** server/app.mjs, server/routes/progress.mjs
 ---
 
+### 2/19/2026 - Add computeCourseProgress function
+**Prompt:** I have some of my basic routes down, now i need a function that helps calculate the progress of a course right?
+**Changes:** Added a function in progress routes that computes course progress for a user
+**Files Modified:** server/routes/progress.mjs, server/scripts/seed-courses.mjs, supabase/migrations/009_courses.sql
+---
+
+### 2/19/2026 - Add ProgressBar component
+**Prompt:** Help me write the progress bar component needed to display the progress of a course or lesson
+**Changes:** Added the ProgressBar component and css files that take in a percent and display it as a bar
+**Files Modified:** server/app.mjs, client/src/components/ProgressBar.jsx, client/src/components/ProgressBar.css
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
 ### 20/2/2026 - Add `progress` to bridge tables migration
 
 **Prompt:** the production database has an old version of the courses tables stuff without the progress field in the bridge tables
