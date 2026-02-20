@@ -710,3 +710,10 @@ i want to apply this migration, but dont want to reset the database since theres
 **Files Modified:** supabase/migrations/010_add_progress_bridge_tables.sql, .gitlab/prompt-history.md
 
 ---
+
+### 20/2/2026 - Add unit tests for progress routes
+
+**Prompt:** generate unit tests for these routes  (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added `server/test/progress.test.js` with Mocha/Sinon/Supertest tests covering missing auth, `GET /course/:courseId` computed progress, `GET /exercise/:exerciseId`, and POST upsert endpoints for exercise and course progress. Tests mock `supabase.auth.getUser` and `supabase.from` chains to avoid external dependencies.
+**Files Modified:** server/test/progress.test.js
+---
