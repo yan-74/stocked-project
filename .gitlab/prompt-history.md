@@ -9,8 +9,7 @@ Each entry should follow this structure:
 ### [Date] - [Brief Description]
 **Prompt:** [The actual prompt/request]
 **Changes:** [Summary of changes made]
-**Files Modified:** [List of files]
----
+**Files Modified:** [List of files]---
 ```
 
 ## History
@@ -682,4 +681,86 @@ make sure to use green as that is our website's main contrast colour
 **Prompt:** oh gitlab mr ci/cd test job fails [...] Exception during run: Error: supabaseUrl is required. [...] do you have any idea why? .env loading is always tricky in our project for some reason  
 **Changes:** Fixed module-load-time Supabase client instantiation that was failing in CI when .env was empty. Changed `auth.mjs` to conditionally create the real Supabase admin client only when env vars exist (dev/prod), otherwise export a mock object structure that tests can stub (CI/test). This prevents the "supabaseUrl is required" error during test module imports while preserving test stubbing behavior.  
 **Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md  
+### 2/18/2026 - Add course tables seeding script
+**Prompt:** can you build a seeding script to seed the course tables?
+**Changes:** Added a server-side Supabase seeding script that reads `client/src/data/course-data.js` and seeds `courses`, `lessons`, `sections`, `exercises`, `exercises_data`, and `exercises_options` in the correct order. The script is rerunnable by clearing `courses` first (cascading deletes) and reinserting mapped data. Added `seed:courses` npm scripts in root and server. Fixed `supabase/migrations/009_courses.sql` syntax/type issues so course tables can be created correctly during resets.
+**Files Modified:** server/scripts/seed-courses.mjs, server/package.json, package.json, supabase/migrations/009_courses.sql, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Comment and test course seeding script
+**Prompt:** can you comment and test this code
+**Changes:** Added JSDoc documentation to all helper functions in the course seeder and refactored `server/scripts/seed-courses.mjs` for testability by exporting helper builders and lazy-loading Supabase only inside `run()`. Added unit tests covering difficulty mapping, course/lesson/section/exercise row builders, flattening of exercise data/options, and missing course-id error handling.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add progress router
+**Prompt:** Help me write the router/endpoints needed for fetching and updating progress for courses and exercises
+**Changes:** Added progressRouter to app.mjs, added four endpoints: two that retrieve the progress column from the courses and exercises tables, and two that update the progress column. 
+**Files Modified:** server/app.mjs, server/routes/progress.mjs
+---
+
+### 2/19/2026 - Add computeCourseProgress function
+**Prompt:** I have some of my basic routes down, now i need a function that helps calculate the progress of a course right?
+**Changes:** Added a function in progress routes that computes course progress for a user
+**Files Modified:** server/routes/progress.mjs, server/scripts/seed-courses.mjs, supabase/migrations/009_courses.sql
+---
+
+### 2/19/2026 - Add ProgressBar component
+**Prompt:** Help me write the progress bar component needed to display the progress of a course or lesson
+**Changes:** Added the ProgressBar component and css files that take in a percent and display it as a bar
+**Files Modified:** server/app.mjs, client/src/components/ProgressBar.jsx, client/src/components/ProgressBar.css
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
+### 20/2/2026 - Add `progress` to bridge tables migration
+
+**Prompt:** the production database has an old version of the courses tables stuff without the progress field in the bridge tables
+
+i want to apply this migration, but dont want to reset the database since theres data in it already (See <attachments> above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added new migration `supabase/migrations/010_add_progress_bridge_tables.sql` which safely adds `progress INT NOT NULL DEFAULT 0` to `users_courses` and `users_exercises` using `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`. Included instructions to run the SQL against production (psql or supabase sql) rather than resetting DB.
+
+**Files Modified:** supabase/migrations/010_add_progress_bridge_tables.sql, .gitlab/prompt-history.md
+
+---
+
+### 20/2/2026 - Add unit tests for progress routes
+
+**Prompt:** generate unit tests for these routes  (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added `server/test/progress.test.js` with Mocha/Sinon/Supertest tests covering missing auth, `GET /course/:courseId` computed progress, `GET /exercise/:exerciseId`, and POST upsert endpoints for exercise and course progress. Tests mock `supabase.auth.getUser` and `supabase.from` chains to avoid external dependencies.
+**Files Modified:** server/test/progress.test.js
+---
+
+### 20/2/2026 - Serve built frontend in Express and standardize Azure env names
+
+**Prompt:** 1. Can you fix this : Important: your server/app.mjs currently exposes API routes only; it does not serve client/dist, so / may 404 unless you add static serving (or host frontend separately).
+
+2. Streamline my variable names and give me a list of every variable thats needed on gitlab ci and on azure
+**Changes:** Updated `server/app.mjs` to serve static assets from `client/dist` when available and added SPA fallback routing for non-API GET requests. Updated `.gitlab-ci.yml` deploy app-settings commands to use consistent `SUPABASE_*` variable names expected by server code, and added production defaults (`NODE_ENV`, `CLIENT_URL`) for Azure runtime.
+**Files Modified:** server/app.mjs, .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Streamline Azure runtime variables in pipeline
+
+**Prompt:** Here are the variables I put on gitlab. Can you make it so that every needed variable in Azure is set through the pipeline? Also, investigate if the CI is correct, is there anything not needed?
+**Changes:** Simplified `.gitlab-ci.yml` by removing dummy `.env` creation in test/release jobs, removing `.env` from release zip, switching release package installation to non-interactive `apt-get install -y zip`, and consolidating Azure app-settings configuration into one command that sets all runtime-required settings (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `FINNHUB_API_KEY`, `NODE_ENV`, `CLIENT_URL`, package settings, and optional `EDUCATIONAL_STOCK_SYMBOLS`). Added fail-fast CI checks for required build-time (`VITE_*`) and deploy-time variables, removed Azure runtime setting for unused `SUPABASE_ANON_KEY`, and documented that `VITE_*` values are build-time only.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Align CI branch rules to dev and push-only deploy
+
+**Prompt:** I changed @.gitlab-ci.yml:105 to be "dev" but the deploy stage still doesn't run. 'dev' is the name of our staging branch
+**Changes:** Updated branch rules to consistently use `dev` instead of `staging` and adjusted `build-app-archive` + `deploy` rules to run only on `push` pipelines for `dev` and default branch. This prevents deploy from attempting to run in merge request pipelines while preserving CI checks for MRs.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
 ---

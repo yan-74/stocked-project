@@ -12,14 +12,14 @@ stages:
   - release
   - deploy
 
-# Run these jobs only when commits are pushed to main and staging
+# Run these jobs only when commits are pushed to main and dev
 workflow:
   rules:
     # Skip pipelines for Draft/WIP merge requests
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_DRAFT == "true" || $CI_MERGE_REQUEST_TITLE =~ /^(?:\[Draft\]|\(Draft\)|Draft:|WIP:)/i)
       when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_COMMIT_BRANCH == "dev"
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 
 default:
@@ -53,6 +53,8 @@ lint-client:
 build-frontend:
   stage: build
   script:
+    - '[ -n "$VITE_SUPABASE_URL" ] || (echo "Missing VITE_SUPABASE_URL CI variable" && exit 1)'
+    - '[ -n "$VITE_SUPABASE_ANON_KEY" ] || (echo "Missing VITE_SUPABASE_ANON_KEY CI variable" && exit 1)'
     - cd client && npm run build
   artifacts:
     expire_in: 1 days
@@ -60,12 +62,10 @@ build-frontend:
     paths:
       - client/dist
 
-# ADD DUMMY .ENV FILE SO PIPELINE DOESN'T COMPLAIN
 test:
   stage: test
   script:
-    - cd server && touch .env
-    - NODE_ENV=test npm run test
+    - cd server && NODE_ENV=test npm run test
   allow_failure: false
 
 # https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package
@@ -76,8 +76,8 @@ test:
 build-app-archive:
   stage: release
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev"
   variables:
     #name the zip file that is created
     RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
@@ -89,9 +89,8 @@ build-app-archive:
   script:
     # zip (not tar) the required app files
     - apt-get update
-    - apt-get install zip
-    - touch .env
-    - zip -r $RELEASE_FILE client/dist server ./package.json .env
+    - apt-get install -y zip
+    - zip -r $RELEASE_FILE client/dist server ./package.json
   artifacts:
     expire_in: 1 days
     when: on_success
@@ -102,8 +101,8 @@ deploy:
   stage: deploy
   image:  mcr.microsoft.com/azure-cli
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev"
   variables:
     #the zip file that was created
     RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
@@ -112,16 +111,12 @@ deploy:
   before_script:
     - "az login --allow-no-subscriptions --service-principal -u $AZ_SP_ID -p $AZ_SP_SECRET --tenant $AZ_TENANT"
   script:
+    - '[ -n "$SUPABASE_URL" ] || (echo "Missing SUPABASE_URL CI variable" && exit 1)'
+    - '[ -n "$SUPABASE_SERVICE_KEY" ] || (echo "Missing SUPABASE_SERVICE_KEY CI variable" && exit 1)'
+    - '[ -n "$FINNHUB_API_KEY" ] || (echo "Missing FINNHUB_API_KEY CI variable" && exit 1)'
     #set env variables on Azure
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1"
-    #variable to limit the number of zip files saved on Azure to save space
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SCM_MAX_ZIP_PACKAGE_COUNT=1"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings RESOURCE_GROUP_NAME=$RESOURCE_GROUP_NAME"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_ANON_KEY=$SUPA_ANON_KEY"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_SERVICE_KEY=$SUPA_SERVICE_KEY"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings SUPA_URI=$SUPA_URI"
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings FINNHUB_API_KEY=$FINNHUB_API_KEY"
-    # add any additional env variables that are in your .env file as CI variables and here
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS"
+    # VITE_* variables are build-time only and are read during build-frontend.
     # ensure the web app is running before deploying
     - "az webapp start --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME"
     # verify the app state after starting (helps diagnose quota issues)
