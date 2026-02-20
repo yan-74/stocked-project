@@ -285,3 +285,190 @@ Implement batch stocks quotes endpoints
 **Changes:** Added Issue 4-focused sidebar tests covering ticker search (`AAPL`), company-name partial search (`micro` -> `MSFT`), and clear-input reset behavior restoring the full list.
 **Files Modified:** client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 2/19/2026 - Implement Issue 5 stock info panel
+
+**Prompt:** Implement unit tests for the stock info panel
+**Changes:** added focused unit tests for logged-in/out variants and change formatting/styling.
+**Files Modified:** client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Refine Issue 5 stock info panel UX
+
+**Prompt:** Refine StockInfoPanel for better mockup alignment and clearer fallback UX
+**Changes:** Refined `StockInfoPanel` visual hierarchy to better match mockups by tightening right-aligned quote presentation, switched bookmark copy to neutral placeholder text, added a data-unavailable helper line when quote values are missing, and updated unit tests to cover the new behavior.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add reactive stock info test and panel polish
+
+**Prompt:** Proceed with reactive stock info tests and include ui polish
+**Changes:** Added a reactive `StockInfoPanel` test harness to verify ticker/price/change updates when `selectedStock` changes, and polished panel presentation with quote badges, action-row divider, button interaction states, and live-region semantics for quote updates.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add dashboard integration test for stock info reactivity
+
+**Prompt:** Proceed with dashboard integration tests for stock info reactive
+**Changes:** Added a focused Dashboard integration test proving that selecting a new stock in the sidebar updates the `StockInfoPanel` ticker/company/price/change without triggering another API request, and added an explicit `aria-label` on the stock info fieldset to improve accessibility and test targeting.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, client/src/components/StockInfoPanel.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Finalize stock info edge-case messaging
+
+**Prompt:** Proceed with refining tests
+**Changes:** Refined `StockInfoPanel` edge-case behavior so the generic missing-data helper is not shown during loading or explicit quote-error responses, and added tests covering loading suppression and quote-error messaging.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Adjust chart initial viewport behavior
+
+**Prompt:** Can you make the price chart not start as zoomed in and start from the left around like how I set it up in the screenshot?
+**Changes:** Tuned `lightweight-charts` time-scale defaults and initial logical range so the chart opens less zoomed, anchored from the left, with room to the right similar to the requested screenshot.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Persist rolling dashboard chart history
+
+**Prompt:** Would it be doable to continuously cache stock info data and show more than the last 5 minutes?
+**Changes:** Added rolling per-symbol chart history persistence in `localStorage`, including sanitization, retention pruning, and deduplication so the dashboard chart can accumulate and reuse quote points across refreshes instead of resetting to only the latest snapshots.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 6 chart tests
+
+**Prompt:** Perfect. Proceed with chart tests now
+**Changes:** Added focused `PriceChartSection` tests with mocked `lightweight-charts` covering static period buttons/default active state, fallback helper/error states, initial viewport configuration, persisted history reuse, and chart updates when selected stock changes.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Stabilize dashboard test with chart mocking
+
+**Prompt:** Yes, fix dashboard tests
+**Changes:** Updated `Dashboard.test.jsx` to mock `lightweight-charts` and stub `ResizeObserver` so dashboard integration tests remain stable under jsdom after introducing the chart section.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 7 stats bar tests
+
+**Prompt:** Perfect, continue with stock stats bar coverage tests for fallback and reactivity
+**Changes:** Added focused `StockStatsBar` tests covering labels, currency formatting, missing/loading fallbacks, quote-error messaging, and reactive updates when selected stock changes.
+**Files Modified:** client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix full-page layout background and sticky footer
+
+**Prompt:** 
+Right now the html doesnt take the whole page. Can you fix that
+
+Right now the site doesn't have a background as seen in the attached image, Can you add one?
+
+Also, as seen in the image, the footer doesn't stay at the bottom can you fix that
+**Changes:** Added a full-height app shell layout with a flex column structure so pages fill the viewport and the footer stays anchored to the bottom on short pages. Cleaned global CSS by removing conflicting Vite light-mode defaults, enforcing full-height root/body setup, and applying a consistent dark background across the app.
+**Files Modified:** client/src/Layout.jsx, client/src/Layout.css, client/src/index.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Force routed page to fill main container
+
+**Prompt:** The Dashboard section still doesn't fill the layout main section
+**Changes:** Updated layout structure so `app-main` is a flex column and its direct routed child expands with `flex: 1`, ensuring dashboard (and other routed pages) fill the full main container height.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Make stock list panel fill sidebar height
+
+**Prompt:** Can you make the stocklist fieldset take the whole dashboard sidebar section while keeping stock button proportions unchanged?
+**Changes:** Updated sidebar layout so the sidebar `fieldset` stretches to the full `aside` height and the stock list area becomes the scrollable flex region, without changing stock button sizing/proportions.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Expand chart canvas usage inside panel
+
+**Prompt:** Can you make the price chart canvas take more place in the chart panel and fit better?
+**Changes:** Increased chart panel content utilization by switching the price chart panel to a stretching grid, making the canvas wrapper flex to available height, and updating `lightweight-charts` sizing logic to use container-driven width/height (with a minimum chart height) instead of a fixed 220px chart.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Mark chart period buttons as placeholders
+
+**Prompt:** Can you also make it so when you hover over them your cursor turns to the blocked icon and some text saying Placeholder, feature is coming?
+**Changes:** Updated chart period buttons to use a blocked cursor (`not-allowed`) and added a hover tooltip/title + aria label text: `Placeholder, feature is coming.` to clearly indicate placeholder behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Further tune chart pane proportions
+
+**Prompt:** Can you fix the chart canvas proportions so the main chart area takes more visual space than axis panes?
+**Changes:** Reduced axis footprint (`rightPriceScale.minimumWidth`, `timeScale.minimumHeight`), lowered chart font size for tighter scale labels, and adjusted chart panel spacing/padding + canvas minimum height so more of the panel is dedicated to the main plot area.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Preserve period button names with tooltip
+
+**Prompt:** (follow-up regression fix) keep placeholder tooltip behavior without breaking button accessible names
+**Changes:** Removed custom `aria-label` from chart period buttons so their accessible names remain `1D/1W/1M/3M/1Y`, while keeping the `title` tooltip text and blocked cursor behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Update chart test for no default active period
+
+**Prompt:** (follow-up test sync) align PriceChartSection tests with unselected default period buttons
+**Changes:** Updated `PriceChartSection` test expectations so all period buttons assert `aria-pressed="false"` on initial render, matching the new no-default-selection behavior.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix chart time ordering regression
+
+**Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
+**Changes:** Removed the old multi-offset seed pattern (`t-24h`, `t-6h`, `t`) and now seed with only the real current quote timestamp/value. Added a stale-tick guard so out-of-order timestamps are ignored, and bumped chart history storage key to v2 so old malformed cached series are discarded.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Use local timezone for chart timestamps
+
+**Prompt:** The first chart timestamp is still incorrect (showing 21:00 while local time is around 5:47pm).
+**Changes:** Added timestamp normalization for chart rendering so Finnhub epoch timestamps are shifted to local-time display in the chart, and bumped the chart history storage key to v3 to prevent mixing previously cached UTC-based points.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Align persisted-history test with local-time timestamps
+
+**Prompt:** (follow-up test fix) adjust chart persistence test data after local-time timestamp normalization
+**Changes:** Updated the persisted-history test fixture to store a local-time-normalized point timestamp so the appended live quote remains chronologically ordered under the new chart timestamp strategy.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add chart update diagnostics status line
+
+**Prompt:** Yes I like that suggestion, fix it
+**Changes:** Added a live chart diagnostics status line showing quote refresh state and latest source timestamp in local+UTC format, while keeping chart history append behavior intact and surfacing refresh/source errors directly in the chart panel.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Sync chart error test with diagnostics output
+
+**Prompt:** (follow-up test fix) update chart test expectation after diagnostics line added duplicate error text output
+**Changes:** Updated the quote-error test to expect two matching error message nodes (status line + explicit error message) while still asserting that the generic missing-data helper is suppressed.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fit dashboard and footer without page scroll
+
+**Prompt:** When youre on the Dashboard, you can still scroll down because its now longer. Can you make it so you can't scroll so that both and the dashboard and footer fit
+**Changes:** Constrained the app shell to viewport height and disabled document-level overflow so header/main/footer always fit on screen, then updated dashboard sizing rules to use available main height with internal overflow handling and reduced panel minimum heights to prevent vertical page scrolling.
+**Files Modified:** client/src/Layout.css, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Polish Practice Trade CTA styling
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button ... Can you style this button better according to our @mockups/landing-loggedin.png mockup
+**Changes:** Restyled the `Practice Trade` CTA to better match the logged-in mockup by using a brighter green gradient, stronger contrast text, refined border radius, subtle elevation/glow, smoother hover/active transitions, and a right-arrow affordance while preserving the existing action behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Improve CTA font readability
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button > a ... Can you make the font more readable? it seems too bold and hard to read
+**Changes:** Reduced `Practice Trade` CTA typography weight from extra-bold to semibold, slightly increased font size, and normalized letter spacing so the button label is clearer and easier to read while keeping the same visual style and behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
