@@ -1,8 +1,10 @@
 .app-shell {
+  height: 100dvh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #121212 0%, #1a1a1a 100%);
+  overflow: hidden;
 }
 
 .app-main {
@@ -11,9 +13,11 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .app-main > * {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
