@@ -16,7 +16,13 @@ export function makeSupabaseAdmin() {
   );
 }
 
-export const supabaseAdmin = makeSupabaseAdmin();
+// Only create real client in dev/prod. For test environment, export mock object that tests can stub.
+export const supabaseAdmin = process.env.NODE_ENV === "test"
+  ? {
+      schema: () => ({}),
+      auth: { admin: { listUsers: () => ({}) } }
+    }
+  : makeSupabaseAdmin();
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

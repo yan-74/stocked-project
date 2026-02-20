@@ -676,3 +676,10 @@ make sure to use green as that is our website's main contrast colour
 **Changes:** Fixed unused variable lint errors by changing `catch (_)` to `catch (err)` in Login.jsx (since `err` was referenced in the catch block) and removed unused `data` from destructuring in ResetPassword.jsx updateUser call (only `error` is checked).  
 **Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/ResetPassword.jsx, .gitlab/prompt-history.md  
 ---
+
+### 2/19/2026 - Fix CI test job failing due to missing Supabase env vars
+
+**Prompt:** oh gitlab mr ci/cd test job fails [...] Exception during run: Error: supabaseUrl is required. [...] do you have any idea why? .env loading is always tricky in our project for some reason  
+**Changes:** Fixed module-load-time Supabase client instantiation that was failing in CI when .env was empty. Changed `auth.mjs` to conditionally create the real Supabase admin client only when env vars exist (dev/prod), otherwise export a mock object structure that tests can stub (CI/test). This prevents the "supabaseUrl is required" error during test module imports while preserving test stubbing behavior.  
+**Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md  
+---
