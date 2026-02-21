@@ -807,3 +807,10 @@ Yes
 **Changes:** Implemented Step 3 by extending the batch quotes response to include server-shared chart history (`history`) and an `isStale` flag scaffold while preserving existing fields. Also added `isStale` to single-symbol response for consistency. Updated stocks API tests to assert new response fields and verified all stocks route tests pass.
 **Files Modified:** server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add stale-safe cache fallback for stock quote refresh failures
+
+**Prompt:** Perfect, proceed to step 4
+**Changes:** Implemented Step 4 reliability behavior in stocks cache refresh flow: on failed symbol fetches, reuse last cached quote for that symbol when available and mark response `isStale=true`; when all live fetches fail but prior cache exists, return stale cached data instead of 500. Added test cache reset helper for deterministic route tests, wired routes to return dynamic `isStale` from service, and expanded stocks tests to cover partial-failure stale fallback and full-refresh stale fallback-after-warm-cache.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---

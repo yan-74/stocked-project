@@ -118,11 +118,12 @@ function cloneHistoryBySymbol() {
   );
 }
 
-function buildSuccessResponse(symbols, quotes) {
+function buildSuccessResponse(symbols, quotes, { isStale = false } = {}) {
   return {
     status: 'ok',
     symbols,
     quotes,
+    isStale,
     cachedAt: quotesCacheState.cachedAt,
     expiresAt: quotesCacheState.expiresAt,
     historyBySymbol: cloneHistoryBySymbol()
@@ -145,7 +146,7 @@ async function refreshQuotesCache({ force = false } = {}) {
   const symbols = getTargetSymbols();
   const nowMs = Date.now();
   if (!force && hasFreshCache(symbols, nowMs)) {
-    return buildSuccessResponse(symbols, quotesCacheState.quotes);
+    return buildSuccessResponse(symbols, quotesCacheState.quotes, { isStale: false });
   }
 
   if (refreshInFlightPromise) {
@@ -161,36 +162,45 @@ async function refreshQuotesCache({ force = false } = {}) {
     );
 
     const nextQuotes = {};
-    let successCount = 0;
+    let freshSuccessCount = 0;
+    let staleFallbackCount = 0;
 
     settled.forEach((result, index) => {
       const symbol = symbols[index];
       if (result.status === 'fulfilled') {
-        successCount += 1;
+        freshSuccessCount += 1;
         const [resolvedSymbol, quote] = result.value;
         nextQuotes[resolvedSymbol] = quote;
         return;
       }
 
       const message = result.reason?.message || 'Unknown quote fetch failure';
+      const cachedQuote = quotesCacheState.quotes?.[symbol];
+      if (cachedQuote && !cachedQuote.error) {
+        staleFallbackCount += 1;
+        nextQuotes[symbol] = cachedQuote;
+        return;
+      }
+
       nextQuotes[symbol] = {
         error: true,
         message
       };
     });
 
-    if (successCount === 0) {
+    if (freshSuccessCount + staleFallbackCount === 0) {
       return buildFatalResponse('Failed to fetch stock quotes for all tracked symbols');
     }
 
     const refreshedAtMs = Date.now();
+    const isStale = staleFallbackCount > 0;
     quotesCacheState.quotes = nextQuotes;
     quotesCacheState.symbols = symbols;
     quotesCacheState.cachedAt = refreshedAtMs;
     quotesCacheState.expiresAt = refreshedAtMs + CACHE_TTL_MS;
     updateHistoryFromQuotes(nextQuotes);
 
-    return buildSuccessResponse(symbols, nextQuotes);
+    return buildSuccessResponse(symbols, nextQuotes, { isStale });
   })();
 
   try {
@@ -206,4 +216,13 @@ export async function getOrRefreshQuotesCache() {
 
 export async function forceRefreshQuotesCache() {
   return refreshQuotesCache({ force: true });
+}
+
+export function __resetStocksCacheForTests() {
+  quotesCacheState.quotes = null;
+  quotesCacheState.symbols = null;
+  quotesCacheState.cachedAt = 0;
+  quotesCacheState.expiresAt = 0;
+  quotesCacheState.historyBySymbol = {};
+  refreshInFlightPromise = null;
 }
