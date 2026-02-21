@@ -842,3 +842,10 @@ Yes
 **Changes:** Implemented verification by adding backend route tests for required `lessonId` validation and lesson-scoped read/write behavior (`server/test/comments.test.js`), plus a frontend lesson wiring test to confirm `Lesson` passes the active `lesson.id` into `CommentSection` (`client/src/components/pages/Lesson.test.jsx`). Ran both targeted test files successfully.
 **Files Modified:** server/test/comments.test.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Document lesson-scoped comments API contract
+
+**Prompt:** Proceed with documentation now
+**Changes:** Implemented documentation updates by adding lesson-comments API usage to `README.md`, including required `lessonId` behavior for `GET /api/comments` and `POST /api/comments`, schema constraints for `comments.lesson_id`, and setup guidance to apply the new comments-scope migration before local testing.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---

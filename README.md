@@ -35,6 +35,7 @@ Create a `.env` file in `/server` following the `.env.example`.
 - Click the Connect button at the top -> API Keys
 - Copy the **Project URL** and **Anon Key** into your `.env` file in `/client`
 - Copy the **Project URL**, **Anon Key**, and **Service Role Key** into your `.env` file in `/server`
+- Apply SQL migrations in `supabase/migrations/` (including `009_courses.sql` and `011_comments_lesson_scope.sql`) before running lesson comments locally
 
 ### 4. Finnhub Setup
 
@@ -85,6 +86,22 @@ Batch response includes cache metadata:
 - `isStale`: `true` when stale cached quotes were reused because live refresh failed
 - `cachedAt`: cache creation timestamp (ms)
 - `expiresAt`: cache expiry timestamp (ms)
+
+## Lesson Comments API
+
+Comments are lesson-scoped (not global across all lessons).
+
+- `GET /api/comments?lessonId=:lessonId` -> returns comments for one lesson, newest first
+- `POST /api/comments` -> creates a comment for one lesson
+  - Required body fields: `lessonId`, `username`, `comment`
+  - Optional body field: `user_id`
+- If `lessonId` is missing, the API returns `400`
+
+Database contract:
+
+- `comments.lesson_id` is required (`NOT NULL`)
+- `comments.lesson_id` references `lessons.id` (`ON DELETE CASCADE`)
+- Indexed by `(lesson_id, created_at DESC)` for lesson feed reads
 
 ## Shared Cache Runtime Notes
 
