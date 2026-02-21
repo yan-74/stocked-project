@@ -1,12 +1,16 @@
 import process from 'node:process';
 
+// Cache TTL aligned with dashboard auto-refresh interval.
 const CACHE_TTL_MS = 5 * 60 * 1000;
+// Rolling chart history retention used by frontend chart hydration.
 const HISTORY_RETENTION_SECONDS = 24 * 60 * 60;
+// 24h window sampled at one point per 5 minutes.
 const MAX_HISTORY_POINTS = Math.ceil(HISTORY_RETENTION_SECONDS / (5 * 60));
 export const STOCKS_REFRESH_INTERVAL_MS = CACHE_TTL_MS;
 
 const DEFAULT_EDUCATIONAL_STOCKS = ['SPY', 'AAPL', 'MSFT', 'NVDA', 'GOOGL'];
 
+// Singleton in-memory state shared by all requests in the same Node process.
 const quotesCacheState = {
   quotes: null,
   symbols: null,
@@ -14,6 +18,7 @@ const quotesCacheState = {
   expiresAt: 0,
   historyBySymbol: {}
 };
+// Guards refresh concurrency: all callers await the same in-flight refresh promise.
 let refreshInFlightPromise = null;
 
 export function isValidSymbol(symbol) {
@@ -63,6 +68,8 @@ async function fetchQuote(symbol, apiKey) {
 }
 
 function hasFreshCache(symbols, nowMs) {
+  // Cache is only considered fresh when symbol set matches exactly.
+  // Changing configured symbols should force a refresh even before TTL expiry.
   return (
     quotesCacheState.quotes &&
     Array.isArray(quotesCacheState.symbols) &&
@@ -86,6 +93,7 @@ function appendQuoteToHistory(symbol, quote) {
   const lastPoint = history[history.length - 1];
   const nextPoint = { time: bucketSec, value: quote.c };
 
+  // Ignore out-of-order ticks to keep history monotonic.
   if (lastPoint && nextPoint.time < lastPoint.time) {
     return;
   }
@@ -109,6 +117,7 @@ function updateHistoryFromQuotes(quotesBySymbol) {
   });
 }
 
+// Route responses should not expose mutable references to cache internals.
 function cloneHistoryBySymbol() {
   return Object.fromEntries(
     Object.entries(quotesCacheState.historyBySymbol).map(([symbol, points]) => [
@@ -149,6 +158,7 @@ async function refreshQuotesCache({ force = false } = {}) {
     return buildSuccessResponse(symbols, quotesCacheState.quotes, { isStale: false });
   }
 
+  // If a refresh is already running, all callers share its result.
   if (refreshInFlightPromise) {
     return refreshInFlightPromise;
   }
@@ -176,6 +186,7 @@ async function refreshQuotesCache({ force = false } = {}) {
 
       const message = result.reason?.message || 'Unknown quote fetch failure';
       const cachedQuote = quotesCacheState.quotes?.[symbol];
+      // Graceful degradation: keep serving last known good quote if available.
       if (cachedQuote && !cachedQuote.error) {
         staleFallbackCount += 1;
         nextQuotes[symbol] = cachedQuote;
@@ -193,6 +204,7 @@ async function refreshQuotesCache({ force = false } = {}) {
     }
 
     const refreshedAtMs = Date.now();
+    // Mark result stale when any symbol had to reuse cached fallback.
     const isStale = staleFallbackCount > 0;
     quotesCacheState.quotes = nextQuotes;
     quotesCacheState.symbols = symbols;
@@ -206,6 +218,7 @@ async function refreshQuotesCache({ force = false } = {}) {
   try {
     return await refreshInFlightPromise;
   } finally {
+    // Always clear in-flight lock, including failure paths.
     refreshInFlightPromise = null;
   }
 }

@@ -3,6 +3,8 @@ import { useStockData } from '../context/useStockData';
 import { NavLink } from "react-router-dom";
 
 
+// Formatting helpers are kept local because this component controls
+// how missing/partial quote states should read to users.
 function formatPrice(price) {
   if (typeof price !== 'number') return '--';
   return `$${price.toFixed(2)}`;
@@ -32,12 +34,14 @@ export default function StockInfoPanel() {
   const { selectedStock, stockList, quotesCache, loading } = useStockData();
   const { isLoggedIn } = useAuth();
 
+  // Fallback object protects render path if stock metadata is temporarily missing.
   const stock =
     stockList.find((item) => item.ticker === selectedStock) || {
       ticker: selectedStock,
       name: selectedStock
     };
   const quote = quotesCache[selectedStock];
+  // Quote is looked up from context cache populated by the batch endpoint.
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
   const isQuoteError = Boolean(quote?.error);
   const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError;
@@ -63,8 +67,10 @@ export default function StockInfoPanel() {
 
       {isLoggedIn && (
         <div className="stock-info-actions">
+          {/* Bookmark UI is scaffolded for watchlist persistence work in later issues. */}
           <span className="stock-info-bookmark">☆ Bookmark</span>
           <button type="button" className="stock-info-trade-button">
+            {/* Navigation is declarative so this button remains test-friendly. */}
             <NavLink to={`/sandbox`}>
               Practice Trade
             </NavLink>

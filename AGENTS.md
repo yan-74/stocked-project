@@ -69,73 +69,69 @@ Stocked is a real-time practice trading platform that combines financial educati
 }
 ```
 
-> **Note:** The server uses Node 22+ `process.loadEnvFile()` instead of `dotenv`.
+> **Note:** The server currently loads environment variables with `dotenv` in `server/config/env.mjs` (supports `ENV_FILE` override).
 
 ---
 
 ## Project Structure
 
 ```
-stocked-poc/
+stocked-project/
 ├── server/
 │   ├── bin/
-│   │   └── www                  # Server startup script (entry point)
+│   │   └── www                     # Server entrypoint + stocks cache warm/interval refresh
 │   ├── config/
-│   │   └── supabase.mjs         # Supabase client (DB, Auth, Storage)
+│   │   ├── env.mjs                 # dotenv loader (ENV_FILE aware)
+│   │   └── supabase.mjs            # Supabase client (DB/Auth/Storage)
 │   ├── routes/
-│   │   ├── stock-info.mjs       # Finnhub API proxy (GET /api/stock/:symbol)
-│   │   ├── comments.mjs         # Comment CRUD (GET/POST /api/comments)
-│   │   └── questions.mjs        # Quiz answer check (POST /api/question/check-answer)
+│   │   ├── stock-info.mjs          # Legacy single quote route (/api/stock/:symbol)
+│   │   ├── stocks.mjs              # Batch quote routes (/api/stocks/quotes, /api/stocks/quote/:symbol)
+│   │   ├── comments.mjs            # Lesson-scoped comments CRUD
+│   │   ├── questions.mjs           # Quiz answer check
+│   │   ├── transactions.mjs        # Buy/sell sandbox transactions
+│   │   ├── user-info.mjs           # Balance/shares/net-worth endpoints
+│   │   ├── progress.mjs            # Course/lesson progress endpoints
+│   │   └── auth.mjs                # Auth helper endpoints
+│   ├── services/
+│   │   └── stocks-cache.mjs        # Shared 5-min cache + stale fallback + rolling history
 │   ├── middleware/
-│   │   └── cache-60.mjs         # 60-second TTL response cache
-│   ├── utils/
-│   │   └── formatStock.mjs      # Finnhub data formatters
+│   │   └── cache-60.mjs            # Legacy 60s cache middleware (stock-info route)
+│   ├── scripts/
+│   │   └── seed-courses.mjs        # Seeds courses/lessons/sections/exercises
 │   ├── test/
-│   │   ├── formatStock.test.js  # Unit tests for formatStock
-│   │   └── stock-info.test.js   # Integration tests for stock route
-│   ├── .env                     # Environment variables (DO NOT COMMIT)
-│   ├── .env.example             # Template for .env
-│   ├── package.json
-│   └── app.mjs                  # Express app setup (exported, not run directly)
+│   │   ├── stocks.test.js
+│   │   ├── comments.test.js
+│   │   ├── transactions.test.js
+│   │   ├── progress.test.js
+│   │   ├── auth.test.js
+│   │   └── ...                     # Other route/unit tests
+│   └── app.mjs
 ├── client/
 │   ├── src/
-│   │   ├── assets/
-│   │   │   └── Images/          # Badge PNGs, candlestick diagram
 │   │   ├── auth/
-│   │   │   ├── AuthContext.jsx   # Supabase Auth context provider
-│   │   │   ├── useAuth.js        # useAuth hook
-│   │   │   ├── ProtectedRoute.jsx
-│   │   │   └── badges.js         # Badge image imports
+│   │   ├── context/                # StockDataContext + hooks
 │   │   ├── components/
+│   │   │   ├── pages/              # Dashboard, Courses, Course, Lesson, etc.
 │   │   │   ├── CommentSection.jsx
-│   │   │   └── Visualizers/      # IRT and BT chart components
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Courses.jsx
-│   │   │   ├── Course.jsx
-│   │   │   ├── Portfolio.jsx     # Placeholder
-│   │   │   ├── Sandbox.jsx       # Placeholder
-│   │   │   ├── About.jsx
-│   │   │   ├── Profile.jsx
-│   │   │   ├── Login.jsx
-│   │   │   └── Register.jsx
-│   │   ├── supabaseClient.js     # Supabase client for frontend
-│   │   ├── Header.jsx
-│   │   ├── Footer.jsx
+│   │   │   └── Visualizers/
+│   │   ├── data/
+│   │   │   └── course-data.js
+│   │   ├── App.jsx
 │   │   ├── Layout.jsx
-│   │   └── App.jsx
-│   ├── .env
+│   │   └── supabaseClient.js
+│   ├── .env.example
 │   └── package.json
+├── supabase/
+│   └── migrations/                 # SQL migrations (profiles, comments, courses, progress, etc.)
 ├── .gitlab/
-│   ├── prompt-history.md         # AI prompt history
+│   ├── prompt-history.md
 │   ├── merge_request_templates/
 │   └── issue_templates/
-├── meetings.md                   # Standup meeting logs (REQUIRED)
-├── retrospective_meetings.md     # Retrospective notes
-├── proposal.md                   # Project proposal
-├── README.md                     # Setup instructions
-├── AGENTS.md                     # This file
-└── .gitlab-ci.yml                # CI/CD pipeline
+├── meetings.md
+├── retrospective_meetings.md
+├── README.md
+├── AGENTS.md
+└── .gitlab-ci.yml
 ```
 
 ---
@@ -157,6 +153,9 @@ SUPABASE_SERVICE_KEY=eyJhbGci...
 # Finnhub API (Required for stock data)
 # Get from: https://finnhub.io/dashboard
 FINNHUB_API_KEY=your-finnhub-api-key
+
+# Optional: top 5 educational symbols for batch stock endpoint
+EDUCATIONAL_STOCK_SYMBOLS=SPY,AAPL,MSFT,NVDA,GOOGL
 
 # CORS
 CLIENT_URL=http://localhost:5173
@@ -204,10 +203,12 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- Comments table (PoC requirement)
+-- Assumes `lessons` exists (see 009_courses.sql migration).
 CREATE TABLE comments (
   id SERIAL PRIMARY KEY,
   username VARCHAR(50) NOT NULL,
   comment TEXT NOT NULL,
+  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
   user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -236,7 +237,7 @@ CREATE POLICY "Authenticated users can insert comments" ON comments FOR INSERT W
 CREATE POLICY "Images are viewable by everyone" ON images FOR SELECT USING (true);
 CREATE POLICY "Authenticated users can insert images" ON images FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 
--- Future: Courses, Lessons, Progress, Portfolios, Trades, etc.
+-- Also see existing migrations for courses/lessons/exercises/progress/portfolios/transactions.
 ```
 
 ### Supabase Storage Buckets
@@ -285,12 +286,12 @@ Response: { "user": { "id": "...", "email": "..." } }
 
 ### Comments (P0)
 ```
-GET /api/comments
-Response: [{ "id": 1, "username": "...", "comment": "...", "created_at": "..." }]
+GET /api/comments?lessonId=1-2
+Response: [{ "id": 1, "username": "...", "comment": "...", "lesson_id": "1-2", "created_at": "...", "profile": {...} }]
 
 POST /api/comments
-Body: { "username": "...", "comment": "..." }
-Response: { "id": 1, "username": "...", "comment": "...", "created_at": "..." }
+Body: { "lessonId": "1-2", "username": "...", "comment": "...", "user_id": "..." }
+Response: { "id": 1, "username": "...", "comment": "...", "lesson_id": "1-2", "created_at": "..." }
 ```
 
 ### Images - Supabase Storage (P1)
@@ -306,11 +307,20 @@ Response: { "id": 1, "username": "...", "image_uri": "https://xxx.supabase.co/st
 
 ### Stocks - Finnhub API (P2)
 ```
-# Get stock quote (symbol as path parameter)
+# Legacy single quote route (still available)
 GET /api/stock/AAPL
 Response: { "c": 178.42, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t": 1234567890 }
-# c = current, h = high, l = low, o = open, pc = previous close, t = timestamp
-# Responses are cached for 60 seconds via cache middleware
+
+# Primary dashboard route (shared batch cache)
+GET /api/stocks/quotes
+Response: {
+  "symbols": ["SPY","AAPL","MSFT","NVDA","GOOGL"],
+  "quotes": { "AAPL": { "c": 178.42, "d": 1.2, "dp": 0.7, "h": 181.62, "l": 174.32, "o": 176.08, "pc": 176.08, "t": 1234567890 } },
+  "history": { "AAPL": [{ "time": 1234567800, "value": 178.42 }] },
+  "isStale": false,
+  "cachedAt": 1234567890000,
+  "expiresAt": 1234568190000
+}
 ```
 
 ### Questions (Quiz)
@@ -346,8 +356,8 @@ Response: { "message": "correct!" } or { "message": "incorrect!" }
 3. **Comment System**
    - [x] Form with name + comment fields
    - [x] POST API stores to database
-   - [x] GET API returns all comments
-   - [x] Display all comments on page
+   - [x] GET API returns lesson-scoped comments (`lessonId` required)
+   - [x] Display comments on lesson page
 
 4. **Testing & CI/CD**
    - [x] Unit test for pure function (formatStock)
@@ -600,7 +610,7 @@ For historical backtesting and course content, use these offline datasets:
 
 ## Testing
 
-### Unit Tests (Mocha + Chai)
+### Backend Tests (Mocha + Chai + Supertest + Sinon)
 
 ```javascript
 import * as chai from 'chai';
@@ -616,6 +626,21 @@ describe('calculateChange', () => {
   it('should return negative change when price goes down', () => {
     const result = calculateChange(80, 100);
     expect(result.change).to.equal(-20);
+  });
+});
+```
+
+### Frontend Tests (Vitest + React Testing Library)
+
+```javascript
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import Dashboard from './components/pages/Dashboard';
+
+describe('Dashboard', () => {
+  it('renders main dashboard shell', () => {
+    render(<Dashboard />);
+    expect(screen.getByLabelText('Dashboard')).toBeInTheDocument();
   });
 });
 ```
@@ -654,6 +679,9 @@ describe('GET /stock/:symbol', () => {
 ```bash
 cd server
 npm test
+
+cd ../client
+npm test
 ```
 
 ---
@@ -664,10 +692,12 @@ npm test
 # .gitlab-ci.yml (simplified overview — see actual file for full config)
 # Container: node:24-bullseye
 # Stages: lint, build, test, release, deploy
-# Workflow: runs on main, staging, and merge_request_event
+# Workflow: runs on default branch, dev, and merge_request_event
 #
+# - lint-client: runs eslint in client/
 # - build-frontend: builds client, artifacts client/dist
-# - test: touches server/.env, runs npm test in server/
+# - test-server: runs server tests
+# - test-client: runs frontend vitest suite
 # - build-app-archive: creates release zip with client/dist + server
 # - deploy: Azure CLI deploys to Azure Web App with env vars
 ```
@@ -690,6 +720,8 @@ npm install           # Install dependencies
 npm run dev           # Start Vite dev server
 npm run build         # Build for production
 npm run preview       # Preview production build
+npm run lint          # Lint frontend
+npm test              # Run frontend tests
 
 # Database (Supabase CLI - optional)
 npx supabase login
@@ -701,9 +733,11 @@ npx supabase gen types        # Generate TypeScript types
 
 ## Troubleshooting
 
-### CORS Errors
+### CORS / Cross-Origin Requests
 ```javascript
 // In server/app.mjs
+// Note: current setup commonly uses Vite proxy (dev) or same-origin serving (prod).
+// Add CORS middleware if frontend and backend are hosted on different origins.
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true

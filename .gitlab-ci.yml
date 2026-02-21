@@ -62,10 +62,16 @@ build-frontend:
     paths:
       - client/dist
 
-test:
+test-server:
   stage: test
   script:
     - cd server && NODE_ENV=test npm run test
+  allow_failure: false
+
+test-client:
+  stage: test
+  script:
+    - cd client && npm run test
   allow_failure: false
 
 # https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package

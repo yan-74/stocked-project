@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useStockData } from '../context/useStockData';
 
+// Finnhub quote payload can contain missing values during outages/partial failures.
+// Sidebar displays a stable fallback (`--`) so the list remains usable.
 function formatPrice(quote) {
   if (!quote || quote.error || typeof quote.c !== 'number') return '--';
   return `$${quote.c.toFixed(2)}`;
 }
 
+// Change is displayed as "$delta (percent%)" and should degrade gracefully
+// if one of the fields is unavailable.
 function formatChange(quote) {
   if (!quote || quote.error) return '--';
   const hasDollar = typeof quote.d === 'number';
@@ -23,6 +27,7 @@ function getChangeClass(quote) {
 }
 
 export default function StockListSidebar() {
+  // Sidebar reads from shared stock context so all dashboard panels stay synchronized.
   const {
     selectedStock,
     stockList,
@@ -33,6 +38,7 @@ export default function StockListSidebar() {
   } = useStockData();
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Search is client-side on the already loaded top-5 list for instant feedback.
   const filteredStockList = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     if (!normalizedQuery) return stockList;
@@ -84,6 +90,7 @@ export default function StockListSidebar() {
             </div>
           ) : (
             filteredStockList.map((stock) => {
+              // Sidebar reads from already-fetched cache; selecting a stock does not trigger API calls.
               const quote = quotesCache[stock.ticker];
               const changeClass = getChangeClass(quote);
               const isSelected = selectedStock === stock.ticker;

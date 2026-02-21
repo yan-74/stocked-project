@@ -835,3 +835,66 @@ Yes
 **Changes:** Completed Step 7 by adding production readiness notes to `README.md` for shared stock cache behavior, stale fallback semantics, single-instance deployment assumptions, Azure App Service Always On requirement, and multi-instance migration guidance (shared cache store). Ran final verification test pass for server stocks cache routes and frontend stock context/chart integration tests.
 **Files Modified:** README.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add tests for lesson-scoped comments behavior
+
+**Prompt:** Proceed with tests for lesson-scoped comments
+**Changes:** Implemented verification by adding backend route tests for required `lessonId` validation and lesson-scoped read/write behavior (`server/test/comments.test.js`), plus a frontend lesson wiring test to confirm `Lesson` passes the active `lesson.id` into `CommentSection` (`client/src/components/pages/Lesson.test.jsx`). Ran both targeted test files successfully.
+**Files Modified:** server/test/comments.test.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Document lesson-scoped comments API contract
+
+**Prompt:** Proceed with documentation now
+**Changes:** Implemented documentation updates by adding lesson-comments API usage to `README.md`, including required `lessonId` behavior for `GET /api/comments` and `POST /api/comments`, schema constraints for `comments.lesson_id`, and setup guidance to apply the new comments-scope migration before local testing.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add inline comments for dashboard data flow
+
+**Prompt:** Can you look at all of the code related to the 1) Dashboard 2) Stock fetching and caching in the dashboard 3) Comment sections and comment it accordingly?
+**Changes:** Implemented Step 1 by adding targeted inline comments to frontend dashboard stock-data flow files, clarifying batch-refresh behavior in `StockDataContext`, server-vs-local history flow in `PriceChartSection`, cache-based no-refetch selection behavior in `StockListSidebar`, quote-source expectations in `StockInfoPanel`, and shared selection context in `Dashboard`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Expand inline documentation across dashboard, stock cache, and comments
+
+**Prompt:** Yes, inline code comments. Be as detailed as possible so that teammates understand the code well
+**Changes:** Expanded inline comments across frontend and backend codepaths tied to dashboard rendering, stock fetching/caching, and lesson-scoped comments. Added teammate-oriented explanations for cache TTL alignment and mount safety in `StockDataContext`, chart lifecycle/history normalization/persistence and data-source precedence in `PriceChartSection`, cache-only sidebar selection behavior in `StockListSidebar`, quote fallback/action semantics in `StockInfoPanel` and `StockStatsBar`, route/service contracts in `server/routes/stocks.mjs` + `server/services/stocks-cache.mjs` + `server/bin/www`, and lesson-scoped comment validation/enrichment flow in `CommentSection`, `Lesson`, and `server/routes/comments.mjs`. Verified client lint passes after annotation updates.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/StockStatsBar.jsx, client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/CommentSection.jsx, client/src/components/pages/Lesson.jsx, server/routes/stocks.mjs, server/services/stocks-cache.mjs, server/bin/www, server/routes/comments.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add frontend test job to CI and stabilize router-dependent test
+
+**Prompt:** Does our front-end test run for the ci? If not, implement it
+**Changes:** Confirmed CI only executed server tests and added a dedicated `test-client` job in `.gitlab-ci.yml` (alongside renamed `test-server`) so frontend Vitest suite runs in the `test` stage. While validating the new job locally, fixed `StockInfoPanel.test.jsx` by wrapping `NavLink` render paths with `MemoryRouter` to prevent router-context failures in CI. Verified `client` lint and full frontend test suite pass, and server tests still pass locally.
+**Files Modified:** .gitlab-ci.yml, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add missing standup notes from meeting issue screenshots
+
+**Prompt:** Can you update @meetings.md with the attached images from our meetings issue?
+**Changes:** Added four standup entries to `meetings.md` using the attached screenshots as source material, covering dates 11/02/2026, 13/02/2026, 16/02/2026, and 18/02/2026 with attendees, progress summaries, and planned next actions in the existing document style.
+**Files Modified:** meetings.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add second retrospective entry from meeting issue screenshot
+
+**Prompt:** Can you update @retrospective_meetings.md with our second one attached to this prompt?
+**Changes:** Added a new retrospective section for `PoC Retrospective Meeting (Feb 20)` to `retrospective_meetings.md`, including sprint positives and improvement points for Artem, Antoine, Riad, and Yan Chi based on the attached screenshot.
+**Files Modified:** retrospective_meetings.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Align README testing docs with current CI checks
+
+**Prompt:** Can you look at our @README.md and update it if necessary
+**Changes:** Reviewed README against current repository behavior and updated the testing section to include backend tests, frontend tests, and frontend lint commands. Added a CI checks section documenting active GitLab jobs (`lint-client`, `test-server`, `test-client`) so local verification and pipeline expectations stay in sync.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Sync AGENTS.md with current architecture and CI flow
+
+**Prompt:** Now, can you look at our @AGENTS.md and check if it needs updating compared to our current codebase and update it accordingly.
+**Changes:** Reviewed and updated AGENTS.md to match the current repository state: corrected env-loading note (`dotenv` + `ENV_FILE`), refreshed project structure paths/routes/services/tests, documented `EDUCATIONAL_STOCK_SYMBOLS`, updated comments schema/API to lesson-scoped behavior, added stocks batch endpoint contract metadata, aligned P0 comment-system checklist wording, expanded testing guidance to include frontend Vitest, updated CI summary to current jobs (`lint-client`, `test-server`, `test-client`) and branch workflow, and refreshed common command/troubleshooting notes to reflect present usage.
+**Files Modified:** AGENTS.md, .gitlab/prompt-history.md
+---

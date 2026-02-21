@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { supabase } from '../supabaseClient';
 import { BADGES } from '../auth/badges';
@@ -18,8 +18,10 @@ function getHighestBadge(badgeKeys) {
   return null;
 }
 
-export default function CommentSection() {
+export default function CommentSection({ lessonId }) {
   const { isLoggedIn, user } = useAuth();
+  // Lesson-scoped comments rely on this identifier from route context.
+  const normalizedLessonId = typeof lessonId === 'string' ? lessonId.trim() : '';
 
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,11 +50,18 @@ export default function CommentSection() {
     loadProfile();
   }, [isLoggedIn, user]);
 
-  // Fetch all comments
-  const fetchComments = async () => {
+  // Fetch comments for the active lesson
+  const fetchComments = useCallback(async () => {
+    if (!normalizedLessonId) {
+      // Missing context should not trigger API calls.
+      setComments([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await fetch('/api/comments');
+      const res = await fetch(`/api/comments?lessonId=${encodeURIComponent(normalizedLessonId)}`);
       if (!res.ok) throw new Error('Failed to load comments');
       const data = await res.json();
       setComments(data);
@@ -61,11 +70,11 @@ export default function CommentSection() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [normalizedLessonId]);
 
   useEffect(() => {
     fetchComments();
-  }, []);
+  }, [fetchComments]);
 
   // Submit a new comment
   const onSubmit = async (e) => {
@@ -80,6 +89,10 @@ export default function CommentSection() {
       setError('Comment is required.');
       return;
     }
+    if (!normalizedLessonId) {
+      setError('Lesson context is required.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -90,6 +103,8 @@ export default function CommentSection() {
           username: username.trim(),
           comment: comment.trim(),
           user_id: user?.id || null,
+          // Required by backend + DB schema to isolate lesson threads.
+          lessonId: normalizedLessonId,
         }),
       });
 
@@ -98,6 +113,7 @@ export default function CommentSection() {
         throw new Error(data.error || 'Failed to post comment');
       }
 
+      // Keep user context but clear text field after successful submit.
       setComment('');
       await fetchComments();
     } catch (err) {
