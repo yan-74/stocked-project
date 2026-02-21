@@ -3,6 +3,7 @@ import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
+// API accepts lessonId from both query/body and normalizes whitespace-only values.
 function normalizeLessonId(input) {
   return typeof input === 'string' ? input.trim() : '';
 }
@@ -28,6 +29,7 @@ router.get('/', async (req, res) => {
 
     let profileMap = {};
     if (userIds.length > 0) {
+      // Profile enrichment is intentionally a second query to keep comments table simple.
       const { data: profiles, error: profileError } = await supabase
         .from('profiles')
         .select('id, username, avatar_url, badges')
@@ -72,6 +74,7 @@ router.post('/', async (req, res) => {
     const row = {
       username: username.trim(),
       comment: comment.trim(),
+      // lesson_id is required so each lesson has an isolated thread.
       lesson_id: normalizedLessonId,
     };
 

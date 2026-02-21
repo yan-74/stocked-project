@@ -20,6 +20,7 @@ function getHighestBadge(badgeKeys) {
 
 export default function CommentSection({ lessonId }) {
   const { isLoggedIn, user } = useAuth();
+  // Lesson-scoped comments rely on this identifier from route context.
   const normalizedLessonId = typeof lessonId === 'string' ? lessonId.trim() : '';
 
   const [comments, setComments] = useState([]);
@@ -52,6 +53,7 @@ export default function CommentSection({ lessonId }) {
   // Fetch comments for the active lesson
   const fetchComments = useCallback(async () => {
     if (!normalizedLessonId) {
+      // Missing context should not trigger API calls.
       setComments([]);
       setLoading(false);
       return;
@@ -101,6 +103,7 @@ export default function CommentSection({ lessonId }) {
           username: username.trim(),
           comment: comment.trim(),
           user_id: user?.id || null,
+          // Required by backend + DB schema to isolate lesson threads.
           lessonId: normalizedLessonId,
         }),
       });
@@ -110,6 +113,7 @@ export default function CommentSection({ lessonId }) {
         throw new Error(data.error || 'Failed to post comment');
       }
 
+      // Keep user context but clear text field after successful submit.
       setComment('');
       await fetchComments();
     } catch (err) {

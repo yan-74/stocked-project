@@ -147,6 +147,7 @@ function Lesson() {
         </section>
       ))}
       <div className="lesson-comments-wrap">
+      {/* Pass lesson.id so each lesson renders an isolated comment thread. */}
       <CommentSection lessonId={lesson.id} />
       </div>
     </section>

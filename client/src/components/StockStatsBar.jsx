@@ -20,7 +20,9 @@ export default function StockStatsBar() {
     <div className="stock-stats-section">
       <div className="dashboard-stats-row" aria-label="Stock daily stats">
         {STAT_ITEMS.map((item) => {
+          // Reads raw OHLC fields from the currently selected symbol quote.
           const rawValue = quote?.[item.key];
+          // Keep card layout stable during load/errors by rendering placeholders.
           const formattedValue = loading || hasQuoteError ? '--' : formatPrice(rawValue);
           const isMissing = formattedValue === '--';
 
