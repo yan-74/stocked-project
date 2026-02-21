@@ -863,3 +863,10 @@ Yes
 **Changes:** Expanded inline comments across frontend and backend codepaths tied to dashboard rendering, stock fetching/caching, and lesson-scoped comments. Added teammate-oriented explanations for cache TTL alignment and mount safety in `StockDataContext`, chart lifecycle/history normalization/persistence and data-source precedence in `PriceChartSection`, cache-only sidebar selection behavior in `StockListSidebar`, quote fallback/action semantics in `StockInfoPanel` and `StockStatsBar`, route/service contracts in `server/routes/stocks.mjs` + `server/services/stocks-cache.mjs` + `server/bin/www`, and lesson-scoped comment validation/enrichment flow in `CommentSection`, `Lesson`, and `server/routes/comments.mjs`. Verified client lint passes after annotation updates.
 **Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/StockStatsBar.jsx, client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/CommentSection.jsx, client/src/components/pages/Lesson.jsx, server/routes/stocks.mjs, server/services/stocks-cache.mjs, server/bin/www, server/routes/comments.mjs, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add frontend test job to CI and stabilize router-dependent test
+
+**Prompt:** Does our front-end test run for the ci? If not, implement it
+**Changes:** Confirmed CI only executed server tests and added a dedicated `test-client` job in `.gitlab-ci.yml` (alongside renamed `test-server`) so frontend Vitest suite runs in the `test` stage. While validating the new job locally, fixed `StockInfoPanel.test.jsx` by wrapping `NavLink` render paths with `MemoryRouter` to prevent router-context failures in CI. Verified `client` lint and full frontend test suite pass, and server tests still pass locally.
+**Files Modified:** .gitlab-ci.yml, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../auth/authContext';
 import StockInfoPanel from './StockInfoPanel';
 import { StockDataContext } from '../context/stockDataContextValue';
@@ -29,11 +30,13 @@ const BASE_STOCK_DATA = {
 
 function renderPanel({ authOverrides = {}, stockOverrides = {} } = {}) {
   render(
-    <AuthContext.Provider value={{ ...BASE_AUTH, ...authOverrides }}>
-      <StockDataContext.Provider value={{ ...BASE_STOCK_DATA, ...stockOverrides }}>
-        <StockInfoPanel />
-      </StockDataContext.Provider>
-    </AuthContext.Provider>
+    <MemoryRouter>
+      <AuthContext.Provider value={{ ...BASE_AUTH, ...authOverrides }}>
+        <StockDataContext.Provider value={{ ...BASE_STOCK_DATA, ...stockOverrides }}>
+          <StockInfoPanel />
+        </StockDataContext.Provider>
+      </AuthContext.Provider>
+    </MemoryRouter>
   );
 }
 
@@ -41,28 +44,30 @@ function ReactiveSelectionHarness() {
   const [selectedStock, setSelectedStock] = useState('AAPL');
 
   return (
-    <AuthContext.Provider value={{ ...BASE_AUTH, isLoggedIn: false }}>
-      <StockDataContext.Provider
-        value={{
-          ...BASE_STOCK_DATA,
-          selectedStock,
-          setSelectedStock,
-          stockList: [
-            { ticker: 'AAPL', name: 'Apple' },
-            { ticker: 'NVDA', name: 'NVIDIA' }
-          ],
-          quotesCache: {
-            AAPL: { c: 190.25, d: 1.2, dp: 0.63 },
-            NVDA: { c: 820.4, d: -3.8, dp: -0.46 }
-          }
-        }}
-      >
-        <StockInfoPanel />
-        <button type="button" onClick={() => setSelectedStock('NVDA')}>
-          Select NVDA
-        </button>
-      </StockDataContext.Provider>
-    </AuthContext.Provider>
+    <MemoryRouter>
+      <AuthContext.Provider value={{ ...BASE_AUTH, isLoggedIn: false }}>
+        <StockDataContext.Provider
+          value={{
+            ...BASE_STOCK_DATA,
+            selectedStock,
+            setSelectedStock,
+            stockList: [
+              { ticker: 'AAPL', name: 'Apple' },
+              { ticker: 'NVDA', name: 'NVIDIA' }
+            ],
+            quotesCache: {
+              AAPL: { c: 190.25, d: 1.2, dp: 0.63 },
+              NVDA: { c: 820.4, d: -3.8, dp: -0.46 }
+            }
+          }}
+        >
+          <StockInfoPanel />
+          <button type="button" onClick={() => setSelectedStock('NVDA')}>
+            Select NVDA
+          </button>
+        </StockDataContext.Provider>
+      </AuthContext.Provider>
+    </MemoryRouter>
   );
 }
 
