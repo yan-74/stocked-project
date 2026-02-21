@@ -828,3 +828,10 @@ Yes
 **Changes:** Implemented Step 6 by updating `PriceChartSection` to prioritize server-provided `historyCache` data for the selected symbol, with localStorage history as fallback only. Added normalization/dedup helpers for incoming server history points, prevented unnecessary history writes with equality checks, and ensured chart helper text only appears when both quote and history are unavailable. Added chart test coverage to confirm server history overrides stale local persisted history.
 **Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Finalize cache rollout verification and deployment guidance
+
+**Prompt:** proceed to step 7
+**Changes:** Completed Step 7 by adding production readiness notes to `README.md` for shared stock cache behavior, stale fallback semantics, single-instance deployment assumptions, Azure App Service Always On requirement, and multi-instance migration guidance (shared cache store). Ran final verification test pass for server stocks cache routes and frontend stock context/chart integration tests.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
