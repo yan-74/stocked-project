@@ -25,6 +25,8 @@ router.get('/quotes', async (_req, res) => {
     return res.status(200).json({
       symbols: result.symbols,
       quotes: result.quotes,
+      history: result.historyBySymbol || {},
+      isStale: false,
       cachedAt: result.cachedAt,
       expiresAt: result.expiresAt
     });
@@ -75,6 +77,7 @@ router.get('/quote/:symbol', async (req, res) => {
     return res.status(200).json({
       symbol,
       quote,
+      isStale: false,
       cachedAt: result.cachedAt,
       expiresAt: result.expiresAt
     });

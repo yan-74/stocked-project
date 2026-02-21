@@ -800,3 +800,10 @@ Yes
 **Changes:** Implemented Step 2 by adding a server-side refresh scheduler in `server/bin/www` that warms stock quotes cache on startup and refreshes every 5 minutes in the background. Added overlap protection in `server/services/stocks-cache.mjs` via shared in-flight refresh deduplication and exposed `forceRefreshQuotesCache`/`STOCKS_REFRESH_INTERVAL_MS` for scheduler use. Added graceful timer cleanup on SIGINT/SIGTERM shutdown.
 **Files Modified:** server/bin/www, server/services/stocks-cache.mjs, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Extend stocks API response with shared history payload
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 3 by extending the batch quotes response to include server-shared chart history (`history`) and an `isStale` flag scaffold while preserving existing fields. Also added `isStale` to single-symbol response for consistency. Updated stocks API tests to assert new response fields and verified all stocks route tests pass.
+**Files Modified:** server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---

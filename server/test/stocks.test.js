@@ -72,6 +72,8 @@ describe('Stocks Batch API', () => {
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('symbols').that.is.an('array').with.length(5);
     expect(res.body).to.have.property('quotes').that.is.an('object');
+    expect(res.body).to.have.property('history').that.is.an('object');
+    expect(res.body).to.have.property('isStale', false);
     expect(res.body).to.have.property('cachedAt').that.is.a('number');
     expect(res.body).to.have.property('expiresAt').that.is.a('number');
     expect(res.body.expiresAt).to.be.greaterThan(res.body.cachedAt);
@@ -154,7 +156,8 @@ describe('Stocks Batch API', () => {
     expect(warmCache.status).to.equal(200);
     expect(res.status).to.equal(200);
     expect(fetchStub.callCount).to.equal(5);
-    expect(res.body).to.include.keys('symbol', 'quote', 'cachedAt', 'expiresAt');
+    expect(res.body).to.include.keys('symbol', 'quote', 'isStale', 'cachedAt', 'expiresAt');
+    expect(res.body.isStale).to.equal(false);
     expect(res.body.symbol).to.equal('AAPL');
     expect(res.body.quote).to.include.all.keys('c', 'd', 'dp', 'h', 'l', 'o', 'pc', 't');
   });
