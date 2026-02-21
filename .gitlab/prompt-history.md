@@ -870,3 +870,10 @@ Yes
 **Changes:** Confirmed CI only executed server tests and added a dedicated `test-client` job in `.gitlab-ci.yml` (alongside renamed `test-server`) so frontend Vitest suite runs in the `test` stage. While validating the new job locally, fixed `StockInfoPanel.test.jsx` by wrapping `NavLink` render paths with `MemoryRouter` to prevent router-context failures in CI. Verified `client` lint and full frontend test suite pass, and server tests still pass locally.
 **Files Modified:** .gitlab-ci.yml, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add missing standup notes from meeting issue screenshots
+
+**Prompt:** Can you update @meetings.md with the attached images from our meetings issue?
+**Changes:** Added four standup entries to `meetings.md` using the attached screenshots as source material, covering dates 11/02/2026, 13/02/2026, 16/02/2026, and 18/02/2026 with attendees, progress summaries, and planned next actions in the existing document style.
+**Files Modified:** meetings.md, .gitlab/prompt-history.md
+---
