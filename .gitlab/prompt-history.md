@@ -821,3 +821,10 @@ Yes
 **Changes:** Implemented Step 5 by updating `StockDataContext` to consume server batch payload fields for shared `history`, `isStale`, and cache timestamps (`cachedAt`, `expiresAt`), then exposed these in context value for downstream chart/UI use. Updated `StockDataContext` tests to validate history/stale metadata mapping and kept existing fetch/refresh behavior intact.
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Use server-shared history as primary chart data source
+
+**Prompt:** Proceed to step 6
+**Changes:** Implemented Step 6 by updating `PriceChartSection` to prioritize server-provided `historyCache` data for the selected symbol, with localStorage history as fallback only. Added normalization/dedup helpers for incoming server history points, prevented unnecessary history writes with equality checks, and ensured chart helper text only appears when both quote and history are unavailable. Added chart test coverage to confirm server history overrides stale local persisted history.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
