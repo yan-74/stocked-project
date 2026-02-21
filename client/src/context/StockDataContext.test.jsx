@@ -14,6 +14,11 @@ const SUCCESS_PAYLOAD = {
     GOOGL: { c: 156.7, d: 0.4, dp: 0.26, h: 157, l: 154, o: 155, pc: 156.3, t: 1700000003 },
     SPY: { c: 513.2, d: -1.1, dp: -0.21, h: 515, l: 511, o: 514, pc: 514.3, t: 1700000004 }
   },
+  history: {
+    AAPL: [{ time: 1700000000, value: 190.25 }],
+    NVDA: [{ time: 1700000000, value: 820.4 }]
+  },
+  isStale: false,
   cachedAt: 1700000000000,
   expiresAt: 1700000300000
 };
@@ -24,6 +29,10 @@ function TestConsumer() {
     setSelectedStock,
     stockList,
     quotesCache,
+    historyCache,
+    isStale,
+    cachedAt,
+    expiresAt,
     loading,
     error
   } = useStockData();
@@ -35,6 +44,10 @@ function TestConsumer() {
       <p data-testid="error">{error}</p>
       <p data-testid="stock-list-count">{stockList.length}</p>
       <p data-testid="has-aapl-quote">{String(Boolean(quotesCache.AAPL))}</p>
+      <p data-testid="has-aapl-history">{String(Boolean(historyCache.AAPL?.length))}</p>
+      <p data-testid="is-stale">{String(isStale)}</p>
+      <p data-testid="cached-at">{String(cachedAt)}</p>
+      <p data-testid="expires-at">{String(expiresAt)}</p>
       <button type="button" onClick={() => setSelectedStock('NVDA')}>
         Select NVDA
       </button>
@@ -76,7 +89,26 @@ describe('StockDataProvider', () => {
 
     expect(screen.getByTestId('stock-list-count')).toHaveTextContent('5');
     expect(screen.getByTestId('has-aapl-quote')).toHaveTextContent('true');
+    expect(screen.getByTestId('has-aapl-history')).toHaveTextContent('true');
+    expect(screen.getByTestId('is-stale')).toHaveTextContent('false');
+    expect(screen.getByTestId('cached-at')).toHaveTextContent('1700000000000');
+    expect(screen.getByTestId('expires-at')).toHaveTextContent('1700000300000');
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores stale metadata from server payload when returned', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...SUCCESS_PAYLOAD, isStale: true })
+    });
+
+    renderWithProvider();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('loading')).toHaveTextContent('false');
+    });
+
+    expect(screen.getByTestId('is-stale')).toHaveTextContent('true');
   });
 
   it('sets error when batch fetch fails', async () => {

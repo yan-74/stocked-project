@@ -11,6 +11,7 @@ const CHART_FONT_SIZE = 11;
 const HISTORY_STORAGE_KEY = 'dashboard_price_history_v3';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
+
 function normalizePoint(point) {
   const time = Number(point?.time);
   const value = Number(point?.value);
@@ -18,38 +19,71 @@ function normalizePoint(point) {
   return { time, value };
 }
 
+function sanitizeHistoryPoints(points) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const earliestAllowedTime = nowSec - HISTORY_RETENTION_SECONDS;
+
+  const cleaned = points
+    .map(normalizePoint)
+    .filter(Boolean)
+    .filter((point) => point.time >= earliestAllowedTime)
+    .sort((a, b) => a.time - b.time);
+
+  if (cleaned.length === 0) return [];
+
+  const deduped = [];
+  cleaned.forEach((point) => {
+    const lastPoint = deduped[deduped.length - 1];
+    if (lastPoint && lastPoint.time === point.time) {
+      deduped[deduped.length - 1] = point;
+    } else {
+      deduped.push(point);
+    }
+  });
+
+  return deduped.slice(-MAX_HISTORY_POINTS);
+}
+
 function sanitizeHistoryMap(rawHistory) {
   if (!rawHistory || typeof rawHistory !== 'object') return {};
 
-  const nowSec = Math.floor(Date.now() / 1000);
-  const earliestAllowedTime = nowSec - HISTORY_RETENTION_SECONDS;
   const nextHistory = {};
-
   Object.entries(rawHistory).forEach(([symbol, points]) => {
     if (!Array.isArray(points)) return;
-
-    const cleaned = points
-      .map(normalizePoint)
-      .filter(Boolean)
-      .filter((point) => point.time >= earliestAllowedTime)
-      .sort((a, b) => a.time - b.time);
-
+    const cleaned = sanitizeHistoryPoints(points);
     if (cleaned.length === 0) return;
-
-    const deduped = [];
-    cleaned.forEach((point) => {
-      const lastPoint = deduped[deduped.length - 1];
-      if (lastPoint && lastPoint.time === point.time) {
-        deduped[deduped.length - 1] = point;
-      } else {
-        deduped.push(point);
-      }
-    });
-
-    nextHistory[symbol] = deduped.slice(-MAX_HISTORY_POINTS);
+    nextHistory[symbol] = cleaned;
   });
 
   return nextHistory;
+}
+
+function normalizeServerHistoryPoints(rawPoints) {
+  if (!Array.isArray(rawPoints) || rawPoints.length === 0) return [];
+
+  const localAdjustedPoints = rawPoints
+    .map(normalizePoint)
+    .filter(Boolean)
+    .map((point) => ({
+      time: toChartLocalTimestamp(point.time),
+      value: point.value
+    }));
+
+  return sanitizeHistoryPoints(localAdjustedPoints);
+}
+
+function areHistoryEqual(left, right) {
+  if (left === right) return true;
+  if (!Array.isArray(left) || !Array.isArray(right)) return false;
+  if (left.length !== right.length) return false;
+
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index].time !== right[index].time || left[index].value !== right[index].value) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 function readPersistedHistory() {
@@ -188,20 +222,18 @@ function formatSourceTimestamp(rawEpochSeconds) {
 }
 
 export default function PriceChartSection() {
-  const { selectedStock, quotesCache, loading, error } = useStockData();
+  const { selectedStock, quotesCache, historyCache, loading, error } = useStockData();
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
-  const historyBySymbolRef = useRef(null);
-
-  if (historyBySymbolRef.current === null) {
-    historyBySymbolRef.current = readPersistedHistory();
-  }
+  const historyBySymbolRef = useRef(readPersistedHistory());
 
   const quote = quotesCache[selectedStock];
+  const serverHistoryForSelected = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
+  const hasRenderableHistory = serverHistoryForSelected.length > 0;
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
   const isQuoteError = Boolean(quote?.error);
-  const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError;
+  const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError && !hasRenderableHistory;
 
   useEffect(() => {
     if (!chartContainerRef.current) return;
@@ -284,9 +316,12 @@ export default function PriceChartSection() {
 
   useEffect(() => {
     if (hasValidQuote) {
-      const existingHistory = historyBySymbolRef.current[selectedStock] || [];
-      const { history: nextHistory } = appendLiveQuote(existingHistory, quote);
-      if (nextHistory !== existingHistory) {
+      const serverHistory = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
+      const localHistory = historyBySymbolRef.current[selectedStock] || [];
+      const baseHistory = serverHistory.length > 0 ? serverHistory : localHistory;
+      const { history: nextHistory } = appendLiveQuote(baseHistory, quote);
+
+      if (!areHistoryEqual(nextHistory, localHistory)) {
         historyBySymbolRef.current = {
           ...historyBySymbolRef.current,
           [selectedStock]: nextHistory
@@ -294,11 +329,21 @@ export default function PriceChartSection() {
         persistHistory(historyBySymbolRef.current);
       }
     }
-  }, [selectedStock, quote, hasValidQuote]);
+  }, [selectedStock, quote, hasValidQuote, historyCache]);
 
   useEffect(() => {
     if (!seriesRef.current || !chartRef.current) return;
-    const chartData = historyBySymbolRef.current[selectedStock] || [];
+    const localHistory = historyBySymbolRef.current[selectedStock] || [];
+    const serverHistory = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
+    const chartData = serverHistory.length > 0 ? serverHistory : localHistory;
+
+    if (serverHistory.length > 0 && !areHistoryEqual(serverHistory, localHistory)) {
+      historyBySymbolRef.current = {
+        ...historyBySymbolRef.current,
+        [selectedStock]: serverHistory
+      };
+      persistHistory(historyBySymbolRef.current);
+    }
 
     if (chartData.length === 0) {
       seriesRef.current.setData([]);
@@ -321,7 +366,7 @@ export default function PriceChartSection() {
       from: -0.5,
       to: visibleBars
     });
-  }, [selectedStock, quote?.pc, quote?.c, quote?.t, hasValidQuote]);
+  }, [selectedStock, quote?.pc, quote?.c, quote?.t, hasValidQuote, historyCache]);
 
   return (
     <fieldset className="dashboard-panel price-chart-panel" aria-label="Price Chart Section">

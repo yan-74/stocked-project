@@ -81,5 +81,15 @@ Batch response includes cache metadata:
 
 - `symbols`: active top-5 symbols used by the batch route
 - `quotes`: map keyed by symbol, with Finnhub fields (`c`, `d`, `dp`, `h`, `l`, `o`, `pc`, `t`)
+- `history`: shared rolling chart points by symbol (`{ time, value }`)
+- `isStale`: `true` when stale cached quotes were reused because live refresh failed
 - `cachedAt`: cache creation timestamp (ms)
 - `expiresAt`: cache expiry timestamp (ms)
+
+## Shared Cache Runtime Notes
+
+- The server warms stock data cache on startup and refreshes it every 5 minutes in the background.
+- Stale-safe fallback is enabled: if Finnhub refresh fails, the API can serve last known cached data with `isStale: true`.
+- For the current single-instance deployment plan, keep one app instance for consistent in-memory cache behavior.
+- On Azure App Service, enable **Always On** so periodic cache refresh continues even when traffic is low.
+- If you scale to multiple instances later, move cache state to a shared store (for example Redis) to keep chart data consistent across instances.

@@ -4,6 +4,7 @@ import request from 'supertest';
 import express from 'express';
 
 import stocksRouter from '../routes/stocks.mjs';
+import { __resetStocksCacheForTests } from '../services/stocks-cache.mjs';
 
 const expect = chai.expect;
 
@@ -46,6 +47,7 @@ describe('Stocks Batch API', () => {
   });
 
   beforeEach(() => {
+    __resetStocksCacheForTests();
     const symbols = SYMBOL_SETS[symbolSetIndex % SYMBOL_SETS.length];
     symbolSetIndex += 1;
 
@@ -72,6 +74,8 @@ describe('Stocks Batch API', () => {
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('symbols').that.is.an('array').with.length(5);
     expect(res.body).to.have.property('quotes').that.is.an('object');
+    expect(res.body).to.have.property('history').that.is.an('object');
+    expect(res.body).to.have.property('isStale', false);
     expect(res.body).to.have.property('cachedAt').that.is.a('number');
     expect(res.body).to.have.property('expiresAt').that.is.a('number');
     expect(res.body.expiresAt).to.be.greaterThan(res.body.cachedAt);
@@ -127,9 +131,39 @@ describe('Stocks Batch API', () => {
     const res = await request(app).get('/stocks/quotes');
 
     expect(res.status).to.equal(200);
+    expect(res.body.isStale).to.equal(false);
     expect(res.body.quotes.NVDA).to.have.property('error', true);
     expect(res.body.quotes.NVDA).to.have.property('message');
     expect(res.body.quotes.AAPL).to.have.property('c');
+  });
+
+  it('GET /stocks/quotes -> reuses stale cached symbol when refresh has partial failure', async () => {
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'AAPL,NVDA,MSFT,GOOGL,SPY';
+
+    const warm = await request(app).get('/stocks/quotes');
+    expect(warm.status).to.equal(200);
+    expect(warm.body.isStale).to.equal(false);
+    const warmNvdaPrice = warm.body.quotes.NVDA.c;
+
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'NVDA,AAPL,MSFT,GOOGL,SPY';
+    fetchStub.callsFake(async (url) => {
+      const symbol = extractSymbol(url);
+      if (symbol === 'NVDA') {
+        return { ok: false, status: 429, json: async () => ({}) };
+      }
+
+      return {
+        ok: true,
+        status: 200,
+        json: async () => quoteForSymbol(symbol)
+      };
+    });
+
+    const res = await request(app).get('/stocks/quotes');
+    expect(res.status).to.equal(200);
+    expect(res.body.isStale).to.equal(true);
+    expect(res.body.quotes.NVDA).to.not.have.property('error');
+    expect(res.body.quotes.NVDA.c).to.equal(warmNvdaPrice);
   });
 
   it('GET /stocks/quotes -> returns 500 when all symbol fetches fail', async () => {
@@ -145,6 +179,28 @@ describe('Stocks Batch API', () => {
     expect(res.body).to.have.property('Error', 'Failed to fetch stock quotes for all tracked symbols');
   });
 
+  it('GET /stocks/quotes -> returns stale cache when all refresh fetches fail after warm cache', async () => {
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'AAPL,NVDA,MSFT,GOOGL,SPY';
+    const warm = await request(app).get('/stocks/quotes');
+    expect(warm.status).to.equal(200);
+    const warmCachedAt = warm.body.cachedAt;
+    const warmAaplPrice = warm.body.quotes.AAPL.c;
+
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'NVDA,AAPL,MSFT,GOOGL,SPY';
+    fetchStub.resolves({
+      ok: false,
+      status: 503,
+      json: async () => ({})
+    });
+
+    const res = await request(app).get('/stocks/quotes');
+    expect(res.status).to.equal(200);
+    expect(res.body.isStale).to.equal(true);
+    expect(res.body.cachedAt).to.not.equal(warmCachedAt);
+    expect(res.body.quotes.AAPL).to.not.have.property('error');
+    expect(res.body.quotes.AAPL.c).to.equal(warmAaplPrice);
+  });
+
   it('GET /stocks/quote/:symbol -> reads from shared cache and returns one quote', async () => {
     process.env.EDUCATIONAL_STOCK_SYMBOLS = 'AAPL,MSFT,NVDA,GOOGL,SPY';
 
@@ -154,7 +210,8 @@ describe('Stocks Batch API', () => {
     expect(warmCache.status).to.equal(200);
     expect(res.status).to.equal(200);
     expect(fetchStub.callCount).to.equal(5);
-    expect(res.body).to.include.keys('symbol', 'quote', 'cachedAt', 'expiresAt');
+    expect(res.body).to.include.keys('symbol', 'quote', 'isStale', 'cachedAt', 'expiresAt');
+    expect(res.body.isStale).to.equal(false);
     expect(res.body.symbol).to.equal('AAPL');
     expect(res.body.quote).to.include.all.keys('c', 'd', 'dp', 'h', 'l', 'o', 'pc', 't');
   });

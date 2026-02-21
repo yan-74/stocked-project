@@ -778,3 +778,60 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Identified production-only failure in `server/routes/transactions.mjs` caused by hardcoded `http://localhost:3000` stock-price fetches inside buy/sell routes. Replaced internal localhost calls with direct Finnhub quote fetching using `FINNHUB_API_KEY`, added safer input parsing/validation, and kept existing API response contracts. Verified with full server test run (`56 passing`).
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Refactor shared stocks cache into service module
+
+**Prompt:** Actually, can you look at how we display and fetch stock info on the dashboard? We want to fetch all 5 stocks every 5 minutes and cache them ON the server so that other people that access the site have access to the cached stock data and not have to leave the site running for them to start seeing the chart.
+
+Can you investigate if this is doable? Make a concrete plan that works 100%
+
+1. single-instance
+2. use your best judgment
+3. max 24hours
+
+Yes
+**Changes:** Implemented Step 1 of the rollout by extracting stocks batch cache/fetch logic from the route into a dedicated `server/services/stocks-cache.mjs` singleton service, including shared in-memory quote state plus 24-hour rolling history retention scaffolding. Updated `server/routes/stocks.mjs` to consume the service while preserving current endpoint contracts and behavior.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add background stocks cache refresh on server startup
+
+**Prompt:** Approved, proceed.
+**Changes:** Implemented Step 2 by adding a server-side refresh scheduler in `server/bin/www` that warms stock quotes cache on startup and refreshes every 5 minutes in the background. Added overlap protection in `server/services/stocks-cache.mjs` via shared in-flight refresh deduplication and exposed `forceRefreshQuotesCache`/`STOCKS_REFRESH_INTERVAL_MS` for scheduler use. Added graceful timer cleanup on SIGINT/SIGTERM shutdown.
+**Files Modified:** server/bin/www, server/services/stocks-cache.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Extend stocks API response with shared history payload
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 3 by extending the batch quotes response to include server-shared chart history (`history`) and an `isStale` flag scaffold while preserving existing fields. Also added `isStale` to single-symbol response for consistency. Updated stocks API tests to assert new response fields and verified all stocks route tests pass.
+**Files Modified:** server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add stale-safe cache fallback for stock quote refresh failures
+
+**Prompt:** Perfect, proceed to step 4
+**Changes:** Implemented Step 4 reliability behavior in stocks cache refresh flow: on failed symbol fetches, reuse last cached quote for that symbol when available and mark response `isStale=true`; when all live fetches fail but prior cache exists, return stale cached data instead of 500. Added test cache reset helper for deterministic route tests, wired routes to return dynamic `isStale` from service, and expanded stocks tests to cover partial-failure stale fallback and full-refresh stale fallback-after-warm-cache.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Expose server history and stale metadata in StockDataContext
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 5 by updating `StockDataContext` to consume server batch payload fields for shared `history`, `isStale`, and cache timestamps (`cachedAt`, `expiresAt`), then exposed these in context value for downstream chart/UI use. Updated `StockDataContext` tests to validate history/stale metadata mapping and kept existing fetch/refresh behavior intact.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Use server-shared history as primary chart data source
+
+**Prompt:** Proceed to step 6
+**Changes:** Implemented Step 6 by updating `PriceChartSection` to prioritize server-provided `historyCache` data for the selected symbol, with localStorage history as fallback only. Added normalization/dedup helpers for incoming server history points, prevented unnecessary history writes with equality checks, and ensured chart helper text only appears when both quote and history are unavailable. Added chart test coverage to confirm server history overrides stale local persisted history.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Finalize cache rollout verification and deployment guidance
+
+**Prompt:** proceed to step 7
+**Changes:** Completed Step 7 by adding production readiness notes to `README.md` for shared stock cache behavior, stale fallback semantics, single-instance deployment assumptions, Azure App Service Always On requirement, and multi-instance migration guidance (shared cache store). Ran final verification test pass for server stocks cache routes and frontend stock context/chart integration tests.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---

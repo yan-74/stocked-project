@@ -15,6 +15,10 @@ export function StockDataProvider({ children }) {
   const [selectedStock, setSelectedStock] = useState('AAPL');
   const [stockList, setStockList] = useState(DEFAULT_STOCK_LIST);
   const [quotesCache, setQuotesCache] = useState({});
+  const [historyCache, setHistoryCache] = useState({});
+  const [isStale, setIsStale] = useState(false);
+  const [cachedAt, setCachedAt] = useState(0);
+  const [expiresAt, setExpiresAt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const hasLoadedOnceRef = useRef(false);
@@ -36,8 +40,13 @@ export function StockDataProvider({ children }) {
       }
 
       const nextQuotes = payload?.quotes && typeof payload.quotes === 'object' ? payload.quotes : {};
+      const nextHistory = payload?.history && typeof payload.history === 'object' ? payload.history : {};
       if (!isMountedRef.current) return;
       setQuotesCache(nextQuotes);
+      setHistoryCache(nextHistory);
+      setIsStale(Boolean(payload?.isStale));
+      setCachedAt(typeof payload?.cachedAt === 'number' ? payload.cachedAt : 0);
+      setExpiresAt(typeof payload?.expiresAt === 'number' ? payload.expiresAt : 0);
 
       if (Array.isArray(payload?.symbols) && payload.symbols.length > 0) {
         const symbolNameMap = new Map(DEFAULT_STOCK_LIST.map((stock) => [stock.ticker, stock.name]));
@@ -80,11 +89,15 @@ export function StockDataProvider({ children }) {
       selectedStock,
       stockList,
       quotesCache,
+      historyCache,
       setSelectedStock,
+      isStale,
+      cachedAt,
+      expiresAt,
       loading,
       error
     };
-  }, [selectedStock, stockList, quotesCache, loading, error]);
+  }, [selectedStock, stockList, quotesCache, historyCache, isStale, cachedAt, expiresAt, loading, error]);
 
   return <StockDataContext.Provider value={value}>{children}</StockDataContext.Provider>;
 }

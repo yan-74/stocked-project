@@ -50,6 +50,7 @@ const BASE_STOCK_DATA = {
   quotesCache: {
     AAPL: { c: 190.25, d: 1.2, dp: 0.63, h: 191, l: 188, o: 189, pc: 189.05, t: 1700000000 }
   },
+  historyCache: {},
   setSelectedStock: vi.fn(),
   loading: false,
   error: ''
@@ -173,6 +174,34 @@ describe('PriceChartSection', () => {
     const chartData = chartMocks.setData.mock.calls.at(-1)[0];
     expect(chartData.some((point) => point.value === 188.12)).toBe(true);
     expect(chartData.some((point) => point.value === 190.25)).toBe(true);
+  });
+
+  it('prefers server-shared history over local persisted history', async () => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const localAdjustedNow = nowSec - new Date(nowSec * 1000).getTimezoneOffset() * 60;
+    localStorage.setItem(
+      'dashboard_price_history_v3',
+      JSON.stringify({
+        AAPL: [{ time: localAdjustedNow - 3600, value: 111.11 }]
+      })
+    );
+
+    renderChart({
+      quotesCache: {
+        AAPL: { c: 190.25, o: 189, pc: 189.05, t: nowSec }
+      },
+      historyCache: {
+        AAPL: [{ time: nowSec - 600, value: 250.55 }]
+      }
+    });
+
+    await waitFor(() => {
+      expect(chartMocks.setData).toHaveBeenCalled();
+    });
+
+    const chartData = chartMocks.setData.mock.calls.at(-1)[0];
+    expect(chartData.some((point) => point.value === 250.55)).toBe(true);
+    expect(chartData.some((point) => point.value === 111.11)).toBe(false);
   });
 
   it('updates chart data when selected stock changes', async () => {
