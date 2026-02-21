@@ -114,10 +114,10 @@ We agreed to continue with the tasks that were assigned on Monday.
 - **Yan Chi Ng**: Refactored course data to include individual lessons for each course and added navigation to each lesson in Course Hub
 
 ### What to Do Today
-- **Antoine Labbe**: Create a fair value gap course and implement password reset flow/authentication UI/UX
-- **Riad Maaji**: Work on header and other UI components, plus stock switching
+- **Antoine Labbe**: Add validation to the buy/sell UI and help with data structure updates for the course DB
+- **Riad Maaji**: Work on UI for header and other components, plus stock switching
 - **Yan Chi Ng**: Start progress bar work inside a lesson and DB integration
-- **Artem Brandt**: Continue local dev environment work and build a lesson on fair-value gaps
+- **Artem Brandt**: Help others implement their local dev environment, build a lesson on fair-value gaps, and implement password reset flow/authentication UI/UX
 
 ---
 
