@@ -3,12 +3,22 @@ import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
-// GET /api/comments - fetch all comments with profile data, newest first
+function normalizeLessonId(input) {
+  return typeof input === 'string' ? input.trim() : '';
+}
+
+// GET /api/comments?lessonId=... - fetch comments for a single lesson, newest first
 router.get('/', async (req, res) => {
   try {
+    const lessonId = normalizeLessonId(req.query.lessonId);
+    if (!lessonId) {
+      return res.status(400).json({ error: 'lessonId query parameter is required' });
+    }
+
     const { data: comments, error } = await supabase
       .from('comments')
       .select('*')
+      .eq('lesson_id', lessonId)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -45,9 +55,13 @@ router.get('/', async (req, res) => {
 // POST /api/comments - create a new comment
 router.post('/', async (req, res) => {
   try {
-    const { username, comment, user_id } = req.body;
+    const { username, comment, user_id, lessonId } = req.body;
+    const normalizedLessonId = normalizeLessonId(lessonId);
 
     // Validate required fields
+    if (!normalizedLessonId) {
+      return res.status(400).json({ error: 'lessonId is required' });
+    }
     if (!username || !username.trim()) {
       return res.status(400).json({ error: 'Username is required' });
     }
@@ -58,6 +72,7 @@ router.post('/', async (req, res) => {
     const row = {
       username: username.trim(),
       comment: comment.trim(),
+      lesson_id: normalizedLessonId,
     };
 
     // Attach user_id if provided (logged-in user)
