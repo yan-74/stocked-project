@@ -1,0 +1,42 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+
+import Lesson from './Lesson';
+
+vi.mock('../Visualizers/BT-Visualizer.jsx', () => ({
+  default: function MockVisualizer() {
+    return <div data-testid="bt-viz-mock" />;
+  }
+}));
+
+vi.mock('../../hooks/useProgress', () => ({
+  useProgress: () => ({
+    markExerciseComplete: vi.fn()
+  })
+}));
+
+vi.mock('../CommentSection.jsx', () => ({
+  default: function MockCommentSection({ lessonId }) {
+    return <div data-testid="lesson-comment-section">{lessonId}</div>;
+  }
+}));
+
+describe('Lesson page comment wiring', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('passes current lesson id to CommentSection', () => {
+    render(
+      <MemoryRouter initialEntries={['/courses/1/1-2']}>
+        <Routes>
+          <Route path="/courses/:courseId/:lessonId" element={<Lesson />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('lesson-comment-section')).toHaveTextContent('1-2');
+  });
+});

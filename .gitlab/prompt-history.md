@@ -835,3 +835,10 @@ Yes
 **Changes:** Completed Step 7 by adding production readiness notes to `README.md` for shared stock cache behavior, stale fallback semantics, single-instance deployment assumptions, Azure App Service Always On requirement, and multi-instance migration guidance (shared cache store). Ran final verification test pass for server stocks cache routes and frontend stock context/chart integration tests.
 **Files Modified:** README.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add tests for lesson-scoped comments behavior
+
+**Prompt:** Proceed with tests for lesson-scoped comments
+**Changes:** Implemented verification by adding backend route tests for required `lessonId` validation and lesson-scoped read/write behavior (`server/test/comments.test.js`), plus a frontend lesson wiring test to confirm `Lesson` passes the active `lesson.id` into `CommentSection` (`client/src/components/pages/Lesson.test.jsx`). Ran both targeted test files successfully.
+**Files Modified:** server/test/comments.test.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
+---
