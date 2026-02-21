@@ -147,7 +147,7 @@ function Lesson() {
         </section>
       ))}
       <div className="lesson-comments-wrap">
-      <CommentSection />
+      <CommentSection lessonId={lesson.id} />
       </div>
     </section>
 

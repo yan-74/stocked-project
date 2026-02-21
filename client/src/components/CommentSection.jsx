@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { supabase } from '../supabaseClient';
 import { BADGES } from '../auth/badges';
@@ -50,7 +50,7 @@ export default function CommentSection({ lessonId }) {
   }, [isLoggedIn, user]);
 
   // Fetch comments for the active lesson
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     if (!normalizedLessonId) {
       setComments([]);
       setLoading(false);
@@ -68,11 +68,11 @@ export default function CommentSection({ lessonId }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [normalizedLessonId]);
 
   useEffect(() => {
     fetchComments();
-  }, [normalizedLessonId]);
+  }, [fetchComments]);
 
   // Submit a new comment
   const onSubmit = async (e) => {
