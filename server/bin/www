@@ -1,19 +1,59 @@
 import app from '../app.mjs'
+import {
+  forceRefreshQuotesCache,
+  STOCKS_REFRESH_INTERVAL_MS
+} from '../services/stocks-cache.mjs';
 
 const port = process.env.PORT || 3000;
 
 try{
+  let quotesRefreshIntervalId = null;
+  let isShuttingDown = false;
+
+  const runQuotesRefresh = async (reason) => {
+    const result = await forceRefreshQuotesCache();
+    if (result.status !== 'ok') {
+      console.warn(`[stocks-cache] ${reason} refresh failed: ${result.error}`);
+      return;
+    }
+
+    console.info(
+      `[stocks-cache] ${reason} refresh complete: symbols=${result.symbols.join(',')} cachedAt=${result.cachedAt}`
+    );
+  };
+
   const server = app.listen(port, () => {
     console.log(`Example app listening at http://localhost:${port}`);
+    runQuotesRefresh('startup').catch((error) => {
+      console.warn(`[stocks-cache] startup refresh failed: ${error.message}`);
+    });
+
+    quotesRefreshIntervalId = setInterval(() => {
+      runQuotesRefresh('interval').catch((error) => {
+        console.warn(`[stocks-cache] interval refresh failed: ${error.message}`);
+      });
+    }, STOCKS_REFRESH_INTERVAL_MS);
   });
+
   //shut down server gracefully
-  process.on('SIGINT', () => {
-    console.debug('SIGINT signal received: closing HTTP server');
+  const shutdown = (signal) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.debug(`${signal} signal received: closing HTTP server`);
+
+    if (quotesRefreshIntervalId) {
+      clearInterval(quotesRefreshIntervalId);
+      quotesRefreshIntervalId = null;
+    }
+
     server.close(() => {
       console.debug('HTTP server closed');
       process.exit(0);
     });
-  });
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 } catch (error){
   console.error('Failed to start server:', error)
   process.exit(1);

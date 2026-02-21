@@ -793,3 +793,10 @@ Yes
 **Changes:** Implemented Step 1 of the rollout by extracting stocks batch cache/fetch logic from the route into a dedicated `server/services/stocks-cache.mjs` singleton service, including shared in-memory quote state plus 24-hour rolling history retention scaffolding. Updated `server/routes/stocks.mjs` to consume the service while preserving current endpoint contracts and behavior.
 **Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add background stocks cache refresh on server startup
+
+**Prompt:** Approved, proceed.
+**Changes:** Implemented Step 2 by adding a server-side refresh scheduler in `server/bin/www` that warms stock quotes cache on startup and refreshes every 5 minutes in the background. Added overlap protection in `server/services/stocks-cache.mjs` via shared in-flight refresh deduplication and exposed `forceRefreshQuotesCache`/`STOCKS_REFRESH_INTERVAL_MS` for scheduler use. Added graceful timer cleanup on SIGINT/SIGTERM shutdown.
+**Files Modified:** server/bin/www, server/services/stocks-cache.mjs, .gitlab/prompt-history.md
+---

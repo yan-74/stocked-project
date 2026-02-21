@@ -3,6 +3,7 @@ import process from 'node:process';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const HISTORY_RETENTION_SECONDS = 24 * 60 * 60;
 const MAX_HISTORY_POINTS = Math.ceil(HISTORY_RETENTION_SECONDS / (5 * 60));
+export const STOCKS_REFRESH_INTERVAL_MS = CACHE_TTL_MS;
 
 const DEFAULT_EDUCATIONAL_STOCKS = ['SPY', 'AAPL', 'MSFT', 'NVDA', 'GOOGL'];
 
@@ -13,6 +14,7 @@ const quotesCacheState = {
   expiresAt: 0,
   historyBySymbol: {}
 };
+let refreshInFlightPromise = null;
 
 export function isValidSymbol(symbol) {
   return typeof symbol === 'string' && /^[A-Z]{1,5}$/.test(symbol);
@@ -116,76 +118,92 @@ function cloneHistoryBySymbol() {
   );
 }
 
-export async function getOrRefreshQuotesCache() {
+function buildSuccessResponse(symbols, quotes) {
+  return {
+    status: 'ok',
+    symbols,
+    quotes,
+    cachedAt: quotesCacheState.cachedAt,
+    expiresAt: quotesCacheState.expiresAt,
+    historyBySymbol: cloneHistoryBySymbol()
+  };
+}
+
+function buildFatalResponse(errorMessage) {
+  return {
+    status: 'fatal',
+    error: errorMessage
+  };
+}
+
+async function refreshQuotesCache({ force = false } = {}) {
   const apiKey = process.env.FINNHUB_API_KEY;
   if (!apiKey) {
-    return {
-      status: 'fatal',
-      error: 'FINNHUB_API_KEY is not configured'
-    };
+    return buildFatalResponse('FINNHUB_API_KEY is not configured');
   }
 
   const symbols = getTargetSymbols();
   const nowMs = Date.now();
-  if (hasFreshCache(symbols, nowMs)) {
-    return {
-      status: 'ok',
-      symbols,
-      quotes: quotesCacheState.quotes,
-      cachedAt: quotesCacheState.cachedAt,
-      expiresAt: quotesCacheState.expiresAt,
-      historyBySymbol: cloneHistoryBySymbol()
-    };
+  if (!force && hasFreshCache(symbols, nowMs)) {
+    return buildSuccessResponse(symbols, quotesCacheState.quotes);
   }
 
-  const settled = await Promise.allSettled(
-    symbols.map(async (symbol) => {
-      const quote = await fetchQuote(symbol, apiKey);
-      return [symbol, quote];
-    })
-  );
+  if (refreshInFlightPromise) {
+    return refreshInFlightPromise;
+  }
 
-  const nextQuotes = {};
-  let successCount = 0;
+  refreshInFlightPromise = (async () => {
+    const settled = await Promise.allSettled(
+      symbols.map(async (symbol) => {
+        const quote = await fetchQuote(symbol, apiKey);
+        return [symbol, quote];
+      })
+    );
 
-  settled.forEach((result, index) => {
-    const symbol = symbols[index];
-    if (result.status === 'fulfilled') {
-      successCount += 1;
-      const [resolvedSymbol, quote] = result.value;
-      nextQuotes[resolvedSymbol] = quote;
-      return;
+    const nextQuotes = {};
+    let successCount = 0;
+
+    settled.forEach((result, index) => {
+      const symbol = symbols[index];
+      if (result.status === 'fulfilled') {
+        successCount += 1;
+        const [resolvedSymbol, quote] = result.value;
+        nextQuotes[resolvedSymbol] = quote;
+        return;
+      }
+
+      const message = result.reason?.message || 'Unknown quote fetch failure';
+      nextQuotes[symbol] = {
+        error: true,
+        message
+      };
+    });
+
+    if (successCount === 0) {
+      return buildFatalResponse('Failed to fetch stock quotes for all tracked symbols');
     }
 
-    const message = result.reason?.message || 'Unknown quote fetch failure';
-    nextQuotes[symbol] = {
-      error: true,
-      message
-    };
-  });
+    const refreshedAtMs = Date.now();
+    quotesCacheState.quotes = nextQuotes;
+    quotesCacheState.symbols = symbols;
+    quotesCacheState.cachedAt = refreshedAtMs;
+    quotesCacheState.expiresAt = refreshedAtMs + CACHE_TTL_MS;
+    updateHistoryFromQuotes(nextQuotes);
 
-  if (successCount === 0) {
-    return {
-      status: 'fatal',
-      error: 'Failed to fetch stock quotes for all tracked symbols'
-    };
+    return buildSuccessResponse(symbols, nextQuotes);
+  })();
+
+  try {
+    return await refreshInFlightPromise;
+  } finally {
+    refreshInFlightPromise = null;
   }
+}
 
-  const cachedAt = nowMs;
-  const expiresAt = nowMs + CACHE_TTL_MS;
+export async function getOrRefreshQuotesCache() {
+  return refreshQuotesCache();
+}
 
-  quotesCacheState.quotes = nextQuotes;
-  quotesCacheState.symbols = symbols;
-  quotesCacheState.cachedAt = cachedAt;
-  quotesCacheState.expiresAt = expiresAt;
-  updateHistoryFromQuotes(nextQuotes);
-
-  return {
-    status: 'ok',
-    symbols,
-    quotes: nextQuotes,
-    cachedAt,
-    expiresAt,
-    historyBySymbol: cloneHistoryBySymbol()
-  };
+export async function forceRefreshQuotesCache() {
+  return refreshQuotesCache({ force: true });
 }
