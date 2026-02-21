@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { BaselineSeries, createChart } from 'lightweight-charts';
 import { useStockData } from '../context/useStockData';
 
+// Sprint-1 period buttons are intentionally UI-only placeholders.
 const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
 const ACTIVE_PERIOD = null;
 const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
@@ -12,6 +13,7 @@ const HISTORY_STORAGE_KEY = 'dashboard_price_history_v3';
 const HISTORY_RETENTION_SECONDS = 48 * 60 * 60;
 const MAX_HISTORY_POINTS = 576;
 
+// Normalizes unknown input into strict { time, value } points used by the chart.
 function normalizePoint(point) {
   const time = Number(point?.time);
   const value = Number(point?.value);
@@ -19,6 +21,7 @@ function normalizePoint(point) {
   return { time, value };
 }
 
+// Cleans, sorts, dedupes, and trims history to keep chart data consistent and bounded.
 function sanitizeHistoryPoints(points) {
   const nowSec = Math.floor(Date.now() / 1000);
   const earliestAllowedTime = nowSec - HISTORY_RETENTION_SECONDS;
@@ -44,6 +47,7 @@ function sanitizeHistoryPoints(points) {
   return deduped.slice(-MAX_HISTORY_POINTS);
 }
 
+// Applies sanitizeHistoryPoints to every symbol bucket loaded from localStorage.
 function sanitizeHistoryMap(rawHistory) {
   if (!rawHistory || typeof rawHistory !== 'object') return {};
 
@@ -58,6 +62,7 @@ function sanitizeHistoryMap(rawHistory) {
   return nextHistory;
 }
 
+// Server history arrives in UTC seconds. We shift to local chart time for display consistency.
 function normalizeServerHistoryPoints(rawPoints) {
   if (!Array.isArray(rawPoints) || rawPoints.length === 0) return [];
 
@@ -72,6 +77,7 @@ function normalizeServerHistoryPoints(rawPoints) {
   return sanitizeHistoryPoints(localAdjustedPoints);
 }
 
+// Utility used before writing localStorage to avoid unnecessary writes.
 function areHistoryEqual(left, right) {
   if (left === right) return true;
   if (!Array.isArray(left) || !Array.isArray(right)) return false;
@@ -86,6 +92,7 @@ function areHistoryEqual(left, right) {
   return true;
 }
 
+// Reads persisted chart history once on mount path and normalizes it.
 function readPersistedHistory() {
   if (typeof window === 'undefined') return {};
 
@@ -98,6 +105,7 @@ function readPersistedHistory() {
   }
 }
 
+// Persisting history is best-effort; UI should continue even if storage is unavailable.
 function persistHistory(historyBySymbol) {
   if (typeof window === 'undefined') return;
 
@@ -108,11 +116,13 @@ function persistHistory(historyBySymbol) {
   }
 }
 
+// TradingView Lightweight Charts expects local-style epoch seconds in this setup.
 function toChartLocalTimestamp(epochSeconds) {
   const date = new Date(epochSeconds * 1000);
   return epochSeconds - date.getTimezoneOffset() * 60;
 }
 
+// Prefer upstream source timestamp from Finnhub quote payload when present.
 function getQuoteSourceTimestamp(quote) {
   if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) {
     return quote.t;
@@ -120,6 +130,7 @@ function getQuoteSourceTimestamp(quote) {
   return Math.floor(Date.now() / 1000);
 }
 
+// Buckets points to 1-minute granularity so repeated refreshes don't create noisy duplicates.
 function getLivePointTimestamp(receivedAtSec, quote) {
   const baseSeconds = Number.isFinite(receivedAtSec)
     ? receivedAtSec
@@ -135,6 +146,8 @@ function buildInitialHistory(quote, pointTimestampSec) {
   }];
 }
 
+// Computes how a new quote should affect existing history.
+// Returned action is useful for debugging refresh behavior.
 function inspectQuoteUpdate(history, quote, receivedAtSec) {
   if (!quote || quote.error || typeof quote.c !== 'number') {
     return {
@@ -176,6 +189,7 @@ function inspectQuoteUpdate(history, quote, receivedAtSec) {
   };
 }
 
+// Applies quote update and enforces retention window + max point cap.
 function appendLiveQuote(history, quote) {
   const receivedAtSec = Math.floor(Date.now() / 1000);
   const { action, nextPoint } = inspectQuoteUpdate(history, quote, receivedAtSec);
@@ -206,6 +220,7 @@ function appendLiveQuote(history, quote) {
   };
 }
 
+// Avoids zero-sized chart initialization when container has not settled yet.
 function getChartViewport(element) {
   return {
     width: Math.max(element?.clientWidth || 0, 1),
@@ -213,6 +228,7 @@ function getChartViewport(element) {
   };
 }
 
+// Helpful status copy for users debugging stale/late quote updates.
 function formatSourceTimestamp(rawEpochSeconds) {
   if (!Number.isFinite(rawEpochSeconds)) return '--';
   const date = new Date(rawEpochSeconds * 1000);
@@ -226,10 +242,12 @@ export default function PriceChartSection() {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
+  // Ref holds rolling local history without triggering rerenders on every tick.
   const historyBySymbolRef = useRef(readPersistedHistory());
 
   const quote = quotesCache[selectedStock];
   const serverHistoryForSelected = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
+  // Render helper state intentionally avoids reading ref during render (lint + predictable renders).
   const hasRenderableHistory = serverHistoryForSelected.length > 0;
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
   const isQuoteError = Boolean(quote?.error);
@@ -239,6 +257,7 @@ export default function PriceChartSection() {
     if (!chartContainerRef.current) return;
     const initialViewport = getChartViewport(chartContainerRef.current);
 
+    // Chart instance is created once; data updates happen in downstream effects.
     const chart = createChart(chartContainerRef.current, {
       width: initialViewport.width,
       height: initialViewport.height,
@@ -293,6 +312,7 @@ export default function PriceChartSection() {
     chartRef.current = chart;
     seriesRef.current = baselineSeries;
 
+    // ResizeObserver keeps the chart responsive to dashboard panel resizing.
     const resizeChart = () => {
       if (!chartContainerRef.current) return;
       const viewport = getChartViewport(chartContainerRef.current);
@@ -318,6 +338,7 @@ export default function PriceChartSection() {
     if (hasValidQuote) {
       const serverHistory = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
       const localHistory = historyBySymbolRef.current[selectedStock] || [];
+      // Prefer server-shared history, then extend it with latest local quote tick.
       const baseHistory = serverHistory.length > 0 ? serverHistory : localHistory;
       const { history: nextHistory } = appendLiveQuote(baseHistory, quote);
 
@@ -335,6 +356,7 @@ export default function PriceChartSection() {
     if (!seriesRef.current || !chartRef.current) return;
     const localHistory = historyBySymbolRef.current[selectedStock] || [];
     const serverHistory = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
+    // Server history is source of truth when present; local history is fallback.
     const chartData = serverHistory.length > 0 ? serverHistory : localHistory;
 
     if (serverHistory.length > 0 && !areHistoryEqual(serverHistory, localHistory)) {
@@ -353,6 +375,7 @@ export default function PriceChartSection() {
     const basePrice =
       typeof quote?.pc === 'number' ? quote.pc : chartData[0].value;
 
+    // Base value drives green/red split for baseline chart coloring.
     seriesRef.current.applyOptions({
       baseValue: {
         type: 'price',
@@ -362,6 +385,7 @@ export default function PriceChartSection() {
     seriesRef.current.setData(chartData);
 
     const visibleBars = Math.max(INITIAL_VISIBLE_BARS, chartData.length + 12);
+    // Keep latest point in view with right-side breathing room for readability.
     chartRef.current.timeScale().setVisibleLogicalRange({
       from: -0.5,
       to: visibleBars

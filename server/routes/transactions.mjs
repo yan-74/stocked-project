@@ -45,7 +45,7 @@ router.post('/buy/:symbol', async (req, res) => {
   try {
     const symbol = String(req.params.symbol || '').toUpperCase();
     
-    //TODO Validate these paramters
+
     const quant = Number(req.body.quant);
     const user_id = req.body.id;
 
@@ -55,7 +55,6 @@ router.post('/buy/:symbol', async (req, res) => {
       });
     } else {
       const price = await fetchLivePrice(symbol);
-      //TODO update transactions table
       const {data, error} = await supabase.from('profiles')
         .select('balance')
         .eq('id', user_id)
@@ -135,8 +134,6 @@ router.post('/sell/:symbol', async (req, res) => {
       });
     } else {
       const price = await fetchLivePrice(symbol);
-      //TODO update transactions table
-      //TODO validate money > purchase
       const {data: bal_data, error: bal_error } = await supabase.from('profiles')
         .select('balance')
         .eq('id', user_id)

@@ -849,3 +849,17 @@ Yes
 **Changes:** Implemented documentation updates by adding lesson-comments API usage to `README.md`, including required `lessonId` behavior for `GET /api/comments` and `POST /api/comments`, schema constraints for `comments.lesson_id`, and setup guidance to apply the new comments-scope migration before local testing.
 **Files Modified:** README.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add inline comments for dashboard data flow
+
+**Prompt:** Can you look at all of the code related to the 1) Dashboard 2) Stock fetching and caching in the dashboard 3) Comment sections and comment it accordingly?
+**Changes:** Implemented Step 1 by adding targeted inline comments to frontend dashboard stock-data flow files, clarifying batch-refresh behavior in `StockDataContext`, server-vs-local history flow in `PriceChartSection`, cache-based no-refetch selection behavior in `StockListSidebar`, quote-source expectations in `StockInfoPanel`, and shared selection context in `Dashboard`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Expand inline documentation across dashboard, stock cache, and comments
+
+**Prompt:** Yes, inline code comments. Be as detailed as possible so that teammates understand the code well
+**Changes:** Expanded inline comments across frontend and backend codepaths tied to dashboard rendering, stock fetching/caching, and lesson-scoped comments. Added teammate-oriented explanations for cache TTL alignment and mount safety in `StockDataContext`, chart lifecycle/history normalization/persistence and data-source precedence in `PriceChartSection`, cache-only sidebar selection behavior in `StockListSidebar`, quote fallback/action semantics in `StockInfoPanel` and `StockStatsBar`, route/service contracts in `server/routes/stocks.mjs` + `server/services/stocks-cache.mjs` + `server/bin/www`, and lesson-scoped comment validation/enrichment flow in `CommentSection`, `Lesson`, and `server/routes/comments.mjs`. Verified client lint passes after annotation updates.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/StockStatsBar.jsx, client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/CommentSection.jsx, client/src/components/pages/Lesson.jsx, server/routes/stocks.mjs, server/services/stocks-cache.mjs, server/bin/www, server/routes/comments.mjs, .gitlab/prompt-history.md
+---
