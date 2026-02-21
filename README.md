@@ -65,10 +65,34 @@ The client will be available at `http://localhost:5173` and the API server at `h
 
 ### Running Tests
 
+Backend tests:
+
 ```bash
 cd server
 npm test
 ```
+
+Frontend tests:
+
+```bash
+cd client
+npm test
+```
+
+Frontend lint:
+
+```bash
+cd client
+npm run lint
+```
+
+## CI Checks
+
+GitLab CI currently validates:
+
+- `lint-client` -> runs `cd client && npm run lint`
+- `test-server` -> runs `cd server && NODE_ENV=test npm run test`
+- `test-client` -> runs `cd client && npm run test`
 
 ## Stock Quote API 
 

@@ -884,3 +884,10 @@ Yes
 **Changes:** Added a new retrospective section for `PoC Retrospective Meeting (Feb 20)` to `retrospective_meetings.md`, including sprint positives and improvement points for Artem, Antoine, Riad, and Yan Chi based on the attached screenshot.
 **Files Modified:** retrospective_meetings.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Align README testing docs with current CI checks
+
+**Prompt:** Can you look at our @README.md and update it if necessary
+**Changes:** Reviewed README against current repository behavior and updated the testing section to include backend tests, frontend tests, and frontend lint commands. Added a CI checks section documenting active GitLab jobs (`lint-client`, `test-server`, `test-client`) so local verification and pipeline expectations stay in sync.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
