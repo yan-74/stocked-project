@@ -814,3 +814,10 @@ Yes
 **Changes:** Implemented Step 4 reliability behavior in stocks cache refresh flow: on failed symbol fetches, reuse last cached quote for that symbol when available and mark response `isStale=true`; when all live fetches fail but prior cache exists, return stale cached data instead of 500. Added test cache reset helper for deterministic route tests, wired routes to return dynamic `isStale` from service, and expanded stocks tests to cover partial-failure stale fallback and full-refresh stale fallback-after-warm-cache.
 **Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Expose server history and stale metadata in StockDataContext
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 5 by updating `StockDataContext` to consume server batch payload fields for shared `history`, `isStale`, and cache timestamps (`cachedAt`, `expiresAt`), then exposed these in context value for downstream chart/UI use. Updated `StockDataContext` tests to validate history/stale metadata mapping and kept existing fetch/refresh behavior intact.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
