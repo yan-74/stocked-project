@@ -1,0 +1,191 @@
+import process from 'node:process';
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const HISTORY_RETENTION_SECONDS = 24 * 60 * 60;
+const MAX_HISTORY_POINTS = Math.ceil(HISTORY_RETENTION_SECONDS / (5 * 60));
+
+const DEFAULT_EDUCATIONAL_STOCKS = ['SPY', 'AAPL', 'MSFT', 'NVDA', 'GOOGL'];
+
+const quotesCacheState = {
+  quotes: null,
+  symbols: null,
+  cachedAt: 0,
+  expiresAt: 0,
+  historyBySymbol: {}
+};
+
+export function isValidSymbol(symbol) {
+  return typeof symbol === 'string' && /^[A-Z]{1,5}$/.test(symbol);
+}
+
+function getTargetSymbols() {
+  const configured = process.env.EDUCATIONAL_STOCK_SYMBOLS;
+  if (!configured) {
+    return DEFAULT_EDUCATIONAL_STOCKS;
+  }
+
+  const parsed = configured
+    .split(',')
+    .map((symbol) => symbol.trim().toUpperCase())
+    .filter((symbol) => isValidSymbol(symbol));
+
+  const uniqueConfigured = [...new Set(parsed)];
+  if (uniqueConfigured.length === 0) {
+    return DEFAULT_EDUCATIONAL_STOCKS;
+  }
+
+  // Keep this endpoint predictable for Sprint 1: always exactly top 5 symbols.
+  const merged = [...new Set([...uniqueConfigured, ...DEFAULT_EDUCATIONAL_STOCKS])];
+  return merged.slice(0, 5);
+}
+
+async function fetchQuote(symbol, apiKey) {
+  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Finnhub API returned status ${response.status} for ${symbol}`);
+  }
+
+  const data = await response.json();
+  return {
+    c: data.c ?? null,
+    d: data.d ?? null,
+    dp: data.dp ?? null,
+    h: data.h ?? null,
+    l: data.l ?? null,
+    o: data.o ?? null,
+    pc: data.pc ?? null,
+    t: data.t ?? null
+  };
+}
+
+function hasFreshCache(symbols, nowMs) {
+  return (
+    quotesCacheState.quotes &&
+    Array.isArray(quotesCacheState.symbols) &&
+    quotesCacheState.symbols.join(',') === symbols.join(',') &&
+    nowMs < quotesCacheState.expiresAt
+  );
+}
+
+function appendQuoteToHistory(symbol, quote) {
+  if (!quote || quote.error || typeof quote.c !== 'number') {
+    return;
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const sourceSec = typeof quote.t === 'number' && Number.isFinite(quote.t)
+    ? quote.t
+    : nowSec;
+  const bucketSec = Math.floor(sourceSec / 60) * 60;
+
+  const history = quotesCacheState.historyBySymbol[symbol] || [];
+  const lastPoint = history[history.length - 1];
+  const nextPoint = { time: bucketSec, value: quote.c };
+
+  if (lastPoint && nextPoint.time < lastPoint.time) {
+    return;
+  }
+
+  let updatedHistory;
+  if (lastPoint && lastPoint.time === nextPoint.time) {
+    updatedHistory = [...history.slice(0, -1), nextPoint];
+  } else {
+    updatedHistory = [...history, nextPoint];
+  }
+
+  const cutoffSec = bucketSec - HISTORY_RETENTION_SECONDS;
+  quotesCacheState.historyBySymbol[symbol] = updatedHistory
+    .filter((point) => point.time >= cutoffSec)
+    .slice(-MAX_HISTORY_POINTS);
+}
+
+function updateHistoryFromQuotes(quotesBySymbol) {
+  Object.entries(quotesBySymbol).forEach(([symbol, quote]) => {
+    appendQuoteToHistory(symbol, quote);
+  });
+}
+
+function cloneHistoryBySymbol() {
+  return Object.fromEntries(
+    Object.entries(quotesCacheState.historyBySymbol).map(([symbol, points]) => [
+      symbol,
+      [...points]
+    ])
+  );
+}
+
+export async function getOrRefreshQuotesCache() {
+  const apiKey = process.env.FINNHUB_API_KEY;
+  if (!apiKey) {
+    return {
+      status: 'fatal',
+      error: 'FINNHUB_API_KEY is not configured'
+    };
+  }
+
+  const symbols = getTargetSymbols();
+  const nowMs = Date.now();
+  if (hasFreshCache(symbols, nowMs)) {
+    return {
+      status: 'ok',
+      symbols,
+      quotes: quotesCacheState.quotes,
+      cachedAt: quotesCacheState.cachedAt,
+      expiresAt: quotesCacheState.expiresAt,
+      historyBySymbol: cloneHistoryBySymbol()
+    };
+  }
+
+  const settled = await Promise.allSettled(
+    symbols.map(async (symbol) => {
+      const quote = await fetchQuote(symbol, apiKey);
+      return [symbol, quote];
+    })
+  );
+
+  const nextQuotes = {};
+  let successCount = 0;
+
+  settled.forEach((result, index) => {
+    const symbol = symbols[index];
+    if (result.status === 'fulfilled') {
+      successCount += 1;
+      const [resolvedSymbol, quote] = result.value;
+      nextQuotes[resolvedSymbol] = quote;
+      return;
+    }
+
+    const message = result.reason?.message || 'Unknown quote fetch failure';
+    nextQuotes[symbol] = {
+      error: true,
+      message
+    };
+  });
+
+  if (successCount === 0) {
+    return {
+      status: 'fatal',
+      error: 'Failed to fetch stock quotes for all tracked symbols'
+    };
+  }
+
+  const cachedAt = nowMs;
+  const expiresAt = nowMs + CACHE_TTL_MS;
+
+  quotesCacheState.quotes = nextQuotes;
+  quotesCacheState.symbols = symbols;
+  quotesCacheState.cachedAt = cachedAt;
+  quotesCacheState.expiresAt = expiresAt;
+  updateHistoryFromQuotes(nextQuotes);
+
+  return {
+    status: 'ok',
+    symbols,
+    quotes: nextQuotes,
+    cachedAt,
+    expiresAt,
+    historyBySymbol: cloneHistoryBySymbol()
+  };
+}

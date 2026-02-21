@@ -778,3 +778,18 @@ i want to apply this migration, but dont want to reset the database since theres
 **Changes:** Identified production-only failure in `server/routes/transactions.mjs` caused by hardcoded `http://localhost:3000` stock-price fetches inside buy/sell routes. Replaced internal localhost calls with direct Finnhub quote fetching using `FINNHUB_API_KEY`, added safer input parsing/validation, and kept existing API response contracts. Verified with full server test run (`56 passing`).
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Refactor shared stocks cache into service module
+
+**Prompt:** Actually, can you look at how we display and fetch stock info on the dashboard? We want to fetch all 5 stocks every 5 minutes and cache them ON the server so that other people that access the site have access to the cached stock data and not have to leave the site running for them to start seeing the chart.
+
+Can you investigate if this is doable? Make a concrete plan that works 100%
+
+1. single-instance
+2. use your best judgment
+3. max 24hours
+
+Yes
+**Changes:** Implemented Step 1 of the rollout by extracting stocks batch cache/fetch logic from the route into a dedicated `server/services/stocks-cache.mjs` singleton service, including shared in-memory quote state plus 24-hour rolling history retention scaffolding. Updated `server/routes/stocks.mjs` to consume the service while preserving current endpoint contracts and behavior.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, .gitlab/prompt-history.md
+---
