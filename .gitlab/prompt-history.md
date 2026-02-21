@@ -877,3 +877,10 @@ Yes
 **Changes:** Added four standup entries to `meetings.md` using the attached screenshots as source material, covering dates 11/02/2026, 13/02/2026, 16/02/2026, and 18/02/2026 with attendees, progress summaries, and planned next actions in the existing document style.
 **Files Modified:** meetings.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Add second retrospective entry from meeting issue screenshot
+
+**Prompt:** Can you update @retrospective_meetings.md with our second one attached to this prompt?
+**Changes:** Added a new retrospective section for `PoC Retrospective Meeting (Feb 20)` to `retrospective_meetings.md`, including sprint positives and improvement points for Artem, Antoine, Riad, and Yan Chi based on the attached screenshot.
+**Files Modified:** retrospective_meetings.md, .gitlab/prompt-history.md
+---

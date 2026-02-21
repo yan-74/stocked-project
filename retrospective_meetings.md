@@ -43,3 +43,21 @@ Any questions?
 - We are a little concerned that our project might be too simple, since we basically have the core of our app working in the proof of concept already.
 
 - Jaya: For some teams the proof of concept is really simple, that's a normal thing. You can decide for yourself if you want to change your tech stack, but when it comes to the actual project you can always add more features. You might not hit problems until you start implementing other features. 
+
+---
+
+## PoC Retrospective Meeting (Feb 20)
+
+What went well this sprint:
+
+- **Artem**: Good awareness about what everyone else did.
+- **Antoine**: General progress; we did a lot for Sprint 1 that puts us ahead.
+- **Riad**: Team coordination; we helped each other a lot when issues came up, and communication was strong.
+- **Yan Chi**: We planned for the future (for example, modular courses) so adding more in the next sprint is easier.
+
+What can we improve on:
+
+- **Artem**: Each MR has too many commits, which makes review difficult; we should break MRs into smaller pieces.
+- **Antoine**: We should use health status for tasks.
+- **Riad**: Improve issue timeliness by working consistently over time rather than rushing features near deadlines.
+- **Yan Chi**: Collaborate more as a team to resolve shared issues (for example, local dev environment and Supabase issues).
