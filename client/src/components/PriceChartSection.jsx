@@ -226,16 +226,11 @@ export default function PriceChartSection() {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
-  const historyBySymbolRef = useRef(null);
-
-  if (historyBySymbolRef.current === null) {
-    historyBySymbolRef.current = readPersistedHistory();
-  }
+  const historyBySymbolRef = useRef(readPersistedHistory());
 
   const quote = quotesCache[selectedStock];
   const serverHistoryForSelected = normalizeServerHistoryPoints(historyCache?.[selectedStock]);
-  const localHistoryForSelected = historyBySymbolRef.current[selectedStock] || [];
-  const hasRenderableHistory = serverHistoryForSelected.length > 0 || localHistoryForSelected.length > 0;
+  const hasRenderableHistory = serverHistoryForSelected.length > 0;
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
   const isQuoteError = Boolean(quote?.error);
   const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError && !hasRenderableHistory;
