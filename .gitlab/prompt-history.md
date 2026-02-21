@@ -891,3 +891,10 @@ Yes
 **Changes:** Reviewed README against current repository behavior and updated the testing section to include backend tests, frontend tests, and frontend lint commands. Added a CI checks section documenting active GitLab jobs (`lint-client`, `test-server`, `test-client`) so local verification and pipeline expectations stay in sync.
 **Files Modified:** README.md, .gitlab/prompt-history.md
 ---
+
+### 21/2/2026 - Sync AGENTS.md with current architecture and CI flow
+
+**Prompt:** Now, can you look at our @AGENTS.md and check if it needs updating compared to our current codebase and update it accordingly.
+**Changes:** Reviewed and updated AGENTS.md to match the current repository state: corrected env-loading note (`dotenv` + `ENV_FILE`), refreshed project structure paths/routes/services/tests, documented `EDUCATIONAL_STOCK_SYMBOLS`, updated comments schema/API to lesson-scoped behavior, added stocks batch endpoint contract metadata, aligned P0 comment-system checklist wording, expanded testing guidance to include frontend Vitest, updated CI summary to current jobs (`lint-client`, `test-server`, `test-client`) and branch workflow, and refreshed common command/troubleshooting notes to reflect present usage.
+**Files Modified:** AGENTS.md, .gitlab/prompt-history.md
+---
