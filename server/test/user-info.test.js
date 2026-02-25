@@ -287,6 +287,89 @@ describe('User Info API', () => {
     expect(res.body).to.deep.equal({ Error: 'User not found' });
   });
 
+  it('POST /user-info/:userId/last-valuation/refresh -> 200 and persists holdings valuation', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () => {
+        const maybeSingleChain = {
+          eq: sinon.stub().callsFake(() => maybeSingleChain),
+          maybeSingle: async () => ({ data: { id: 'user-1' }, error: null }),
+        };
+
+        return maybeSingleChain;
+      },
+      update: () => {
+        const updateChain = {
+          eq: sinon.stub().callsFake(() => updateChain),
+          select: sinon.stub().callsFake(() => updateChain),
+          maybeSingle: async () => ({ data: { last_valuation: 400 }, error: null }),
+        };
+
+        return updateChain;
+      },
+    };
+
+    const portfoliosBuilder = {
+      select: () => ({
+        eq: async () => ({
+          data: [
+            { stock_symbol: 'AAPL', quantity: 2 },
+            { stock_symbol: 'MSFT', quantity: 1 },
+          ],
+          error: null,
+        }),
+      }),
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      if (table === 'portfolios') return portfoliosBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    sinon.stub(globalThis, 'fetch').callsFake(async (url) => {
+      if (url.includes('/AAPL')) {
+        return { ok: true, json: async () => ({ c: 150 }) };
+      }
+
+      if (url.includes('/MSFT')) {
+        return { ok: true, json: async () => ({ c: 100 }) };
+      }
+
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const res = await request(app).post('/user-info/user-1/last-valuation/refresh');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      last_valuation: 400,
+    });
+  });
+
+  it('POST /user-info/:userId/last-valuation/refresh -> 404 when user is missing', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () =>
+        makeEqChain({
+          maybeSingle: async () => ({ data: null, error: null }),
+        }),
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app).post('/user-info/user-404/last-valuation/refresh');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
+  });
+
   it('POST /user-info/:userId/last-valuation -> 400 for invalid last_valuation', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 

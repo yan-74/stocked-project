@@ -905,3 +905,24 @@ Yes
 **Changes:** Added two `user-info` routes to manage `profiles.last_valuation`: `GET /api/user-info/:userId/last-valuation` returns the saved valuation, and `POST /api/user-info/:userId/last-valuation` validates and updates it. Added unit tests covering success, invalid input, and missing-user cases.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Build portfolio page with live holdings table
+
+**Prompt:** Try to make this page as close as possible to the pasted image (USE CSS and the provided component). Disregard total trades, Today's change and recent trades for now. Display user's shares, their count, cost and current price, (no need for gain-loss by share at the moment). Use user-info.mjs as your routes, if necessary use more.
+**Changes:** Added `GET /api/user-info/:userId/holdings` in `user-info` to return symbol, share count, weighted average buy cost (from buy transactions), and current market price. Replaced placeholder `Portfolio` page with a mockup-aligned layout that loads `balance`, `networth`, and `holdings` for the logged-in user and renders a holdings table with Symbol, Shares, Avg Cost, and Current Price. Updated portfolio CSS to match the dark card/table styling from the provided design while omitting total trades, today's change, recent trades, and per-share gain/loss.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Remove avg cost and add gain/valuation metrics in portfolio
+
+**Prompt:** Remove the average price (per share) from these routes and remove it from the portfolio component. Add a box on top of the table titled: Gain Since Last Login, where we compare the user's last valuation to their current valuation (by adding all of their individiual share's total valuation together and comparing it to the last_valuation column). Also, please add columns in the table to show the total valuation of each different share (if 200 shares, 200 * share price and a column displaying the percentage it represents of their current portfolio).
+**Changes:** Updated `GET /api/user-info/:userId/holdings` to remove average-cost computation and return `symbol`, `shares`, `current_price`, and `total_valuation`. Updated user-info tests accordingly. Updated `Portfolio` page to remove Avg Cost column, add `Total Valuation` and `Portfolio %` columns, and add a new `Gain Since Last Login` card that compares current holdings valuation total against `last_valuation` from `GET /api/user-info/:userId/last-valuation`.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Auto-refresh last valuation on page close
+
+**Prompt:** Can you make it to where whenever a user closes the page, we update their last valuation?
+**Changes:** Added `POST /api/user-info/:userId/last-valuation/refresh` to recompute holdings valuation from live prices and persist it to `profiles.last_valuation`. Wired a page-close sync in `Layout` that triggers this endpoint on `beforeunload`/`pagehide` for logged-in users using `fetch(..., { keepalive: true })`. Added unit tests for refresh success and missing-user cases.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/Layout.jsx, .gitlab/prompt-history.md
+---

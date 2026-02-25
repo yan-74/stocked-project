@@ -37,6 +37,51 @@ async function fetchCurrentPrice(req, symbol) {
 }
 
 /**
+ * Builds detailed holdings with live prices and per-symbol valuation.
+ * @param {import('express').Request} req - Express request object.
+ * @param {string} userId - Auth user id.
+ * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number}>>}
+ */
+async function getDetailedHoldings(req, userId) {
+	const { data: portfolioData, error: portfolioError } = await supabase
+		.from('portfolios')
+		.select('stock_symbol, quantity')
+		.eq('user_id', userId);
+
+	if (portfolioError) throw portfolioError;
+
+	const holdings = (portfolioData || []).map((row) => ({
+		symbol: row.stock_symbol,
+		shares: Number(row.quantity) || 0
+	}));
+
+	const symbols = [...new Set(holdings.map((row) => row.symbol))];
+
+	if (symbols.length === 0) {
+		return [];
+	}
+
+	const symbolPrices = await Promise.all(
+		symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+	);
+
+	const priceMap = new Map(symbolPrices);
+
+	return holdings
+		.map((holding) => {
+			const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
+
+			return {
+				symbol: holding.symbol,
+				shares: holding.shares,
+				current_price: currentPrice,
+				total_valuation: currentPrice * holding.shares
+			};
+		})
+		.sort((a, b) => a.symbol.localeCompare(b.symbol));
+}
+
+/**
  * GET /:userId/balance
  * Returns a user's current virtual balance.
  */
@@ -160,53 +205,72 @@ router.get('/:userId/holdings', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
-		const [{ data: profileData, error: profileError }, { data: portfolioData, error: portfolioError }] = await Promise.all([
-			supabase.from('profiles').select('id').eq('id', userId).maybeSingle(),
-			supabase.from('portfolios').select('stock_symbol, quantity').eq('user_id', userId)
-		]);
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
 
 		if (profileError) throw profileError;
-		if (portfolioError) throw portfolioError;
 		if (!profileData) {
 			return res.status(404).json({ Error: 'User not found' });
 		}
 
-		const holdings = (portfolioData || []).map((row) => ({
-			symbol: row.stock_symbol,
-			shares: Number(row.quantity) || 0
-		}));
-
-		const symbols = [...new Set(holdings.map((row) => row.symbol))];
-
-		if (symbols.length === 0) {
-			return res.status(200).json({
-				user_id: userId,
-				holdings: []
-			});
-		}
-
-		const symbolPrices = await Promise.all(
-			symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
-		);
-
-		const priceMap = new Map(symbolPrices);
-
-		const detailedHoldings = holdings
-			.map((holding) => {
-				const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
-
-				return {
-					symbol: holding.symbol,
-					shares: holding.shares,
-					current_price: currentPrice,
-					total_valuation: currentPrice * holding.shares
-				};
-			})
-			.sort((a, b) => a.symbol.localeCompare(b.symbol));
+		const detailedHoldings = await getDetailedHoldings(req, userId);
 
 		return res.status(200).json({
 			user_id: userId,
 			holdings: detailedHoldings
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation/refresh
+ * Recalculates holdings valuation and persists it as last_valuation.
+ */
+router.post('/:userId/last-valuation/refresh', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const detailedHoldings = await getDetailedHoldings(req, userId);
+		const refreshedValuation = detailedHoldings.reduce(
+			(sum, holding) => sum + (Number(holding.total_valuation) || 0),
+			0
+		);
+
+		const { data: updateData, error: updateError } = await supabase
+			.from('profiles')
+			.update({ last_valuation: refreshedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (updateError) throw updateError;
+		if (!updateData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(updateData.last_valuation)
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });
