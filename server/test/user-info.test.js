@@ -166,6 +166,86 @@ describe('User Info API', () => {
     expect(res.body).to.deep.equal({ Error: 'User not found' });
   });
 
+  it('GET /user-info/:userId/holdings -> 200 with holdings details', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () =>
+        makeEqChain({
+          maybeSingle: async () => ({ data: { id: 'user-1' }, error: null }),
+        }),
+    };
+
+    const portfoliosBuilder = {
+      select: () => ({
+        eq: async () => ({
+          data: [
+            { stock_symbol: 'AAPL', quantity: 3 },
+            { stock_symbol: 'MSFT', quantity: 2 },
+          ],
+          error: null,
+        }),
+      }),
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      if (table === 'portfolios') return portfoliosBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    sinon.stub(globalThis, 'fetch').callsFake(async (url) => {
+      if (url.includes('/AAPL')) {
+        return { ok: true, json: async () => ({ c: 150 }) };
+      }
+
+      if (url.includes('/MSFT')) {
+        return { ok: true, json: async () => ({ c: 220 }) };
+      }
+
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const res = await request(app).get('/user-info/user-1/holdings');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      holdings: [
+        { symbol: 'AAPL', shares: 3, current_price: 150, total_valuation: 450 },
+        { symbol: 'MSFT', shares: 2, current_price: 220, total_valuation: 440 },
+      ],
+    });
+  });
+
+  it('GET /user-info/:userId/holdings -> 404 when user is missing', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () =>
+        makeEqChain({
+          maybeSingle: async () => ({ data: null, error: null }),
+        }),
+    };
+
+    const portfoliosBuilder = {
+      select: () => ({
+        eq: async () => ({ data: [], error: null }),
+      }),
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      if (table === 'portfolios') return portfoliosBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app).get('/user-info/user-404/holdings');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
+  });
+
   it('GET /user-info/:userId/last-valuation -> 200 with saved valuation', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
