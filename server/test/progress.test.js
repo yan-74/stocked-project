@@ -133,4 +133,102 @@ describe('Progress routes', () => {
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('message', 'Course progress updated');
   });
+
+  it('GET /courses -> returns progress for all courses', async () => {
+    // Stub auth to return a user
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // Stub courses result
+    fromStub.withArgs('courses').returns({
+      select: async () => ({ data: [{ id: 1 }, { id: 2 }], error: null }),
+    });
+
+    // Stub lessons for courses
+    fromStub.withArgs('lessons').returns({
+      select: () => ({
+        eq: async (column, value) => {
+          if (column === 'course_id' && value === 1) {
+            return { data: [{ id: 10, title: 'Lesson 1' }], error: null };
+          } else if (column === 'course_id' && value === 2) {
+            return { data: [{ id: 20, title: 'Lesson 2' }], error: null };
+          }
+          return { data: [], error: null };
+        },
+      }),
+    });
+
+    // Stub exercises for lessons
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        in: async (column, values) => {
+          if (column === 'lesson_id' && values.includes(10)) {
+            return {
+              data: [
+                { id: 100, lesson_id: 10 },
+                { id: 101, lesson_id: 10 },
+              ],
+              error: null,
+            };
+          } else if (column === 'lesson_id' && values.includes(20)) {
+            return {
+              data: [
+                { id: 200, lesson_id: 20 },
+              ],
+              error: null,
+            };
+          }
+          return { data: [], error: null };
+        },
+      }),
+    });
+
+    // Stub user progress for exercises
+    fromStub.withArgs('users_exercises').returns({
+      select: () => ({
+        eq: () => ({
+          in: async (column, values) => {
+            if (column === 'exercise_id' && values.includes(100)) {
+              return {
+                data: [
+                  { exercise_id: 100, progress: 1 },
+                ],
+                error: null,
+              };
+            } else if (column === 'exercise_id' && values.includes(200)) {
+              return {
+                data: [
+                  { exercise_id: 200, progress: 1 },
+                ],
+                error: null,
+              };
+            }
+            return { data: [], error: null };
+          },
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .get('/progress/courses')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('progress');
+    const progress = res.body.progress;
+    expect(progress).to.be.an('array').that.has.length(2);
+
+    // Check progress for the first course
+    expect(progress[0]).to.have.property('course_id', 1);
+    expect(progress[0]).to.have.property('total_exercises', 2);
+    expect(progress[0]).to.have.property('completed_exercises', 1);
+    expect(progress[0]).to.have.property('progress_pct', 50);
+
+    // Check progress for the second course
+    expect(progress[1]).to.have.property('course_id', 2);
+    expect(progress[1]).to.have.property('total_exercises', 1);
+    expect(progress[1]).to.have.property('completed_exercises', 1);
+    expect(progress[1]).to.have.property('progress_pct', 100);
+  });
 });
