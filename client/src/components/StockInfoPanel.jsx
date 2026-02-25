@@ -1,0 +1,88 @@
+import { useAuth } from '../auth/useAuth';
+import { useStockData } from '../context/useStockData';
+import { NavLink } from "react-router-dom";
+
+
+// Formatting helpers are kept local because this component controls
+// how missing/partial quote states should read to users.
+function formatPrice(price) {
+  if (typeof price !== 'number') return '--';
+  return `$${price.toFixed(2)}`;
+}
+
+function formatSigned(value) {
+  if (typeof value !== 'number') return '--';
+  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
+}
+
+function formatChange(quote) {
+  if (!quote || quote.error) return '--';
+
+  const dollarPart = formatSigned(quote.d);
+  const percentPart = `${formatSigned(quote.dp)}%`;
+
+  if (dollarPart === '--' && percentPart === '--%') return '--';
+  return `${dollarPart} (${percentPart})`;
+}
+
+function getChangeClass(quote) {
+  if (!quote || quote.error || typeof quote.d !== 'number') return 'neutral';
+  return quote.d >= 0 ? 'positive' : 'negative';
+}
+
+export default function StockInfoPanel() {
+  const { selectedStock, stockList, quotesCache, loading } = useStockData();
+  const { isLoggedIn } = useAuth();
+
+  // Fallback object protects render path if stock metadata is temporarily missing.
+  const stock =
+    stockList.find((item) => item.ticker === selectedStock) || {
+      ticker: selectedStock,
+      name: selectedStock
+    };
+  const quote = quotesCache[selectedStock];
+  // Quote is looked up from context cache populated by the batch endpoint.
+  const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
+  const isQuoteError = Boolean(quote?.error);
+  const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError;
+
+  return (
+    <fieldset className="dashboard-panel stock-info-panel" aria-label="Stock Info Panel">
+      <legend>{isLoggedIn ? 'Stock Info + Actions' : 'Stock Info'}</legend>
+
+      <div className="stock-info-header">
+        <div className="stock-info-meta">
+          <strong className="stock-info-ticker">{stock.ticker}</strong>
+          <span className="stock-info-name">{stock.name}</span>
+        </div>
+        <div className="stock-info-quote" aria-live="polite">
+          <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+          <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
+            {formatChange(quote)}
+          </p>
+        </div>
+      </div>
+
+      {showMissingDataHelper && <p className="stock-info-helper">Data unavailable. Values shown as --.</p>}
+
+      {isLoggedIn && (
+        <div className="stock-info-actions">
+          {/* Bookmark UI is scaffolded for watchlist persistence work in later issues. */}
+          <span className="stock-info-bookmark">☆ Bookmark</span>
+          <button type="button" className="stock-info-trade-button">
+            {/* Navigation is declarative so this button remains test-friendly. */}
+            <NavLink to={`/sandbox`}>
+              Practice Trade
+            </NavLink>
+          </button>
+        </div>
+      )}
+
+      {isQuoteError && (
+        <p className="stock-info-error" role="status">
+          {quote.message || 'Quote data is currently unavailable.'}
+        </p>
+      )}
+    </fieldset>
+  );
+}

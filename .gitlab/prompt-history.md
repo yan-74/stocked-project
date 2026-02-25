@@ -1,0 +1,900 @@
+# Prompt History
+
+This file tracks prompts used when proposing code changes to maintain context and decision history.
+
+## Format
+
+Each entry should follow this structure:
+```
+### [Date] - [Brief Description]
+**Prompt:** [The actual prompt/request]
+**Changes:** [Summary of changes made]
+**Files Modified:** [List of files]---
+```
+
+## History
+
+<!-- Entries will be appended below -->
+
+### 30/1/2026 - Lightweight charts Candlestick Chart extent
+
+**Prompt:** Make the most advanced and featured chart possible with this library (candles)
+**Changes:** None - Was used as inspiration when writing the code for the candlestick chart and general understanding of Lightweight charts
+**Files Modified:** No files modified - Used for Research
+
+### 2/4/2025 Lightweight charts : Baseline Chart
+
+**Prompt:** Show me how to make a baseline chart in Lightweight Charts V5
+**Changes:** None - Used as inspiration/explanation for the baseline chart
+**Files Modified:** No files modified - Used for Research
+
+### 2/4/2026 - Generate example data for course 1
+**Prompt:** here is the structure of data we are using for our candlestick chart: const data = [ { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 }, { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 }, ]; give me data for an exercise relating to break of structure that has one candle that is the clear break of structure
+**Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
+**Files Modified:** Course.jsx
+---
+
+### 2/6/2026 - Add comment section CSS styling
+
+**Prompt:** Add dark-themed CSS styles for the CommentSection component including form inputs, comment cards with avatar/badge display, and login prompt styling.
+**Changes:** Created CommentSection.css with dark theme styles for the comment form (inputs, textarea, submit button), comment card layout (avatar, username, badge, timestamp), and empty/login-prompt states. Consistent with the project's dark color palette (#242424, #2d2d2d, #374151, #4ade80).
+**Files Modified:** client/src/components/CommentSection.css
+---
+
+### 2/11/2026 - Generate JSON data for course details
+
+**Prompt:** Take the contents of Course.jsx and format it into JSON data in course-data.js so that Course can be a reusable component that takes in data.
+**Changes:** Added generated course JSON data for course 1 in course-data.js so that a list of courses can be generated
+**Files Modified:** client/src/data/course-data.js
+---
+
+### 2/13/2026 - Update AGENTS.md to reflect actual codebase
+
+**Prompt:** Update AGENTS.md to match reality : fix tech references, file extensions, route filenames, project structure, env var references, and port numbers.
+**Changes:** Updated 12 sections across AGENTS.md: Tech Stack (removed TailwindCSS), Key Dependencies (Express 5, React 19, react-router 7, removed dotenv/finnhub/multer, added node-cache/lightweight-charts), Project Structure (complete rewrite to match actual .mjs files, routes, pages, directories), Environment Variables (PORT 5000→3000, removed VITE_API_URL), API Specification (stock endpoint path param, added questions endpoint), PoC Requirements (updated checkboxes to reflect completed work), Component Patterns (removed Tailwind classes), File Naming (.mjs), Testing (Jest→Mocha/Chai with ESM), Server Proxy Pattern (ESM), GitLab CI/CD (actual pipeline summary), Troubleshooting (index.js→app.mjs).
+**Files Modified:** AGENTS.md
+---
+
+### 2/13/2026 - Skip Draft MR pipelines and harden CI flow
+
+**Prompt:** Can you look at the .gitlab-ci.yml ? We don't want to run the pipeline for Draft MRs. Also check if there's any improvement to be made to it
+**Changes:** Updated pipeline workflow rules to skip `merge_request_event` pipelines when MR is Draft/WIP. Added `lint-client` job for the existing lint stage. Improved default job settings with `interruptible: true`, cache `policy: pull-push`, and normalized cache paths. Restricted `build-app-archive` and `deploy` jobs to `main`/`staging` branch pipelines so release/deploy do not run in MR pipelines.
+**Files Modified:** .gitlab-ci.yml
+---
+
+### 2/13/2026 - Fix lint-client pipeline failures
+
+**Prompt:** The lint-client job fails after this change. Can you fix the lint issues.
+**Changes:** Fixed `react-refresh/only-export-components` by moving `AuthContext` into a separate non-component file (`authContext.js`) and updating imports in `AuthContext.jsx` and `useAuth.js`. Removed unused `useEffect` import from `Course.jsx` to satisfy `no-unused-vars`. Verified with `npm run lint` in `client/` (passes).
+**Files Modified:** client/src/auth/authContext.js, client/src/auth/AuthContext.jsx, client/src/auth/useAuth.js, client/src/pages/Course.jsx
+---
+
+### 2/11/2026 - Generate baseline test file for transactions API
+
+**Prompt:** generate a testfile for this (no need to test supabase as we have no dev environment yet) (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Provided a baseline server/test/transactions.test.js file using Supertest and Sinon to test route logic and error handling, without actual Supabase calls.
+**Files Modified:** server/test/transactions.test.js (to be created)
+---
+
+### 2/14/2026 - Polish dashboard CSS to match mockup
+
+**Prompt:** Refine the CSS to match our mockups.
+**Changes:** Refined dashboard styling to better match the logged-in mockup: added panel shell styles with `fieldset/legend`, tuned spacing/typography, added sidebar filter/list placeholder styling, and improved chart/stat section visual structure while keeping footer visible.
+**Files Modified:** client/src/components/pages/Dashboard.css
+---
+
+### 2/14/2026 - Remove chart interval CSS and add daily-stats note style
+
+**Prompt:** Look at these comments my teammate left and implement them. Remove the chart intervals entirely.
+**Changes:** Removed chart interval toolbar styles from `Dashboard.css` and added `.dashboard-stats-note` styling to support daily-context copy for open/high/low values.
+**Files Modified:** client/src/components/pages/Dashboard.css
+---
+
+### 2/11/2026 - Fix CORS configuration review
+
+**Prompt:** Our teacher asked about our CORS usage. Is there an issue with how we configured it?
+**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.
+**Files Modified:** No files modified — Code review discussion
+---
+
+### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
+
+**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
+**Changes:** Designed environment-based switching strategy using: 
+.env for cloud, 
+.env.local for local, 
+dotenv.config({ path: process.env.ENV_FILE || '.env' }),
+dev and dev:local scripts in root/server/client
+Enabled clean environment separation without manual file editing.
+**Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
+---
+
+### 2/12/2026 - Configure Vite modes for local Supabase
+
+**Prompt:** If we use Vite, how do we load different env files for local Supabase?
+**Changes:**  Implemented Vite mode usage (vite --mode localdev) so .env.localdev (or .env.local) loads automatically. Confirmed use of import.meta.env.VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
+**Files Modified:** client/package.json
+---
+
+### 2/13/2026 - Fix Vite proxy ECONNREFUSED error
+
+**Prompt:** Client shows Vite proxy ECONNREFUSED errors even though server is running.
+**Changes:** Identified port mismatch between Express server and Vite proxy target. Aligned server port to 3000 to match vite.config.js proxy configuration.
+**Files Modified:** local .env (not exposed to ai, just pointed out the port might be wrong)
+---
+
+### 2/14/2026 - Create Supabase storage bucket for local environment
+
+**Prompt:**  Local Supabase shows “Bucket not found” for avatars. How do we create a bucket locally?
+**Changes:** Created profile-avatars storage bucket via Supabase Studio (localhost:54323). Documented bucket naming consistency between cloud and local.
+**Files Modified:** No code files modified — Local Supabase configuration
+---
+
+### 2/14/2026 - Create Local Development Environment Guide
+
+**Prompt:** Create a full README guide for local development setup including Docker, Supabase CLI, env setup, reset instructions, links, and cheat sheet.
+**Changes:** Generated comprehensive .md covering prerequisites, first-time setup, recurring workflow, key URLs, env variables, and command cheat sheet.
+**Files Modified:** LocalEnv-Guide.md
+---
+
+### 2/11/2026 - Add JSDoc comments to stock-info.mjs and transactions.mjs
+
+**Prompt:** comment both of these files using JSDOC comments (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added JSDoc comments to server/routes/stock-info.mjs and server/routes/transactions.mjs for clarity and maintainability.
+**Files Modified:** server/routes/stock-info.mjs, server/routes/transactions.mjs
+
+---
+
+### 2/13/2026 - Retrieve logged-in user id for buy flow
+
+**Prompt:** Hi, how do I get the user's id when they're logged, I need to pass it as an argument when buying
+**Changes:** Suggested Changes to BuySell, read through them and refactored to my liking
+**Files Modified:** none
+**Targeted/Explained:** user.id is already available from useAuth[](client/src/auth/useAuth.js), which reads state from [](http://_vscodecontentref_/1)AuthProvider.
+
+---
+
+### 2/16/2026 - Insert portfolio row on first buy
+
+**Prompt:** For the buy route, if the row does not exist for that user, insert it
+**Changes:** Updated `POST /buy/:symbol` logic to query `portfolios` by `user_id` + `stock_symbol` using `maybeSingle()`. If a row exists, it increments quantity; if not, it inserts a new row for that user/symbol before updating profile balance.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+
+### 2/16/2026 - Delete portfolio row on full sell
+
+**Prompt:** Can you make it delete the row if the sell sells all the user's shares
+**Changes:** Updated `POST /sell/:symbol` so when `remainingQuantity === 0`, it deletes the user/symbol row from `portfolios`; otherwise it updates quantity to the remaining amount.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+### 2/16/2026 - Add mocked tests for transactions buy/sell routes
+
+**Prompt:** can you generate test cases for these two routes, using the local dev environment or mocking. Feel free to overwrite the currents tests for this file located at ./test/**.js | refer to the localEng-guide if necessary
+**Changes:** Replaced transactions API tests with route-accurate POST tests using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
+**Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add user info API routes for balance, shares, and net worth
+
+**Prompt:** create routes to get a user's information in user-info.mjs
+- 1 for the balance
+- 1 for share count of a specific stock
+- 1 for a user's networth (cumulative of their share's valuation + balance)
+**Changes:** Implemented `user-info` Express routes for `GET /:userId/balance`, `GET /:userId/shares/:symbol`, and `GET /:userId/networth` with input validation, Supabase queries, and stock-price-based holdings valuation. Registered the router in `server/app.mjs` at `/api/user-info`.
+**Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add comments and unit tests for user-info route
+
+**Prompt:** generate unit tests and comments for this file
+**Changes:** Added JSDoc comments to `server/routes/user-info.mjs` (helpers and route handlers) and created `server/test/user-info.test.js` with Mocha/Sinon/Supertest coverage for balance retrieval, invalid share symbol, share count no-row case, net worth calculation, and missing-user behavior.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Style shared navbar component for Issue 2
+
+**Prompt:** Can you style the header per mockups?
+
+**Changes:** Updated CSS.
+**Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Fix global horizontal overflow across pages
+
+**Prompt:** When on the site, from any page, you can scroll left to right and the full site is not seen at all times, can you fix that?
+**Changes:** Fixed site-wide horizontal overflow by applying a global `box-sizing: border-box` reset and resetting `body` margin to `0` in `index.css`, then adding explicit `box-sizing: border-box` to `.app-header` so its width and horizontal padding no longer exceed viewport width.
+**Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
+---
+
+### 2/16/2026 - Fix local .env loading
+**Prompt:** So apparently there's an issue that local supabase in the server loads regular ,env instead of .env.local So we have some issues related to that How can we fix it?
+**Changes:** added centralized .env loading and used it in both supabase.mjs and app.mjs.
+**Files Modified:** server -> app.mjs, config/supabase.mjs, config/env.mjs
+---
+
+### 2/18/2026 - batch stocks quotes endpoints
+
+**Prompt:** 
+Implement batch stocks quotes endpoints
+
+**Changes:** Added new backend stock batch route with a shared 5-minute in-memory cache and partial failure handling. Implemented `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, using a top-5 educational symbol set (configurable via env var override) and cache metadata (`cachedAt`, `expiresAt`).
+**Files Modified:** server/routes/stocks.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+### 2/18/2026 - Add tests for stocks batch routes
+
+**Prompt:** Add tests for stocks batch routes
+**Changes:** Added backend tests for `GET /api/stocks/quotes` and `GET /api/stocks/quote/:symbol`, covering response shape, cache reuse within TTL, partial failure behavior, all-fail 500 behavior, and invalid symbol validation.
+**Files Modified:** server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Create StockDataContext for Issue 10
+
+**Prompt:** Create the StockDataContext mentioned in this issue
+**Changes:** Added a dashboard-scoped `StockDataProvider` and `useStockData` hook with Issue 10 contract (`selectedStock`, `stockList`, `quotesCache`, `setSelectedStock`, `loading`, `error`). Implemented initial batch fetch from `GET /api/stocks/quotes` and 5-minute auto-refresh. Wrapped only the dashboard route with the provider in `App.jsx`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/stockDataContext.js, client/src/context/useStockData.js, client/src/App.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Wire dashboard to StockDataContext
+
+**Prompt:** Now connect it to the dashboard.
+**Changes:** Connected `Dashboard.jsx` to `useStockData` so the sidebar now renders from context with live ticker/name/price/change, selected-stock highlighting, and error handling. Updated dashboard styles for interactive stock rows, selected accent state, change-color coding, and a scrollable list.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix white page case-collision in context imports
+
+**Prompt:** Even after doing a hard refresh, restarting both the client and server still shows a blac white page
+**Changes:** Resolved Windows case-insensitive module collision between `StockDataContext.jsx` and `stockDataContext.js` by moving the shared context object to `stockDataContextValue.js`, updating imports, and removing the conflicting file.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/useStockData.js, client/src/context/stockDataContextValue.js, client/src/context/stockDataContext.js (deleted), .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add tests to finish Issue 10
+
+**Prompt:** Perfect it works and correctly displays the stocks. You can proceed with making the required tests.
+**Changes:** Added minimal client test setup (Vitest + Testing Library), configured Vite test environment, and added `StockDataProvider` tests for default selection, initial mount fetch/population, error state, no fetch on `setSelectedStock`, and 5-minute auto-refresh behavior.
+**Files Modified:** client/package.json, client/vite.config.js, client/src/test/setupTests.js, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Extract Stock List Sidebar component for Issue 3
+
+**Prompt:** Proceed with extracting Stock List Sidebar component
+**Changes:** Extracted stock sidebar UI/logic from `Dashboard.jsx` into a dedicated `StockListSidebar` component while preserving search and filter placeholders. `Dashboard` now composes the sidebar component and keeps shared selected-stock context display in the main panel.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 3 sidebar tests and loading tweak
+
+**Prompt:** Proceed with sidebar tests
+**Changes:** Added focused tests for `StockListSidebar` (rendered row count, click-to-select behavior, selected CSS class behavior) and tweaked sidebar loading UI to display while context is loading.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Final Issue 3 accessibility and UX polish
+
+**Prompt:** Proceed with the final issue 3 pass
+**Changes:** Added accessibility and UX refinements to stock rows: loading state now uses `role="status"` with `aria-live`, selected stock exposes `aria-current`, and keyboard focus visibility was improved with a `:focus-visible` accent outline. Expanded sidebar tests to cover selected-row accessibility semantics.
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Issue 4 search tests 
+
+**Prompt:** Can you implement the necessary outlined tests for the search function?
+**Changes:** Added Issue 4-focused sidebar tests covering ticker search (`AAPL`), company-name partial search (`micro` -> `MSFT`), and clear-input reset behavior restoring the full list.
+**Files Modified:** client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Implement Issue 5 stock info panel
+
+**Prompt:** Implement unit tests for the stock info panel
+**Changes:** added focused unit tests for logged-in/out variants and change formatting/styling.
+**Files Modified:** client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Refine Issue 5 stock info panel UX
+
+**Prompt:** Refine StockInfoPanel for better mockup alignment and clearer fallback UX
+**Changes:** Refined `StockInfoPanel` visual hierarchy to better match mockups by tightening right-aligned quote presentation, switched bookmark copy to neutral placeholder text, added a data-unavailable helper line when quote values are missing, and updated unit tests to cover the new behavior.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add reactive stock info test and panel polish
+
+**Prompt:** Proceed with reactive stock info tests and include ui polish
+**Changes:** Added a reactive `StockInfoPanel` test harness to verify ticker/price/change updates when `selectedStock` changes, and polished panel presentation with quote badges, action-row divider, button interaction states, and live-region semantics for quote updates.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add dashboard integration test for stock info reactivity
+
+**Prompt:** Proceed with dashboard integration tests for stock info reactive
+**Changes:** Added a focused Dashboard integration test proving that selecting a new stock in the sidebar updates the `StockInfoPanel` ticker/company/price/change without triggering another API request, and added an explicit `aria-label` on the stock info fieldset to improve accessibility and test targeting.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, client/src/components/StockInfoPanel.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Finalize stock info edge-case messaging
+
+**Prompt:** Proceed with refining tests
+**Changes:** Refined `StockInfoPanel` edge-case behavior so the generic missing-data helper is not shown during loading or explicit quote-error responses, and added tests covering loading suppression and quote-error messaging.
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Adjust chart initial viewport behavior
+
+**Prompt:** Can you make the price chart not start as zoomed in and start from the left around like how I set it up in the screenshot?
+**Changes:** Tuned `lightweight-charts` time-scale defaults and initial logical range so the chart opens less zoomed, anchored from the left, with room to the right similar to the requested screenshot.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Persist rolling dashboard chart history
+
+**Prompt:** Would it be doable to continuously cache stock info data and show more than the last 5 minutes?
+**Changes:** Added rolling per-symbol chart history persistence in `localStorage`, including sanitization, retention pruning, and deduplication so the dashboard chart can accumulate and reuse quote points across refreshes instead of resetting to only the latest snapshots.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 6 chart tests
+
+**Prompt:** Perfect. Proceed with chart tests now
+**Changes:** Added focused `PriceChartSection` tests with mocked `lightweight-charts` covering static period buttons/default active state, fallback helper/error states, initial viewport configuration, persisted history reuse, and chart updates when selected stock changes.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Stabilize dashboard test with chart mocking
+
+**Prompt:** Yes, fix dashboard tests
+**Changes:** Updated `Dashboard.test.jsx` to mock `lightweight-charts` and stub `ResizeObserver` so dashboard integration tests remain stable under jsdom after introducing the chart section.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add Issue 7 stats bar tests
+
+**Prompt:** Perfect, continue with stock stats bar coverage tests for fallback and reactivity
+**Changes:** Added focused `StockStatsBar` tests covering labels, currency formatting, missing/loading fallbacks, quote-error messaging, and reactive updates when selected stock changes.
+**Files Modified:** client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix full-page layout background and sticky footer
+
+**Prompt:** 
+Right now the html doesnt take the whole page. Can you fix that
+
+Right now the site doesn't have a background as seen in the attached image, Can you add one?
+
+Also, as seen in the image, the footer doesn't stay at the bottom can you fix that
+**Changes:** Added a full-height app shell layout with a flex column structure so pages fill the viewport and the footer stays anchored to the bottom on short pages. Cleaned global CSS by removing conflicting Vite light-mode defaults, enforcing full-height root/body setup, and applying a consistent dark background across the app.
+**Files Modified:** client/src/Layout.jsx, client/src/Layout.css, client/src/index.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Force routed page to fill main container
+
+**Prompt:** The Dashboard section still doesn't fill the layout main section
+**Changes:** Updated layout structure so `app-main` is a flex column and its direct routed child expands with `flex: 1`, ensuring dashboard (and other routed pages) fill the full main container height.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Make stock list panel fill sidebar height
+
+**Prompt:** Can you make the stocklist fieldset take the whole dashboard sidebar section while keeping stock button proportions unchanged?
+**Changes:** Updated sidebar layout so the sidebar `fieldset` stretches to the full `aside` height and the stock list area becomes the scrollable flex region, without changing stock button sizing/proportions.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Expand chart canvas usage inside panel
+
+**Prompt:** Can you make the price chart canvas take more place in the chart panel and fit better?
+**Changes:** Increased chart panel content utilization by switching the price chart panel to a stretching grid, making the canvas wrapper flex to available height, and updating `lightweight-charts` sizing logic to use container-driven width/height (with a minimum chart height) instead of a fixed 220px chart.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Mark chart period buttons as placeholders
+
+**Prompt:** Can you also make it so when you hover over them your cursor turns to the blocked icon and some text saying Placeholder, feature is coming?
+**Changes:** Updated chart period buttons to use a blocked cursor (`not-allowed`) and added a hover tooltip/title + aria label text: `Placeholder, feature is coming.` to clearly indicate placeholder behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Further tune chart pane proportions
+
+**Prompt:** Can you fix the chart canvas proportions so the main chart area takes more visual space than axis panes?
+**Changes:** Reduced axis footprint (`rightPriceScale.minimumWidth`, `timeScale.minimumHeight`), lowered chart font size for tighter scale labels, and adjusted chart panel spacing/padding + canvas minimum height so more of the panel is dedicated to the main plot area.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Preserve period button names with tooltip
+
+**Prompt:** (follow-up regression fix) keep placeholder tooltip behavior without breaking button accessible names
+**Changes:** Removed custom `aria-label` from chart period buttons so their accessible names remain `1D/1W/1M/3M/1Y`, while keeping the `title` tooltip text and blocked cursor behavior.
+**Files Modified:** client/src/components/PriceChartSection.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Update chart test for no default active period
+
+**Prompt:** (follow-up test sync) align PriceChartSection tests with unselected default period buttons
+**Changes:** Updated `PriceChartSection` test expectations so all period buttons assert `aria-pressed="false"` on initial render, matching the new no-default-selection behavior.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Style sandbox trading actions and notifications
+
+**Prompt:** Can you make the buy button green, the sell button red (or a corresponding colour of your choice) and try to make the page aesthetic more similar to that of the dashboard. Please make the message displayed when buying or selling a notification appearing either in the top right or bottom right.
+**Changes:** Updated `BuySell.jsx` to use styled action classes, semantic success/error message state, and auto-dismissing toast notifications pinned to the bottom-right corner. Added full styling in `buySell.css` for quantity input, green Buy button, red Sell button, and notification variants. Tuned `Sandbox.css` theme tokens and panel/button styling to better align with the dashboard dark aesthetic.
+**Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/buySell.css, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Refresh sandbox share count after trades
+
+**Prompt:** Please make sure to update the share count on purchase/sell
+**Changes:** Updated `Sandbox.jsx` so the shares-fetch effect also listens to the `sandbox-trade-complete` event and immediately re-fetches `/api/user-info/:userId/shares/:symbol` after successful buy/sell actions. This keeps the displayed share count in sync without waiting for hover or symbol changes.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fix chart time ordering regression
+
+**Prompt:** Investigate and fix chart time display jumping from 20:34 to 14:34 back to 20:34
+**Changes:** Removed the old multi-offset seed pattern (`t-24h`, `t-6h`, `t`) and now seed with only the real current quote timestamp/value. Added a stale-tick guard so out-of-order timestamps are ignored, and bumped chart history storage key to v2 so old malformed cached series are discarded.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Use local timezone for chart timestamps
+
+**Prompt:** The first chart timestamp is still incorrect (showing 21:00 while local time is around 5:47pm).
+**Changes:** Added timestamp normalization for chart rendering so Finnhub epoch timestamps are shifted to local-time display in the chart, and bumped the chart history storage key to v3 to prevent mixing previously cached UTC-based points.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Align persisted-history test with local-time timestamps
+
+**Prompt:** (follow-up test fix) adjust chart persistence test data after local-time timestamp normalization
+**Changes:** Updated the persisted-history test fixture to store a local-time-normalized point timestamp so the appended live quote remains chronologically ordered under the new chart timestamp strategy.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add chart update diagnostics status line
+
+**Prompt:** Yes I like that suggestion, fix it
+**Changes:** Added a live chart diagnostics status line showing quote refresh state and latest source timestamp in local+UTC format, while keeping chart history append behavior intact and surfacing refresh/source errors directly in the chart panel.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Sync chart error test with diagnostics output
+
+**Prompt:** (follow-up test fix) update chart test expectation after diagnostics line added duplicate error text output
+**Changes:** Updated the quote-error test to expect two matching error message nodes (status line + explicit error message) while still asserting that the generic missing-data helper is suppressed.
+**Files Modified:** client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Fit dashboard and footer without page scroll
+
+**Prompt:** When youre on the Dashboard, you can still scroll down because its now longer. Can you make it so you can't scroll so that both and the dashboard and footer fit
+**Changes:** Constrained the app shell to viewport height and disabled document-level overflow so header/main/footer always fit on screen, then updated dashboard sizing rules to use available main height with internal overflow handling and reduced panel minimum heights to prevent vertical page scrolling.
+**Files Modified:** client/src/Layout.css, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Polish Practice Trade CTA styling
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button ... Can you style this button better according to our @mockups/landing-loggedin.png mockup
+**Changes:** Restyled the `Practice Trade` CTA to better match the logged-in mockup by using a brighter green gradient, stronger contrast text, refined border radius, subtle elevation/glow, smoother hover/active transitions, and a right-arrow affordance while preserving the existing action behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Improve CTA font readability
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel .tock-info-panel > div.tock-info-action > button.tock-info-trade-button > a ... Can you make the font more readable? it seems too bold and hard to read
+**Changes:** Reduced `Practice Trade` CTA typography weight from extra-bold to semibold, slightly increased font size, and normalized letter spacing so the button label is clearer and easier to read while keeping the same visual style and behavior.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+@@ -513,25 +459,21 @@ Also, as seen in the image, the footer doesn't stay at the bottom can you fix th
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox stock toggle UI
+
+**Prompt:** Can you implement this ui option in Sandbox.jsx, feel free to create a corresponding css file I'm trying to add stocks that a user can toggle between to trade
+**Changes:** Added a stock toggle control in `Sandbox.jsx` with selectable symbols (`AAPL`, `GOOG`, `MSFT`, `NVDA`, `TSLA`) and wired selection state to both `IrtVisualizer` and `BuySell` so users can switch trading target live. Added dedicated `Sandbox.css` styles for page/card layout, toggle buttons, active state, and chart/trade section wrappers.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add sandbox account overview and responsive chart fill
+
+**Prompt:** Next thing: let's implement a sleek display to display a user's networth, the amount of shares they own of the stock hovered and their current balance in the sandbox top-right corner. We should also scale the chart so it fills up the screen properly.
+**Changes:** Added a top-right account overview panel in `Sandbox.jsx` that fetches and displays user net worth and balance from `/api/user-info/:userId/networth` and `/api/user-info/:userId/balance`, plus hovered-symbol shares from `/api/user-info/:userId/shares/:symbol` with loading/error states. Added hover tracking on stock toggle buttons to drive per-symbol shares display. Updated `Sandbox.css` to use a dashboard-like top row layout and viewport-filling chart region. Updated `Irt-Visualizer.jsx` to be container-responsive via `ResizeObserver` and removed fixed chart height, enabling true fill behavior. Added trade-success refresh events in `BuySell.jsx` so account stats refresh immediately after buy/sell actions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+
+
+
+### 2/19/2026 - Fix sandbox chart infinite vertical scaling
+
+**Prompt:** The last prompt we've added has made the chart infinitely scale (it stretches vertically constantly), please implement a fix.
+**Changes:** Replaced the `ResizeObserver`-driven resize loop in `Irt-Visualizer.jsx` with a safer resize strategy: one initial `requestAnimationFrame` size sync plus `window` resize listener updates via `chart.resize(...)`. This removes observer feedback causing continuous vertical stretching while preserving responsive chart sizing.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+
+### 2/19/2026 - Add JSDoc comments to sandbox trading files
+
+**Prompt:** Please add  JSDoc or ReactDoc comments to both of these files
+**Changes:** Added JSDoc-style documentation to `Sandbox.jsx` and `BuySell.jsx` covering component purpose/returns and helper behavior for effects, button subcomponents, and buy/sell async functions.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Redesign courses page with table-like shortcuts
+
+**Prompt:** Can we add a nice UI to this page? Ideally display the lessons in a table-like structure with shortcuts to the courses directly under:
+course1 | course2 | etc
+c1:lesson | c2:lesson | etc
+make sure to use green as that is our website's main contrast colour
+**Changes:** Rebuilt `Courses.jsx` into a table-style layout where each course appears as a column header link and each column contains direct lesson shortcut links beneath it. Added a dedicated dark-themed green-accent UI in `Courses.css` with bordered table columns, highlighted course headers, and lesson shortcut cards using the site contrast color.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add column spacing and rounded corners to courses table
+
+**Prompt:** can you add a gap between the table columns? some nice rounded corners too ideally
+**Changes:** Updated `Courses.css` table layout to use separated borders with horizontal column spacing (`border-spacing`) and added rounded card-style borders for each course header and lesson column cell to create visible gaps and softer corners.
+**Files Modified:** client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Redesign learn page to match provided mockup
+
+**Prompt:** Can you format the UI similar to this mockup image? Placeholder values can all be 0.
+**Changes:** Reworked `Courses.jsx` and `Courses.css` into a mockup-style Learn layout with a main content area (Continue Learning + All Courses cards) and a right sidebar (Progress, Achievements, Practice Stats, Sandbox Mode). Kept numerical metrics as placeholders set to `0`/`0%`/`0h 0m`, while preserving direct links to courses and lessons.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add component comments to learn page
+
+**Prompt:** add comments for the components
+**Changes:** Added JSDoc-style comments in `Courses.jsx` for the difficulty label constant, the `Courses` component, and the placeholder continue-learning selection logic.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Add linear green-themed layouts for Course and Lesson pages
+
+**Prompt:** Can you generate an on-theme style/layout for both courses and lessons, use green as the contrast colour please. Both styles should be linear as a lesson is the child of a course
+**Changes:** Reworked `Course.jsx` into a linear course flow with a themed header, progress indicator, and vertically ordered lesson step cards. Reworked `Lesson.jsx` into a linear content layout with section cards, styled exercise blocks, and integrated comment area wrapper. Replaced old global CSS with scoped dark-theme green-accent styles in `Course.css` and added full themed styles in `Lesson.css`.
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Color lesson answer feedback by correctness
+
+**Prompt:** can you make the message be red if you get it wrong and green when you get it right
+**Changes:** Updated `Lesson.jsx` result rendering to assign success/error classes based on the returned answer message (`correct` vs `incorrect`). Updated `Lesson.css` with explicit `.lesson-result-message.success` (green) and `.lesson-result-message.error` (red) styles.
+**Files Modified:** client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Restore global vertical scrolling across app
+
+**Prompt:** in the entirety of the project, something is stopping me from scrolling
+**Changes:** Identified global layout viewport lock in `Layout.css` (`height: 100dvh` and hidden overflow). Updated layout containers to allow vertical scrolling by removing shell overflow lock, enabling `overflow-y: auto` on `.app-main`, and removing child overflow clipping.
+**Files Modified:** client/src/Layout.css, .gitlab/prompt-history.md
+---
+
+### 2/19/2026 - Implement password reset request page
+
+**Prompt:** Can you help me implement a forgot password flow with Supabase that sends a reset link and redirects to a reset-password page  
+**Changes:** Created `ResetPasswordRequest.jsx` to collect user email and call `supabase.auth.resetPasswordForEmail()` with a proper `redirectTo` URL. Added success messaging that avoids account enumeration. Linked page from Login via “Forgot password?” route.  
+**Files Modified:** client/src/components/auth/ResetPasswordRequest.jsx, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Implement reset password page with token handling
+
+**Prompt:** How do I handle the Supabase recovery token on the reset-password page and update the password properly?  
+**Changes:** Implemented `ResetPassword.jsx` to detect recovery flow, establish session from URL, and call `supabase.auth.updateUser({ password })`. Added confirm password validation and error handling.  
+**Files Modified:** client/src/components/auth/ResetPassword.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add confirm password and strength validation to registration
+
+**Prompt:** Can we add confirm password and enforce stronger password rules on the register page?  
+**Changes:** Updated `Register.jsx` to include confirm password field, password strength validation (min length, uppercase, lowercase, number), and blocked submission until valid. Reused `PasswordField` with rules display enabled.  
+**Files Modified:** client/src/components/auth/Register.jsx, client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Prevent fake success on existing email registration
+
+**Prompt:** Supabase shows success even if the email already exists. How can we detect that reliably?  
+**Changes:** Created server endpoint `GET /api/auth/email-exists` using Supabase Admin API (service role). Updated registration flow to precheck email existence before attempting sign-up and redirect to login with contextual message if email already exists.  
+**Files Modified:** server/routes/auth.mjs, client/src/components/auth/Register.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Improve login error messaging (invalid password vs email not found)
+
+**Prompt:** Can we differentiate between invalid password and email not registered on login?  
+**Changes:** Updated `Login.jsx` to attempt `signInWithPassword`, and on failure call `/api/auth/email-exists`. Displayed contextual error messages: “Invalid password” with reset link or “Email not registered” with register link.  
+**Files Modified:** client/src/components/auth/Login.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add contextual reset and register links based on login errors
+
+**Prompt:** Can we show reset link next to invalid password and register link when email doesn’t exist?  
+**Changes:** Introduced `msgKind` state in `Login.jsx` to conditionally render contextual CTAs under error message. Removed duplicate generic links when contextual ones are shown.  
+**Files Modified:** client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Prefill email when navigating to reset password
+
+**Prompt:** Can we prefill the email on the reset password page from the login screen?  
+**Changes:** Passed `prefillEmail` via React Router `state` from `Login.jsx` to `ResetPasswordRequest.jsx`. Used `useLocation()` to auto-fill email input on mount.  
+**Files Modified:** client/src/components/auth/Login.jsx, client/src/components/auth/ResetPasswordRequest.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Adjust password toggle icon positioning
+
+**Prompt:** The eye icon positioning is off. Can we fix the alignment inside the password input?  
+**Changes:** Updated `PasswordField.jsx` button positioning using absolute centering (`top: 50%`, `transform: translateY(-50%)`) and adjusted input `paddingRight` to prevent overlap. Reduced button size for proper vertical alignment.  
+**Files Modified:** client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Apply white styling to password toggle icons for dark theme
+
+**Prompt:** Can we make the eye icon white to match the dark theme?  
+**Changes:** Applied CSS filter (`brightness(0) invert(1)`) to password toggle images to render icons in white without modifying source assets.  
+**Files Modified:** client/src/components/common/PasswordField.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Add loading and disabled states to authentication forms
+
+**Prompt:** Can we improve UX with proper loading and disabled states during authentication requests?  
+**Changes:** Disabled submit buttons and inputs while loading in Login, Register, and Reset forms. Added `aria-busy` on forms to improve accessibility.  
+**Files Modified:** client/src/components/auth/Login.jsx, client/src/components/auth/Register.jsx, client/src/components/auth/ResetPasswordRequest.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Standardize API routes under /api prefix
+
+**Prompt:** Should we standardize our backend routes under /api for Vite proxy compatibility?  
+**Changes:** Updated server route mounting to `/api/auth` and adjusted frontend fetch calls accordingly. Ensured Vite proxy configuration matches backend route structure.  
+**Files Modified:** server/routes/auth.mjs, client/vite.config.js, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Fix ESLint no-unused-vars errors in authentication pages
+
+**Prompt:** Can you fix 2 linting issues? Afterwards append this prompt and actions you took similar to other entries in our prompt-history.md  
+**Changes:** Fixed unused variable lint errors by changing `catch (_)` to `catch (err)` in Login.jsx (since `err` was referenced in the catch block) and removed unused `data` from destructuring in ResetPassword.jsx updateUser call (only `error` is checked).  
+**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/ResetPassword.jsx, .gitlab/prompt-history.md  
+---
+
+### 2/19/2026 - Fix CI test job failing due to missing Supabase env vars
+
+**Prompt:** oh gitlab mr ci/cd test job fails [...] Exception during run: Error: supabaseUrl is required. [...] do you have any idea why? .env loading is always tricky in our project for some reason  
+**Changes:** Fixed module-load-time Supabase client instantiation that was failing in CI when .env was empty. Changed `auth.mjs` to conditionally create the real Supabase admin client only when env vars exist (dev/prod), otherwise export a mock object structure that tests can stub (CI/test). This prevents the "supabaseUrl is required" error during test module imports while preserving test stubbing behavior.  
+**Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md  
+### 2/18/2026 - Add course tables seeding script
+**Prompt:** can you build a seeding script to seed the course tables?
+**Changes:** Added a server-side Supabase seeding script that reads `client/src/data/course-data.js` and seeds `courses`, `lessons`, `sections`, `exercises`, `exercises_data`, and `exercises_options` in the correct order. The script is rerunnable by clearing `courses` first (cascading deletes) and reinserting mapped data. Added `seed:courses` npm scripts in root and server. Fixed `supabase/migrations/009_courses.sql` syntax/type issues so course tables can be created correctly during resets.
+**Files Modified:** server/scripts/seed-courses.mjs, server/package.json, package.json, supabase/migrations/009_courses.sql, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Comment and test course seeding script
+**Prompt:** can you comment and test this code
+**Changes:** Added JSDoc documentation to all helper functions in the course seeder and refactored `server/scripts/seed-courses.mjs` for testability by exporting helper builders and lazy-loading Supabase only inside `run()`. Added unit tests covering difficulty mapping, course/lesson/section/exercise row builders, flattening of exercise data/options, and missing course-id error handling.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add progress router
+**Prompt:** Help me write the router/endpoints needed for fetching and updating progress for courses and exercises
+**Changes:** Added progressRouter to app.mjs, added four endpoints: two that retrieve the progress column from the courses and exercises tables, and two that update the progress column. 
+**Files Modified:** server/app.mjs, server/routes/progress.mjs
+---
+
+### 2/19/2026 - Add computeCourseProgress function
+**Prompt:** I have some of my basic routes down, now i need a function that helps calculate the progress of a course right?
+**Changes:** Added a function in progress routes that computes course progress for a user
+**Files Modified:** server/routes/progress.mjs, server/scripts/seed-courses.mjs, supabase/migrations/009_courses.sql
+---
+
+### 2/19/2026 - Add ProgressBar component
+**Prompt:** Help me write the progress bar component needed to display the progress of a course or lesson
+**Changes:** Added the ProgressBar component and css files that take in a percent and display it as a bar
+**Files Modified:** server/app.mjs, client/src/components/ProgressBar.jsx, client/src/components/ProgressBar.css
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
+### 2/19/2026 - Add useProgress hook
+**Prompt:** Help me write the function I need to integrate the backend progress routes with the frontend components
+**Changes:** Added the useProgress hook that makes fetches to the backend for fetching the progress of a course and to mark an exercise as complete, and integrated it with the Course component
+**Files Modified:** server/hooks/useProgress.js, client/src/components/pages/Course.jsx
+---
+
+### 20/2/2026 - Add `progress` to bridge tables migration
+
+**Prompt:** the production database has an old version of the courses tables stuff without the progress field in the bridge tables
+
+i want to apply this migration, but dont want to reset the database since theres data in it already (See <attachments> above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added new migration `supabase/migrations/010_add_progress_bridge_tables.sql` which safely adds `progress INT NOT NULL DEFAULT 0` to `users_courses` and `users_exercises` using `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`. Included instructions to run the SQL against production (psql or supabase sql) rather than resetting DB.
+
+**Files Modified:** supabase/migrations/010_add_progress_bridge_tables.sql, .gitlab/prompt-history.md
+
+---
+
+### 20/2/2026 - Add unit tests for progress routes
+
+**Prompt:** generate unit tests for these routes  (See <attachments> above for file contents. You may not need to search or read the file again.)
+**Changes:** Added `server/test/progress.test.js` with Mocha/Sinon/Supertest tests covering missing auth, `GET /course/:courseId` computed progress, `GET /exercise/:exerciseId`, and POST upsert endpoints for exercise and course progress. Tests mock `supabase.auth.getUser` and `supabase.from` chains to avoid external dependencies.
+**Files Modified:** server/test/progress.test.js
+---
+
+### 20/2/2026 - Serve built frontend in Express and standardize Azure env names
+
+**Prompt:** 1. Can you fix this : Important: your server/app.mjs currently exposes API routes only; it does not serve client/dist, so / may 404 unless you add static serving (or host frontend separately).
+
+2. Streamline my variable names and give me a list of every variable thats needed on gitlab ci and on azure
+**Changes:** Updated `server/app.mjs` to serve static assets from `client/dist` when available and added SPA fallback routing for non-API GET requests. Updated `.gitlab-ci.yml` deploy app-settings commands to use consistent `SUPABASE_*` variable names expected by server code, and added production defaults (`NODE_ENV`, `CLIENT_URL`) for Azure runtime.
+**Files Modified:** server/app.mjs, .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Streamline Azure runtime variables in pipeline
+
+**Prompt:** Here are the variables I put on gitlab. Can you make it so that every needed variable in Azure is set through the pipeline? Also, investigate if the CI is correct, is there anything not needed?
+**Changes:** Simplified `.gitlab-ci.yml` by removing dummy `.env` creation in test/release jobs, removing `.env` from release zip, switching release package installation to non-interactive `apt-get install -y zip`, and consolidating Azure app-settings configuration into one command that sets all runtime-required settings (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `FINNHUB_API_KEY`, `NODE_ENV`, `CLIENT_URL`, package settings, and optional `EDUCATIONAL_STOCK_SYMBOLS`). Added fail-fast CI checks for required build-time (`VITE_*`) and deploy-time variables, removed Azure runtime setting for unused `SUPABASE_ANON_KEY`, and documented that `VITE_*` values are build-time only.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Align CI branch rules to dev and push-only deploy
+
+**Prompt:** I changed @.gitlab-ci.yml:105 to be "dev" but the deploy stage still doesn't run. 'dev' is the name of our staging branch
+**Changes:** Updated branch rules to consistently use `dev` instead of `staging` and adjusted `build-app-archive` + `deploy` rules to run only on `push` pipelines for `dev` and default branch. This prevents deploy from attempting to run in merge request pipelines while preserving CI checks for MRs.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Investigate Azure startup failure and include missing runtime data file
+
+**Prompt:** I upgraded the plan and it still does the same thing investigate please
+**Changes:** Investigated Azure App Service logs (`az webapp log tail` and downloaded diagnostics) and identified startup crash: `ERR_MODULE_NOT_FOUND` for `/home/site/wwwroot/client/src/data/course-data.js` imported by `server/routes/questions.mjs`. Updated release packaging in `.gitlab-ci.yml` to include `client/src/data/course-data.js` in the deployment zip so the server can import it at runtime.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/2/2026 - Fix sandbox buy/sell fetch failures in production
+
+**Prompt:** Now it's deployed but when trying to buy stocks in the sandbox, we get a fetch failed message
+**Changes:** Identified production-only failure in `server/routes/transactions.mjs` caused by hardcoded `http://localhost:3000` stock-price fetches inside buy/sell routes. Replaced internal localhost calls with direct Finnhub quote fetching using `FINNHUB_API_KEY`, added safer input parsing/validation, and kept existing API response contracts. Verified with full server test run (`56 passing`).
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Refactor shared stocks cache into service module
+
+**Prompt:** Actually, can you look at how we display and fetch stock info on the dashboard? We want to fetch all 5 stocks every 5 minutes and cache them ON the server so that other people that access the site have access to the cached stock data and not have to leave the site running for them to start seeing the chart.
+
+Can you investigate if this is doable? Make a concrete plan that works 100%
+
+1. single-instance
+2. use your best judgment
+3. max 24hours
+
+Yes
+**Changes:** Implemented Step 1 of the rollout by extracting stocks batch cache/fetch logic from the route into a dedicated `server/services/stocks-cache.mjs` singleton service, including shared in-memory quote state plus 24-hour rolling history retention scaffolding. Updated `server/routes/stocks.mjs` to consume the service while preserving current endpoint contracts and behavior.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add background stocks cache refresh on server startup
+
+**Prompt:** Approved, proceed.
+**Changes:** Implemented Step 2 by adding a server-side refresh scheduler in `server/bin/www` that warms stock quotes cache on startup and refreshes every 5 minutes in the background. Added overlap protection in `server/services/stocks-cache.mjs` via shared in-flight refresh deduplication and exposed `forceRefreshQuotesCache`/`STOCKS_REFRESH_INTERVAL_MS` for scheduler use. Added graceful timer cleanup on SIGINT/SIGTERM shutdown.
+**Files Modified:** server/bin/www, server/services/stocks-cache.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Extend stocks API response with shared history payload
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 3 by extending the batch quotes response to include server-shared chart history (`history`) and an `isStale` flag scaffold while preserving existing fields. Also added `isStale` to single-symbol response for consistency. Updated stocks API tests to assert new response fields and verified all stocks route tests pass.
+**Files Modified:** server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add stale-safe cache fallback for stock quote refresh failures
+
+**Prompt:** Perfect, proceed to step 4
+**Changes:** Implemented Step 4 reliability behavior in stocks cache refresh flow: on failed symbol fetches, reuse last cached quote for that symbol when available and mark response `isStale=true`; when all live fetches fail but prior cache exists, return stale cached data instead of 500. Added test cache reset helper for deterministic route tests, wired routes to return dynamic `isStale` from service, and expanded stocks tests to cover partial-failure stale fallback and full-refresh stale fallback-after-warm-cache.
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Expose server history and stale metadata in StockDataContext
+
+**Prompt:** Proceed
+**Changes:** Implemented Step 5 by updating `StockDataContext` to consume server batch payload fields for shared `history`, `isStale`, and cache timestamps (`cachedAt`, `expiresAt`), then exposed these in context value for downstream chart/UI use. Updated `StockDataContext` tests to validate history/stale metadata mapping and kept existing fetch/refresh behavior intact.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Use server-shared history as primary chart data source
+
+**Prompt:** Proceed to step 6
+**Changes:** Implemented Step 6 by updating `PriceChartSection` to prioritize server-provided `historyCache` data for the selected symbol, with localStorage history as fallback only. Added normalization/dedup helpers for incoming server history points, prevented unnecessary history writes with equality checks, and ensured chart helper text only appears when both quote and history are unavailable. Added chart test coverage to confirm server history overrides stale local persisted history.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Finalize cache rollout verification and deployment guidance
+
+**Prompt:** proceed to step 7
+**Changes:** Completed Step 7 by adding production readiness notes to `README.md` for shared stock cache behavior, stale fallback semantics, single-instance deployment assumptions, Azure App Service Always On requirement, and multi-instance migration guidance (shared cache store). Ran final verification test pass for server stocks cache routes and frontend stock context/chart integration tests.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add tests for lesson-scoped comments behavior
+
+**Prompt:** Proceed with tests for lesson-scoped comments
+**Changes:** Implemented verification by adding backend route tests for required `lessonId` validation and lesson-scoped read/write behavior (`server/test/comments.test.js`), plus a frontend lesson wiring test to confirm `Lesson` passes the active `lesson.id` into `CommentSection` (`client/src/components/pages/Lesson.test.jsx`). Ran both targeted test files successfully.
+**Files Modified:** server/test/comments.test.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Document lesson-scoped comments API contract
+
+**Prompt:** Proceed with documentation now
+**Changes:** Implemented documentation updates by adding lesson-comments API usage to `README.md`, including required `lessonId` behavior for `GET /api/comments` and `POST /api/comments`, schema constraints for `comments.lesson_id`, and setup guidance to apply the new comments-scope migration before local testing.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add inline comments for dashboard data flow
+
+**Prompt:** Can you look at all of the code related to the 1) Dashboard 2) Stock fetching and caching in the dashboard 3) Comment sections and comment it accordingly?
+**Changes:** Implemented Step 1 by adding targeted inline comments to frontend dashboard stock-data flow files, clarifying batch-refresh behavior in `StockDataContext`, server-vs-local history flow in `PriceChartSection`, cache-based no-refetch selection behavior in `StockListSidebar`, quote-source expectations in `StockInfoPanel`, and shared selection context in `Dashboard`.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Expand inline documentation across dashboard, stock cache, and comments
+
+**Prompt:** Yes, inline code comments. Be as detailed as possible so that teammates understand the code well
+**Changes:** Expanded inline comments across frontend and backend codepaths tied to dashboard rendering, stock fetching/caching, and lesson-scoped comments. Added teammate-oriented explanations for cache TTL alignment and mount safety in `StockDataContext`, chart lifecycle/history normalization/persistence and data-source precedence in `PriceChartSection`, cache-only sidebar selection behavior in `StockListSidebar`, quote fallback/action semantics in `StockInfoPanel` and `StockStatsBar`, route/service contracts in `server/routes/stocks.mjs` + `server/services/stocks-cache.mjs` + `server/bin/www`, and lesson-scoped comment validation/enrichment flow in `CommentSection`, `Lesson`, and `server/routes/comments.mjs`. Verified client lint passes after annotation updates.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/StockListSidebar.jsx, client/src/components/StockInfoPanel.jsx, client/src/components/StockStatsBar.jsx, client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, client/src/components/CommentSection.jsx, client/src/components/pages/Lesson.jsx, server/routes/stocks.mjs, server/services/stocks-cache.mjs, server/bin/www, server/routes/comments.mjs, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add frontend test job to CI and stabilize router-dependent test
+
+**Prompt:** Does our front-end test run for the ci? If not, implement it
+**Changes:** Confirmed CI only executed server tests and added a dedicated `test-client` job in `.gitlab-ci.yml` (alongside renamed `test-server`) so frontend Vitest suite runs in the `test` stage. While validating the new job locally, fixed `StockInfoPanel.test.jsx` by wrapping `NavLink` render paths with `MemoryRouter` to prevent router-context failures in CI. Verified `client` lint and full frontend test suite pass, and server tests still pass locally.
+**Files Modified:** .gitlab-ci.yml, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add missing standup notes from meeting issue screenshots
+
+**Prompt:** Can you update @meetings.md with the attached images from our meetings issue?
+**Changes:** Added four standup entries to `meetings.md` using the attached screenshots as source material, covering dates 11/02/2026, 13/02/2026, 16/02/2026, and 18/02/2026 with attendees, progress summaries, and planned next actions in the existing document style.
+**Files Modified:** meetings.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Add second retrospective entry from meeting issue screenshot
+
+**Prompt:** Can you update @retrospective_meetings.md with our second one attached to this prompt?
+**Changes:** Added a new retrospective section for `PoC Retrospective Meeting (Feb 20)` to `retrospective_meetings.md`, including sprint positives and improvement points for Artem, Antoine, Riad, and Yan Chi based on the attached screenshot.
+**Files Modified:** retrospective_meetings.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Align README testing docs with current CI checks
+
+**Prompt:** Can you look at our @README.md and update it if necessary
+**Changes:** Reviewed README against current repository behavior and updated the testing section to include backend tests, frontend tests, and frontend lint commands. Added a CI checks section documenting active GitLab jobs (`lint-client`, `test-server`, `test-client`) so local verification and pipeline expectations stay in sync.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 21/2/2026 - Sync AGENTS.md with current architecture and CI flow
+
+**Prompt:** Now, can you look at our @AGENTS.md and check if it needs updating compared to our current codebase and update it accordingly.
+**Changes:** Reviewed and updated AGENTS.md to match the current repository state: corrected env-loading note (`dotenv` + `ENV_FILE`), refreshed project structure paths/routes/services/tests, documented `EDUCATIONAL_STOCK_SYMBOLS`, updated comments schema/API to lesson-scoped behavior, added stocks batch endpoint contract metadata, aligned P0 comment-system checklist wording, expanded testing guidance to include frontend Vitest, updated CI summary to current jobs (`lint-client`, `test-server`, `test-client`) and branch workflow, and refreshed common command/troubleshooting notes to reflect present usage.
+**Files Modified:** AGENTS.md, .gitlab/prompt-history.md
+---

@@ -1,0 +1,31 @@
+{
+  "name": "stocked-poc",
+  "version": "1.0.0",
+  "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently -k --kill-signal SIGINT --success first -n server,client \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:local": "concurrently -n supabase,server,client \"npx supabase start\" \"npm --prefix server run dev:local\" \"npm --prefix client run dev:local\"",
+    "seed:courses": "npm --prefix server run seed:courses",
+    "supabase:start": "npx supabase start",
+    "supabase:stop": "npx supabase stop",
+    "supabase:reset": "npx supabase db reset",
+    "local:reset": "npx supabase start && npx supabase db reset",
+    "start": "npm --prefix server start",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/dawson-cst-cohort-2026/620/section-1/Team-3/stocked-poc.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/dawson-cst-cohort-2026/620/section-1/Team-3/stocked-poc/issues"
+  },
+  "homepage": "https://gitlab.com/dawson-cst-cohort-2026/620/section-1/Team-3/stocked-poc#readme",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

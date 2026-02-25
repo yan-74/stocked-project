@@ -1,0 +1,155 @@
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/useAuth";
+import { validatePassword } from "../../auth/passwordRules";
+import PasswordField from "../common/PasswordField";
+import "./Register.css";
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [confirm, setConfirm] = useState("");
+
+  const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const pwError = useMemo(() => validatePassword(pw), [pw]);
+
+  const canSubmit = useMemo(() => {
+    const e = email.trim();
+    if (!e || !isValidEmail(e)) return false;
+    if (!pw || !confirm) return false;
+    if (pw !== confirm) return false;
+    if (pwError) return false;
+    return true;
+  }, [email, pw, confirm, pwError]);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setMsg("");
+
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setMsg("Please enter a valid email.");
+      return;
+    }
+    if (!pw || !confirm) {
+      setMsg("Password and confirm password are required.");
+      return;
+    }
+    if (pw !== confirm) {
+      setMsg("Passwords do not match.");
+      return;
+    }
+    if (pwError) {
+      setMsg(pwError);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 1) precheck email exists (server-side, reliable)
+      const res = await fetch(`/api/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json?.error || "Failed to verify email.");
+      }
+
+      if (json.exists) {
+        // Redirect to login with helpful message + prefilled email
+        navigate("/login", {
+          replace: true,
+          state: {
+            prefillEmail: trimmedEmail,
+            msg: "This email is already registered. Please log in instead.",
+          },
+        });
+        return;
+      }
+
+      // 2) create account
+      await register(trimmedEmail, pw);
+
+      setMsg("Registered. Check your email to confirm, then log in.");
+    } catch (err) {
+      setMsg(err?.message || "Registration failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="register-page">
+      <div className="register-container">
+        <div className="register-card">
+          <h2 className="register-title">Register</h2>
+
+          <form onSubmit={onSubmit} className="register-form">
+            <input
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              disabled={loading}
+            />
+
+            <PasswordField
+              placeholder="Password"
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+              autoComplete="new-password"
+              showRules={true}
+            />
+
+            <PasswordField
+              placeholder="Confirm password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+            />
+
+            {confirm.length > 0 && (
+              <div className={`register-password-match ${pw !== confirm ? "no-match" : ""}`}>
+                <span className="register-password-match-icon">
+                  {pw === confirm ? "✅" : "✗"}
+                </span>
+                <span>Passwords match</span>
+              </div>
+            )}
+
+            <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
+              {loading ? "Registering..." : "Register"}
+            </button>
+
+            {msg && (
+              <div className={`register-message ${msg.includes("failed") || msg.includes("required") ? "error" : "success"}`}>
+                {msg}
+              </div>
+            )}
+
+            {!msg && pwError && (
+              <div className="register-message warning">{pwError}</div>
+            )}
+          </form>
+
+          <hr className="register-divider" />
+          <div className="register-links">
+            <div className="register-link">
+              Already have an account? <Link to="/login">Login</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

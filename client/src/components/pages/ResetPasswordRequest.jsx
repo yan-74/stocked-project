@@ -1,0 +1,92 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { supabase } from "../../supabaseClient";
+import "./ResetPasswordRequest.css";
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export default function ResetPasswordRequest() {
+  const location = useLocation();
+
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const prefill = location.state?.prefillEmail;
+    if (prefill) setEmail(prefill);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const trimmedEmail = useMemo(() => email.trim().toLowerCase(), [email]);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setMsg("");
+
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setMsg("Please enter a valid email.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const redirectTo = `${window.location.origin}/reset-password`;
+
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+        redirectTo,
+      });
+
+      if (error) throw error;
+
+      setMsg("If that email exists, we sent a password reset link. Check your inbox.");
+    } catch (err) {
+      setMsg(err?.message || "Failed to send reset email.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="reset-password-request-page">
+      <div className="reset-password-request-container">
+        <div className="reset-password-request-card">
+          <h2 className="reset-password-request-title">Reset Password</h2>
+          <p className="reset-password-request-subtitle">
+            Enter your email address and we'll send you a link to reset your password.
+          </p>
+
+          <form onSubmit={onSubmit} className="reset-password-request-form">
+            <input
+              placeholder="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              disabled={loading}
+            />
+
+            <button type="submit" disabled={loading} className="reset-password-request-submit-btn">
+              {loading ? "Sending..." : "Send reset link"}
+            </button>
+
+            {msg && (
+              <div className={`reset-password-request-message ${msg.includes("Failed") || msg.includes("valid") ? "error" : "success"}`}>
+                {msg}
+              </div>
+            )}
+          </form>
+
+          <hr className="reset-password-request-divider" />
+          <div className="reset-password-request-links">
+            <div className="reset-password-request-link">
+              <Link to="/login">Back to login</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,235 @@
+.courses-page {
+    min-height: 100%;
+    padding: 1rem 1.25rem;
+    background-color: #121212;
+    color: #f3f4f6;
+}
+
+.courses-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 1rem;
+    min-height: 100%;
+}
+
+.courses-main {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.courses-sidebar {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+}
+
+.courses-header {
+    margin-bottom: 0.2rem;
+}
+
+.courses-title {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.courses-subtitle {
+    margin: 0.35rem 0 0;
+    color: #9ca3af;
+}
+
+.courses-panel {
+    border: 1px solid #374151;
+    border-radius: 0.45rem;
+    background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.85) 100%);
+    padding: 0.8rem;
+}
+
+.courses-panel-label {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 0.8rem;
+}
+
+.courses-status {
+    margin: 0.5rem 0 0.4rem;
+    color: #4ade80;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.courses-continue-title {
+    margin: 0.15rem 0 0.65rem;
+    font-size: 1.4rem;
+}
+
+.courses-continue-actions {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.courses-primary-btn,
+.courses-secondary-btn,
+.courses-sandbox-btn {
+    text-decoration: none;
+    border-radius: 0.35rem;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.courses-primary-btn {
+    background-color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #0b1020;
+}
+
+.courses-secondary-btn {
+    background-color: transparent;
+    border-color: #374151;
+    color: #d1d5db;
+}
+
+.courses-section-title {
+    margin: 0.15rem 0 0.6rem;
+    font-size: 1.35rem;
+}
+
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.courses-card {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.courses-course-link {
+    color: #f3f4f6;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.courses-progress-track {
+    height: 0.36rem;
+    border-radius: 999px;
+    background-color: #2a2a2a;
+    overflow: hidden;
+}
+
+.courses-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: #4ade80;
+}
+
+.courses-small-copy {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 0.8rem;
+}
+
+.courses-lesson-shortcuts {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.courses-lesson-link {
+    display: block;
+    border: 1px solid #374151;
+    border-left: 3px solid #4ade80;
+    border-radius: 0.4rem;
+    padding: 0.45rem 0.55rem;
+    color: #d1d5db;
+    text-decoration: none;
+    background-color: rgba(18, 18, 18, 0.55);
+}
+
+.courses-progress-number {
+    margin: 0.3rem 0;
+    color: #4ade80;
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.courses-achievements-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+}
+
+.courses-achievements-row span {
+    display: grid;
+    place-items: center;
+    border: 1px solid #374151;
+    border-radius: 0.35rem;
+    min-height: 2rem;
+    background-color: rgba(18, 18, 18, 0.7);
+}
+
+.courses-stat-line {
+    margin: 0.45rem 0 0;
+    display: flex;
+    justify-content: space-between;
+    color: #d1d5db;
+}
+
+.courses-sandbox-card {
+    border-color: rgba(74, 222, 128, 0.35);
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.12) 0%, rgba(18, 18, 18, 0.95) 100%);
+}
+
+.courses-sandbox-title {
+    margin: 0 0 0.7rem;
+    font-weight: 700;
+    color: #dcfce7;
+}
+
+.courses-sandbox-btn {
+    display: inline-block;
+    background-color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #0b1020;
+}
+
+.courses-primary-btn:hover,
+.courses-sandbox-btn:hover,
+.courses-secondary-btn:hover,
+.courses-course-link:hover,
+.courses-lesson-link:hover {
+    filter: brightness(1.06);
+}
+
+.courses-primary-btn:focus-visible,
+.courses-secondary-btn:focus-visible,
+.courses-sandbox-btn:focus-visible,
+.courses-course-link:focus-visible,
+.courses-lesson-link:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1020px) {
+    .courses-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .courses-sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .courses-grid,
+    .courses-sidebar {
+        grid-template-columns: 1fr;
+    }
+}

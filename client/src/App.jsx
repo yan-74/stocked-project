@@ -1,0 +1,57 @@
+import { Routes, Route } from "react-router-dom";
+import Layout from "./Layout";
+
+import Dashboard from "./components/pages/Dashboard";
+import Courses from "./components/pages/Courses";
+import Course from "./components/pages/Course";
+import Lesson from "./components/pages/Lesson";
+import Portfolio from "./components/pages/Portfolio";
+import Sandbox from "./components/pages/Sandbox";
+import About from "./components/pages/About";
+import Profile from "./components/pages/Profile";
+import ResetPasswordRequest from "./components/pages/ResetPasswordRequest";
+import ResetPassword from "./components/pages/ResetPassword";
+
+// import AuthDebug from "./auth/AuthDebug";
+
+import Login from "./components/pages/Login";
+import Register from "./components/pages/Register";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import { StockDataProvider } from "./context/StockDataContext";
+
+export default function App() {
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          {/* Public routes */}
+          <Route
+            index
+            element={(
+              <StockDataProvider>
+                <Dashboard />
+              </StockDataProvider>
+            )}
+          />
+
+          <Route path="courses" element={<Courses />} />
+          <Route path="courses/:courseId" element={<Course />} />
+          <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+
+          <Route path="portfolio" element={<Portfolio />} />
+          <Route path="sandbox" element={<Sandbox />} />
+          <Route path="about" element={<About />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="reset-password-request" element={<ResetPasswordRequest />} />
+          <Route path="reset-password" element={<ResetPassword />} />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="profile" element={<Profile />} />
+          </Route>
+        </Route>
+      </Routes>
+    </>
+  );
+}
