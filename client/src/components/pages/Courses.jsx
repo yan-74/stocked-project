@@ -3,6 +3,8 @@ import courses from '../../data/course-data.js'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import LoginPrompt from '../common/LoginPrompt'
+import { useProgress } from '../../hooks/useProgress';
+import { ProgressBar } from '../../components/ProgressBar';
 
 /**
  * Display labels used to tag course cards by level in the Learn grid.
@@ -20,7 +22,15 @@ const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
  */
 function Courses() {
   const { isLoggedIn } = useAuth();
-  
+  const { allCourseProgress, loading } = useProgress(null);
+
+  /*useEffect(() => {
+    // This ensures all course progress is fetched when the component mounts
+    if (!allCourseProgress && !loading && !error) {
+      console.log('Fetching all course progress...');
+    }
+  }, [allCourseProgress, loading, error]);*/
+
   /**
    * Placeholder continue-learning source.
    * Uses the first available course and lesson until real progress is wired.
@@ -56,31 +66,37 @@ function Courses() {
           <section aria-label="All courses">
             <h3 className="courses-section-title">All Courses</h3>
             <div className="courses-grid">
-              {courses.map((course, index) => (
-                <article key={course.id} className="courses-panel courses-card">
-                  <p className="courses-panel-label">{DIFFICULTY[index % DIFFICULTY.length]}</p>
-                  <Link className="courses-course-link" to={`/courses/${course.id}`}>
-                    {course.title}
-                  </Link>
+              {loading || !allCourseProgress ? (
+                <p>Loading courses...</p>
+              ) : (
+                courses.map((course, index) => (
+                  <article key={course.id} className="courses-panel courses-card">
+                    <p className="courses-panel-label">{DIFFICULTY[index % DIFFICULTY.length]}</p>
+                    <Link className="courses-course-link" to={`/courses/${course.id}`}>
+                      {course.title}
+                    </Link>
 
-                  <div className="courses-progress-track" aria-hidden="true">
-                    <span className="courses-progress-fill" style={{ width: '0%' }} />
-                  </div>
-                  <p className="courses-small-copy">0% complete</p>
+                    <div style={{ margin: '1rem 0' }}>
+                      <ProgressBar
+                        percent={allCourseProgress[index]?.progress_pct ?? 0}
+                        label="Course Progress"
+                      />
+                    </div>
 
-                  <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
-                    {course.lessons.map((lesson) => (
-                      <Link
-                        key={lesson.id}
-                        className="courses-lesson-link"
-                        to={`/courses/${course.id}/${lesson.id}`}
-                      >
-                        {lesson.title}
-                      </Link>
-                    ))}
-                  </div>
-                </article>
-              ))}
+                    <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
+                      {course.lessons.map((lesson) => (
+                        <Link
+                          key={lesson.id}
+                          className="courses-lesson-link"
+                          to={`/courses/${course.id}/${lesson.id}`}
+                        >
+                          {lesson.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </article>
+                ))
+              )}
             </div>
           </section>
         </main>
