@@ -933,3 +933,10 @@ Yes
 **Changes:** Added `POST /api/stock/portfolio-valuations/:userId/refresh` to compute live per-holding valuation (`quantity * current price`) and persist each row to `portfolios.last_valuation`, while also updating `profiles.last_valuation` total baseline. Extended `GET /api/user-info/:userId/holdings` to return `last_valuation`, `gain_loss`, and `gain_loss_percent` per holding. Updated Portfolio UI to show a new Gain/Loss column (value + %) and wired close-page sync to the new stock route. Updated transactions buy/sell flows to trigger a valuation refresh after successful trades.
 **Files Modified:** server/routes/stock-info.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/stock-info.test.js, server/test/user-info.test.js, client/src/Layout.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Preserve gain/loss baseline across fast tab switches
+
+**Prompt:** That sounds great, can you add that?
+**Changes:** Replaced post-trade full valuation refresh in transactions with trade-side baseline updates: buy now increases only the traded symbol's `portfolios.last_valuation` by executed cost, sell reduces it proportionally by sold quantity, and both flows then sync `profiles.last_valuation` from summed portfolio baselines. This prevents gain/loss from resetting to zero right after buy/sell while keeping new purchases/sales reflected correctly.
+**Files Modified:** server/routes/transactions.mjs, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
