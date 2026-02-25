@@ -6,6 +6,7 @@ const API_BASE = '/api/progress';
 export function useProgress(courseId, courseTitle) {
   const { session } = useAuth();
   const [courseProgress, setCourseProgress] = useState(null);
+  const [allCourseProgress, setAllCourseProgress] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -14,6 +15,7 @@ export function useProgress(courseId, courseTitle) {
     setLoading(true);
     setError(null);
     try {
+      console.log("fetchProgres hook triggered");
       // Map client 0-based index to DB 1-based id when courseId is numeric
       const numericCourseId = Number(courseId);
       const effectiveCourseId = Number.isInteger(numericCourseId) ? numericCourseId + 1 : courseId;
@@ -39,6 +41,29 @@ export function useProgress(courseId, courseTitle) {
     fetchProgress();
   }, [fetchProgress]);
 
+  const fetchAllProgress = useCallback(async () => {
+    if (!session?.access_token) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/courses`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      const json = await res.json();
+      setAllCourseProgress(json.progress ?? null);
+    } catch (err) {
+      console.error('fetchAllProgress', err);
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    fetchAllProgress();
+  }, [fetchAllProgress]);
+
   const markExerciseComplete = useCallback(
     async (exerciseId) => {
       if (!session?.access_token || !exerciseId) return;
@@ -60,7 +85,7 @@ export function useProgress(courseId, courseTitle) {
     [session, fetchProgress]
   );
 
-  return { courseProgress, loading, error, fetchProgress, markExerciseComplete };
+  return { courseProgress, allCourseProgress, loading, error, fetchProgress, markExerciseComplete };
 }
 
 export default useProgress;

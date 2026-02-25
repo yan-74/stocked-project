@@ -140,6 +140,30 @@ router.get('/course/:courseId', async (req, res) => {
     }
 });
 
+// Fetch progress for all courses
+router.get('/courses', async (req, res) => {
+    const userId = req.user?.id; // Assuming user ID is available in req.user
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    try {
+        // Fetch all courses
+        const { data: courses, error: error } = await supabase
+            .from('courses')
+            .select('id');
+
+        if (error) throw error;
+
+        // Compute progress for each course
+        const progressPromises = courses.map((course) => computeCourseProgress(userId, course.id));
+        const progress = await Promise.all(progressPromises);
+
+        res.status(200).json({ progress });
+    } catch (err) {
+        console.error('Failed to compute progress for all courses', err.message || err);
+        res.status(500).json({ error: 'Failed to fetch progress for all courses' });
+    }
+});
+
 // Fetch progress for an exercise
 router.get('/exercise/:exerciseId', async (req, res) => {
     const { exerciseId } = req.params;
