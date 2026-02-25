@@ -1262,4 +1262,9 @@ when loading the portfolio page
 **Changes:** Hardened `fetchQuotePrice` in `stock-info.mjs` by normalizing symbols, adding cache lookup/storage via `cache60` for portfolio quote fetches, and falling back to Finnhub `pc` (previous close) when `c` is missing/invalid. Updated stock-info tests to cover this fallback path in portfolio valuation refresh.
 
 **Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md
+### 25/2/2026 - Stabilize child table IDs during course reseed
+
+**Prompt:** can you fix the stable id problem for exercises_data, exercises_options and sections tables as well, since the id's for those are also drifting.
+**Changes:** Updated seed builders to assign deterministic explicit IDs for `sections`, `exercises_data`, and `exercises_options` rows on every run, preventing reseed ID drift for those serial-key tables. Also updated seed helper unit tests to validate deterministic IDs for those payloads (and aligned existing course-row expectation with explicit course IDs).
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
 ---
