@@ -149,6 +149,71 @@ router.get('/:userId/networth', async (req, res) => {
 });
 
 /**
+ * GET /:userId/holdings
+ * Returns a user's holdings with shares and current market valuation.
+ */
+router.get('/:userId/holdings', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const [{ data: profileData, error: profileError }, { data: portfolioData, error: portfolioError }] = await Promise.all([
+			supabase.from('profiles').select('id').eq('id', userId).maybeSingle(),
+			supabase.from('portfolios').select('stock_symbol, quantity').eq('user_id', userId)
+		]);
+
+		if (profileError) throw profileError;
+		if (portfolioError) throw portfolioError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const holdings = (portfolioData || []).map((row) => ({
+			symbol: row.stock_symbol,
+			shares: Number(row.quantity) || 0
+		}));
+
+		const symbols = [...new Set(holdings.map((row) => row.symbol))];
+
+		if (symbols.length === 0) {
+			return res.status(200).json({
+				user_id: userId,
+				holdings: []
+			});
+		}
+
+		const symbolPrices = await Promise.all(
+			symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+		);
+
+		const priceMap = new Map(symbolPrices);
+
+		const detailedHoldings = holdings
+			.map((holding) => {
+				const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
+
+				return {
+					symbol: holding.symbol,
+					shares: holding.shares,
+					current_price: currentPrice,
+					total_valuation: currentPrice * holding.shares
+				};
+			})
+			.sort((a, b) => a.symbol.localeCompare(b.symbol));
+
+		return res.status(200).json({
+			user_id: userId,
+			holdings: detailedHoldings
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
  * GET /:userId/last-valuation
  * Returns a user's latest saved portfolio valuation.
  */
