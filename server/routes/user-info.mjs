@@ -148,4 +148,74 @@ router.get('/:userId/networth', async (req, res) => {
 	}
 });
 
+/**
+ * GET /:userId/last-valuation
+ * Returns a user's latest saved portfolio valuation.
+ */
+router.get('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.select('last_valuation')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: data.last_valuation == null ? null : Number(data.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation
+ * Updates a user's latest saved portfolio valuation.
+ */
+router.post('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+		const parsedValuation = Number(req.body?.last_valuation);
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		if (!Number.isFinite(parsedValuation)) {
+			return res.status(400).json({ Error: 'Invalid last_valuation value' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.update({ last_valuation: parsedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(data.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
 export default router;

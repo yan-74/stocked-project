@@ -898,3 +898,10 @@ Yes
 **Changes:** Reviewed and updated AGENTS.md to match the current repository state: corrected env-loading note (`dotenv` + `ENV_FILE`), refreshed project structure paths/routes/services/tests, documented `EDUCATIONAL_STOCK_SYMBOLS`, updated comments schema/API to lesson-scoped behavior, added stocks batch endpoint contract metadata, aligned P0 comment-system checklist wording, expanded testing guidance to include frontend Vitest, updated CI summary to current jobs (`lint-client`, `test-server`, `test-client`) and branch workflow, and refreshed common command/troubleshooting notes to reflect present usage.
 **Files Modified:** AGENTS.md, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Add user last valuation GET/POST routes
+
+**Prompt:** add two routes, one to get a user's  (GET) last_valuation and one to update it (POST).
+**Changes:** Added two `user-info` routes to manage `profiles.last_valuation`: `GET /api/user-info/:userId/last-valuation` returns the saved valuation, and `POST /api/user-info/:userId/last-valuation` validates and updates it. Added unit tests covering success, invalid input, and missing-user cases.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
+---
