@@ -180,8 +180,8 @@ describe('User Info API', () => {
       select: () => ({
         eq: async () => ({
           data: [
-            { stock_symbol: 'AAPL', quantity: 3 },
-            { stock_symbol: 'MSFT', quantity: 2 },
+            { stock_symbol: 'AAPL', quantity: 3, last_valuation: 420 },
+            { stock_symbol: 'MSFT', quantity: 2, last_valuation: 460 },
           ],
           error: null,
         }),
@@ -212,8 +212,24 @@ describe('User Info API', () => {
     expect(res.body).to.deep.equal({
       user_id: 'user-1',
       holdings: [
-        { symbol: 'AAPL', shares: 3, current_price: 150, total_valuation: 450 },
-        { symbol: 'MSFT', shares: 2, current_price: 220, total_valuation: 440 },
+        {
+          symbol: 'AAPL',
+          shares: 3,
+          current_price: 150,
+          total_valuation: 450,
+          last_valuation: 420,
+          gain_loss: 30,
+          gain_loss_percent: (30 / 420) * 100,
+        },
+        {
+          symbol: 'MSFT',
+          shares: 2,
+          current_price: 220,
+          total_valuation: 440,
+          last_valuation: 460,
+          gain_loss: -20,
+          gain_loss_percent: (-20 / 460) * 100,
+        },
       ],
     });
   });

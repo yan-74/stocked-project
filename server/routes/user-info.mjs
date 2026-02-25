@@ -40,19 +40,20 @@ async function fetchCurrentPrice(req, symbol) {
  * Builds detailed holdings with live prices and per-symbol valuation.
  * @param {import('express').Request} req - Express request object.
  * @param {string} userId - Auth user id.
- * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number}>>}
+ * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number, last_valuation: number, gain_loss: number, gain_loss_percent: number}>>}
  */
 async function getDetailedHoldings(req, userId) {
 	const { data: portfolioData, error: portfolioError } = await supabase
 		.from('portfolios')
-		.select('stock_symbol, quantity')
+		.select('stock_symbol, quantity, last_valuation')
 		.eq('user_id', userId);
 
 	if (portfolioError) throw portfolioError;
 
 	const holdings = (portfolioData || []).map((row) => ({
 		symbol: row.stock_symbol,
-		shares: Number(row.quantity) || 0
+		shares: Number(row.quantity) || 0,
+		lastValuation: Number(row.last_valuation) || 0
 	}));
 
 	const symbols = [...new Set(holdings.map((row) => row.symbol))];
@@ -70,12 +71,18 @@ async function getDetailedHoldings(req, userId) {
 	return holdings
 		.map((holding) => {
 			const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
+			const totalValuation = currentPrice * holding.shares;
+			const gainLoss = totalValuation - holding.lastValuation;
+			const gainLossPercent = holding.lastValuation > 0 ? (gainLoss / holding.lastValuation) * 100 : 0;
 
 			return {
 				symbol: holding.symbol,
 				shares: holding.shares,
 				current_price: currentPrice,
-				total_valuation: currentPrice * holding.shares
+				total_valuation: totalValuation,
+				last_valuation: holding.lastValuation,
+				gain_loss: gainLoss,
+				gain_loss_percent: gainLossPercent
 			};
 		})
 		.sort((a, b) => a.symbol.localeCompare(b.symbol));

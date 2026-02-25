@@ -926,3 +926,10 @@ Yes
 **Changes:** Added `POST /api/user-info/:userId/last-valuation/refresh` to recompute holdings valuation from live prices and persist it to `profiles.last_valuation`. Wired a page-close sync in `Layout` that triggers this endpoint on `beforeunload`/`pagehide` for logged-in users using `fetch(..., { keepalive: true })`. Added unit tests for refresh success and missing-user cases.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/Layout.jsx, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Add per-share valuation refresh and gain/loss wiring
+
+**Prompt:** 1. Add a route to stock-info that'll update the portfolio table's last_valuation column to that of the amount of shares held by the user * their current price. 2. Add or update a route to get all of a user's shares' last valuations and add the gain/loss per share to the portfolios' table like in the pasted image. 3. Make a share's last valuation update on a new buy/sell or closing the page.
+**Changes:** Added `POST /api/stock/portfolio-valuations/:userId/refresh` to compute live per-holding valuation (`quantity * current price`) and persist each row to `portfolios.last_valuation`, while also updating `profiles.last_valuation` total baseline. Extended `GET /api/user-info/:userId/holdings` to return `last_valuation`, `gain_loss`, and `gain_loss_percent` per holding. Updated Portfolio UI to show a new Gain/Loss column (value + %) and wired close-page sync to the new stock route. Updated transactions buy/sell flows to trigger a valuation refresh after successful trades.
+**Files Modified:** server/routes/stock-info.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/stock-info.test.js, server/test/user-info.test.js, client/src/Layout.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---

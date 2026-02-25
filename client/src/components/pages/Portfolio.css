@@ -110,7 +110,7 @@
 .portfolio-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 760px;
+  min-width: 920px;
 }
 
 .portfolio-table th,
@@ -134,6 +134,18 @@
 .portfolio-cell-symbol {
   font-weight: 600;
   color: #f9fafb;
+}
+
+.portfolio-cell-gain {
+  font-weight: 600;
+}
+
+.portfolio-cell-gain.positive {
+  color: #22c55e;
+}
+
+.portfolio-cell-gain.negative {
+  color: #ef4444;
 }
 
 .portfolio-table-message {
