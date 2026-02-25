@@ -21,6 +21,7 @@ describe('User Info API', () => {
 
   before(() => {
     app = express();
+    app.use(express.json());
     app.use('/user-info', userInfoRouter);
   });
 
@@ -160,6 +161,113 @@ describe('User Info API', () => {
     });
 
     const res = await request(app).get('/user-info/user-404/networth');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
+  });
+
+  it('GET /user-info/:userId/last-valuation -> 200 with saved valuation', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      return {
+        select: () =>
+          makeEqChain({
+            maybeSingle: async () => ({ data: { last_valuation: 1337.25 }, error: null }),
+          }),
+      };
+    });
+
+    const res = await request(app).get('/user-info/user-1/last-valuation');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      last_valuation: 1337.25,
+    });
+  });
+
+  it('GET /user-info/:userId/last-valuation -> 404 when user is missing', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      return {
+        select: () =>
+          makeEqChain({
+            maybeSingle: async () => ({ data: null, error: null }),
+          }),
+      };
+    });
+
+    const res = await request(app).get('/user-info/user-404/last-valuation');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
+  });
+
+  it('POST /user-info/:userId/last-valuation -> 400 for invalid last_valuation', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/user-info/user-1/last-valuation')
+      .send({ last_valuation: 'invalid-number' });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ Error: 'Invalid last_valuation value' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /user-info/:userId/last-valuation -> 200 after update', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      const chain = {
+        eq: sinon.stub().callsFake(() => chain),
+        select: sinon.stub().callsFake(() => chain),
+        maybeSingle: async () => ({ data: { last_valuation: 1900 }, error: null }),
+      };
+
+      return {
+        update: sinon.stub().callsFake((payload) => {
+          expect(payload).to.deep.equal({ last_valuation: 1900 });
+          return chain;
+        }),
+      };
+    });
+
+    const res = await request(app)
+      .post('/user-info/user-1/last-valuation')
+      .send({ last_valuation: 1900 });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      last_valuation: 1900,
+    });
+  });
+
+  it('POST /user-info/:userId/last-valuation -> 404 when user is missing', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      const chain = {
+        eq: sinon.stub().callsFake(() => chain),
+        select: sinon.stub().callsFake(() => chain),
+        maybeSingle: async () => ({ data: null, error: null }),
+      };
+
+      return {
+        update: sinon.stub().returns(chain),
+      };
+    });
+
+    const res = await request(app)
+      .post('/user-info/user-404/last-valuation')
+      .send({ last_valuation: 1 });
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
