@@ -936,7 +936,13 @@ Yes
 
 ### 25/2/2026 - Preserve gain/loss baseline across fast tab switches
 
-**Prompt:** That sounds great, can you add that?
+**Prompt:** Answer to diagnosing bug on why the entire portfolio valuation was updated on a new buy order. 
+- AI suggested a fix (Keep full refresh on page close/login boundary only (session baseline reset).
+On buy/sell, update only the traded symbol’s baseline mathematically (not all holdings):
+Buy: add quant * executionPrice to that symbol’s last_valuation.
+Sell: subtract proportional baseline for sold shares from that symbol’s last_valuation.
+Keep holdings gain/loss rendering in Portfolio.jsx as-is.) 
+- That sounds great, can you add that?
 **Changes:** Replaced post-trade full valuation refresh in transactions with trade-side baseline updates: buy now increases only the traded symbol's `portfolios.last_valuation` by executed cost, sell reduces it proportionally by sold quantity, and both flows then sync `profiles.last_valuation` from summed portfolio baselines. This prevents gain/loss from resetting to zero right after buy/sell while keeping new purchases/sales reflected correctly.
 **Files Modified:** server/routes/transactions.mjs, server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
