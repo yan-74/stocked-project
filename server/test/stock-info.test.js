@@ -4,6 +4,7 @@ import chaiAsPromised from 'chai-as-promised';
 import stockRouter from '../routes/stock-info.mjs';
 import request from 'supertest';
 import express from 'express';
+import supabase from '../config/supabase.mjs';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -64,5 +65,87 @@ describe('GET /stock/:symbol', () => {
     const res = await request(app).get('/stock/GOOG');
     expect(res.status).to.equal(500);
     expect(res.body).to.have.property('Error', 'Network failure');
+  });
+
+  it('POST /stock/portfolio-valuations/:userId/refresh -> updates rows and returns total valuation', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () => {
+        const chain = {
+          eq: sinon.stub().callsFake(() => chain),
+          maybeSingle: async () => ({ data: { id: 'user-1' }, error: null }),
+        };
+        return chain;
+      },
+      update: () => {
+        const chain = {
+          eq: sinon.stub().callsFake(() => chain),
+          select: sinon.stub().callsFake(() => chain),
+          maybeSingle: async () => ({ data: { last_valuation: 550 }, error: null }),
+        };
+        return chain;
+      },
+    };
+
+    const portfoliosBuilder = {
+      select: () => ({
+        eq: async () => ({
+          data: [
+            { id: 1, stock_symbol: 'AAPL', quantity: 2 },
+            { id: 2, stock_symbol: 'MSFT', quantity: 1 },
+          ],
+          error: null,
+        }),
+      }),
+      update: () => ({
+        eq: sinon.stub().returnsThis(),
+      }),
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      if (table === 'portfolios') return portfoliosBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    fetchStub.callsFake(async (url) => {
+      if (url.includes('AAPL')) return { ok: true, json: async () => ({ c: 200 }) };
+      if (url.includes('MSFT')) return { ok: true, json: async () => ({ c: 150 }) };
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const res = await request(app).post('/stock/portfolio-valuations/user-1/refresh');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      holdings_updated: 2,
+      last_valuation: 550,
+    });
+  });
+
+  it('POST /stock/portfolio-valuations/:userId/refresh -> 404 for missing user', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profilesBuilder = {
+      select: () => {
+        const chain = {
+          eq: sinon.stub().callsFake(() => chain),
+          maybeSingle: async () => ({ data: null, error: null }),
+        };
+        return chain;
+      },
+    };
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') return profilesBuilder;
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app).post('/stock/portfolio-valuations/user-404/refresh');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
   });
 });

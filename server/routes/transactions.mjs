@@ -30,6 +30,15 @@ async function fetchLivePrice(symbol) {
   return price;
 }
 
+async function refreshPortfolioValuations(req, userId) {
+  try {
+    await fetch(`${req.protocol}://${req.get('host')}/api/stock/portfolio-valuations/${encodeURIComponent(userId)}/refresh`, {
+      method: 'POST',
+    });
+  } catch {
+  }
+}
+
 /**
  * GET /buy/:symbol
  * Handles buying a stock for a user. Validates parameters, checks balance, updates portfolios.
@@ -94,6 +103,9 @@ router.post('/buy/:symbol', async (req, res) => {
             balance: user_balance - transaction_costs
           })
           .eq('id', user_id);
+
+        await refreshPortfolioValuations(req, user_id);
+
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} for $${transaction_costs} at $${price} per share`
         });
@@ -173,6 +185,9 @@ router.post('/sell/:symbol', async (req, res) => {
             balance: user_balance + price * quant
           })
           .eq('id', user_id);
+
+        await refreshPortfolioValuations(req, user_id);
+
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} for $${quant * price} at $${price} per share.`
         });

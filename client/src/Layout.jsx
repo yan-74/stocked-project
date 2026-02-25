@@ -20,7 +20,7 @@ function Layout() {
       if (closeSyncTriggeredRef.current) return;
       closeSyncTriggeredRef.current = true;
 
-      fetch(`/api/user-info/${encodeURIComponent(user.id)}/last-valuation/refresh`, {
+      fetch(`/api/stock/portfolio-valuations/${encodeURIComponent(user.id)}/refresh`, {
         method: 'POST',
         keepalive: true,
       }).catch(() => {

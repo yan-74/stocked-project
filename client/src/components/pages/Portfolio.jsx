@@ -15,6 +15,12 @@ function formatPercent(value) {
   return `${(Number(value) || 0).toFixed(2)}%`;
 }
 
+function formatSignedCurrency(value) {
+  const amount = Number(value) || 0;
+  const sign = amount >= 0 ? "+" : "";
+  return `${sign}${formatCurrency(amount)}`;
+}
+
 async function fetchJson(url) {
   const response = await fetch(url);
   const payload = await response.json();
@@ -151,24 +157,25 @@ function Portfolio() {
                       <th scope="col">Current Price</th>
                       <th scope="col">Total Valuation</th>
                       <th scope="col">Portfolio %</th>
+                      <th scope="col">Gain/Loss</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading && (
                       <tr>
-                        <td colSpan={5} className="portfolio-table-message">Loading portfolio...</td>
+                        <td colSpan={6} className="portfolio-table-message">Loading portfolio...</td>
                       </tr>
                     )}
 
                     {!loading && error && (
                       <tr>
-                        <td colSpan={5} className="portfolio-table-message portfolio-table-error">{error}</td>
+                        <td colSpan={6} className="portfolio-table-message portfolio-table-error">{error}</td>
                       </tr>
                     )}
 
                     {!loading && !error && holdings.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="portfolio-table-message">No holdings yet.</td>
+                        <td colSpan={6} className="portfolio-table-message">No holdings yet.</td>
                       </tr>
                     )}
 
@@ -179,6 +186,9 @@ function Portfolio() {
                         <td>{formatCurrency(holding.current_price)}</td>
                         <td>{formatCurrency(holding.rowTotal)}</td>
                         <td>{formatPercent(holding.rowPercent)}</td>
+                        <td className={holding.gain_loss >= 0 ? "portfolio-cell-gain positive" : "portfolio-cell-gain negative"}>
+                          {formatSignedCurrency(holding.gain_loss)} ({formatPercent(holding.gain_loss_percent)})
+                        </td>
                       </tr>
                     ))}
                   </tbody>
