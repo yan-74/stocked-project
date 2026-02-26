@@ -1033,3 +1033,12 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/BuySell.css, .gitlab/prompt-history.md
 ---
+
+### 26/2/2026 - Disable buy/sell action on insufficient funds or shares
+
+**Prompt:** let's make it to where a user cannot press the second buy button if the estimated total is higher than their balance, gray the button out. Do the same for the sell button if the user doesn't hold the amount of shares they're trying to sell
+
+**Changes:** Added affordability and holdings checks to Sandbox order actions. Buy action button is now disabled (grayed out) when `estimatedTotal > balance`. Sell action button is disabled (grayed out) when requested quantity exceeds held shares. Wired current balance from Sandbox into BuySell via `availableBalance` prop and kept existing disabled styling for buttons.
+
+**Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---

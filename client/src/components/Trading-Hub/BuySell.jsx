@@ -9,7 +9,13 @@ import './BuySell.css';
  * @param {{ symbol: string }} props - Component props.
  * @returns {JSX.Element} Buy/sell controls.
  */
-export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, heldShares = 0 }) {
+export default function BuySell({
+    symbol,
+    pricePerShare = 0,
+    sharesFormatter,
+    heldShares = 0,
+    availableBalance = 0,
+}) {
     const [quantity, setQuantity] = useState(1);
     const [side, setSide] = useState('buy');
     const [message, setMessage] = useState(null);
@@ -28,10 +34,15 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, he
 
     const safeQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
     const safePrice = Number.isFinite(pricePerShare) ? pricePerShare : 0;
+    const safeBalance = Number.isFinite(availableBalance) && availableBalance > 0 ? availableBalance : 0;
     const estimatedTotal = safePrice * safeQuantity;
     const displayShares = sharesFormatter
         ? sharesFormatter.format(safeQuantity)
         : String(safeQuantity);
+    const exceedsBalance = estimatedTotal > safeBalance;
+    const exceedsHeldShares = safeQuantity > heldShares;
+    const isBuyActionDisabled = safeQuantity <= 0 || exceedsBalance;
+    const isSellActionDisabled = !hasSellableShares || safeQuantity <= 0 || exceedsHeldShares;
 
     return (
         <div className="buy-sell-card">
@@ -91,6 +102,7 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, he
                     symbol={symbol}
                     userId={user?.id}
                     setMessage={setMessage}
+                    disabled={isBuyActionDisabled}
                 />
             ) : (
                 <SellButton
@@ -98,7 +110,7 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, he
                     symbol={symbol}
                     userId={user?.id}
                     setMessage={setMessage}
-                    disabled={!hasSellableShares}
+                    disabled={isSellActionDisabled}
                 />
             )}
 
@@ -117,11 +129,13 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, he
  * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
  * @returns {JSX.Element} Buy button element.
  */
-function BuyButton({ quantity, symbol, userId, setMessage }) {
+function BuyButton({ quantity, symbol, userId, setMessage, disabled = false }) {
     return (
         <button
             className="buy-sell-button buy"
-            onClick={async () => await buy(quantity, symbol, userId, setMessage)}>
+            onClick={async () => await buy(quantity, symbol, userId, setMessage)}
+            disabled={disabled}
+            title={disabled ? 'Estimated total exceeds available balance.' : undefined}>
                 Buy
         </button>
     )
@@ -138,7 +152,8 @@ function SellButton({ quantity, symbol, userId, setMessage, disabled = false }) 
         <button
             className="buy-sell-button sell"
             onClick={async () => await sell(quantity, symbol, userId, setMessage)}
-            disabled={disabled}>
+            disabled={disabled}
+            title={disabled ? 'You do not hold enough shares for this sell quantity.' : undefined}>
                 Sell
         </button>
     )
