@@ -4,6 +4,12 @@
   --sandbox-text: #f3f4f6;
   --sandbox-text-muted: #9ca3af;
   --sandbox-accent: #22c55e;
+  --dashboard-bg: #121212;
+  --dashboard-panel: #1e1e2f;
+  --dashboard-border: #2a2a3e;
+  --dashboard-text: #f3f4f6;
+  --dashboard-text-muted: #9ca3af;
+  --dashboard-accent: #22c55e;
 
   display: grid;
   grid-template-columns: minmax(220px, 20%) minmax(0, 1fr);
@@ -14,6 +20,11 @@
   background-color: var(--sandbox-bg);
   color: var(--sandbox-text);
   overflow: hidden;
+}
+
+.sandbox-page .dashboard-list-item-button.selected {
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28);
 }
 
 .sandbox-main {
@@ -183,6 +194,19 @@
   display: grid;
   align-content: start;
   gap: 0.65rem;
+}
+
+.sandbox-held-shares {
+  margin: 0;
+  color: #dcfce7;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sandbox-held-shares-error {
+  margin: -0.32rem 0 0;
+  color: #fca5a5;
+  font-size: 0.76rem;
 }
 
 .sandbox-order-title {

@@ -997,3 +997,30 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** client/src/components/pages/Sandbox.css, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
+
+### 26/2/2026 - Redesign Sandbox to match practice-trading mockup
+
+**Prompt:** Update the sandbox front-end so it looks more like this. Disregard the order type, try to add the price per share / shares and estimated total section. For the left sidebar you can use the component from the dashboard.jsx
+
+**Changes:** Reworked Sandbox into a dashboard-style trading layout with left stock sidebar reuse (`StockListSidebar`), center live chart panel, and right order panel. Wrapped Sandbox route in `StockDataProvider` so it can reuse dashboard stock context and selection state. Updated Buy/Sell panel UI to include side toggle, quantity input, and a summary block showing `Price per share`, `Shares`, and `Estimated Total` while keeping buy/sell actions intact. Added new Sandbox styling for mockup-like structure and card hierarchy.
+
+**Files Modified:** client/src/App.jsx, client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/BuySell.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Align Sandbox left pane styling with Dashboard
+
+**Prompt:** can we update the styling for the left pane, make it the same as the dash board (green for gains - green outline for the selected stock, etc.)
+
+**Changes:** Updated `Sandbox.css` to provide the dashboard design tokens (`--dashboard-*`) inside `.sandbox-page`, so `StockListSidebar` renders with the same gain/loss and selection colors as Dashboard. Added a selected-row green outline treatment in Sandbox scope for clearer active stock emphasis.
+
+**Files Modified:** client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Show held shares above Sandbox order section
+
+**Prompt:** add a display of how many shares the user holds above the place order section in the right pane of sandbox.jsx
+
+**Changes:** Added selected-symbol share count display above `Place Order` in Sandbox right pane, backed by `GET /api/user-info/:userId/shares/:symbol` with loading/error handling and refresh on `sandbox-trade-complete` events.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---

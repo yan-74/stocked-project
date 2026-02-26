@@ -35,8 +35,11 @@ const sharesFormatter = new Intl.NumberFormat('en-CA', {
 function Sandbox() {
   const [selectedTimeframe, setSelectedTimeframe] = useState('1m');
   const [balance, setBalance] = useState(0);
+  const [shareCount, setShareCount] = useState(0);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [sharesLoading, setSharesLoading] = useState(false);
   const [statsError, setStatsError] = useState(null);
+  const [sharesError, setSharesError] = useState(null);
   const { user, isLoggedIn } = useAuth();
   const { selectedStock, quotesCache } = useStockData();
 
@@ -101,6 +104,55 @@ function Sandbox() {
     };
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) {
+      setShareCount(0);
+      setSharesError('Sign in to view owned shares.');
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    async function fetchShares() {
+      setSharesLoading(true);
+
+      try {
+        const response = await fetch(
+          `/api/user-info/${encodeURIComponent(userId)}/shares/${encodeURIComponent(selectedStock)}`
+        );
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.Error || 'Failed to load shares');
+        }
+
+        if (cancelled) return;
+        setShareCount(Number(payload.shares) || 0);
+        setSharesError(null);
+      } catch (error) {
+        if (!cancelled) {
+          setSharesError(error.message || 'Unable to load shares');
+        }
+      } finally {
+        if (!cancelled) {
+          setSharesLoading(false);
+        }
+      }
+    }
+
+    fetchShares();
+
+    const onTradeComplete = () => {
+      fetchShares();
+    };
+    window.addEventListener('sandbox-trade-complete', onTradeComplete);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('sandbox-trade-complete', onTradeComplete);
+    };
+  }, [selectedStock, userId]);
+
   return (
     <section className="sandbox-page">
       {!isLoggedIn && <LoginPrompt pageName="Sandbox" />}
@@ -158,6 +210,12 @@ function Sandbox() {
           </div>
 
           <aside className="sandbox-card sandbox-order-card">
+            <p className="sandbox-held-shares">
+              {sharesLoading
+                ? 'Loading shares...'
+                : `You hold ${sharesFormatter.format(shareCount)} ${selectedStock} shares`}
+            </p>
+            {sharesError && <p className="sandbox-held-shares-error">{sharesError}</p>}
             <h2 className="sandbox-order-title">Place Order</h2>
             <BuySellForm
               symbol={selectedStock}
