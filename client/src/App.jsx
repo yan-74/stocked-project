@@ -39,7 +39,14 @@ export default function App() {
           <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
 
           <Route path="portfolio" element={<Portfolio />} />
-          <Route path="sandbox" element={<Sandbox />} />
+          <Route
+            path="sandbox"
+            element={(
+              <StockDataProvider>
+                <Sandbox />
+              </StockDataProvider>
+            )}
+          />
           <Route path="about" element={<About />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />

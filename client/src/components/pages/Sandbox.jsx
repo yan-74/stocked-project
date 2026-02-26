@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import IrtVisualizer from '../Visualizers/Irt-Visualizer';
+import StockListSidebar from '../StockListSidebar';
 import BuySellForm from '../Trading-Hub/BuySell';
 import { useAuth } from '../../auth/useAuth';
+import { useStockData } from '../../context/useStockData';
 import LoginPrompt from '../common/LoginPrompt';
+import './Dashboard.css';
 import './Sandbox.css';
 
-const STOCK_OPTIONS = ['AAPL', 'GOOGL', 'MSFT', 'NVDA', 'SPY'];
 const TIMEFRAME_OPTIONS = [
   { value: '1m', label: '1 minute' },
   { value: '15m', label: '15 minutes' },
@@ -31,19 +33,18 @@ const sharesFormatter = new Intl.NumberFormat('en-CA', {
  * @returns {JSX.Element} Sandbox page UI.
  */
 function Sandbox() {
-  const [selectedSymbol, setSelectedSymbol] = useState('GOOGL');
   const [selectedTimeframe, setSelectedTimeframe] = useState('1m');
-  const [hoveredSymbol, setHoveredSymbol] = useState(null);
   const [balance, setBalance] = useState(0);
-  const [netWorth, setNetWorth] = useState(0);
-  const [shareCount, setShareCount] = useState(0);
   const [statsLoading, setStatsLoading] = useState(false);
-  const [sharesLoading, setSharesLoading] = useState(false);
   const [statsError, setStatsError] = useState(null);
-  const [sharesError, setSharesError] = useState(null);
   const { user, isLoggedIn } = useAuth();
+  const { selectedStock, quotesCache } = useStockData();
 
-  const displaySymbol = hoveredSymbol || selectedSymbol;
+  const quote = quotesCache[selectedStock];
+  const currentPrice = typeof quote?.c === 'number' ? quote.c : 0;
+  const changeValue = typeof quote?.d === 'number' ? quote.d : null;
+  const changePercent = typeof quote?.dp === 'number' ? quote.dp : null;
+  const changeClass = changeValue == null ? 'neutral' : changeValue >= 0 ? 'positive' : 'negative';
 
   const userId = user?.id || null;
 
@@ -54,7 +55,6 @@ function Sandbox() {
   useEffect(() => {
     if (!userId) {
       setBalance(0);
-      setNetWorth(0);
       setStatsError('Sign in to view account stats.');
       return undefined;
     }
@@ -65,27 +65,15 @@ function Sandbox() {
       setStatsLoading(true);
 
       try {
-        const [balanceResponse, netWorthResponse] = await Promise.all([
-          fetch(`/api/user-info/${encodeURIComponent(userId)}/balance`),
-          fetch(`/api/user-info/${encodeURIComponent(userId)}/networth`),
-        ]);
-
-        const [balanceJson, netWorthJson] = await Promise.all([
-          balanceResponse.json(),
-          netWorthResponse.json(),
-        ]);
+        const balanceResponse = await fetch(`/api/user-info/${encodeURIComponent(userId)}/balance`);
+        const balanceJson = await balanceResponse.json();
 
         if (!balanceResponse.ok) {
           throw new Error(balanceJson?.Error || 'Failed to load balance');
         }
 
-        if (!netWorthResponse.ok) {
-          throw new Error(netWorthJson?.Error || 'Failed to load net worth');
-        }
-
         if (cancelled) return;
         setBalance(Number(balanceJson.balance) || 0);
-        setNetWorth(Number(netWorthJson.net_worth) || 0);
         setStatsError(null);
       } catch (error) {
         if (!cancelled) {
@@ -113,141 +101,70 @@ function Sandbox() {
     };
   }, [userId]);
 
-  /**
-   * Fetches owned share count for the currently displayed symbol.
-   * The symbol follows hover state first, then selected trade symbol.
-   */
-  useEffect(() => {
-    if (!userId) {
-      setShareCount(0);
-      setSharesError('Sign in to view owned shares.');
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    async function fetchShares() {
-      setSharesLoading(true);
-
-      try {
-        const response = await fetch(
-          `/api/user-info/${encodeURIComponent(userId)}/shares/${encodeURIComponent(displaySymbol)}`
-        );
-        const payload = await response.json();
-
-        if (!response.ok) {
-          throw new Error(payload?.Error || 'Failed to load shares');
-        }
-
-        if (cancelled) return;
-        setShareCount(Number(payload.shares) || 0);
-        setSharesError(null);
-      } catch (error) {
-        if (!cancelled) {
-          setSharesError(error.message || 'Unable to load shares');
-        }
-      } finally {
-        if (!cancelled) {
-          setSharesLoading(false);
-        }
-      }
-    }
-
-    fetchShares();
-
-    const onTradeComplete = () => {
-      fetchShares();
-    };
-    window.addEventListener('sandbox-trade-complete', onTradeComplete);
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener('sandbox-trade-complete', onTradeComplete);
-    };
-  }, [displaySymbol, userId]);
-
   return (
     <section className="sandbox-page">
       {!isLoggedIn && <LoginPrompt pageName="Sandbox" />}
-      <div className="sandbox-card">
-        <header className="sandbox-top-row">
+      <StockListSidebar />
+
+      <div className="sandbox-main">
+        <header className="sandbox-main-header">
           <div className="sandbox-title-wrap">
-            <h1 className="sandbox-title">Sandbox</h1>
-            <p className="sandbox-subtitle">
-              Practice buy and sell decisions with virtual funds, switch between chart timeframes,
-              and track your account balance, net worth, and symbol holdings in real time before
-              placing a trade.
-            </p>
+            <h1 className="sandbox-title">Practice Trading</h1>
+            <p className="sandbox-subtitle">Trade with virtual funds, monitor live movement, and place risk-free practice orders.</p>
           </div>
 
-          <aside className="sandbox-account-panel" aria-label="Account overview">
-            <h2 className="sandbox-account-title">Account</h2>
-            <p className="sandbox-account-item">
-              <span>Net worth</span>
-              <strong>{statsLoading ? 'Loading...' : currencyFormatter.format(netWorth)}</strong>
-            </p>
-            <p className="sandbox-account-item">
-              <span>Balance</span>
-              <strong>{statsLoading ? 'Loading...' : currencyFormatter.format(balance)}</strong>
-            </p>
-            <p className="sandbox-account-item">
-              <span>{displaySymbol} shares</span>
-              <strong>{sharesLoading ? 'Loading...' : sharesFormatter.format(shareCount)}</strong>
-            </p>
-            {(statsError || sharesError) && (
-              <p className="sandbox-account-error">{statsError || sharesError}</p>
-            )}
-          </aside>
+          <div className="sandbox-cash-wrap" aria-label="Cash balance">
+            <span className="sandbox-cash-label">Cash Balance</span>
+            <strong className="sandbox-cash-value">
+              {statsLoading ? 'Loading...' : currencyFormatter.format(balance)}
+            </strong>
+            {statsError && <span className="sandbox-cash-error">{statsError}</span>}
+          </div>
         </header>
 
-        <div className="sandbox-stock-toggle" role="tablist" aria-label="Stock symbols">
-          {STOCK_OPTIONS.map((symbol) => {
-            const isActive = symbol === selectedSymbol;
-            return (
-              <button
-                key={symbol}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`sandbox-stock-button${isActive ? ' active' : ''}`}
-                onClick={() => setSelectedSymbol(symbol)}
-                onMouseEnter={() => setHoveredSymbol(symbol)}
-                onMouseLeave={() => setHoveredSymbol(null)}
-              >
-                {symbol}
-              </button>
-            );
-          })}
-        </div>
+        <div className="sandbox-content-grid">
+          <div className="sandbox-card sandbox-chart-card">
+            <div className="sandbox-selected-stock">{selectedStock}</div>
+            <div className="sandbox-price-row">
+              <p className="sandbox-live-price">{currentPrice ? `$${currentPrice.toFixed(2)}` : '--'}</p>
+              <p className={`sandbox-live-change ${changeClass}`}>
+                {changeValue == null || changePercent == null
+                  ? '--'
+                  : `${changeValue >= 0 ? '+' : ''}${changeValue.toFixed(2)} (${changePercent >= 0 ? '+' : ''}${changePercent.toFixed(2)}%)`}
+              </p>
+            </div>
 
-        <p className="sandbox-selected-stock">
-          Trading: {selectedSymbol}
-          {hoveredSymbol ? ` • Hovering: ${hoveredSymbol}` : ''}
-        </p>
+            <div className="sandbox-timeframe-toggle" role="tablist" aria-label="Chart timeframe">
+              {TIMEFRAME_OPTIONS.map((option) => {
+                const isActive = option.value === selectedTimeframe;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`sandbox-timeframe-button${isActive ? ' active' : ''}`}
+                    onClick={() => setSelectedTimeframe(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="sandbox-timeframe-toggle" role="tablist" aria-label="Chart timeframe">
-          {TIMEFRAME_OPTIONS.map((option) => {
-            const isActive = option.value === selectedTimeframe;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`sandbox-timeframe-button${isActive ? ' active' : ''}`}
-                onClick={() => setSelectedTimeframe(option.value)}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+            <div className="sandbox-chart-wrap">
+              <IrtVisualizer symbol={selectedStock} timeframe={selectedTimeframe} />
+            </div>
+          </div>
 
-        <div className="sandbox-chart-wrap">
-          <IrtVisualizer symbol={selectedSymbol} timeframe={selectedTimeframe} />
-        </div>
-        <div className="sandbox-trade-wrap">
-          <BuySellForm symbol={selectedSymbol} />
+          <aside className="sandbox-card sandbox-order-card">
+            <h2 className="sandbox-order-title">Place Order</h2>
+            <BuySellForm
+              symbol={selectedStock}
+              pricePerShare={currentPrice}
+              sharesFormatter={sharesFormatter}
+            />
+          </aside>
         </div>
       </div>
     </section>

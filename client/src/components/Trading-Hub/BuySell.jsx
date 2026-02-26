@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
-import './buySell.css';
+import './BuySell.css';
 
 /**
  * Buy/Sell trade form for the selected stock symbol.
@@ -9,8 +9,9 @@ import './buySell.css';
  * @param {{ symbol: string }} props - Component props.
  * @returns {JSX.Element} Buy/sell controls.
  */
-export default function BuySell({ symbol}) {
+export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) {
     const [quantity, setQuantity] = useState(1);
+    const [side, setSide] = useState('buy');
     const [message, setMessage] = useState(null);
     const { user } = useAuth();
 
@@ -23,29 +24,79 @@ export default function BuySell({ symbol}) {
         return () => clearTimeout(timer);
     }, [message]);
 
+    const safeQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
+    const safePrice = Number.isFinite(pricePerShare) ? pricePerShare : 0;
+    const estimatedTotal = safePrice * safeQuantity;
+    const displayShares = sharesFormatter
+        ? sharesFormatter.format(safeQuantity)
+        : String(safeQuantity);
+
     return (
         <div className="buy-sell-card">
-            <h2 className="buy-sell-title">Buy/Sell Here!</h2>
-            <div className="buy-sell-controls">
-                <input type="number"
-                    step="1" placeholder="Quantity" 
-                    className="buy-sell-quantity"
-                    value={quantity} 
-                    onChange={(e) => setQuantity((Number(e.target.value)))}
-                />
-                <BuyButton 
-                    quantity={quantity} 
-                    symbol={symbol} 
-                    userId={user?.id}
-                    setMessage={setMessage}
-                />
-                <SellButton 
-                    quantity={quantity} 
-                    symbol={symbol} 
-                    userId={user?.id}
-                    setMessage={setMessage}
-                />
+            <div className="buy-sell-side-toggle" role="tablist" aria-label="Order side">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={side === 'buy'}
+                    className={`buy-sell-side-button buy ${side === 'buy' ? 'active' : ''}`}
+                    onClick={() => setSide('buy')}
+                >
+                    Buy
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={side === 'sell'}
+                    className={`buy-sell-side-button sell ${side === 'sell' ? 'active' : ''}`}
+                    onClick={() => setSide('sell')}
+                >
+                    Sell
+                </button>
             </div>
+
+            <label className="buy-sell-label" htmlFor="sandbox-quantity-input">Number of Shares</label>
+            <input
+                id="sandbox-quantity-input"
+                type="number"
+                step="1"
+                min="1"
+                placeholder="Quantity"
+                className="buy-sell-quantity"
+                value={quantity}
+                onChange={(e) => setQuantity(Number(e.target.value))}
+            />
+
+            <div className="buy-sell-summary" aria-label="Trade estimate summary">
+                <p className="buy-sell-summary-row">
+                    <span>Price per share</span>
+                    <strong>{safePrice ? `$${safePrice.toFixed(2)}` : '--'}</strong>
+                </p>
+                <p className="buy-sell-summary-row">
+                    <span>Shares</span>
+                    <strong>{displayShares}</strong>
+                </p>
+                <p className="buy-sell-summary-row total">
+                    <span>Estimated Total</span>
+                    <strong>${estimatedTotal.toFixed(2)}</strong>
+                </p>
+            </div>
+
+            {side === 'buy' ? (
+                <BuyButton
+                    quantity={safeQuantity}
+                    symbol={symbol}
+                    userId={user?.id}
+                    setMessage={setMessage}
+                />
+            ) : (
+                <SellButton
+                    quantity={safeQuantity}
+                    symbol={symbol}
+                    userId={user?.id}
+                    setMessage={setMessage}
+                />
+            )}
+
             {message && (
                 <div className={`trade-toast ${message.type}`} role="status" aria-live="polite">
                     {message.text}
