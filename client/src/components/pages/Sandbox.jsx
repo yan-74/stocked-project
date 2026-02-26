@@ -5,7 +5,14 @@ import { useAuth } from '../../auth/useAuth';
 import LoginPrompt from '../common/LoginPrompt';
 import './Sandbox.css';
 
-const STOCK_OPTIONS = ['AAPL', 'GOOG', 'MSFT', 'NVDA', 'TSLA'];
+const STOCK_OPTIONS = ['AAPL', 'GOOGL', 'MSFT', 'NVDA', 'SPY'];
+const TIMEFRAME_OPTIONS = [
+  { value: '1m', label: '1 minute' },
+  { value: '15m', label: '15 minutes' },
+  { value: '30m', label: '30 minutes' },
+  { value: '1h', label: '1 hour' },
+  { value: '1d', label: '1 day' }
+];
 
 const currencyFormatter = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -24,7 +31,8 @@ const sharesFormatter = new Intl.NumberFormat('en-CA', {
  * @returns {JSX.Element} Sandbox page UI.
  */
 function Sandbox() {
-  const [selectedSymbol, setSelectedSymbol] = useState('GOOG');
+  const [selectedSymbol, setSelectedSymbol] = useState('GOOGL');
+  const [selectedTimeframe, setSelectedTimeframe] = useState('1m');
   const [hoveredSymbol, setHoveredSymbol] = useState(null);
   const [balance, setBalance] = useState(0);
   const [netWorth, setNetWorth] = useState(0);
@@ -213,8 +221,26 @@ function Sandbox() {
           {hoveredSymbol ? ` • Hovering: ${hoveredSymbol}` : ''}
         </p>
 
+        <div className="sandbox-timeframe-toggle" role="tablist" aria-label="Chart timeframe">
+          {TIMEFRAME_OPTIONS.map((option) => {
+            const isActive = option.value === selectedTimeframe;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`sandbox-timeframe-button${isActive ? ' active' : ''}`}
+                onClick={() => setSelectedTimeframe(option.value)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="sandbox-chart-wrap">
-          <IrtVisualizer symbol={selectedSymbol} />
+          <IrtVisualizer symbol={selectedSymbol} timeframe={selectedTimeframe} />
         </div>
         <div className="sandbox-trade-wrap">
           <BuySellForm symbol={selectedSymbol} />
