@@ -221,6 +221,7 @@ function Sandbox() {
               symbol={selectedStock}
               pricePerShare={currentPrice}
               sharesFormatter={sharesFormatter}
+              heldShares={shareCount}
             />
           </aside>
         </div>

@@ -9,11 +9,13 @@ import './BuySell.css';
  * @param {{ symbol: string }} props - Component props.
  * @returns {JSX.Element} Buy/sell controls.
  */
-export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) {
+export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter, heldShares = 0 }) {
     const [quantity, setQuantity] = useState(1);
     const [side, setSide] = useState('buy');
     const [message, setMessage] = useState(null);
     const { user } = useAuth();
+    const hasSellableShares = Number.isFinite(heldShares) && heldShares > 0;
+    const activeSide = hasSellableShares ? side : 'buy';
 
     useEffect(() => {
         if (!message) {
@@ -37,8 +39,8 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) 
                 <button
                     type="button"
                     role="tab"
-                    aria-selected={side === 'buy'}
-                    className={`buy-sell-side-button buy ${side === 'buy' ? 'active' : ''}`}
+                    aria-selected={activeSide === 'buy'}
+                    className={`buy-sell-side-button buy ${activeSide === 'buy' ? 'active' : ''}`}
                     onClick={() => setSide('buy')}
                 >
                     Buy
@@ -46,9 +48,11 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) 
                 <button
                     type="button"
                     role="tab"
-                    aria-selected={side === 'sell'}
-                    className={`buy-sell-side-button sell ${side === 'sell' ? 'active' : ''}`}
+                    aria-selected={activeSide === 'sell'}
+                    className={`buy-sell-side-button sell ${activeSide === 'sell' ? 'active' : ''}`}
                     onClick={() => setSide('sell')}
+                    disabled={!hasSellableShares}
+                    title={!hasSellableShares ? 'You need shares to sell.' : undefined}
                 >
                     Sell
                 </button>
@@ -81,7 +85,7 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) 
                 </p>
             </div>
 
-            {side === 'buy' ? (
+            {activeSide === 'buy' ? (
                 <BuyButton
                     quantity={safeQuantity}
                     symbol={symbol}
@@ -94,6 +98,7 @@ export default function BuySell({ symbol, pricePerShare = 0, sharesFormatter }) 
                     symbol={symbol}
                     userId={user?.id}
                     setMessage={setMessage}
+                    disabled={!hasSellableShares}
                 />
             )}
 
@@ -128,11 +133,12 @@ function BuyButton({ quantity, symbol, userId, setMessage }) {
  * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
  * @returns {JSX.Element} Sell button element.
  */
-function SellButton({ quantity, symbol, userId, setMessage }) {
+function SellButton({ quantity, symbol, userId, setMessage, disabled = false }) {
     return (
         <button
             className="buy-sell-button sell"
-            onClick={async () => await sell(quantity, symbol, userId, setMessage)}>
+            onClick={async () => await sell(quantity, symbol, userId, setMessage)}
+            disabled={disabled}>
                 Sell
         </button>
     )

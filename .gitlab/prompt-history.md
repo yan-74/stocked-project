@@ -1024,3 +1024,12 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
 ---
+
+### 26/2/2026 - Disable sell controls when held shares are zero
+
+**Prompt:** Let's disable the sell section if the user doesn't have anymore shares, can you implement that? (If shares == 0 disable)
+
+**Changes:** Added `heldShares` prop wiring from Sandbox to Buy/Sell form and disabled sell controls whenever held shares are `0` (or invalid). The Sell tab button and Sell action are now disabled with not-allowed styling, and form logic derives an `activeSide` so buy mode is used automatically when no shares are sellable.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/BuySell.css, .gitlab/prompt-history.md
+---
