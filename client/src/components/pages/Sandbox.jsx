@@ -173,7 +173,11 @@ function Sandbox() {
         <header className="sandbox-top-row">
           <div className="sandbox-title-wrap">
             <h1 className="sandbox-title">Sandbox</h1>
-            <p className="sandbox-subtitle">Choose a stock to practice trading.</p>
+            <p className="sandbox-subtitle">
+              Practice buy and sell decisions with virtual funds, switch between chart timeframes,
+              and track your account balance, net worth, and symbol holdings in real time before
+              placing a trade.
+            </p>
           </div>
 
           <aside className="sandbox-account-panel" aria-label="Account overview">

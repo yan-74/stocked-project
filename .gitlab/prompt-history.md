@@ -988,3 +988,12 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, client/src/components/pages/Sandbox.jsx, server/test/stocks.test.js, .gitlab/prompt-history.md
 ---
+
+### 26/2/2026 - Reduce Sandbox whitespace and expand subtitle copy
+
+**Prompt:** Can you reduce the whitespace in the sandbox page? Add a more in-depth description to the description under the title
+
+**Changes:** Reduced excessive vertical whitespace in Sandbox by fixing and tightening grid row sizing (including the added timeframe row), reducing outer and inner padding, limiting chart area height, and tightening spacing around toggles/trade section. Replaced the short subtitle with a more detailed description explaining timeframe switching, account metrics, and practice trading flow.
+
+**Files Modified:** client/src/components/pages/Sandbox.css, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---
