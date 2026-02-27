@@ -7,11 +7,11 @@ const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 // Human-friendly fallback labels used before/without dynamic symbol config.
 const DEFAULT_STOCK_LIST = [
-  { ticker: 'AAPL', name: 'Apple' },
-  { ticker: 'NVDA', name: 'NVIDIA' },
-  { ticker: 'MSFT', name: 'Microsoft' },
-  { ticker: 'GOOGL', name: 'Alphabet' },
-  { ticker: 'SPY', name: 'SPDR S&P 500 ETF Trust' }
+  { ticker: 'AAPL', name: 'Apple', type: 'stock' },
+  { ticker: 'NVDA', name: 'NVIDIA', type: 'stock' },
+  { ticker: 'MSFT', name: 'Microsoft', type: 'stock' },
+  { ticker: 'GOOGL', name: 'Alphabet', type: 'stock' },
+  { ticker: 'SPY', name: 'SPDR S&P 500 ETF Trust', type: 'etf' }
 ];
 
 export function StockDataProvider({ children }) {
@@ -62,12 +62,15 @@ export function StockDataProvider({ children }) {
       setExpiresAt(typeof payload?.expiresAt === 'number' ? payload.expiresAt : 0);
 
       if (Array.isArray(payload?.symbols) && payload.symbols.length > 0) {
-        // Keep human-friendly names for known symbols, fall back to ticker for unknowns.
-        const symbolNameMap = new Map(DEFAULT_STOCK_LIST.map((stock) => [stock.ticker, stock.name]));
-        const nextStockList = payload.symbols.map((symbol) => ({
-          ticker: symbol,
-          name: symbolNameMap.get(symbol) || symbol
-        }));
+        const symbolMetaMap = new Map(DEFAULT_STOCK_LIST.map((stock) => [stock.ticker, stock]));
+        const nextStockList = payload.symbols.map((symbol) => {
+          const meta = symbolMetaMap.get(symbol);
+          return {
+            ticker: symbol,
+            name: meta?.name || symbol,
+            type: meta?.type || 'stock'
+          };
+        });
         if (!isMountedRef.current) return;
         setStockList(nextStockList);
       }

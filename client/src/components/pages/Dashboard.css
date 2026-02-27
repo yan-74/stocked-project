@@ -391,9 +391,39 @@
   margin: 0.6rem 0 0.65rem;
 }
 
-.dashboard-sidebar-filter-row > span {
+.dashboard-filter-tab {
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 0.3rem;
+  border: 1px solid var(--dashboard-border);
+  color: var(--dashboard-text-muted);
+  background-color: rgba(18, 18, 18, 0.65);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.dashboard-filter-tab:hover {
+  border-color: rgba(156, 163, 175, 0.45);
+  color: var(--dashboard-text);
+}
+
+.dashboard-filter-tab.active {
+  border-color: rgba(34, 197, 94, 0.55);
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #d1fae5;
+}
+
+.dashboard-filter-tab:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 1px;
+}
+
+.dashboard-filter-label {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   border-radius: 0.3rem;
   border: 1px solid var(--dashboard-border);
   color: var(--dashboard-text-muted);
