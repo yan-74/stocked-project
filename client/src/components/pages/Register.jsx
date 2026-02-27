@@ -20,16 +20,19 @@ export default function Register() {
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [username, setUsername] = useState("");
+
   const pwError = useMemo(() => validatePassword(pw), [pw]);
 
   const canSubmit = useMemo(() => {
     const e = email.trim();
     if (!e || !isValidEmail(e)) return false;
+    if (!username.trim() || username.trim().length < 3) return false;
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
     return true;
-  }, [email, pw, confirm, pwError]);
+  }, [email, username, pw, confirm, pwError]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -39,6 +42,10 @@ export default function Register() {
 
     if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       setMsg("Please enter a valid email.");
+      return;
+    }
+    if (!username.trim() || username.trim().length < 3) {
+      setMsg("Username must be at least 3 characters.");
       return;
     }
     if (!pw || !confirm) {
@@ -77,7 +84,7 @@ export default function Register() {
       }
 
       // 2) create account
-      await register(trimmedEmail, pw);
+      await register(trimmedEmail, pw, username.trim());
 
       setMsg("Registered. Check your email to confirm, then log in.");
     } catch (err) {
@@ -100,6 +107,15 @@ export default function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
+              disabled={loading}
+            />
+
+            <input
+              placeholder="Username (min 3 characters)"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
               disabled={loading}
             />
 
