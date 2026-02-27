@@ -1042,12 +1042,3 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
-
-### 27/2/2026 - Fix failing user-info tests after rebase
-
-**Prompt:** After rebasing onto dev, teammates' new user-info tests are failing with 401. Fix the broken tests.
-
-**Changes:** Teammates added new routes (`/holdings`, `/last-valuation`, `/last-valuation/refresh`) to `user-info.mjs` after `router.use(ensureAuth)` was already in place, but their tests were written without the auth requirement — none of the 9 new requests included an `Authorization` header. Added `.set('Authorization', 'Bearer test-token')` to all 9 failing requests. The `beforeEach` auth stub was already present so no other changes were needed.
-
-**Files Modified:** server/test/user-info.test.js, .gitlab/prompt-history.md
----

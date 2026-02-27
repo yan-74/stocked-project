@@ -53,13 +53,10 @@ export function AuthProvider ({ children }) {
     // useMemo -> so they are not recreated on every render
     const actions = useMemo(() => {
         return {
-            async register(email, password, username) {
+            async register(email, password) {
                 const { data, error } = await supabase.auth.signUp({
                     email,
                     password,
-                    options: {
-                        data: { username },
-                    },
                 });
 
                 if (error) throw error;

@@ -17,19 +17,9 @@ describe('Comments API', () => {
     app.use('/comments', commentsRouter);
   });
 
-  beforeEach(() => {
-    // Stub JWT verification so POST tests don't need a real Supabase token.
-    sinon.stub(supabase.auth, 'getUser').resolves({
-      data: { user: { id: 'user-1' } },
-      error: null,
-    });
-  });
-
   afterEach(() => {
     sinon.restore();
   });
-
-  // ── GET ──────────────────────────────────────────────────────────────────────
 
   it('GET /comments -> 400 when lessonId query is missing', async () => {
     const fromStub = sinon.stub(supabase, 'from');
@@ -104,73 +94,48 @@ describe('Comments API', () => {
     expect(res.body[1].profile).to.equal(null);
   });
 
-  // ── POST ─────────────────────────────────────────────────────────────────────
-
-  it('POST /comments -> 401 when Authorization header is missing', async () => {
-    const res = await request(app).post('/comments').send({
-      comment: 'Should fail',
-      lessonId: '1-2',
-    });
-
-    expect(res.status).to.equal(401);
-  });
-
   it('POST /comments -> 400 when lessonId is missing', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
-    const res = await request(app)
-      .post('/comments')
-      .set('Authorization', 'Bearer test-token')
-      .send({ comment: 'No lesson id' });
+    const res = await request(app).post('/comments').send({
+      username: 'Riad',
+      comment: 'No lesson id'
+    });
 
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'lessonId is required' });
     expect(fromStub.called).to.equal(false);
   });
 
-  it('POST /comments -> inserts comment with username from profile', async () => {
-    const fromStub = sinon.stub(supabase, 'from');
-
-    // First call: profiles lookup
-    fromStub.onFirstCall().returns({
-      select: sinon.stub().returns({
-        eq: sinon.stub().returns({
-          single: async () => ({
-            data: { username: 'Riad' },
-            error: null,
-          }),
-        }),
-      }),
-    });
-
-    // Second call: comments insert
+  it('POST /comments -> inserts lesson-scoped comment row', async () => {
     const insertSpy = sinon.stub().callsFake((row) => {
       expect(row).to.deep.equal({
         username: 'Riad',
         comment: 'Scoped comment',
         lesson_id: '1-2',
-        user_id: 'user-1',
+        user_id: 'user-1'
       });
 
       return {
         select: () => ({
           single: async () => ({
             data: { id: 99, ...row, created_at: '2026-02-21T12:30:00.000Z' },
-            error: null,
-          }),
-        }),
+            error: null
+          })
+        })
       };
     });
 
-    fromStub.onSecondCall().returns({ insert: insertSpy });
+    sinon.stub(supabase, 'from').returns({
+      insert: insertSpy
+    });
 
-    const res = await request(app)
-      .post('/comments')
-      .set('Authorization', 'Bearer test-token')
-      .send({
-        comment: ' Scoped comment ',
-        lessonId: ' 1-2 ',
-      });
+    const res = await request(app).post('/comments').send({
+      username: ' Riad ',
+      comment: ' Scoped comment ',
+      lessonId: ' 1-2 ',
+      user_id: 'user-1'
+    });
 
     expect(res.status).to.equal(201);
     expect(res.body).to.include({
@@ -178,7 +143,7 @@ describe('Comments API', () => {
       username: 'Riad',
       comment: 'Scoped comment',
       lesson_id: '1-2',
-      user_id: 'user-1',
+      user_id: 'user-1'
     });
   });
 });
