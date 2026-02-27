@@ -37,6 +37,58 @@ async function fetchCurrentPrice(req, symbol) {
 }
 
 /**
+ * Builds detailed holdings with live prices and per-symbol valuation.
+ * @param {import('express').Request} req - Express request object.
+ * @param {string} userId - Auth user id.
+ * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number, last_valuation: number, gain_loss: number, gain_loss_percent: number}>>}
+ */
+async function getDetailedHoldings(req, userId) {
+	const { data: portfolioData, error: portfolioError } = await supabase
+		.from('portfolios')
+		.select('stock_symbol, quantity, last_valuation')
+		.eq('user_id', userId);
+
+	if (portfolioError) throw portfolioError;
+
+	const holdings = (portfolioData || []).map((row) => ({
+		symbol: row.stock_symbol,
+		shares: Number(row.quantity) || 0,
+		lastValuation: Number(row.last_valuation) || 0
+	}));
+
+	const symbols = [...new Set(holdings.map((row) => row.symbol))];
+
+	if (symbols.length === 0) {
+		return [];
+	}
+
+	const symbolPrices = await Promise.all(
+		symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+	);
+
+	const priceMap = new Map(symbolPrices);
+
+	return holdings
+		.map((holding) => {
+			const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
+			const totalValuation = currentPrice * holding.shares;
+			const gainLoss = totalValuation - holding.lastValuation;
+			const gainLossPercent = holding.lastValuation > 0 ? (gainLoss / holding.lastValuation) * 100 : 0;
+
+			return {
+				symbol: holding.symbol,
+				shares: holding.shares,
+				current_price: currentPrice,
+				total_valuation: totalValuation,
+				last_valuation: holding.lastValuation,
+				gain_loss: gainLoss,
+				gain_loss_percent: gainLossPercent
+			};
+		})
+		.sort((a, b) => a.symbol.localeCompare(b.symbol));
+}
+
+/**
  * GET /:userId/balance
  * Returns a user's current virtual balance.
  */
@@ -142,6 +194,160 @@ router.get('/:userId/networth', async (req, res) => {
 			balance,
 			holdings_value: holdingsValue,
 			net_worth: balance + holdingsValue
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * GET /:userId/holdings
+ * Returns a user's holdings with shares and current market valuation.
+ */
+router.get('/:userId/holdings', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const detailedHoldings = await getDetailedHoldings(req, userId);
+
+		return res.status(200).json({
+			user_id: userId,
+			holdings: detailedHoldings
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation/refresh
+ * Recalculates holdings valuation and persists it as last_valuation.
+ */
+router.post('/:userId/last-valuation/refresh', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const detailedHoldings = await getDetailedHoldings(req, userId);
+		const refreshedValuation = detailedHoldings.reduce(
+			(sum, holding) => sum + (Number(holding.total_valuation) || 0),
+			0
+		);
+
+		const { data: updateData, error: updateError } = await supabase
+			.from('profiles')
+			.update({ last_valuation: refreshedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (updateError) throw updateError;
+		if (!updateData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(updateData.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * GET /:userId/last-valuation
+ * Returns a user's latest saved portfolio valuation.
+ */
+router.get('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.select('last_valuation')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: data.last_valuation == null ? null : Number(data.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation
+ * Updates a user's latest saved portfolio valuation.
+ */
+router.post('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+		const parsedValuation = Number(req.body?.last_valuation);
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		if (!Number.isFinite(parsedValuation)) {
+			return res.status(400).json({ Error: 'Invalid last_valuation value' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.update({ last_valuation: parsedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(data.last_valuation)
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });

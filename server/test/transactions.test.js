@@ -76,7 +76,7 @@ describe("Transactions API", () => {
         builder: {
           select: () =>
             makeEqChain({
-              maybeSingle: async () => ({ data: { quantity: 2 }, error: null }),
+              maybeSingle: async () => ({ data: { quantity: 2, last_valuation: 200 }, error: null }),
             }),
         },
       },
@@ -84,6 +84,20 @@ describe("Transactions API", () => {
         table: "portfolios",
         builder: {
           update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () => ({
+            eq: async () => ({ data: [{ last_valuation: 500 }], error: null }),
+          }),
         },
       },
       {
@@ -134,6 +148,20 @@ describe("Transactions API", () => {
         table: "portfolios",
         builder: {
           insert: async () => ({ data: null, error: null }),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () => ({
+            eq: async () => ({ data: [{ last_valuation: 100 }], error: null }),
+          }),
         },
       },
       {
@@ -196,7 +224,7 @@ describe("Transactions API", () => {
         builder: {
           select: () =>
             makeEqChain({
-              single: async () => ({ data: { quantity: 10 }, error: null }),
+              single: async () => ({ data: { quantity: 10, last_valuation: 1000 }, error: null }),
             }),
         },
       },
@@ -204,6 +232,20 @@ describe("Transactions API", () => {
         table: "portfolios",
         builder: {
           update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () => ({
+            eq: async () => ({ data: [{ last_valuation: 600 }], error: null }),
+          }),
         },
       },
       {
@@ -246,7 +288,7 @@ describe("Transactions API", () => {
         builder: {
           select: () =>
             makeEqChain({
-              single: async () => ({ data: { quantity: 5 }, error: null }),
+              single: async () => ({ data: { quantity: 5, last_valuation: 500 }, error: null }),
             }),
         },
       },
@@ -254,6 +296,20 @@ describe("Transactions API", () => {
         table: "portfolios",
         builder: {
           delete: () => makeEqChain(),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () => ({
+            eq: async () => ({ data: [], error: null }),
+          }),
         },
       },
       {

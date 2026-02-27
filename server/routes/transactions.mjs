@@ -30,6 +30,27 @@ async function fetchLivePrice(symbol) {
   return price;
 }
 
+async function syncProfileLastValuation(userId) {
+  const { data: portfolioRows, error: portfolioError } = await supabase
+    .from('portfolios')
+    .select('last_valuation')
+    .eq('user_id', userId);
+
+  if (portfolioError) throw portfolioError;
+
+  const totalBaseline = (portfolioRows || []).reduce(
+    (sum, row) => sum + (Number(row.last_valuation) || 0),
+    0
+  );
+
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .update({ last_valuation: totalBaseline })
+    .eq('id', userId);
+
+  if (profileError) throw profileError;
+}
+
 /**
  * GET /buy/:symbol
  * Handles buying a stock for a user. Validates parameters, checks balance, updates portfolios.
@@ -65,17 +86,20 @@ router.post('/buy/:symbol', async (req, res) => {
       if (user_balance > transaction_costs) {
         const { data: portfolioRow, error: portfolioError } = await supabase
           .from('portfolios')
-          .select('quantity')
+          .select('quantity, last_valuation')
           .eq('user_id', user_id)
           .eq('stock_symbol', symbol)
           .maybeSingle();
         if (portfolioError) throw portfolioError;
 
         if (portfolioRow) {
+          const currentBaseline = Number(portfolioRow.last_valuation) || 0;
+
           await supabase
             .from('portfolios')
             .update({
-              quantity: portfolioRow.quantity + quant
+              quantity: portfolioRow.quantity + quant,
+              last_valuation: currentBaseline + transaction_costs
             })
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
@@ -85,7 +109,8 @@ router.post('/buy/:symbol', async (req, res) => {
             .insert({
               user_id,
               stock_symbol: symbol,
-              quantity: quant
+              quantity: quant,
+              last_valuation: transaction_costs
             });
         }
         
@@ -94,6 +119,9 @@ router.post('/buy/:symbol', async (req, res) => {
             balance: user_balance - transaction_costs
           })
           .eq('id', user_id);
+
+        await syncProfileLastValuation(user_id);
+
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} for $${transaction_costs} at $${price} per share`
         });
@@ -142,7 +170,7 @@ router.post('/sell/:symbol', async (req, res) => {
       const user_balance = bal_data.balance;
 
       const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
-        .select('quantity')
+        .select('quantity, last_valuation')
         .eq('stock_symbol', symbol)
         .eq('user_id', user_id)
         .single();
@@ -150,9 +178,12 @@ router.post('/sell/:symbol', async (req, res) => {
       if(quant_error) throw new Error("Error In Fetching user stock quantity, you may not own any of this stock");
       
       const user_stock_quantity = quant_data.quantity;
+      const user_stock_baseline = Number(quant_data.last_valuation) || 0;
 
       if (user_stock_quantity >= quant) {
         const remainingQuantity = user_stock_quantity - quant;
+        const baselinePerShare = user_stock_quantity > 0 ? user_stock_baseline / user_stock_quantity : 0;
+        const remainingBaseline = Math.max(0, user_stock_baseline - baselinePerShare * quant);
 
         if (remainingQuantity === 0) {
           await supabase.from('portfolios')
@@ -163,7 +194,8 @@ router.post('/sell/:symbol', async (req, res) => {
           await supabase.from('portfolios')
             .update({
               stock_symbol: symbol,
-              quantity: remainingQuantity
+              quantity: remainingQuantity,
+              last_valuation: remainingBaseline
             })
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
@@ -173,6 +205,9 @@ router.post('/sell/:symbol', async (req, res) => {
             balance: user_balance + price * quant
           })
           .eq('id', user_id);
+
+        await syncProfileLastValuation(user_id);
+
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} for $${quant * price} at $${price} per share.`
         });

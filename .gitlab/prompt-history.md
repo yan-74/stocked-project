@@ -898,3 +898,51 @@ Yes
 **Changes:** Reviewed and updated AGENTS.md to match the current repository state: corrected env-loading note (`dotenv` + `ENV_FILE`), refreshed project structure paths/routes/services/tests, documented `EDUCATIONAL_STOCK_SYMBOLS`, updated comments schema/API to lesson-scoped behavior, added stocks batch endpoint contract metadata, aligned P0 comment-system checklist wording, expanded testing guidance to include frontend Vitest, updated CI summary to current jobs (`lint-client`, `test-server`, `test-client`) and branch workflow, and refreshed common command/troubleshooting notes to reflect present usage.
 **Files Modified:** AGENTS.md, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Add user last valuation GET/POST routes
+
+**Prompt:** add two routes, one to get a user's  (GET) last_valuation and one to update it (POST).
+**Changes:** Added two `user-info` routes to manage `profiles.last_valuation`: `GET /api/user-info/:userId/last-valuation` returns the saved valuation, and `POST /api/user-info/:userId/last-valuation` validates and updates it. Added unit tests covering success, invalid input, and missing-user cases.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Build portfolio page with live holdings table
+
+**Prompt:** Try to make this page as close as possible to the pasted image (USE CSS and the provided component). Disregard total trades, Today's change and recent trades for now. Display user's shares, their count, cost and current price, (no need for gain-loss by share at the moment). Use user-info.mjs as your routes, if necessary use more.
+**Changes:** Added `GET /api/user-info/:userId/holdings` in `user-info` to return symbol, share count, weighted average buy cost (from buy transactions), and current market price. Replaced placeholder `Portfolio` page with a mockup-aligned layout that loads `balance`, `networth`, and `holdings` for the logged-in user and renders a holdings table with Symbol, Shares, Avg Cost, and Current Price. Updated portfolio CSS to match the dark card/table styling from the provided design while omitting total trades, today's change, recent trades, and per-share gain/loss.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Remove avg cost and add gain/valuation metrics in portfolio
+
+**Prompt:** Remove the average price (per share) from these routes and remove it from the portfolio component. Add a box on top of the table titled: Gain Since Last Login, where we compare the user's last valuation to their current valuation (by adding all of their individiual share's total valuation together and comparing it to the last_valuation column). Also, please add columns in the table to show the total valuation of each different share (if 200 shares, 200 * share price and a column displaying the percentage it represents of their current portfolio).
+**Changes:** Updated `GET /api/user-info/:userId/holdings` to remove average-cost computation and return `symbol`, `shares`, `current_price`, and `total_valuation`. Updated user-info tests accordingly. Updated `Portfolio` page to remove Avg Cost column, add `Total Valuation` and `Portfolio %` columns, and add a new `Gain Since Last Login` card that compares current holdings valuation total against `last_valuation` from `GET /api/user-info/:userId/last-valuation`.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Auto-refresh last valuation on page close
+
+**Prompt:** Can you make it to where whenever a user closes the page, we update their last valuation?
+**Changes:** Added `POST /api/user-info/:userId/last-valuation/refresh` to recompute holdings valuation from live prices and persist it to `profiles.last_valuation`. Wired a page-close sync in `Layout` that triggers this endpoint on `beforeunload`/`pagehide` for logged-in users using `fetch(..., { keepalive: true })`. Added unit tests for refresh success and missing-user cases.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/Layout.jsx, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Add per-share valuation refresh and gain/loss wiring
+
+**Prompt:** 1. Add a route to stock-info that'll update the portfolio table's last_valuation column to that of the amount of shares held by the user * their current price. 2. Add or update a route to get all of a user's shares' last valuations and add the gain/loss per share to the portfolios' table like in the pasted image. 3. Make a share's last valuation update on a new buy/sell or closing the page.
+**Changes:** Added `POST /api/stock/portfolio-valuations/:userId/refresh` to compute live per-holding valuation (`quantity * current price`) and persist each row to `portfolios.last_valuation`, while also updating `profiles.last_valuation` total baseline. Extended `GET /api/user-info/:userId/holdings` to return `last_valuation`, `gain_loss`, and `gain_loss_percent` per holding. Updated Portfolio UI to show a new Gain/Loss column (value + %) and wired close-page sync to the new stock route. Updated transactions buy/sell flows to trigger a valuation refresh after successful trades.
+**Files Modified:** server/routes/stock-info.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/stock-info.test.js, server/test/user-info.test.js, client/src/Layout.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 25/2/2026 - Preserve gain/loss baseline across fast tab switches
+
+**Prompt:** Answer to diagnosing bug on why the entire portfolio valuation was updated on a new buy order. 
+- AI suggested a fix (Keep full refresh on page close/login boundary only (session baseline reset).
+On buy/sell, update only the traded symbol’s baseline mathematically (not all holdings):
+Buy: add quant * executionPrice to that symbol’s last_valuation.
+Sell: subtract proportional baseline for sold shares from that symbol’s last_valuation.
+Keep holdings gain/loss rendering in Portfolio.jsx as-is.) 
+- That sounds great, can you add that?
+**Changes:** Replaced post-trade full valuation refresh in transactions with trade-side baseline updates: buy now increases only the traded symbol's `portfolios.last_valuation` by executed cost, sell reduces it proportionally by sold quantity, and both flows then sync `profiles.last_valuation` from summed portfolio baselines. This prevents gain/loss from resetting to zero right after buy/sell while keeping new purchases/sales reflected correctly.
+**Files Modified:** server/routes/transactions.mjs, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
