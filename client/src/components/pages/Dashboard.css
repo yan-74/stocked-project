@@ -231,7 +231,7 @@
 
 .price-chart-panel {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   align-content: stretch;
   gap: 0.35rem;
   padding: 0.58rem;
