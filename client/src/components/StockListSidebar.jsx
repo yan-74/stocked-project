@@ -46,17 +46,31 @@ export default function StockListSidebar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
 
-  // Search is client-side on the already loaded top-5 list for instant feedback.
   const filteredStockList = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-    if (!normalizedQuery) return stockList;
+    let list = stockList;
 
-    return stockList.filter((stock) => {
+    if (isLoggedIn && activeTab === 'watchlist') {
+      list = [];
+    } else if (isLoggedIn && activeTab === 'etfs') {
+      list = stockList.filter((stock) => stock.type === 'etf');
+    }
+
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    if (!normalizedQuery) return list;
+
+    return list.filter((stock) => {
       const tickerMatch = stock.ticker.toLowerCase().includes(normalizedQuery);
       const companyMatch = stock.name.toLowerCase().includes(normalizedQuery);
       return tickerMatch || companyMatch;
     });
-  }, [searchQuery, stockList]);
+  }, [searchQuery, stockList, isLoggedIn, activeTab]);
+
+  const emptyMessage = useMemo(() => {
+    if (loading || filteredStockList.length > 0) return null;
+    if (isLoggedIn && activeTab === 'watchlist') return 'No bookmarked stocks yet.';
+    if (searchQuery.trim()) return 'No stocks match this search.';
+    return 'No stocks available.';
+  }, [loading, filteredStockList.length, isLoggedIn, activeTab, searchQuery]);
 
   return (
     <aside className="dashboard-sidebar" aria-label="Stock sidebar">
@@ -99,8 +113,8 @@ export default function StockListSidebar() {
           </div>
         )}
         {error && <p className="dashboard-sidebar-message error">{error}</p>}
-        {!loading && filteredStockList.length === 0 && (
-          <p className="dashboard-sidebar-message">No stocks match this search.</p>
+        {emptyMessage && (
+          <p className="dashboard-sidebar-message">{emptyMessage}</p>
         )}
         <div className="dashboard-sidebar-list" aria-label="Stock list">
           {loading ? (
