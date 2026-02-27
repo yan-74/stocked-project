@@ -230,7 +230,9 @@ describe('User Info API', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     });
 
-    const res = await request(app).get('/user-info/user-1/holdings');
+    const res = await request(app)
+      .get('/user-info/user-1/holdings')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -280,7 +282,9 @@ describe('User Info API', () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const res = await request(app).get('/user-info/user-404/holdings');
+    const res = await request(app)
+      .get('/user-info/user-404/holdings')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -299,7 +303,9 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app).get('/user-info/user-1/last-valuation');
+    const res = await request(app)
+      .get('/user-info/user-1/last-valuation')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -321,7 +327,9 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app).get('/user-info/user-404/last-valuation');
+    const res = await request(app)
+      .get('/user-info/user-404/last-valuation')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -380,7 +388,9 @@ describe('User Info API', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     });
 
-    const res = await request(app).post('/user-info/user-1/last-valuation/refresh');
+    const res = await request(app)
+      .post('/user-info/user-1/last-valuation/refresh')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -404,7 +414,9 @@ describe('User Info API', () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const res = await request(app).post('/user-info/user-404/last-valuation/refresh');
+    const res = await request(app)
+      .post('/user-info/user-404/last-valuation/refresh')
+      .set('Authorization', 'Bearer test-token');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -415,6 +427,7 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-1/last-valuation')
+      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 'invalid-number' });
 
     expect(res.status).to.equal(400);
@@ -443,6 +456,7 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-1/last-valuation')
+      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 1900 });
 
     expect(res.status).to.equal(200);
@@ -470,6 +484,7 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-404/last-valuation')
+      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 1 });
 
     expect(res.status).to.equal(404);
