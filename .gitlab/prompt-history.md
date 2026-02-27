@@ -1042,3 +1042,24 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
+
+### 27/2/2026 - Build filter tabs for stock list sidebar (Issue 12)
+
+**Prompt:** Work on Issue 12: Build Filter Tabs for Stock List (All / Watchlist / ETFs). Add auth-conditional filter tabs to the sidebar — interactive All/Watchlist/ETFs buttons for logged-in users, static WATCHLIST label for logged-out users. Wire tab filtering into the stock list with contextual empty states.
+**Changes:** Added `type: 'stock' | 'etf'` field to `DEFAULT_STOCK_LIST` in StockDataContext and propagated it through the fetch path via `symbolMetaMap`. Imported `useAuth` into StockListSidebar, added `activeTab` state, and replaced static filter row spans with auth-conditional rendering: interactive `<button>` tabs with ARIA tablist roles (logged-in) or a static "WATCHLIST" label (logged-out). Updated `filteredStockList` memo to apply tab filtering (All = full list, Watchlist = empty placeholder until Issue 16, ETFs = type-based filter) before search filtering. Added contextual `emptyMessage` memo for each tab state. Replaced old `.dashboard-sidebar-filter-row > span` CSS with `.dashboard-filter-tab` button styles including active state (green accent), hover transition, focus-visible ring, and `.dashboard-filter-label` for the logged-out label.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, INSTRUCTIONS.md, .gitlab/prompt-history.md
+---
+
+### 27/2/2026 - Remove period filter buttons from price chart
+
+**Prompt:** Remove the 1D/1W/1M/3M/1Y period buttons from the chart — the historical data feature is no longer planned.
+**Changes:** Removed `PERIOD_OPTIONS`, `ACTIVE_PERIOD`, `PERIOD_PLACEHOLDER_TOOLTIP` constants and the entire period buttons JSX block from PriceChartSection. Removed `.price-chart-periods`, `.price-chart-period-button`, and related CSS rules. Removed the period buttons test case. Updated `.price-chart-panel` grid-template-rows from `auto 1fr auto` to `1fr auto` so the chart fills the reclaimed space.
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/PriceChartSection.test.jsx, client/src/components/pages/Dashboard.css
+---
+
+### 27/2/2026 - Build CTA banner for logged-out users (Issue 13) + fix layout scroll
+
+**Prompt:** Work on Issue 13: Build CTA Banner for Logged-Out Users. Refer to mockups. Drop the emoji. Also fix the dashboard + footer to always occupy full screen without scrolling.
+**Changes:** Created `CtaBanner.jsx` component that reads `selectedStock` from StockDataContext and renders a green-bordered dark card with dynamic ticker text, subtitle, and "Get Started Free →" button linking to `/register`. Updated `Dashboard.jsx` to import `useAuth` and conditionally render the CTA banner (logged-out) or stats note + StockStatsBar (logged-in), matching the mockup. Added CTA banner CSS with green border, gradient background, and green button matching the Practice Trade style. Fixed full-page scroll bug by changing `.app-shell` from `min-height: 100dvh` to `height: 100dvh` in Layout.css. Marked Issues 11 and 13 as DONE in INSTRUCTIONS.md.
+**Files Modified:** client/src/components/CtaBanner.jsx (new), client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, client/src/Layout.css, INSTRUCTIONS.md, .gitlab/prompt-history.md
+---
