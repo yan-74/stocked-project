@@ -18,7 +18,7 @@ function getHighestBadge(badgeKeys) {
 }
 
 export default function CommentSection({ lessonId }) {
-    const { isLoggedIn, user, session } = useAuth();
+    const { isLoggedIn, session } = useAuth();
   // Lesson-scoped comments rely on this identifier from route context.
   const normalizedLessonId = typeof lessonId === 'string' ? lessonId.trim() : '';
 
