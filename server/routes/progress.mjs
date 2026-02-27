@@ -1,38 +1,10 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/auth.mjs';
 
 const router = express.Router();
 
-// Simple auth middleware for progress routes
-async function ensureAuth(req, res, next) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'Missing or invalid Authorization header' });
-    }
-
-    const token = authHeader.split(' ')[1];
-    try {
-        // Prefer using Supabase auth helper when available (production). In test or
-        // legacy environments `supabase.auth` may be undefined, so fall back to
-        // treating the Bearer token as the user id (tests pass 'test-token').
-        if (supabase && supabase.auth && typeof supabase.auth.getUser === 'function') {
-            const { data, error } = await supabase.auth.getUser(token);
-            if (error || !data?.user) {
-                return res.status(401).json({ error: 'Invalid auth token' });
-            }
-            req.user = data.user;
-        } else {
-            // Fallback for test/legacy: treat token as user id
-            req.user = { id: token };
-        }
-        next();
-    } catch (err) {
-        console.error('ensureAuth error', err);
-        return res.status(500).json({ error: 'Auth verification failed' });
-    }
-}
-
-// apply to all progress routes
+// Apply JWT auth to all progress routes
 router.use(ensureAuth);
 
 // Helper: compute course progress for a user
