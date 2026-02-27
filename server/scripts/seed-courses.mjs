@@ -58,15 +58,12 @@ export function buildLessonRows(courses, titleToCourseId) {
  * Maps section content into rows for the `sections` table.
  *
  * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
- * @returns {Array<{id: number, lesson_id: string, heading: string | null, image: string | null, paragraphs: string[], list: string[]}>} Section insert payload.
+ * @returns {Array<{lesson_id: string, heading: string | null, image: string | null, paragraphs: string[], list: string[]}>} Section insert payload.
  */
 export function buildSectionRows(courses) {
-  let nextSectionId = 1;
-
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.sections ?? []).map((section) => ({
-        id: nextSectionId++,
         lesson_id: lesson.id,
         heading: section.heading ?? null,
         image: section.image ?? null,
@@ -104,16 +101,13 @@ export function buildExerciseRows(courses) {
  * Maps exercise candlestick values into rows for the `exercises_data` table.
  *
  * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
- * @returns {Array<{id: number, exercise_id: string, time: string, open: number, close: number, high: number, low: number}>} Exercise data insert payload.
+ * @returns {Array<{exercise_id: string, time: string, open: number, close: number, high: number, low: number}>} Exercise data insert payload.
  */
 export function buildExerciseDataRows(courses) {
-  let nextExerciseDataId = 1;
-
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.exercises ?? []).flatMap((exercise) =>
         (exercise.data ?? []).map((candle) => ({
-          id: nextExerciseDataId++,
           exercise_id: exercise.id,
           time: candle.time,
           open: candle.open,
@@ -130,16 +124,13 @@ export function buildExerciseDataRows(courses) {
  * Maps exercise options into rows for the `exercises_options` table.
  *
  * @param {Array<{lessons?: Array<object>}>} courses - Source courses.
- * @returns {Array<{id: number, exercise_id: string, value: string, label: string}>} Exercise option insert payload.
+ * @returns {Array<{exercise_id: string, value: string, label: string}>} Exercise option insert payload.
  */
 export function buildExerciseOptionRows(courses) {
-  let nextExerciseOptionId = 1;
-
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
       (lesson.exercises ?? []).flatMap((exercise) =>
         (exercise.options ?? []).map((option) => ({
-          id: nextExerciseOptionId++,
           exercise_id: exercise.id,
           value: option.value,
           label: option.label,
