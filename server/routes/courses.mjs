@@ -48,4 +48,6 @@ router.get('/', async(req, res) => {
         console.error('Failed to fetch courses catalog', error.message || error);
         res.status(500).json({ error: 'Failed to fetch courses' });
     }
-})
+});
+
+export default router;

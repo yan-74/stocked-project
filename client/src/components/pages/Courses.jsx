@@ -1,5 +1,5 @@
 import './Courses.css'
-import courses from '../../data/course-data.js'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import LoginPrompt from '../common/LoginPrompt'
@@ -26,12 +26,49 @@ function Courses() {
   const { allCourseProgress, loading } = useProgress(null);
   const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
-  /*useEffect(() => {
-    // This ensures all course progress is fetched when the component mounts
-    if (!allCourseProgress && !loading && !error) {
-      console.log('Fetching all course progress...');
+  const [courses, setCourses] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+
+  //fetch courses data once on mount
+  useEffect(() => {
+    //isMounted used as a guard if component unmounts (user navigates away) before fetch finishes
+    let isMounted = true;
+    async function fetchCatalog(){
+      setCatalogLoading(true);
+      try{
+        const res = await fetch('/api/courses');
+        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+
+        const json = await res.json();
+        //only setCourses if component is currently mounted
+        if(isMounted){
+          setCourses(json.courses ?? []);
+        }
+      }
+      catch(error){
+        console.error('Failed to fetch courses catalog', error);
+        if (isMounted) {
+          setCourses([]);
+        }
+      }
+      finally {
+        if (isMounted) {
+          setCatalogLoading(false);
+        }
+      }
     }
-  }, [allCourseProgress, loading, error]);*/
+
+    fetchCatalog();
+    //cleanup function that sets isMounted to false
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  //map courseProgress to courseIds
+  const progressByCourseId = new Map(
+    (allCourseProgress ?? []).map((progress) => [Number(progress.course_id), progress])
+  );
 
   /**
    * Placeholder continue-learning source.
@@ -68,21 +105,8 @@ function Courses() {
           <section aria-label="All courses">
             <h3 className="courses-section-title">All Courses</h3>
             <div className="courses-grid">
-              {loading || !allCourseProgress ? (
-                <>
-                  {courseSkeletonCards.map((index) => (
-                    <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
-                      <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
-                      <Skeleton className="courses-skeleton-title" height={28} width="58%" />
-                      <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
-                      <div className="courses-lesson-shortcuts" aria-hidden="true">
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                      </div>
-                    </article>
-                  ))}
-                </>
+              {catalogLoading || isLoggedIn && loading ? (
+                <p>Loading courses...</p>
               ) : (
                 courses.map((course, index) => (
                   <article key={course.id} className="courses-panel courses-card">
@@ -93,7 +117,7 @@ function Courses() {
 
                     <div style={{ margin: '1rem 0' }}>
                       <ProgressBar
-                        percent={allCourseProgress[index]?.progress_pct ?? 0}
+                        percent={progressByCourseId.get(Number(course.id))?.progress_pct ?? 0}
                         label="Course Progress"
                       />
                     </div>
