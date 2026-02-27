@@ -45,7 +45,7 @@ router.get('/', async(req, res) => {
 
         res.status(200).json({ courses: courses });
     } catch (err) {
-        console.error('Failed to fetch courses catalog', error.message || error);
+        console.error('Failed to fetch courses catalog', err.message || err);
         res.status(500).json({ error: 'Failed to fetch courses' });
     }
 });
