@@ -1,41 +1,77 @@
 import { useEffect, useRef } from 'react';
 import {
   createChart,
-  BaselineSeries,
-  LineSeries
+  BaselineSeries
 } from 'lightweight-charts';
 
-export default function IrtViz({ symbol = 'AAPL' }) {
+const HISTORY_REFRESH_INTERVAL_MS = 60 * 1000;
+
+function normalizeHistoryPoints(points) {
+    if (!Array.isArray(points)) return [];
+
+    const cleaned = points
+        .map((point) => ({
+            time: Number(point?.time),
+            value: Number(point?.value),
+        }))
+        .filter((point) => Number.isFinite(point.time) && Number.isFinite(point.value))
+        .sort((left, right) => left.time - right.time);
+
+    const deduped = [];
+    cleaned.forEach((point) => {
+        const lastPoint = deduped[deduped.length - 1];
+        if (lastPoint && lastPoint.time === point.time) {
+            deduped[deduped.length - 1] = point;
+        } else {
+            deduped.push(point);
+        }
+    });
+
+    return deduped;
+}
+
+export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
     const containerRef = useRef(null);
     const pointsRef = useRef(null);
-    const lowRef = useRef(null);
     const chartRef = useRef(null);
     
     useEffect(() => {
-        // Gets a single candle from finnhub API and adds to chart
-        async function addPoint() {
-            const res = await fetch(`/api/stock/${symbol}`);
-            if (!res.ok) {
-                console.error(`Failed to fetch stock data for ${symbol}: ${res.status}`);
-                return;
-            }
+        let isCancelled = false;
 
-            const data = await res.json();
-            pointsRef.current.update({
-                time: data.t,
-                value: data.c,
-            });
-            lowRef.current.update({
-                time: data.t,
-                value: data.l,
-            });
+        async function loadHistory() {
+            try {
+                const res = await fetch(
+                    `/api/stocks/history/${encodeURIComponent(symbol)}?tf=${encodeURIComponent(timeframe)}`
+                );
+                if (!res.ok) {
+                    console.error(
+                        `Failed to fetch stock history for ${symbol} (${timeframe}): ${res.status}`
+                    );
+                    return;
+                }
+
+                const payload = await res.json();
+                if (isCancelled || !pointsRef.current) return;
+
+                const nextSeriesData = normalizeHistoryPoints(payload?.points);
+                pointsRef.current.setData(nextSeriesData);
+                chartRef.current?.timeScale().fitContent();
+            } catch (error) {
+                if (!isCancelled) {
+                    console.error(
+                        `Failed to fetch stock history for ${symbol} (${timeframe}): ${error.message}`
+                    );
+                }
+            }
         }
 
-
         const container = containerRef.current;
+        if (!container) {
+            return undefined;
+        }
+
         const { width, height } = container.getBoundingClientRect();
 
-        // Chart Creation
         const chart = createChart(container, {
             width: Math.max(Math.floor(width), 320),
             height: Math.max(Math.floor(height), 320),
@@ -63,20 +99,9 @@ export default function IrtViz({ symbol = 'AAPL' }) {
         });
 
         pointsRef.current = baselineSeries;
+        loadHistory();
 
-        addPoint();
-
-
-        // Low price (line)
-        const lowSeries = chart.addSeries(LineSeries, {
-            color: '#ef4444',
-            lineWidth: 2,
-        });
-
-        lowRef.current = lowSeries;
-
-        chart.timeScale().fitContent();
-        const interval = setInterval(addPoint, 60000);
+        const interval = setInterval(loadHistory, HISTORY_REFRESH_INTERVAL_MS);
 
         const resizeChart = () => {
             if (!containerRef.current || !chartRef.current) {
@@ -94,13 +119,15 @@ export default function IrtViz({ symbol = 'AAPL' }) {
         window.addEventListener('resize', resizeChart);
         
         return () => {
+            isCancelled = true;
             clearInterval(interval);
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', resizeChart);
             chart.remove();
             chartRef.current = null;
+            pointsRef.current = null;
         };
-    }, [ symbol ]);
+    }, [ symbol, timeframe ]);
 
     return (
         <div

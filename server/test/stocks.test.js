@@ -223,4 +223,39 @@ describe('Stocks Batch API', () => {
     expect(res.body).to.have.property('Error', 'Incorrect Stock Symbol');
     expect(fetchStub.callCount).to.equal(0);
   });
+
+  it('GET /stocks/history/:symbol -> returns timeframe points after cache warm', async () => {
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'AAPL,MSFT,NVDA,GOOGL,SPY';
+
+    const warmCache = await request(app).get('/stocks/quotes');
+    const res = await request(app).get('/stocks/history/AAPL?tf=15m');
+
+    expect(warmCache.status).to.equal(200);
+    expect(res.status).to.equal(200);
+    expect(res.body).to.include.keys('symbol', 'timeframe', 'points', 'isStale', 'cachedAt', 'expiresAt');
+    expect(res.body.symbol).to.equal('AAPL');
+    expect(res.body.timeframe).to.equal('15m');
+    expect(res.body.points).to.be.an('array');
+    expect(res.body.points.length).to.be.at.most(5);
+  });
+
+  it('GET /stocks/history/:symbol -> returns 400 for unsupported timeframe', async () => {
+    const res = await request(app).get('/stocks/history/AAPL?tf=10m');
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.have.property('Error', 'Unsupported timeframe');
+    expect(res.body).to.have.property('supported').that.is.an('array');
+  });
+
+  it('GET /stocks/history/:symbol -> hydrates history for non-tracked symbol on demand', async () => {
+    process.env.EDUCATIONAL_STOCK_SYMBOLS = 'AAPL,MSFT,NVDA,GOOGL,SPY';
+
+    const res = await request(app).get('/stocks/history/GOOG?tf=1m');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.symbol).to.equal('GOOG');
+    expect(res.body.timeframe).to.equal('1m');
+    expect(res.body.points).to.be.an('array').with.length.greaterThan(0);
+    expect(res.body.points.length).to.be.at.most(5);
+  });
 });

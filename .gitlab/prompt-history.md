@@ -81,6 +81,7 @@ Each entry should follow this structure:
 **Prompt:** Refine the CSS to match our mockups.
 **Changes:** Refined dashboard styling to better match the logged-in mockup: added panel shell styles with `fieldset/legend`, tuned spacing/typography, added sidebar filter/list placeholder styling, and improved chart/stat section visual structure while keeping footer visible.
 **Files Modified:** client/src/components/pages/Dashboard.css
+**Files Modified:** client/src/components/pages/Dashboard.css
 ---
 
 ### 2/14/2026 - Remove chart interval CSS and add daily-stats note style
@@ -173,6 +174,23 @@ Enabled clean environment separation without manual file editing.
 
 **Prompt:** can you generate test cases for these two routes, using the local dev environment or mocking. Feel free to overwrite the currents tests for this file located at ./test/**.js | refer to the localEng-guide if necessary
 **Changes:** Replaced transactions API tests with route-accurate POST tests using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
+**Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add user info API routes for balance, shares, and net worth
+
+**Prompt:** create routes to get a user's information in user-info.mjs
+- 1 for the balance
+- 1 for share count of a specific stock
+- 1 for a user's networth (cumulative of their share's valuation + balance)
+**Changes:** Implemented `user-info` Express routes for `GET /:userId/balance`, `GET /:userId/shares/:symbol`, and `GET /:userId/networth` with input validation, Supabase queries, and stock-price-based holdings valuation. Registered the router in `server/app.mjs` at `/api/user-info`.
+**Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+
+### 2/18/2026 - Add comments and unit tests for user-info route
+
+**Prompt:** generate unit tests and comments for this file
+using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for invalid params, buy update/insert flows, insufficient balance, sell update/delete flows, and oversell error.
 **Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
 
@@ -945,4 +963,82 @@ Keep holdings gain/loss rendering in Portfolio.jsx as-is.)
 - That sounds great, can you add that?
 **Changes:** Replaced post-trade full valuation refresh in transactions with trade-side baseline updates: buy now increases only the traded symbol's `portfolios.last_valuation` by executed cost, sell reduces it proportionally by sold quantity, and both flows then sync `profiles.last_valuation` from summed portfolio baselines. This prevents gain/loss from resetting to zero right after buy/sell while keeping new purchases/sales reflected correctly.
 **Files Modified:** server/routes/transactions.mjs, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Add multi-timeframe sandbox chart history
+
+**Prompt:** I want users to be able to click between varying chart timeperiods (1 minute, 15 minute, 30 minutes, 1 hour, 1 day, etc.). To set this up I've thought up a plan:
+1. Define back-end routes (I believe one route per timeperiod should do it, feel free to add more) making use of caching, have a cache of 5 timepoints where we hold 5 individual entries of recent trading data (5 1 minute entries, 5 15 minute entries, 5 30 minute entries, 5 1 hour entries and 5 1 day entries.) This cache will be fetched from each time an irt visualizer is rendered or a time option is picked.
+2. Update the sandbox.jsx to have time buttons dictating the point time of the chart.
+3. use EXCLUSIVELY the quotes api as we have no budget to upgrade.
+4. The cache should be updated periodically on the server-side so that a user's fresh load contains stock-history
+
+can you implement this solution into my current codebase? whilst you're doing it elaborate and display your in-depth reasoning
+
+**Changes:** Extended `stocks-cache` to maintain separate rolling history buckets for `1m`, `15m`, `30m`, `1h`, and `1d` with exactly 5 points per symbol/timeframe, sourced exclusively from Finnhub quote data. Added `GET /api/stocks/history/:symbol?tf=...` to serve timeframe-specific chart points from cache. Updated sandbox UI with timeframe buttons and connected `Irt-Visualizer` to fetch and render timeframe history on symbol/timeframe changes and periodic refreshes. Also changed server-side warm refresh interval to 1 minute so fresh loads are pre-seeded with history.
+
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Add stock history service logs and fix empty sandbox chart
+
+**Prompt:** Currently, the chart in sandbox.jsx is empty but there are no console errors, can you add service logs to the backend so we can see how it works? Also try to fix the unknown bug if you can
+
+**Changes:** Added backend observability logs in stock routes and cache service for quote refresh, cache hits, history misses, and symbol hydration events. Fixed likely empty-chart root cause by adding on-demand history hydration for `GET /api/stocks/history/:symbol?tf=...` when a symbol/timeframe has no cached points (still using Finnhub quote API only), and aligned sandbox defaults from `GOOG` to tracked `GOOGL` to reduce cold-empty states. Added test coverage for on-demand history hydration.
+
+**Files Modified:** server/services/stocks-cache.mjs, server/routes/stocks.mjs, client/src/components/pages/Sandbox.jsx, server/test/stocks.test.js, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Reduce Sandbox whitespace and expand subtitle copy
+
+**Prompt:** Can you reduce the whitespace in the sandbox page? Add a more in-depth description to the description under the title
+
+**Changes:** Reduced excessive vertical whitespace in Sandbox by fixing and tightening grid row sizing (including the added timeframe row), reducing outer and inner padding, limiting chart area height, and tightening spacing around toggles/trade section. Replaced the short subtitle with a more detailed description explaining timeframe switching, account metrics, and practice trading flow.
+
+**Files Modified:** client/src/components/pages/Sandbox.css, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Redesign Sandbox to match practice-trading mockup
+
+**Prompt:** Update the sandbox front-end so it looks more like this. Disregard the order type, try to add the price per share / shares and estimated total section. For the left sidebar you can use the component from the dashboard.jsx
+
+**Changes:** Reworked Sandbox into a dashboard-style trading layout with left stock sidebar reuse (`StockListSidebar`), center live chart panel, and right order panel. Wrapped Sandbox route in `StockDataProvider` so it can reuse dashboard stock context and selection state. Updated Buy/Sell panel UI to include side toggle, quantity input, and a summary block showing `Price per share`, `Shares`, and `Estimated Total` while keeping buy/sell actions intact. Added new Sandbox styling for mockup-like structure and card hierarchy.
+
+**Files Modified:** client/src/App.jsx, client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/BuySell.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Align Sandbox left pane styling with Dashboard
+
+**Prompt:** can we update the styling for the left pane, make it the same as the dash board (green for gains - green outline for the selected stock, etc.)
+
+**Changes:** Updated `Sandbox.css` to provide the dashboard design tokens (`--dashboard-*`) inside `.sandbox-page`, so `StockListSidebar` renders with the same gain/loss and selection colors as Dashboard. Added a selected-row green outline treatment in Sandbox scope for clearer active stock emphasis.
+
+**Files Modified:** client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Show held shares above Sandbox order section
+
+**Prompt:** add a display of how many shares the user holds above the place order section in the right pane of sandbox.jsx
+
+**Changes:** Added selected-symbol share count display above `Place Order` in Sandbox right pane, backed by `GET /api/user-info/:userId/shares/:symbol` with loading/error handling and refresh on `sandbox-trade-complete` events.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Disable sell controls when held shares are zero
+
+**Prompt:** Let's disable the sell section if the user doesn't have anymore shares, can you implement that? (If shares == 0 disable)
+
+**Changes:** Added `heldShares` prop wiring from Sandbox to Buy/Sell form and disabled sell controls whenever held shares are `0` (or invalid). The Sell tab button and Sell action are now disabled with not-allowed styling, and form logic derives an `activeSide` so buy mode is used automatically when no shares are sellable.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/Trading-Hub/BuySell.css, .gitlab/prompt-history.md
+---
+
+### 26/2/2026 - Disable buy/sell action on insufficient funds or shares
+
+**Prompt:** let's make it to where a user cannot press the second buy button if the estimated total is higher than their balance, gray the button out. Do the same for the sell button if the user doesn't hold the amount of shares they're trying to sell
+
+**Changes:** Added affordability and holdings checks to Sandbox order actions. Buy action button is now disabled (grayed out) when `estimatedTotal > balance`. Sell action button is disabled (grayed out) when requested quantity exceeds held shares. Wired current balance from Sandbox into BuySell via `availableBalance` prop and kept existing disabled styling for buttons.
+
+**Files Modified:** client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Sandbox.jsx, .gitlab/prompt-history.md
 ---
