@@ -1,6 +1,6 @@
 import './Course.css'
 import { useParams, Link } from "react-router-dom";
-import courses from "../../data/course-data.js";
+import { useEffect, useState } from 'react';
 import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
@@ -10,10 +10,51 @@ function Course() {
 
   // get courseId from route (eg. courses/2)
   const { courseId } = useParams();
-  const course = courses[courseId];
+  const [course, setCourse] = useState(null);
+  const [courseLoading, setCourseLoading] = useState(true);
+
+  //fetch courses data when courseId changes
+  useEffect(() => {
+    //isMounted used as a guard if component unmounts (user navigates away) before fetch finishes
+    let isMounted = true;
+    async function fetchCourse(){
+      setCourseLoading(true);
+      try{
+        const res = await fetch(`/api/courses/${courseId}`);
+        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+
+        const json = await res.json();
+        //only setCourse if component is currently mounted
+        if(isMounted){
+          setCourse(json.course ?? null);
+        }
+      }
+      catch(error){
+        console.error('Failed to fetch course', error);
+        if (isMounted) {
+          setCourse(null);
+        }
+      }
+      finally {
+        if (isMounted) {
+          setCourseLoading(false);
+        }
+      }
+    }
+
+    fetchCourse();
+    //cleanup function that sets isMounted to false
+    return () => {
+      isMounted = false;
+    };
+  }, [courseId]);
 
   //progress functions for this course
   const { courseProgress, loading } = useProgress(courseId);
+
+  if (courseLoading) {
+    return <h2>Loading course...</h2>;
+  }
 
   if (!course) {
     return <h2>Course not found</h2>;

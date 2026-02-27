@@ -50,4 +50,40 @@ router.get('/', async(req, res) => {
     }
 });
 
+//get a single course and its lessons
+router.get('/:courseId', async(req, res) => {
+  const courseId = Number(req.params.courseId)  
+  if (!Number.isInteger(courseId) || courseId <= 0) {
+    return res.status(400).json({ error: 'Invalid courseId' });
+  }
+
+  try {
+    const { data: courseRow, error: courseError } = await supabase
+      .from('courses')
+      .select('id, title, description, difficulty, lesson_count')
+      .eq('id', courseId)
+      .single();
+    if (courseError || !courseRow) return res.status(400).json({ error: 'Course not found' });
+
+    const { data: lessonRows, error: lessonsError } = await supabase
+      .from('lessons')
+      .select('id, title')
+      .eq('course_id', courseId)
+      .order('id', { ascending: true });
+    if(lessonsError){
+      throw lessonsError;
+    }
+    
+    return res.status(200).json({
+      course: {
+        ...courseRow,
+        lessons: lessonRows ?? []
+      }
+    });
+  } catch (err) {
+      console.error('Failed to fetch courses catalog', err.message || err);
+      res.status(500).json({ error: 'Failed to fetch courses' });
+  }
+});
+
 export default router;
