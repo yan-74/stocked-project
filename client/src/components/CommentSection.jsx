@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
-import { supabase } from '../supabaseClient';
 import { BADGES } from '../auth/badges';
 import './CommentSection.css';
 
@@ -19,36 +18,16 @@ function getHighestBadge(badgeKeys) {
 }
 
 export default function CommentSection({ lessonId }) {
-  const { isLoggedIn, user } = useAuth();
+    const { isLoggedIn, user, session } = useAuth();
   // Lesson-scoped comments rely on this identifier from route context.
   const normalizedLessonId = typeof lessonId === 'string' ? lessonId.trim() : '';
 
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [username, setUsername] = useState('');
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-
-  // Auto-fill name from profile when logged in
-  useEffect(() => {
-    if (!isLoggedIn || !user) return;
-
-    const loadProfile = async () => {
-      const { data } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', user.id)
-        .single();
-
-      if (data?.username) {
-        setUsername(data.username);
-      }
-    };
-
-    loadProfile();
-  }, [isLoggedIn, user]);
 
   // Fetch comments for the active lesson
   const fetchComments = useCallback(async () => {
@@ -81,10 +60,6 @@ export default function CommentSection({ lessonId }) {
     e.preventDefault();
     setError('');
 
-    if (!username.trim()) {
-      setError('Name is required.');
-      return;
-    }
     if (!comment.trim()) {
       setError('Comment is required.');
       return;
@@ -98,11 +73,12 @@ export default function CommentSection({ lessonId }) {
     try {
       const res = await fetch('/api/comments', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token}`,
+        },
         body: JSON.stringify({
-          username: username.trim(),
           comment: comment.trim(),
-          user_id: user?.id || null,
           // Required by backend + DB schema to isolate lesson threads.
           lessonId: normalizedLessonId,
         }),
@@ -140,12 +116,6 @@ export default function CommentSection({ lessonId }) {
       {/* Comment form -- only shown to logged-in users */}
       {isLoggedIn ? (
         <form className="comment-form" onSubmit={onSubmit}>
-          <input
-            type="text"
-            placeholder="Your name"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
           <textarea
             placeholder="Write a comment..."
             value={comment}
