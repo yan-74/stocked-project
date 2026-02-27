@@ -1,5 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
@@ -9,6 +10,7 @@ function normalizeLessonId(input) {
 }
 
 // GET /api/comments?lessonId=... - fetch comments for a single lesson, newest first
+// Public — no auth required. Anyone can read lesson comments.
 router.get('/', async (req, res) => {
   try {
     const lessonId = normalizeLessonId(req.query.lessonId);
@@ -55,37 +57,40 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/comments - create a new comment
-router.post('/', async (req, res) => {
+// Protected — requires a valid JWT. Username is always read from the authenticated
+// user's profile so it cannot be spoofed via the request body.
+router.post('/', ensureAuth, async (req, res) => {
   try {
-    const { username, comment, user_id, lessonId } = req.body;
+    const { comment, lessonId } = req.body;
     const normalizedLessonId = normalizeLessonId(lessonId);
 
-    // Validate required fields
     if (!normalizedLessonId) {
       return res.status(400).json({ error: 'lessonId is required' });
-    }
-    if (!username || !username.trim()) {
-      return res.status(400).json({ error: 'Username is required' });
     }
     if (!comment || !comment.trim()) {
       return res.status(400).json({ error: 'Comment is required' });
     }
 
-    const row = {
-      username: username.trim(),
-      comment: comment.trim(),
-      // lesson_id is required so each lesson has an isolated thread.
-      lesson_id: normalizedLessonId,
-    };
+    // Fetch the username from the verified user's profile.
+    // This cannot be spoofed — req.user.id comes from the validated JWT.
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('username')
+      .eq('id', req.user.id)
+      .single();
 
-    // Attach user_id if provided (logged-in user)
-    if (user_id) {
-      row.user_id = user_id;
+    if (profileError || !profile?.username) {
+      return res.status(400).json({ error: 'User profile not found' });
     }
 
     const { data, error } = await supabase
       .from('comments')
-      .insert(row)
+      .insert({
+        username: profile.username,
+        comment: comment.trim(),
+        lesson_id: normalizedLessonId,
+        user_id: req.user.id,
+      })
       .select()
       .single();
 
