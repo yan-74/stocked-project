@@ -7,8 +7,12 @@
 import express from 'express';
 import process from 'node:process';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/auth.mjs';
 
 const router = express.Router();
+
+// Require a valid JWT on all transaction routes
+router.use(ensureAuth);
 
 async function fetchLivePrice(symbol) {
   const apiKey = process.env.FINNHUB_API_KEY;
@@ -65,12 +69,12 @@ async function syncProfileLastValuation(userId) {
 router.post('/buy/:symbol', async (req, res) => {
   try {
     const symbol = String(req.params.symbol || '').toUpperCase();
-    
 
     const quant = Number(req.body.quant);
-    const user_id = req.body.id;
+    // user_id comes from the verified JWT via ensureAuth — never from the request body
+    const user_id = req.user.id;
 
-    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -152,11 +156,11 @@ router.post('/sell/:symbol', async (req, res) => {
   try {
     const symbol = String(req.params.symbol || '').toUpperCase();
 
-    //TODO Validate these paramters
     const quant = Number(req.body.quant);
-    const user_id = req.body.id;
+    // user_id comes from the verified JWT via ensureAuth — never from the request body
+    const user_id = req.user.id;
 
-    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
