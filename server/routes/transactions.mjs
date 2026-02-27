@@ -7,7 +7,7 @@
 import express from 'express';
 import process from 'node:process';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth } from '../middleware/auth.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
