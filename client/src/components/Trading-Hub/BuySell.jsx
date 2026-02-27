@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
-import './BuySell.css';
+import './buySell.css';
 
 /**
  * Buy/Sell trade form for the selected stock symbol.
