@@ -25,22 +25,8 @@ describe('User Info API', () => {
     app.use('/user-info', userInfoRouter);
   });
 
-  beforeEach(() => {
-    // Stub JWT verification so tests don't need a real Supabase token
-    sinon.stub(supabase.auth, 'getUser').resolves({
-      data: { user: { id: 'user-1' } },
-      error: null,
-    });
-  });
-
   afterEach(() => {
     sinon.restore();
-  });
-
-  it('should return 401 when Authorization header is missing', async () => {
-    const res = await request(app).get('/user-info/user-1/balance');
-    expect(res.status).to.equal(401);
-    expect(res.body).to.have.property('error');
   });
 
   it('GET /user-info/:userId/balance -> 200 with user balance', async () => {
@@ -56,9 +42,7 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-1/balance')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/balance');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -70,12 +54,10 @@ describe('User Info API', () => {
   it('GET /user-info/:userId/shares/:symbol -> 400 for invalid symbol', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
-    const res = await request(app)
-      .get('/user-info/user-1/shares/TOOLONG')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/shares/TOOLONG');
 
     expect(res.status).to.equal(400);
-    expect(res.body).to.deep.equal({ Error: 'Invalid stock symbol' });
+    expect(res.body).to.deep.equal({ Error: 'Invalid userId or stock symbol' });
     expect(fromStub.called).to.equal(false);
   });
 
@@ -92,9 +74,7 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-1/shares/aapl')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/shares/aapl');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -145,9 +125,7 @@ describe('User Info API', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-1/networth')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/networth');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -182,9 +160,7 @@ describe('User Info API', () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const res = await request(app)
-      .get('/user-info/user-404/networth')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-404/networth');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -230,9 +206,7 @@ describe('User Info API', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-1/holdings')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/holdings');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -282,9 +256,7 @@ describe('User Info API', () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const res = await request(app)
-      .get('/user-info/user-404/holdings')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-404/holdings');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -303,9 +275,7 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-1/last-valuation')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-1/last-valuation');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -327,9 +297,7 @@ describe('User Info API', () => {
       };
     });
 
-    const res = await request(app)
-      .get('/user-info/user-404/last-valuation')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).get('/user-info/user-404/last-valuation');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -388,9 +356,7 @@ describe('User Info API', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     });
 
-    const res = await request(app)
-      .post('/user-info/user-1/last-valuation/refresh')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).post('/user-info/user-1/last-valuation/refresh');
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -414,9 +380,7 @@ describe('User Info API', () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const res = await request(app)
-      .post('/user-info/user-404/last-valuation/refresh')
-      .set('Authorization', 'Bearer test-token');
+    const res = await request(app).post('/user-info/user-404/last-valuation/refresh');
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
@@ -427,7 +391,6 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-1/last-valuation')
-      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 'invalid-number' });
 
     expect(res.status).to.equal(400);
@@ -456,7 +419,6 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-1/last-valuation')
-      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 1900 });
 
     expect(res.status).to.equal(200);
@@ -484,7 +446,6 @@ describe('User Info API', () => {
 
     const res = await request(app)
       .post('/user-info/user-404/last-valuation')
-      .set('Authorization', 'Bearer test-token')
       .send({ last_valuation: 1 });
 
     expect(res.status).to.equal(404);

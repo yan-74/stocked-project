@@ -1,11 +1,7 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
-
-// Require a valid JWT on all user-info routes
-router.use(ensureAuth);
 
 /**
  * Validates stock ticker symbol format.
@@ -98,8 +94,11 @@ async function getDetailedHoldings(req, userId) {
  */
 router.get('/:userId/balance', async (req, res) => {
 	try {
-		// Use the user id from the verified JWT, not from the URL param
-		const userId = req.user.id;
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
 
 		const { data, error } = await supabase
 			.from('profiles')
@@ -127,13 +126,11 @@ router.get('/:userId/balance', async (req, res) => {
  */
 router.get('/:userId/shares/:symbol', async (req, res) => {
 	try {
-		const { symbol } = req.params;
-		// Use the user id from the verified JWT, not from the URL param
-		const userId = req.user.id;
+		const { userId, symbol } = req.params;
 		const normalizedSymbol = symbol?.toUpperCase();
 
-		if (!isValidSymbol(normalizedSymbol)) {
-			return res.status(400).json({ Error: 'Invalid stock symbol' });
+		if (!userId || !isValidSymbol(normalizedSymbol)) {
+			return res.status(400).json({ Error: 'Invalid userId or stock symbol' });
 		}
 
 		const { data, error } = await supabase
@@ -161,8 +158,11 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
  */
 router.get('/:userId/networth', async (req, res) => {
 	try {
-		// Use the user id from the verified JWT, not from the URL param
-		const userId = req.user.id;
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
 
 		const [{ data: profileData, error: profileError }, { data: portfolioData, error: portfolioError }] = await Promise.all([
 			supabase.from('profiles').select('balance').eq('id', userId).maybeSingle(),

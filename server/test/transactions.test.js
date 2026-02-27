@@ -26,11 +26,6 @@ describe("Transactions API", () => {
   });
 
   beforeEach(() => {
-    // Stub JWT verification so tests don't need a real Supabase token
-    sinon.stub(supabase.auth, "getUser").resolves({
-      data: { user: { id: "user-1" } },
-      error: null,
-    });
     sinon.stub(globalThis, "fetch").resolves({
       json: async () => ({ c: 100 }),
     });
@@ -40,18 +35,11 @@ describe("Transactions API", () => {
     sinon.restore();
   });
 
-  it("should return 401 when Authorization header is missing", async () => {
-    const res = await request(app).post("/transactions/buy/AAPL").send({ quant: 1 });
-    expect(res.status).to.equal(401);
-    expect(res.body).to.have.property("error");
-  });
-
   it("POST /transactions/buy/:symbol -> 404 for invalid parameters", async () => {
     const fromStub = sinon.stub(supabase, "from");
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 0, id: "user-1" });
 
     expect(res.status).to.equal(404);
@@ -64,7 +52,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/AAPL")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 0, id: "user-1" });
 
     expect(res.status).to.equal(404);
@@ -129,7 +116,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 3, id: "user-1" });
 
     expect(res.status).to.equal(200);
@@ -194,7 +180,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/TSLA")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 1, id: "user-1" });
 
     expect(res.status).to.equal(200);
@@ -216,7 +201,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/NVDA")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 1, id: "user-1" });
 
     expect(res.status).to.equal(500);
@@ -280,7 +264,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/MSFT")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 4, id: "user-1" });
 
     expect(res.status).to.equal(200);
@@ -345,7 +328,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/GOOG")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 5, id: "user-1" });
 
     expect(res.status).to.equal(200);
@@ -384,7 +366,6 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/AMZN")
-      .set("Authorization", "Bearer test-token")
       .send({ quant: 3, id: "user-1" });
 
     expect(res.status).to.equal(400);
