@@ -75,14 +75,11 @@ describe('seed-courses helpers', () => {
 
     expect(rows).to.have.lengthOf(3);
     expect(rows[0]).to.deep.equal({
-      id: 1,
       title: 'Course A',
       description: null,
       difficulty: 'beginner',
       lesson_count: 1,
     });
-    expect(rows[1].id).to.equal(2);
-    expect(rows[2].id).to.equal(3);
     expect(rows[1].difficulty).to.equal('intermediate');
     expect(rows[2].difficulty).to.equal('advanced');
   });
@@ -127,7 +124,6 @@ describe('seed-courses helpers', () => {
 
     expect(rows).to.deep.equal([
       {
-        id: 1,
         lesson_id: 'a-1',
         heading: 'Section A',
         image: '/images/example.png',
@@ -135,7 +131,6 @@ describe('seed-courses helpers', () => {
         list: ['item-1'],
       },
       {
-        id: 2,
         lesson_id: 'b-1',
         heading: null,
         image: null,
@@ -164,8 +159,8 @@ describe('seed-courses helpers', () => {
     const rows = buildExerciseDataRows(fixture);
 
     expect(rows).to.deep.equal([
-      { id: 1, exercise_id: 'ex-a1', time: '2024-01-01', open: 1, close: 1, high: 2, low: 0 },
-      { id: 2, exercise_id: 'ex-a1', time: '2024-01-02', open: 2, close: 2, high: 3, low: 1 },
+      { exercise_id: 'ex-a1', time: '2024-01-01', open: 1, close: 1, high: 2, low: 0 },
+      { exercise_id: 'ex-a1', time: '2024-01-02', open: 2, close: 2, high: 3, low: 1 },
     ]);
   });
 
@@ -173,8 +168,8 @@ describe('seed-courses helpers', () => {
     const rows = buildExerciseOptionRows(fixture);
 
     expect(rows).to.deep.equal([
-      { id: 1, exercise_id: 'ex-a1', value: 'A', label: 'Option A' },
-      { id: 2, exercise_id: 'ex-a1', value: 'B', label: 'Option B' },
+      { exercise_id: 'ex-a1', value: 'A', label: 'Option A' },
+      { exercise_id: 'ex-a1', value: 'B', label: 'Option B' },
     ]);
   });
 });
