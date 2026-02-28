@@ -359,6 +359,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 5 for CommentSection
+
+**Prompt:** Proceed
+
+**Changes:** Replaced CommentSection's text-only loading state with structured shimmer comment-card skeletons. While comments are loading, the UI now renders multiple placeholder cards (avatar, username/date, and body lines) to preserve spacing and reduce layout shift. Added an accessible live loading label for screen readers and supporting skeleton styles in CommentSection CSS.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
