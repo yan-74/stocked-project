@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StockDataProvider } from './StockDataContext';
 import { useStockData } from './useStockData';
+import { AuthContext } from '../auth/authContext';
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -33,6 +34,10 @@ function TestConsumer() {
     isStale,
     cachedAt,
     expiresAt,
+    watchlistSymbols,
+    watchlistError,
+    isWatchlisted,
+    toggleWatchlistSymbol,
     loading,
     error
   } = useStockData();
@@ -48,18 +53,37 @@ function TestConsumer() {
       <p data-testid="is-stale">{String(isStale)}</p>
       <p data-testid="cached-at">{String(cachedAt)}</p>
       <p data-testid="expires-at">{String(expiresAt)}</p>
+      <p data-testid="watchlist-count">{String(watchlistSymbols.length)}</p>
+      <p data-testid="watchlist-error">{watchlistError}</p>
+      <p data-testid="is-aapl-watchlisted">{String(isWatchlisted('AAPL'))}</p>
       <button type="button" onClick={() => setSelectedStock('NVDA')}>
         Select NVDA
+      </button>
+      <button type="button" onClick={() => toggleWatchlistSymbol('AAPL')}>
+        Toggle AAPL Bookmark
       </button>
     </div>
   );
 }
 
-function renderWithProvider() {
+function renderWithProvider({
+  authValue = {
+    session: null,
+    user: null,
+    initializing: false,
+    isLoggedIn: false,
+    register: vi.fn(),
+    login: vi.fn(),
+    logout: vi.fn(),
+    refreshSession: vi.fn()
+  }
+} = {}) {
   render(
-    <StockDataProvider>
-      <TestConsumer />
-    </StockDataProvider>
+    <AuthContext.Provider value={authValue}>
+      <StockDataProvider>
+        <TestConsumer />
+      </StockDataProvider>
+    </AuthContext.Provider>
   );
 }
 
@@ -156,6 +180,85 @@ describe('StockDataProvider', () => {
 
     expect(globalThis.fetch).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+  });
+
+  it('loads watchlist symbols when user is authenticated', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          watchlist: [{ symbol: 'AAPL' }, { symbol: 'NVDA' }]
+        })
+      });
+
+    renderWithProvider({
+      authValue: {
+        session: { access_token: 'token-1' },
+        user: { id: 'user-1' },
+        initializing: false,
+        isLoggedIn: true,
+        register: vi.fn(),
+        login: vi.fn(),
+        logout: vi.fn(),
+        refreshSession: vi.fn()
+      }
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('watchlist-count')).toHaveTextContent('2');
+    });
+    expect(screen.getByTestId('is-aapl-watchlisted')).toHaveTextContent('true');
+    expect(globalThis.fetch).toHaveBeenNthCalledWith(2, '/api/watchlist', {
+      headers: { Authorization: 'Bearer token-1' }
+    });
+  });
+
+  it('rolls back optimistic watchlist toggle when request fails', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          watchlist: [{ symbol: 'AAPL' }]
+        })
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'watchlist update failed' })
+      });
+
+    renderWithProvider({
+      authValue: {
+        session: { access_token: 'token-1' },
+        user: { id: 'user-1' },
+        initializing: false,
+        isLoggedIn: true,
+        register: vi.fn(),
+        login: vi.fn(),
+        logout: vi.fn(),
+        refreshSession: vi.fn()
+      }
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('watchlist-count')).toHaveTextContent('1');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle AAPL Bookmark' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('watchlist-count')).toHaveTextContent('1');
+      expect(screen.getByTestId('watchlist-error')).toHaveTextContent('watchlist update failed');
+    });
   });
 });
 

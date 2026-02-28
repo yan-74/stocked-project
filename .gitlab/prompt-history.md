@@ -1078,3 +1078,12 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** supabase/migrations/014_watchlist.sql, server/routes/watchlist.mjs, server/app.mjs, server/test/watchlist.test.js, .gitlab/prompt-history.md
 ---
+
+### 28/2/2026 - Issue 16 Step 2 watchlist client state integration
+
+**Prompt:** Proceed
+
+**Changes:** Extended `StockDataContext` with authenticated watchlist state and actions: `watchlistSymbols`, `watchlistLoading`, `watchlistError`, `fetchWatchlist()`, `toggleWatchlistSymbol()`, and `isWatchlisted()`. Wired context to `useAuth()` so watchlist loads only for logged-in sessions using bearer token auth to `/api/watchlist`, clears on logout, and performs optimistic bookmark toggles with rollback + error messaging on request failure. Updated `StockDataContext` tests to provide `AuthContext`, assert authenticated watchlist bootstrap, and validate optimistic rollback behavior when toggle requests fail.
+
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
