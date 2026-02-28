@@ -849,6 +849,15 @@ Yes
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 1 skeleton foundation
+
+**Prompt:** Proceed
+
+**Changes:** Started Issue 18 by adding a reusable `Skeleton` component (`client/src/components/common/Skeleton.jsx`) with configurable width/height/radius and block/inline variants. Added shared shimmer animation and base skeleton utility classes to dashboard styles so upcoming loading-state integrations can reuse one visual pattern across sidebar, stock info, stats, and chart sections.
+
+**Files Modified:** client/src/components/common/Skeleton.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Issue 16 Step 3 StockInfo bookmark toggle UI
 
 **Prompt:** proceed
