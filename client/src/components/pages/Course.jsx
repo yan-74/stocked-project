@@ -51,10 +51,25 @@ function Course() {
                       Open lesson →
                     </Link>
                     <div style={{ margin: '0.5rem 0' }}>
-                      <ProgressBar
-                        percent={lessonInfo?.progress_pct ?? 0}
-                        label={`${lessonInfo?.completed_exercises ?? 0}/${lessonInfo?.exercise_count ?? 0}`}
-                      />
+                      {loading ? (
+                        <div className="course-lesson-progress-loading" role="status" aria-live="polite">
+                          <span className="course-loading-sr-only">
+                            Loading lesson progress for {lesson.title}...
+                          </span>
+                          <Skeleton className="course-lesson-progress-skeleton-label" height={12} width="5rem" />
+                          <Skeleton
+                            className="course-lesson-progress-skeleton-track"
+                            height={8}
+                            width="100%"
+                            rounded="999px"
+                          />
+                        </div>
+                      ) : (
+                        <ProgressBar
+                          percent={lessonInfo?.progress_pct ?? 0}
+                          label={`${lessonInfo?.completed_exercises ?? 0}/${lessonInfo?.exercise_count ?? 0}`}
+                        />
+                      )}
                     </div>
                   </div>
                 </li>

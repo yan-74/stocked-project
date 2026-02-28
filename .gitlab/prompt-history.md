@@ -377,6 +377,18 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 7 for lesson-level course progress bars
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.cour.e-page > header.cour.e-header > section.cour.e-le.on > ol.cour.e-le.on-li.t > li.cour.e-le.on-item[0] > div.cour.e-le.on-content > div > div.progre.-bar-container > div.progre.-bar-track > div.progre.-bar-fill
+Position: top=249px, left=249px, width=684px, height=10px
+React Component: ProgressBar
+HTML Element: <div class="progress-bar-fill" data-cursor-element-id="cursor-el-1" style="width: 100%;"></div> Can you also do the same for the individual progress bars for lessons?
+
+**Changes:** Extended Course loading skeleton behavior to lesson-level progress bars. While `useProgress(courseId)` is loading, each lesson row now renders a shimmer progress skeleton (label + track) instead of a real `ProgressBar` value, matching the course header loading treatment and avoiding misleading placeholder percentages during fetch.
+
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?

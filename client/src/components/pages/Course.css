@@ -70,6 +70,19 @@
     width: 100%;
 }
 
+.course-lesson-progress-loading {
+    display: grid;
+    gap: 0.38rem;
+}
+
+.course-lesson-progress-skeleton-label {
+    max-width: 5rem;
+}
+
+.course-lesson-progress-skeleton-track {
+    width: 100%;
+}
+
 .course-loading-sr-only {
     position: absolute;
     width: 1px;
