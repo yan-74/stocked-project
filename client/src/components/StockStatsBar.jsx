@@ -1,4 +1,5 @@
 import { useStockData } from '../context/useStockData';
+import Skeleton from './common/Skeleton';
 
 const STAT_ITEMS = [
   { key: 'o', label: 'Open' },
@@ -23,13 +24,19 @@ export default function StockStatsBar() {
           // Reads raw OHLC fields from the currently selected symbol quote.
           const rawValue = quote?.[item.key];
           // Keep card layout stable during load/errors by rendering placeholders.
-          const formattedValue = loading || hasQuoteError ? '--' : formatPrice(rawValue);
+          const formattedValue = hasQuoteError ? '--' : formatPrice(rawValue);
           const isMissing = formattedValue === '--';
 
           return (
             <fieldset key={item.key} className="dashboard-panel dashboard-stat-card">
               <legend>{item.label}</legend>
-              <p className={`stock-stats-value ${isMissing ? 'missing' : ''}`}>{formattedValue}</p>
+              {loading ? (
+                <div className="stock-stats-skeleton-wrap">
+                  <Skeleton className="stock-stats-skeleton-value" height={24} width="5.2rem" />
+                </div>
+              ) : (
+                <p className={`stock-stats-value ${isMissing ? 'missing' : ''}`}>{formattedValue}</p>
+              )}
             </fieldset>
           );
         })}

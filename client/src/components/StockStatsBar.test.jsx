@@ -84,7 +84,8 @@ describe('StockStatsBar', () => {
       loading: true
     });
 
-    expect(screen.getAllByText('--')).toHaveLength(3);
+    expect(document.querySelectorAll('.stock-stats-skeleton-value')).toHaveLength(3);
+    expect(screen.queryByText('--')).not.toBeInTheDocument();
   });
 
   it('shows quote error message and -- placeholders when quote fails', () => {

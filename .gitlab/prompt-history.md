@@ -305,6 +305,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 4 stock stats skeleton loading state
+
+**Prompt:** Proceed
+
+**Changes:** Updated `StockStatsBar` loading behavior to render shimmer skeleton values inside each stat card (Open/High/Low) instead of textual `--` placeholders while quote data is loading. Added compact stat skeleton wrapper/size styles in dashboard CSS and updated stats unit tests to assert skeleton rendering during loading while preserving existing missing/error fallback behavior.
+
+**Files Modified:** client/src/components/StockStatsBar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
