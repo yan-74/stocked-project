@@ -323,6 +323,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 1 for Portfolio page
+
+**Prompt:** Proceed
+
+**Changes:** Extended skeleton loading beyond Issue 18 by upgrading the Portfolio page loading states. Replaced plain text loading with shimmer skeletons for summary metrics (Total Value, Cash Balance, Gain Since Last Login) and replaced the single loading table message with multi-row table skeleton placeholders that preserve final layout width and density while portfolio data fetches.
+
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
+import Skeleton from "../common/Skeleton";
 import "./Portfolio.css";
 
 function formatCurrency(value) {
@@ -106,6 +107,7 @@ function Portfolio() {
       rowPercent,
     };
   });
+  const portfolioSkeletonRows = Array.from({ length: 4 }, (_, index) => index);
 
   return (
     <div className="portfolio-page">
@@ -124,22 +126,34 @@ function Portfolio() {
             <section className="portfolio-summary-grid">
               <article className="portfolio-summary-card">
                 <p className="portfolio-summary-label">Total Value</p>
-                <p className="portfolio-summary-value">{formatCurrency(summary.totalValue)}</p>
+                {loading ? (
+                  <Skeleton className="portfolio-summary-skeleton-value" height={30} width="8.8rem" />
+                ) : (
+                  <p className="portfolio-summary-value">{formatCurrency(summary.totalValue)}</p>
+                )}
               </article>
 
               <article className="portfolio-summary-card">
                 <p className="portfolio-summary-label">Cash Balance</p>
-                <p className="portfolio-summary-value">{formatCurrency(summary.cashBalance)}</p>
+                {loading ? (
+                  <Skeleton className="portfolio-summary-skeleton-value" height={30} width="8.2rem" />
+                ) : (
+                  <p className="portfolio-summary-value">{formatCurrency(summary.cashBalance)}</p>
+                )}
                 <p className="portfolio-summary-note">Available to trade</p>
               </article>
             </section>
 
             <section className="portfolio-gain-card" aria-label="Gain since last login">
               <p className="portfolio-summary-label">Gain Since Last Login</p>
-              <p className={`portfolio-gain-value ${gainSinceLastLogin >= 0 ? "positive" : "negative"}`}>
-                {gainSinceLastLogin >= 0 ? "+" : ""}
-                {formatCurrency(gainSinceLastLogin)}
-              </p>
+              {loading ? (
+                <Skeleton className="portfolio-gain-skeleton-value" height={28} width="10rem" />
+              ) : (
+                <p className={`portfolio-gain-value ${gainSinceLastLogin >= 0 ? "positive" : "negative"}`}>
+                  {gainSinceLastLogin >= 0 ? "+" : ""}
+                  {formatCurrency(gainSinceLastLogin)}
+                </p>
+              )}
               <p className="portfolio-summary-note">
                 Compared to saved valuation {formatCurrency(baselineValuation)}
               </p>
@@ -162,9 +176,18 @@ function Portfolio() {
                   </thead>
                   <tbody>
                     {loading && (
-                      <tr>
-                        <td colSpan={6} className="portfolio-table-message">Loading portfolio...</td>
-                      </tr>
+                      <>
+                        {portfolioSkeletonRows.map((rowIndex) => (
+                          <tr key={`portfolio-skeleton-${rowIndex}`} className="portfolio-row-skeleton">
+                            <td><Skeleton height={14} width="3.2rem" /></td>
+                            <td><Skeleton height={14} width="2.4rem" /></td>
+                            <td><Skeleton height={14} width="5.8rem" /></td>
+                            <td><Skeleton height={14} width="6.7rem" /></td>
+                            <td><Skeleton height={14} width="4.1rem" /></td>
+                            <td><Skeleton height={14} width="8.6rem" /></td>
+                          </tr>
+                        ))}
+                      </>
                     )}
 
                     {!loading && error && (
