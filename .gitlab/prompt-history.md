@@ -858,6 +858,15 @@ Yes
 **Files Modified:** client/src/components/common/Skeleton.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 2 sidebar skeleton loading state
+
+**Prompt:** Proceed. Also look at places where you can implement this loading skeleton feature that aren't listed in the issue in @INSTRUCTIONS.md but would still benefit from it
+
+**Changes:** Replaced the sidebar's text-only loading placeholder with a structured skeleton list. `StockListSidebar` now renders five shimmer rows during initial stock fetch using the shared `Skeleton` component, while preserving an accessible live status label for screen readers. Added matching sidebar skeleton container/item styles in dashboard CSS and expanded the sidebar test suite with a loading-state assertion for skeleton row rendering.
+
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Issue 16 Step 3 StockInfo bookmark toggle UI
 
 **Prompt:** proceed
