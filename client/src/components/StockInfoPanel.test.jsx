@@ -138,6 +138,9 @@ describe('StockInfoPanel', () => {
     });
 
     expect(screen.queryByText('Data unavailable. Values shown as --.')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.stock-info-skeleton-ticker')).toHaveLength(1);
+    expect(document.querySelectorAll('.stock-info-skeleton-price')).toHaveLength(1);
+    expect(document.querySelectorAll('.stock-info-skeleton-bookmark')).toHaveLength(1);
   });
 
   it('shows quote error message and suppresses generic helper when quote fails', () => {

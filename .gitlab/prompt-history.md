@@ -296,6 +296,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 3 stock info skeleton loading state
+
+**Prompt:** Perfect, you can proceed. Add to the list all of those components that would benefit from it.
+
+**Changes:** Added loading skeleton placeholders to `StockInfoPanel` using the shared `Skeleton` component. During stock quote loading, ticker/name, price/change pill, and logged-in action controls now render shimmer placeholders instead of fallback text/buttons. Added targeted CSS utility classes for stock-info skeleton sizing and extended `StockInfoPanel` tests to assert skeleton rendering while loading.
+
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?

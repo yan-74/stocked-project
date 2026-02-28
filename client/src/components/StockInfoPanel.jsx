@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { useStockData } from '../context/useStockData';
 import { NavLink } from "react-router-dom";
+import Skeleton from './common/Skeleton';
 
 
 // Formatting helpers are kept local because this component controls
@@ -74,14 +75,32 @@ export default function StockInfoPanel() {
 
       <div className="stock-info-header">
         <div className="stock-info-meta">
-          <strong className="stock-info-ticker">{stock.ticker}</strong>
-          <span className="stock-info-name">{stock.name}</span>
+          {loading ? (
+            <>
+              <Skeleton className="stock-info-skeleton-ticker" height={26} width="4.6rem" />
+              <Skeleton className="stock-info-skeleton-name" height={12} width="7.5rem" />
+            </>
+          ) : (
+            <>
+              <strong className="stock-info-ticker">{stock.ticker}</strong>
+              <span className="stock-info-name">{stock.name}</span>
+            </>
+          )}
         </div>
         <div className="stock-info-quote" aria-live="polite">
-          <p className="stock-info-price">{formatPrice(quote?.c)}</p>
-          <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
-            {formatChange(quote)}
-          </p>
+          {loading ? (
+            <>
+              <Skeleton className="stock-info-skeleton-price" height={28} width="6.4rem" />
+              <Skeleton className="stock-info-skeleton-change" height={20} width="6.1rem" rounded="999px" />
+            </>
+          ) : (
+            <>
+              <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+              <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
+                {formatChange(quote)}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
@@ -89,22 +108,31 @@ export default function StockInfoPanel() {
 
       {isLoggedIn && (
         <div className="stock-info-actions">
-          <button
-            type="button"
-            className={`stock-info-bookmark-button ${isBookmarked ? 'active' : ''}`}
-            aria-pressed={isBookmarked}
-            onClick={handleBookmarkToggle}
-            disabled={bookmarkPending || watchlistLoading}
-          >
-            <span aria-hidden="true">{isBookmarked ? '★' : '☆'}</span>{' '}
-            {isBookmarked ? 'Bookmarked' : 'Bookmark'}
-          </button>
-          <button type="button" className="stock-info-trade-button">
-            {/* Navigation is declarative so this button remains test-friendly. */}
-            <NavLink to={`/sandbox`}>
-              Practice Trade
-            </NavLink>
-          </button>
+          {loading ? (
+            <>
+              <Skeleton className="stock-info-skeleton-bookmark" height={30} width="7.2rem" />
+              <Skeleton className="stock-info-skeleton-trade" height={32} width="8.2rem" rounded="0.42rem" />
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`stock-info-bookmark-button ${isBookmarked ? 'active' : ''}`}
+                aria-pressed={isBookmarked}
+                onClick={handleBookmarkToggle}
+                disabled={bookmarkPending || watchlistLoading}
+              >
+                <span aria-hidden="true">{isBookmarked ? '★' : '☆'}</span>{' '}
+                {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+              </button>
+              <button type="button" className="stock-info-trade-button">
+                {/* Navigation is declarative so this button remains test-friendly. */}
+                <NavLink to={`/sandbox`}>
+                  Practice Trade
+                </NavLink>
+              </button>
+            </>
+          )}
         </div>
       )}
 

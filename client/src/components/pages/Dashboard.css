@@ -153,6 +153,14 @@
   font-size: 0.86rem;
 }
 
+.stock-info-skeleton-ticker {
+  max-width: 4.6rem;
+}
+
+.stock-info-skeleton-name {
+  max-width: 7.5rem;
+}
+
 .stock-info-price {
   margin: 0;
   font-size: 1.62rem;
@@ -166,6 +174,14 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.18rem;
+}
+
+.stock-info-skeleton-price {
+  max-width: 6.4rem;
+}
+
+.stock-info-skeleton-change {
+  max-width: 6.1rem;
 }
 
 .stock-info-change {
@@ -196,6 +212,14 @@
   gap: 0.8rem;
   border-top: 1px solid rgba(156, 163, 175, 0.16);
   padding-top: 0.45rem;
+}
+
+.stock-info-skeleton-bookmark {
+  max-width: 7.2rem;
+}
+
+.stock-info-skeleton-trade {
+  max-width: 8.2rem;
 }
 
 .stock-info-bookmark-button {
