@@ -840,6 +840,15 @@ Yes
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 16 Step 3 StockInfo bookmark toggle UI
+
+**Prompt:** proceed
+
+**Changes:** Replaced the Stock Info placeholder bookmark text with a real interactive bookmark button wired to watchlist context actions. `StockInfoPanel` now reads `isWatchlisted`, `toggleWatchlistSymbol`, `watchlistLoading`, and `watchlistError`, displays filled/outline star states (`★`/`☆`), sets `aria-pressed`, disables during pending updates, and shows watchlist failure feedback for logged-in users. Added dedicated bookmark button styles (default/hover/active/disabled/focus-visible) in dashboard CSS. Expanded `StockInfoPanel` tests to cover active bookmark rendering, toggle invocation, and watchlist error messaging.
+
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 21/2/2026 - Use server-shared history as primary chart data source
 
 **Prompt:** Proceed to step 6
