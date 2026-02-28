@@ -368,6 +368,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 6 for Course page progress loading
+
+**Prompt:** Proceed
+
+**Changes:** Replaced the Course page's text-based progress loading indicator with a lightweight skeleton progress placeholder. While course progress is loading, the header now shows a shimmer label + shimmer track with an accessible live loading message, instead of rendering a progress bar labeled "Loading...".
+
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
