@@ -2,8 +2,77 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
+import Skeleton from "../common/Skeleton";
 
 import defaultAvatar from "../../assets/react.svg";
+
+function AuthLoadingSkeleton() {
+  return (
+    <div style={{ padding: 16, maxWidth: 540 }}>
+      <Skeleton height={26} width="10rem" />
+      <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
+        <Skeleton height={16} width="75%" />
+        <Skeleton height={16} width="58%" />
+      </div>
+    </div>
+  );
+}
+
+function ProfileLoadingSkeleton() {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "360px 1fr",
+        gap: 24,
+        alignItems: "start",
+      }}
+    >
+      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+        <Skeleton height={160} width={160} rounded={16} />
+        <Skeleton height={12} width="55%" />
+        <Skeleton height={34} width="100%" rounded={8} />
+        <Skeleton height={34} width="8.5rem" rounded={8} />
+        <Skeleton height={1} width="100%" rounded={0} />
+        <Skeleton height={12} width="78%" />
+        <Skeleton height={12} width="92%" />
+        <Skeleton height={12} width="26%" />
+        <Skeleton height={36} width="100%" rounded={8} />
+        <Skeleton height={34} width="7.5rem" rounded={8} />
+      </div>
+
+      <div style={{ display: "grid", gap: 12 }}>
+        <Skeleton height={24} width="6.5rem" />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <div
+              key={`profile-badge-skeleton-${index}`}
+              style={{
+                border: "1px solid #ddd",
+                borderRadius: 12,
+                padding: 12,
+                minHeight: 170,
+                display: "grid",
+                placeItems: "center",
+                gap: 8,
+              }}
+            >
+              <Skeleton height={96} width={96} />
+              <Skeleton height={12} width="70%" />
+              <Skeleton height={10} width="55%" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Profile() {
   const { user, initializing } = useAuth();
@@ -168,7 +237,7 @@ export default function Profile() {
     setLoadingProfile(false);
   };
 
-  if (initializing) return <div style={{ padding: 16 }}>Loading auth…</div>;
+  if (initializing) return <AuthLoadingSkeleton />;
   if (!user) return <div style={{ padding: 16 }}>Not logged in.</div>;
 
   // Main profile UI
@@ -196,7 +265,7 @@ export default function Profile() {
       )}
 
       {loadingProfile && !profile ? (
-        <div>Loading profile…</div>
+        <ProfileLoadingSkeleton />
       ) : (
         <div
           style={{

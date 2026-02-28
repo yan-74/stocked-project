@@ -341,6 +341,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 3 for Profile page
+
+**Prompt:** Yes, proceed. We want any loading state to have it
+
+**Changes:** Replaced Profile page text-only loading states with skeleton UI. Added a dedicated auth-loading skeleton for session initialization and a full profile layout skeleton (avatar card, profile form placeholders, and badge grid placeholders) for initial profile fetch, using the shared `Skeleton` component. Kept non-loading behavior and profile update flows unchanged.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
