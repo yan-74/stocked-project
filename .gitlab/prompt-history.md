@@ -1063,3 +1063,10 @@ can you implement this solution into my current codebase? whilst you're doing it
 **Changes:** Created `CtaBanner.jsx` component that reads `selectedStock` from StockDataContext and renders a green-bordered dark card with dynamic ticker text, subtitle, and "Get Started Free →" button linking to `/register`. Updated `Dashboard.jsx` to import `useAuth` and conditionally render the CTA banner (logged-out) or stats note + StockStatsBar (logged-in), matching the mockup. Added CTA banner CSS with green border, gradient background, and green button matching the Practice Trade style. Fixed full-page scroll bug by changing `.app-shell` from `min-height: 100dvh` to `height: 100dvh` in Layout.css. Marked Issues 11 and 13 as DONE in INSTRUCTIONS.md.
 **Files Modified:** client/src/components/CtaBanner.jsx (new), client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, client/src/Layout.css, INSTRUCTIONS.md, .gitlab/prompt-history.md
 ---
+
+### 27/2/2026 - Fix Dashboard/Auth test harness contexts
+
+**Prompt:** Yes, fix these tests
+**Changes:** Updated frontend tests to provide the contexts required by the new dashboard/sidebar auth and router dependencies. Wrapped `StockListSidebar` tests with `AuthContext.Provider` (logged-out value) so `useAuth()` resolves correctly. Wrapped `Dashboard` tests with `MemoryRouter` so `NavLink` usage in CTA/stock panels has router context. Re-ran the client suite and verified all tests pass.
+**Files Modified:** client/src/components/StockListSidebar.test.jsx, client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+---

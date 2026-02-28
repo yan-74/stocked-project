@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthContext } from '../auth/authContext';
 import { StockDataProvider } from '../context/StockDataContext';
 import { useStockData } from '../context/useStockData';
 import StockListSidebar from './StockListSidebar';
@@ -17,6 +18,17 @@ const SUCCESS_PAYLOAD = {
   expiresAt: 1700000300000
 };
 
+const AUTH_LOGGED_OUT = {
+  session: null,
+  user: null,
+  initializing: false,
+  isLoggedIn: false,
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  refreshSession: vi.fn()
+};
+
 function SelectedTickerProbe() {
   const { selectedStock } = useStockData();
   return <p data-testid="selected-probe">{selectedStock}</p>;
@@ -24,10 +36,12 @@ function SelectedTickerProbe() {
 
 function renderSidebarWithProvider() {
   render(
-    <StockDataProvider>
-      <StockListSidebar />
-      <SelectedTickerProbe />
-    </StockDataProvider>
+    <AuthContext.Provider value={AUTH_LOGGED_OUT}>
+      <StockDataProvider>
+        <StockListSidebar />
+        <SelectedTickerProbe />
+      </StockDataProvider>
+    </AuthContext.Provider>
   );
 }
 
