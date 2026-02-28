@@ -386,6 +386,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/Login.css, client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 9 for reset-password submit loading states
+
+**Prompt:** Proceed with that
+
+**Changes:** Applied the same submit-loading skeleton pattern to both password reset flows. `ResetPasswordRequest` now shows a shimmer token in the submit button during email send, and `ResetPassword` now shows a shimmer token during password update. Added screen-reader-only loading text for accessibility and matching skeleton utility styles in both reset page stylesheets.
+
+**Files Modified:** client/src/components/pages/ResetPasswordRequest.jsx, client/src/components/pages/ResetPasswordRequest.css, client/src/components/pages/ResetPassword.jsx, client/src/components/pages/ResetPassword.css, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Skeleton rollout step 7 for lesson-level course progress bars
 
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.cour.e-page > header.cour.e-header > section.cour.e-le.on > ol.cour.e-le.on-li.t > li.cour.e-le.on-item[0] > div.cour.e-le.on-content > div > div.progre.-bar-container > div.progre.-bar-track > div.progre.-bar-fill
