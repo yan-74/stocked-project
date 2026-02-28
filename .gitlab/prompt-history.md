@@ -1070,3 +1070,11 @@ can you implement this solution into my current codebase? whilst you're doing it
 **Changes:** Updated frontend tests to provide the contexts required by the new dashboard/sidebar auth and router dependencies. Wrapped `StockListSidebar` tests with `AuthContext.Provider` (logged-out value) so `useAuth()` resolves correctly. Wrapped `Dashboard` tests with `MemoryRouter` so `NavLink` usage in CTA/stock panels has router context. Re-ran the client suite and verified all tests pass.
 **Files Modified:** client/src/components/StockListSidebar.test.jsx, client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
 ---
+
+### 28/2/2026 - Start Issue 16 watchlist backend foundation
+
+**Prompt:** I want to work on Issue 16: Implement Stock Bookmarking (Add/Remove from Watchlist). Do you understand how I want you to work?
+**Changes:** Implemented Step 1 backend foundation for bookmarks/watchlist. Added Supabase migration for a new `watchlist` table with `user_id + symbol` uniqueness, symbol format checks, indexes, and RLS owner policies (select/insert/delete). Added authenticated watchlist API routes (`GET /api/watchlist`, `POST /api/watchlist/:symbol`, `DELETE /api/watchlist/:symbol`) with token verification and symbol normalization/validation. Mounted the route in the Express app and added a dedicated backend test suite covering auth failures, fetch/list, add/upsert, remove, and 404-not-bookmarked behavior.
+
+**Files Modified:** supabase/migrations/014_watchlist.sql, server/routes/watchlist.mjs, server/app.mjs, server/test/watchlist.test.js, .gitlab/prompt-history.md
+---
