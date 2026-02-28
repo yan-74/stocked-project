@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import PasswordField from "../common/PasswordField";
+import Skeleton from "../common/Skeleton";
 import "./Login.css";
 
 function isValidEmail(email) {
@@ -124,7 +125,14 @@ export default function Login() {
             />
 
             <button type="submit" disabled={loading} className="login-submit-btn">
-              {loading ? "Logging in..." : "Login"}
+              {loading ? (
+                <span className="login-submit-skeleton-wrap" aria-live="polite">
+                  <span className="login-submit-sr-only">Logging in...</span>
+                  <Skeleton className="login-submit-skeleton" height={16} width="6.2rem" />
+                </span>
+              ) : (
+                "Login"
+              )}
             </button>
 
             {msg && (

@@ -85,6 +85,28 @@
   cursor: not-allowed;
 }
 
+.register-submit-skeleton-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.register-submit-skeleton {
+  max-width: 7rem;
+}
+
+.register-submit-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 .register-password-match {
   display: flex;
   align-items: center;

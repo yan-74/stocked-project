@@ -377,6 +377,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 8 for Login and Register submit loading
+
+**Prompt:** Yes, proceed
+
+**Changes:** Updated auth submit loading states to use shimmer skeleton placeholders inside primary submit buttons. Login now shows a compact skeleton token while authenticating instead of "Logging in...", and Register now shows a skeleton token instead of "Registering...". Added screen-reader-only loading copy for accessibility and matching button skeleton utility styles in both page stylesheets.
+
+**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/Login.css, client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Skeleton rollout step 7 for lesson-level course progress bars
 
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.cour.e-page > header.cour.e-header > section.cour.e-le.on > ol.cour.e-le.on-li.t > li.cour.e-le.on-item[0] > div.cour.e-le.on-content > div > div.progre.-bar-container > div.progre.-bar-track > div.progre.-bar-fill

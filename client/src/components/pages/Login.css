@@ -85,6 +85,28 @@
   cursor: not-allowed;
 }
 
+.login-submit-skeleton-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.login-submit-skeleton {
+  max-width: 6.2rem;
+}
+
+.login-submit-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 .login-error-container {
   display: grid;
   gap: 0.5rem;
