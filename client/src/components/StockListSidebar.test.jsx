@@ -29,14 +29,25 @@ const AUTH_LOGGED_OUT = {
   refreshSession: vi.fn()
 };
 
+const AUTH_LOGGED_IN = {
+  session: { access_token: 'token-1' },
+  user: { id: 'user-1' },
+  initializing: false,
+  isLoggedIn: true,
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  refreshSession: vi.fn()
+};
+
 function SelectedTickerProbe() {
   const { selectedStock } = useStockData();
   return <p data-testid="selected-probe">{selectedStock}</p>;
 }
 
-function renderSidebarWithProvider() {
+function renderSidebarWithProvider(authValue = AUTH_LOGGED_OUT) {
   render(
-    <AuthContext.Provider value={AUTH_LOGGED_OUT}>
+    <AuthContext.Provider value={authValue}>
       <StockDataProvider>
         <StockListSidebar />
         <SelectedTickerProbe />
@@ -171,6 +182,54 @@ describe('StockListSidebar', () => {
       screen.getAllByRole('button', { pressed: false })
     );
     expect(stockButtons).toHaveLength(5);
+  });
+
+  it('watchlist tab filters to bookmarked stocks for logged-in users', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ watchlist: [{ symbol: 'NVDA' }, { symbol: 'SPY' }] })
+      });
+
+    renderSidebarWithProvider(AUTH_LOGGED_IN);
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Watchlist' }));
+
+    expect(screen.getByRole('button', { name: /NVDA/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /SPY/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /AAPL/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /MSFT/i })).not.toBeInTheDocument();
+  });
+
+  it('watchlist tab shows empty-state message when no bookmarks exist', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ watchlist: [] })
+      });
+
+    renderSidebarWithProvider(AUTH_LOGGED_IN);
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Watchlist' }));
+    expect(screen.getByText('No bookmarked stocks yet.')).toBeInTheDocument();
   });
 });
 

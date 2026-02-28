@@ -317,6 +317,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 16 Step 4 wire watchlist tab filtering
+
+**Prompt:** Perfect, proceed.
+
+**Changes:** Connected `StockListSidebar` Watchlist tab to real bookmark data from `StockDataContext` by filtering stock rows using `watchlistSymbols` instead of placeholder empty state logic. Kept contextual empty-state copy ("No bookmarked stocks yet.") when no bookmarks are present. Added watchlist error message rendering scoped to logged-in watchlist tab view using `watchlistError`. Expanded sidebar tests with logged-in auth context and mocked dual-fetch flow (`/api/stocks/quotes` + `/api/watchlist`) to validate: (1) Watchlist tab only shows bookmarked symbols and (2) empty-state messaging when bookmarks are empty.
+
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Add reactive stock info test and panel polish
 
 **Prompt:** Proceed with reactive stock info tests and include ui polish
