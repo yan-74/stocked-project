@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../auth/authContext';
 import { StockDataProvider } from '../../context/StockDataContext';
 import Dashboard from './Dashboard';
@@ -59,11 +60,13 @@ const SUCCESS_PAYLOAD = {
 
 function renderDashboard() {
   render(
-    <AuthContext.Provider value={AUTH_LOGGED_OUT}>
-      <StockDataProvider>
-        <Dashboard />
-      </StockDataProvider>
-    </AuthContext.Provider>
+    <MemoryRouter>
+      <AuthContext.Provider value={AUTH_LOGGED_OUT}>
+        <StockDataProvider>
+          <Dashboard />
+        </StockDataProvider>
+      </AuthContext.Provider>
+    </MemoryRouter>
   );
 }
 

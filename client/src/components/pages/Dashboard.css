@@ -231,39 +231,11 @@
 
 .price-chart-panel {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   align-content: stretch;
   gap: 0.35rem;
   padding: 0.58rem;
   min-height: 0;
-}
-
-.price-chart-periods {
-  display: flex;
-  align-items: center;
-  gap: 0.42rem;
-}
-
-.price-chart-period-button {
-  border: 1px solid var(--dashboard-border);
-  border-radius: 0.3rem;
-  background-color: rgba(18, 18, 18, 0.65);
-  color: var(--dashboard-text-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: not-allowed;
-  padding: 0.22rem 0.5rem;
-}
-
-.price-chart-period-button.active {
-  border-color: rgba(34, 197, 94, 0.55);
-  background-color: rgba(34, 197, 94, 0.16);
-  color: #d1fae5;
-}
-
-.price-chart-period-button:focus-visible {
-  outline: 2px solid var(--dashboard-accent);
-  outline-offset: 1px;
 }
 
 .price-chart-content {
@@ -391,9 +363,39 @@
   margin: 0.6rem 0 0.65rem;
 }
 
-.dashboard-sidebar-filter-row > span {
+.dashboard-filter-tab {
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 0.3rem;
+  border: 1px solid var(--dashboard-border);
+  color: var(--dashboard-text-muted);
+  background-color: rgba(18, 18, 18, 0.65);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.dashboard-filter-tab:hover {
+  border-color: rgba(156, 163, 175, 0.45);
+  color: var(--dashboard-text);
+}
+
+.dashboard-filter-tab.active {
+  border-color: rgba(34, 197, 94, 0.55);
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #d1fae5;
+}
+
+.dashboard-filter-tab:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 1px;
+}
+
+.dashboard-filter-label {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   border-radius: 0.3rem;
   border: 1px solid var(--dashboard-border);
   color: var(--dashboard-text-muted);
@@ -530,6 +532,78 @@
   font-size: 0.78rem;
 }
 
+.cta-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1.2rem;
+  border: 2px solid var(--dashboard-accent);
+  border-radius: 0.55rem;
+  background: linear-gradient(
+    180deg,
+    rgba(34, 197, 94, 0.06) 0%,
+    rgba(18, 18, 18, 0.85) 100%
+  );
+  text-align: center;
+}
+
+.cta-banner-heading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--dashboard-text);
+}
+
+.cta-banner-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--dashboard-text-muted);
+}
+
+.cta-banner-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.4rem;
+  padding: 0.62rem 1.6rem;
+  border: 1px solid #16a34a;
+  border-radius: 0.42rem;
+  background: linear-gradient(180deg, #38ee86 0%, #22c55e 100%);
+  color: #0a0f0d;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    0 6px 14px rgba(34, 197, 94, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    filter 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cta-banner-button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 16px rgba(34, 197, 94, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.cta-banner-button:active {
+  transform: translateY(0);
+  box-shadow:
+    0 4px 10px rgba(34, 197, 94, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.cta-banner-button:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
   .dashboard-page {
     grid-template-columns: 1fr;
@@ -538,10 +612,6 @@
   .stock-info-actions {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .price-chart-periods {
-    flex-wrap: wrap;
   }
 
   .dashboard-stats-row {
