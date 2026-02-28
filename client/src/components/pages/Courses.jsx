@@ -3,6 +3,7 @@ import courses from '../../data/course-data.js'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import LoginPrompt from '../common/LoginPrompt'
+import Skeleton from '../common/Skeleton'
 import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
 
@@ -23,6 +24,7 @@ const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
 function Courses() {
   const { isLoggedIn } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
+  const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
   /*useEffect(() => {
     // This ensures all course progress is fetched when the component mounts
@@ -67,7 +69,20 @@ function Courses() {
             <h3 className="courses-section-title">All Courses</h3>
             <div className="courses-grid">
               {loading || !allCourseProgress ? (
-                <p>Loading courses...</p>
+                <>
+                  {courseSkeletonCards.map((index) => (
+                    <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
+                      <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
+                      <Skeleton className="courses-skeleton-title" height={28} width="58%" />
+                      <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
+                      <div className="courses-lesson-shortcuts" aria-hidden="true">
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                      </div>
+                    </article>
+                  ))}
+                </>
               ) : (
                 courses.map((course, index) => (
                   <article key={course.id} className="courses-panel courses-card">
@@ -104,26 +119,64 @@ function Courses() {
         <aside className="courses-sidebar" aria-label="Progress and stats">
           <section className="courses-panel">
             <p className="courses-panel-label">Progress</p>
-            <p className="courses-progress-number">0% (Placeholder)</p>
-            <p className="courses-small-copy">0 of 0 lessons (Placeholder)</p>
+            {loading ? (
+              <>
+                <Skeleton className="courses-sidebar-skeleton-number" height={36} width="52%" />
+                <Skeleton className="courses-sidebar-skeleton-line" height={12} width="72%" />
+              </>
+            ) : (
+              <>
+                <p className="courses-progress-number">0% (Placeholder)</p>
+                <p className="courses-small-copy">0 of 0 lessons (Placeholder)</p>
+              </>
+            )}
           </section>
 
           <section className="courses-panel">
             <p className="courses-panel-label">Achievements (Placeholder)</p>
-            <div className="courses-achievements-row" aria-label="Achievements placeholders">
-              <span>🎉</span>
-              <span>🔥</span>
-              <span>📊</span>
-              <span>🛡️</span>
-              <span>⚡</span>
-            </div>
+            {loading ? (
+              <div className="courses-achievements-row" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, iconIndex) => (
+                  <span key={`courses-achievement-skeleton-${iconIndex}`}>
+                    <Skeleton className="courses-achievement-skeleton" height={20} width="1.2rem" />
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="courses-achievements-row" aria-label="Achievements placeholders">
+                <span>🎉</span>
+                <span>🔥</span>
+                <span>📊</span>
+                <span>🛡️</span>
+                <span>⚡</span>
+              </div>
+            )}
           </section>
 
           <section className="courses-panel">
             <p className="courses-panel-label">Practice Stats (Placeholder)</p>
-            <p className="courses-stat-line"><span>Trades</span><strong>0</strong></p>
-            <p className="courses-stat-line"><span>Win Rate</span><strong>0%</strong></p>
-            <p className="courses-stat-line"><span>Time</span><strong>0h 0m</strong></p>
+            {loading ? (
+              <>
+                <p className="courses-stat-line">
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="42%" />
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="18%" />
+                </p>
+                <p className="courses-stat-line">
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="40%" />
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="20%" />
+                </p>
+                <p className="courses-stat-line">
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="32%" />
+                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="26%" />
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="courses-stat-line"><span>Trades</span><strong>0</strong></p>
+                <p className="courses-stat-line"><span>Win Rate</span><strong>0%</strong></p>
+                <p className="courses-stat-line"><span>Time</span><strong>0h 0m</strong></p>
+              </>
+            )}
           </section>
 
           <section className="courses-panel courses-sandbox-card">

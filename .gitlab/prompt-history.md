@@ -332,6 +332,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 2 for Courses page
+
+**Prompt:** Proceed
+
+**Changes:** Extended skeleton rollout to the Learn/Courses page. Replaced the plain "Loading courses..." state with structured skeleton course cards (difficulty label, title, progress bar, lesson rows) to preserve layout while progress data loads. Added loading skeleton variants for right-sidebar panels (Progress, Achievements, Practice Stats) so the entire page maintains visual density during fetch instead of showing abrupt text transitions.
+
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
