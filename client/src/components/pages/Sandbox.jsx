@@ -5,6 +5,7 @@ import BuySellForm from '../Trading-Hub/BuySell';
 import { useAuth } from '../../auth/useAuth';
 import { useStockData } from '../../context/useStockData';
 import LoginPrompt from '../common/LoginPrompt';
+import Skeleton from '../common/Skeleton';
 import './Dashboard.css';
 import './Sandbox.css';
 
@@ -167,9 +168,11 @@ function Sandbox() {
 
           <div className="sandbox-cash-wrap" aria-label="Cash balance">
             <span className="sandbox-cash-label">Cash Balance</span>
-            <strong className="sandbox-cash-value">
-              {statsLoading ? 'Loading...' : currencyFormatter.format(balance)}
-            </strong>
+            {statsLoading ? (
+              <Skeleton className="sandbox-cash-skeleton" height={30} width="8.8rem" />
+            ) : (
+              <strong className="sandbox-cash-value">{currencyFormatter.format(balance)}</strong>
+            )}
             {statsError && <span className="sandbox-cash-error">{statsError}</span>}
           </div>
         </header>
@@ -212,7 +215,9 @@ function Sandbox() {
           <aside className="sandbox-card sandbox-order-card">
             <p className="sandbox-held-shares">
               {sharesLoading
-                ? 'Loading shares...'
+                ? (
+                  <Skeleton className="sandbox-shares-skeleton" height={13} width="11rem" />
+                )
                 : `You hold ${sharesFormatter.format(shareCount)} ${selectedStock} shares`}
             </p>
             {sharesError && <p className="sandbox-held-shares-error">{sharesError}</p>}

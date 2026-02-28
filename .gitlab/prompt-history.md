@@ -350,6 +350,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Skeleton rollout step 4 for Sandbox page
+
+**Prompt:** Proceed
+
+**Changes:** Upgraded Sandbox text loading states to shimmer skeletons for account metrics. Replaced the `Cash Balance` loading text with a compact numeric skeleton and replaced `Loading shares...` with a holdings-line skeleton in the order panel, while keeping existing error messaging and trade logic unchanged.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
