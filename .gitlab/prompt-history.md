@@ -314,6 +314,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockStatsBar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 5 chart loading overlay skeleton/spinner
+
+**Prompt:** Proceed
+
+**Changes:** Added a loading overlay to `PriceChartSection` so the chart area now shows a spinner plus shimmer skeleton lines while stock quote data is loading. Kept existing status/error messaging and chart rendering behavior intact once loading completes. Updated dashboard styles with chart overlay/spinner classes and a dedicated spin keyframe animation, and extended chart tests to assert the loading overlay renders in loading state.
+
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?

@@ -111,6 +111,13 @@ describe('PriceChartSection', () => {
     expect(screen.getByText('Price data unavailable. Values shown as --.')).toBeInTheDocument();
   });
 
+  it('shows chart loading overlay while stock data is loading', () => {
+    renderChart({ loading: true });
+    expect(document.querySelector('.price-chart-loading-overlay')).toBeInTheDocument();
+    expect(document.querySelectorAll('.price-chart-skeleton-line')).toHaveLength(3);
+    expect(screen.getByText('Waiting for quote refresh...')).toBeInTheDocument();
+  });
+
   it('shows quote error and suppresses generic helper', () => {
     renderChart({
       quotesCache: {
