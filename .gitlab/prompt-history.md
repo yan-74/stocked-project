@@ -1244,3 +1244,12 @@ can you implement this solution into my current codebase? whilst you're doing it
 
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
 ---
+
+### 2/3/2026 - Cache-first fetchQuotePrice in stock-info
+
+**Prompt:** If in cache, get from cache in fetchQuotePrice
+
+**Changes:** Updated `fetchQuotePrice` to normalize symbol, read and return from `cache60` on cache hit, and cache the fetched quote price on cache miss.
+
+**Files Modified:** server/routes/stock-info.mjs, .gitlab/prompt-history.md
+---

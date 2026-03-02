@@ -6,59 +6,34 @@
 
 import express from 'express';
 import process from 'node:process';
-import cacheMiddleware, { cache60 } from '../middleware/cache-60.mjs';
+import cacheMiddleware from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
-const inFlightQuoteRequests = new Map();
 
 async function fetchQuotePrice(symbol) {
-  const normalizedSymbol = String(symbol || '').trim().toUpperCase();
-  const cacheKey = `/api/stock/${normalizedSymbol}`;
-  const cachedQuote = cache60.get(cacheKey);
-
-  if (cachedQuote !== undefined) {
-    return cachedQuote;
+  const apiKey = process.env.FINNHUB_API_KEY;
+  if (!apiKey) {
+    throw new Error('FINNHUB_API_KEY is not configured');
   }
 
-  const existingRequest = inFlightQuoteRequests.get(cacheKey);
-  if (existingRequest) {
-    return existingRequest;
+  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Finnhub API returned status ${response.status}`);
   }
 
-  const requestPromise = (async () => {
-    const apiKey = process.env.FINNHUB_API_KEY;
-    if (!apiKey) {
-      throw new Error('FINNHUB_API_KEY is not configured');
-    }
+  const data = await response.json();
+  const currentPrice = Number(data?.c);
 
-    const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(normalizedSymbol)}&token=${apiKey}`;
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Finnhub API returned status ${response.status}`);
-    }
-
-    const data = await response.json();
-    const currentPrice = Number(data?.c);
-
-    if (!Number.isFinite(currentPrice)) {
-      throw new Error(`Invalid stock price for ${normalizedSymbol}`);
-    }
-
-    cache60.set(cacheKey, currentPrice);
-
-    return currentPrice;
-  })();
-
-  inFlightQuoteRequests.set(cacheKey, requestPromise);
-
-  try {
-    return await requestPromise;
-  } finally {
-    inFlightQuoteRequests.delete(cacheKey);
+  if (!Number.isFinite(currentPrice)) {
+    throw new Error(`Invalid stock price for ${symbol}`);
   }
+
+  return currentPrice;
 }
+
 
 /**
  * POST /portfolio-valuations/:userId/refresh
