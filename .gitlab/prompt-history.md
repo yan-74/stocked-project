@@ -1245,11 +1245,21 @@ can you implement this solution into my current codebase? whilst you're doing it
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
 ---
 
-### 2/3/2026 - Cache-first fetchQuotePrice in stock-info
+### 2/3/2026 - Fix buy false insufficient-balance check
 
-**Prompt:** If in cache, get from cache in fetchQuotePrice
+**Prompt:** I keep getting errors for buying, it says I don't have the balance even though I do.
 
-**Changes:** Updated `fetchQuotePrice` to normalize symbol, read and return from `cache60` on cache hit, and cache the fetched quote price on cache miss.
+**Changes:** Fixed buy-side balance validation in `transactions.mjs` by converting profile balance to `Number` and using a precision-safe sufficient-funds check that allows exact-balance purchases. Added regression test to verify `POST /transactions/buy/:symbol` succeeds when `balance === transaction cost`.
 
-**Files Modified:** server/routes/stock-info.mjs, .gitlab/prompt-history.md
+**Files Modified:** server/routes/transactions.mjs, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
+
+### 2/3/2026 - Fix portfolio invalid stock price on load
+
+**Prompt:** Keep getting this bug: {"Error":"Invalid stock price for AAPL"}
+when loading the portfolio page
+
+**Changes:** Hardened `fetchQuotePrice` in `stock-info.mjs` by normalizing symbols, adding cache lookup/storage via `cache60` for portfolio quote fetches, and falling back to Finnhub `pc` (previous close) when `c` is missing/invalid. Updated stock-info tests to cover this fallback path in portfolio valuation refresh.
+
+**Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md
 ---

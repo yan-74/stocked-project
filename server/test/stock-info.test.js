@@ -111,7 +111,7 @@ describe('GET /stock/:symbol', () => {
 
     fetchStub.callsFake(async (url) => {
       if (url.includes('AAPL')) return { ok: true, json: async () => ({ c: 200 }) };
-      if (url.includes('MSFT')) return { ok: true, json: async () => ({ c: 150 }) };
+      if (url.includes('MSFT')) return { ok: true, json: async () => ({ c: null, pc: 150 }) };
       return { ok: false, status: 404, json: async () => ({}) };
     });
 

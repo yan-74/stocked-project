@@ -109,9 +109,10 @@ router.post('/buy/:symbol', async (req, res) => {
         .eq('id', user_id)
         .single();
       if(error) throw error;
-      const user_balance = data.balance;
+      const user_balance = Number(data.balance);
       const transaction_costs = quant * price;
-      if (user_balance > transaction_costs) {
+      const hasSufficientBalance = Number.isFinite(user_balance) && user_balance + Number.EPSILON >= transaction_costs;
+      if (hasSufficientBalance) {
         const { data: portfolioRow, error: portfolioError } = await supabase
           .from('portfolios')
           .select('quantity, last_valuation')
