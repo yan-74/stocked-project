@@ -29,6 +29,19 @@ describe('Lesson page comment wiring', () => {
   });
 
   it('passes current lesson id to CommentSection', () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        lesson: {
+          id: '1-2',
+          title: 'Liquidity',
+          course_title: 'Liquidity Foundations',
+          sections: [],
+          exercises: [],
+        },
+      }),
+    });
+
     render(
       <MemoryRouter initialEntries={['/courses/1/1-2']}>
         <Routes>
