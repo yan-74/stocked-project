@@ -24,7 +24,6 @@ const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
 function Courses() {
   const { isLoggedIn } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
-  const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
   const [courses, setCourses] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
