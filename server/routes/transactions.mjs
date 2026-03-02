@@ -6,17 +6,33 @@
 
 import express from 'express';
 import process from 'node:process';
+import { cache60 } from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
+const inFlightPriceRequests = new Map();
 
 async function fetchLivePrice(symbol) {
+  const normalizedSymbol = String(symbol || '').trim().toUpperCase();
+  const cacheKey = `/api/stock/${normalizedSymbol}`;
+  const cachedPrice = cache60.get(cacheKey);
+
+  if (cachedPrice !== undefined) {
+    return cachedPrice;
+  }
+
+  const existingRequest = inFlightPriceRequests.get(cacheKey);
+  if (existingRequest) {
+    return existingRequest;
+  }
+
+  const requestPromise = (async () => {
   const apiKey = process.env.FINNHUB_API_KEY;
   if (!apiKey) {
     throw new Error('FINNHUB_API_KEY is not configured');
   }
 
-  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(normalizedSymbol)}&token=${apiKey}`;
   const response = await fetch(url);
   if (response.ok === false) {
     throw new Error(`Finnhub API returned status ${response.status}`);
@@ -27,7 +43,19 @@ async function fetchLivePrice(symbol) {
   if (!Number.isFinite(price) || price <= 0) {
     throw new Error('Invalid stock price returned by market data API');
   }
+
+  cache60.set(cacheKey, price);
+
   return price;
+  })();
+
+  inFlightPriceRequests.set(cacheKey, requestPromise);
+
+  try {
+    return await requestPromise;
+  } finally {
+    inFlightPriceRequests.delete(cacheKey);
+  }
 }
 
 async function syncProfileLastValuation(userId) {
