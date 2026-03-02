@@ -6,6 +6,7 @@
 
 import express from 'express';
 import process from 'node:process';
+import cacheMiddleware from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
