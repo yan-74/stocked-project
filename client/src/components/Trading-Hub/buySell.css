@@ -119,11 +119,14 @@
 	gap: 0.5rem;
 	font-size: 0.82rem;
 	color: #9ca3af;
+	min-width: 0;
 }
 
 .buy-sell-summary-row strong {
 	color: #e5e7eb;
 	font-size: 0.85rem;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .buy-sell-summary-row.total {
@@ -131,6 +134,7 @@
 	border-top: 1px solid rgba(156, 163, 175, 0.16);
 	font-weight: 700;
 	color: #f3f4f6;
+	overflow: hidden;
 }
 
 .buy-sell-summary-row.total strong {
