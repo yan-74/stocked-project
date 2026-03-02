@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { useStockData } from '../context/useStockData';
+import Skeleton from './common/Skeleton';
 
 // Finnhub quote payload can contain missing values during outages/partial failures.
 // Sidebar displays a stable fallback (`--`) so the list remains usable.
@@ -32,6 +33,7 @@ const FILTER_TABS = [
   { key: 'watchlist', label: 'Watchlist' },
   { key: 'etfs', label: 'ETFs' }
 ];
+const SIDEBAR_SKELETON_ROWS = 5;
 
 export default function StockListSidebar() {
   const {
@@ -124,12 +126,20 @@ export default function StockListSidebar() {
         )}
         <div className="dashboard-sidebar-list" aria-label="Stock list">
           {loading ? (
-            <div
-              className="dashboard-panel-placeholder dashboard-list-item"
-              role="status"
-              aria-live="polite"
-            >
-              Loading stock list...
+            <div className="dashboard-sidebar-loading" role="status" aria-live="polite">
+              <span className="dashboard-sr-only">Loading stock list...</span>
+              {Array.from({ length: SIDEBAR_SKELETON_ROWS }).map((_, index) => (
+                <div key={`sidebar-skeleton-${index}`} className="dashboard-list-item-skeleton">
+                  <div className="dashboard-list-item-left">
+                    <Skeleton height={14} width="2.9rem" />
+                    <Skeleton height={12} width="5.9rem" />
+                  </div>
+                  <div className="dashboard-list-item-right">
+                    <Skeleton height={14} width="3.3rem" />
+                    <Skeleton height={12} width="4.8rem" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             filteredStockList.map((stock) => {

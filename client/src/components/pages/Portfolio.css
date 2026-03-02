@@ -69,11 +69,21 @@
   line-height: 1;
 }
 
+.portfolio-summary-skeleton-value {
+  margin-top: 0.45rem;
+  max-width: 8.8rem;
+}
+
 .portfolio-gain-value {
   margin: 0.45rem 0 0;
   font-size: 1.7rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.portfolio-gain-skeleton-value {
+  margin-top: 0.45rem;
+  max-width: 10rem;
 }
 
 .portfolio-gain-value.positive {
@@ -130,6 +140,10 @@
 .portfolio-table td {
   font-size: 0.95rem;
   color: #e5e7eb;
+}
+
+.portfolio-row-skeleton td {
+  vertical-align: middle;
 }
 
 .portfolio-cell-symbol {

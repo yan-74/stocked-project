@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { validatePassword } from "../../auth/passwordRules";
 import PasswordField from "../common/PasswordField";
+import Skeleton from "../common/Skeleton";
 import "./Register.css";
 
 function isValidEmail(email) {
@@ -128,7 +129,14 @@ export default function Register() {
             )}
 
             <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
-              {loading ? "Registering..." : "Register"}
+              {loading ? (
+                <span className="register-submit-skeleton-wrap" aria-live="polite">
+                  <span className="register-submit-sr-only">Registering...</span>
+                  <Skeleton className="register-submit-skeleton" height={16} width="7rem" />
+                </span>
+              ) : (
+                "Register"
+              )}
             </button>
 
             {msg && (

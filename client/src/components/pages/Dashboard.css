@@ -78,6 +78,61 @@
   padding: 0.75rem;
 }
 
+@keyframes dashboard-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dashboard-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.dashboard-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(55, 65, 81, 0.45) 0%,
+    rgba(55, 65, 81, 0.25) 100%
+  );
+}
+
+.dashboard-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(156, 163, 175, 0) 0%,
+    rgba(156, 163, 175, 0.24) 50%,
+    rgba(156, 163, 175, 0) 100%
+  );
+  animation: dashboard-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+
+.dashboard-skeleton-block {
+  display: block;
+  width: 100%;
+  min-height: 0.9rem;
+  border-radius: 0.35rem;
+}
+
+.dashboard-skeleton-inline {
+  display: inline-block;
+  vertical-align: middle;
+  min-height: 0.9rem;
+  border-radius: 0.35rem;
+}
+
 .stock-info-panel {
   display: grid;
   gap: 0.45rem;
@@ -107,6 +162,14 @@
   font-size: 0.86rem;
 }
 
+.stock-info-skeleton-ticker {
+  max-width: 4.6rem;
+}
+
+.stock-info-skeleton-name {
+  max-width: 7.5rem;
+}
+
 .stock-info-price {
   margin: 0;
   font-size: 1.62rem;
@@ -120,6 +183,14 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.18rem;
+}
+
+.stock-info-skeleton-price {
+  max-width: 6.4rem;
+}
+
+.stock-info-skeleton-change {
+  max-width: 6.1rem;
 }
 
 .stock-info-change {
@@ -150,6 +221,14 @@
   gap: 0.8rem;
   border-top: 1px solid rgba(156, 163, 175, 0.16);
   padding-top: 0.45rem;
+}
+
+.stock-info-skeleton-bookmark {
+  max-width: 7.2rem;
+}
+
+.stock-info-skeleton-trade {
+  max-width: 8.2rem;
 }
 
 .stock-info-bookmark-button {
@@ -278,6 +357,7 @@
 }
 
 .price-chart-canvas-wrap {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -292,6 +372,36 @@
   width: 100%;
   height: 100%;
   min-height: 12rem;
+}
+
+.price-chart-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 11, 31, 0.72);
+  backdrop-filter: blur(1px);
+}
+
+.price-chart-loading-stack {
+  width: min(65%, 19rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+}
+
+.price-chart-loading-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid rgba(156, 163, 175, 0.36);
+  border-top-color: rgba(34, 197, 94, 0.9);
+  border-radius: 999px;
+  animation: dashboard-spin 0.9s linear infinite;
+}
+
+.price-chart-skeleton-line {
+  max-width: 100%;
 }
 
 .price-chart-helper {
@@ -442,6 +552,11 @@
   overflow-y: auto;
 }
 
+.dashboard-sidebar-loading {
+  display: grid;
+  gap: 0.55rem;
+}
+
 .dashboard-list-item-button {
   display: flex;
   align-items: center;
@@ -461,6 +576,24 @@
   padding: 0.55rem 0.7rem;
   text-align: left;
   cursor: pointer;
+}
+
+.dashboard-list-item-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--dashboard-border);
+  border-left: 3px solid rgba(34, 197, 94, 0.35);
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 47, 0.82) 0%,
+    rgba(24, 24, 37, 0.82) 100%
+  );
+  padding: 0.55rem 0.7rem;
 }
 
 .dashboard-list-item-button:focus-visible {
@@ -555,6 +688,15 @@
 
 .stock-stats-value.missing {
   color: var(--dashboard-text-muted);
+}
+
+.stock-stats-skeleton-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.stock-stats-skeleton-value {
+  max-width: 5.2rem;
 }
 
 .stock-stats-error {

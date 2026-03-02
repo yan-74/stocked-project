@@ -71,6 +71,10 @@
   gap: 1rem;
 }
 
+.comment-list-loading {
+  align-content: start;
+}
+
 .comment-card {
   background: #242424;
   border: 1px solid #374151;
@@ -118,6 +122,38 @@
 .comment-card-text {
   color: #e5e7eb;
   line-height: 1.5;
+}
+
+.comment-card-skeleton {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.comment-skeleton-avatar {
+  max-width: 32px;
+}
+
+.comment-skeleton-username {
+  max-width: 6.8rem;
+}
+
+.comment-skeleton-date {
+  max-width: 5.5rem;
+}
+
+.comment-skeleton-line {
+  max-width: 100%;
+}
+
+.comment-loading-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 .comment-empty {

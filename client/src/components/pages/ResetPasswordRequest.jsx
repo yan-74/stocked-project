@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
+import Skeleton from "../common/Skeleton";
 import "./ResetPasswordRequest.css";
 
 function isValidEmail(email) {
@@ -69,7 +70,14 @@ export default function ResetPasswordRequest() {
             />
 
             <button type="submit" disabled={loading} className="reset-password-request-submit-btn">
-              {loading ? "Sending..." : "Send reset link"}
+              {loading ? (
+                <span className="reset-password-request-submit-skeleton-wrap" aria-live="polite">
+                  <span className="reset-password-request-submit-sr-only">Sending...</span>
+                  <Skeleton className="reset-password-request-submit-skeleton" height={16} width="5.4rem" />
+                </span>
+              ) : (
+                "Send reset link"
+              )}
             </button>
 
             {msg && (

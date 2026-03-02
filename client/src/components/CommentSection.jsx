@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { supabase } from '../supabaseClient';
 import { BADGES } from '../auth/badges';
+import Skeleton from './common/Skeleton';
 import './CommentSection.css';
 
 import defaultAvatar from '../assets/react.svg';
@@ -30,6 +31,7 @@ export default function CommentSection({ lessonId }) {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const loadingRows = Array.from({ length: 3 }, (_, index) => index);
 
   // Auto-fill name from profile when logged in
   useEffect(() => {
@@ -164,7 +166,23 @@ export default function CommentSection({ lessonId }) {
 
       {/* Comment list */}
       {loading ? (
-        <p>Loading comments...</p>
+        <div className="comment-list comment-list-loading" role="status" aria-live="polite">
+          <span className="comment-loading-sr-only">Loading comments...</span>
+          {loadingRows.map((rowIndex) => (
+            <div key={`comment-skeleton-${rowIndex}`} className="comment-card comment-card-skeleton" aria-hidden="true">
+              <div className="comment-card-header">
+                <div className="comment-card-user">
+                  <Skeleton className="comment-skeleton-avatar" height={32} width={32} rounded="999px" />
+                  <Skeleton className="comment-skeleton-username" height={14} width="6.8rem" />
+                </div>
+                <Skeleton className="comment-skeleton-date" height={12} width="5.5rem" />
+              </div>
+              <Skeleton className="comment-skeleton-line" height={12} width="95%" />
+              <Skeleton className="comment-skeleton-line" height={12} width="88%" />
+              <Skeleton className="comment-skeleton-line" height={12} width="56%" />
+            </div>
+          ))}
+        </div>
       ) : comments.length === 0 ? (
         <p className="comment-empty">No comments yet. Be the first!</p>
       ) : (

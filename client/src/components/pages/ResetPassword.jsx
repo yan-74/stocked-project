@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import PasswordField from "../common/PasswordField";
+import Skeleton from "../common/Skeleton";
 import "./ResetPassword.css";
 
 function validatePassword(pw) {
@@ -109,7 +110,14 @@ export default function ResetPassword() {
             )}
 
             <button type="submit" disabled={loading} className="reset-password-submit-btn">
-              {loading ? "Updating..." : "Update password"}
+              {loading ? (
+                <span className="reset-password-submit-skeleton-wrap" aria-live="polite">
+                  <span className="reset-password-submit-sr-only">Updating...</span>
+                  <Skeleton className="reset-password-submit-skeleton" height={16} width="5.8rem" />
+                </span>
+              ) : (
+                "Update password"
+              )}
             </button>
 
             {msg && (

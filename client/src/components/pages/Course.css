@@ -57,6 +57,43 @@
     background-color: #4ade80;
 }
 
+.course-progress-loading {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.course-progress-skeleton-label {
+    max-width: 7rem;
+}
+
+.course-progress-skeleton-track {
+    width: 100%;
+}
+
+.course-lesson-progress-loading {
+    display: grid;
+    gap: 0.38rem;
+}
+
+.course-lesson-progress-skeleton-label {
+    max-width: 5rem;
+}
+
+.course-lesson-progress-skeleton-track {
+    width: 100%;
+}
+
+.course-loading-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
 .course-lessons {
     border: 1px solid #374151;
     border-radius: 0.5rem;

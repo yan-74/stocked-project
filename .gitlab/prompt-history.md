@@ -296,6 +296,117 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 18 Step 3 stock info skeleton loading state
+
+**Prompt:** Perfect, you can proceed. Add to the list all of those components that would benefit from it.
+
+**Changes:** Added loading skeleton placeholders to `StockInfoPanel` using the shared `Skeleton` component. During stock quote loading, ticker/name, price/change pill, and logged-in action controls now render shimmer placeholders instead of fallback text/buttons. Added targeted CSS utility classes for stock-info skeleton sizing and extended `StockInfoPanel` tests to assert skeleton rendering while loading.
+
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Issue 18 Step 4 stock stats skeleton loading state
+
+**Prompt:** Proceed
+
+**Changes:** Updated `StockStatsBar` loading behavior to render shimmer skeleton values inside each stat card (Open/High/Low) instead of textual `--` placeholders while quote data is loading. Added compact stat skeleton wrapper/size styles in dashboard CSS and updated stats unit tests to assert skeleton rendering during loading while preserving existing missing/error fallback behavior.
+
+**Files Modified:** client/src/components/StockStatsBar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockStatsBar.test.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Issue 18 Step 5 chart loading overlay skeleton/spinner
+
+**Prompt:** Proceed
+
+**Changes:** Added a loading overlay to `PriceChartSection` so the chart area now shows a spinner plus shimmer skeleton lines while stock quote data is loading. Kept existing status/error messaging and chart rendering behavior intact once loading completes. Updated dashboard styles with chart overlay/spinner classes and a dedicated spin keyframe animation, and extended chart tests to assert the loading overlay renders in loading state.
+
+**Files Modified:** client/src/components/PriceChartSection.jsx, client/src/components/pages/Dashboard.css, client/src/components/PriceChartSection.test.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 1 for Portfolio page
+
+**Prompt:** Proceed
+
+**Changes:** Extended skeleton loading beyond Issue 18 by upgrading the Portfolio page loading states. Replaced plain text loading with shimmer skeletons for summary metrics (Total Value, Cash Balance, Gain Since Last Login) and replaced the single loading table message with multi-row table skeleton placeholders that preserve final layout width and density while portfolio data fetches.
+
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/pages/Portfolio.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 2 for Courses page
+
+**Prompt:** Proceed
+
+**Changes:** Extended skeleton rollout to the Learn/Courses page. Replaced the plain "Loading courses..." state with structured skeleton course cards (difficulty label, title, progress bar, lesson rows) to preserve layout while progress data loads. Added loading skeleton variants for right-sidebar panels (Progress, Achievements, Practice Stats) so the entire page maintains visual density during fetch instead of showing abrupt text transitions.
+
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 3 for Profile page
+
+**Prompt:** Yes, proceed. We want any loading state to have it
+
+**Changes:** Replaced Profile page text-only loading states with skeleton UI. Added a dedicated auth-loading skeleton for session initialization and a full profile layout skeleton (avatar card, profile form placeholders, and badge grid placeholders) for initial profile fetch, using the shared `Skeleton` component. Kept non-loading behavior and profile update flows unchanged.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 4 for Sandbox page
+
+**Prompt:** Proceed
+
+**Changes:** Upgraded Sandbox text loading states to shimmer skeletons for account metrics. Replaced the `Cash Balance` loading text with a compact numeric skeleton and replaced `Loading shares...` with a holdings-line skeleton in the order panel, while keeping existing error messaging and trade logic unchanged.
+
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 5 for CommentSection
+
+**Prompt:** Proceed
+
+**Changes:** Replaced CommentSection's text-only loading state with structured shimmer comment-card skeletons. While comments are loading, the UI now renders multiple placeholder cards (avatar, username/date, and body lines) to preserve spacing and reduce layout shift. Added an accessible live loading label for screen readers and supporting skeleton styles in CommentSection CSS.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 6 for Course page progress loading
+
+**Prompt:** Proceed
+
+**Changes:** Replaced the Course page's text-based progress loading indicator with a lightweight skeleton progress placeholder. While course progress is loading, the header now shows a shimmer label + shimmer track with an accessible live loading message, instead of rendering a progress bar labeled "Loading...".
+
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 8 for Login and Register submit loading
+
+**Prompt:** Yes, proceed
+
+**Changes:** Updated auth submit loading states to use shimmer skeleton placeholders inside primary submit buttons. Login now shows a compact skeleton token while authenticating instead of "Logging in...", and Register now shows a skeleton token instead of "Registering...". Added screen-reader-only loading copy for accessibility and matching button skeleton utility styles in both page stylesheets.
+
+**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/Login.css, client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 9 for reset-password submit loading states
+
+**Prompt:** Proceed with that
+
+**Changes:** Applied the same submit-loading skeleton pattern to both password reset flows. `ResetPasswordRequest` now shows a shimmer token in the submit button during email send, and `ResetPassword` now shows a shimmer token during password update. Added screen-reader-only loading text for accessibility and matching skeleton utility styles in both reset page stylesheets.
+
+**Files Modified:** client/src/components/pages/ResetPasswordRequest.jsx, client/src/components/pages/ResetPasswordRequest.css, client/src/components/pages/ResetPassword.jsx, client/src/components/pages/ResetPassword.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Skeleton rollout step 7 for lesson-level course progress bars
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.cour.e-page > header.cour.e-header > section.cour.e-le.on > ol.cour.e-le.on-li.t > li.cour.e-le.on-item[0] > div.cour.e-le.on-content > div > div.progre.-bar-container > div.progre.-bar-track > div.progre.-bar-fill
+Position: top=249px, left=249px, width=684px, height=10px
+React Component: ProgressBar
+HTML Element: <div class="progress-bar-fill" data-cursor-element-id="cursor-el-1" style="width: 100%;"></div> Can you also do the same for the individual progress bars for lessons?
+
+**Changes:** Extended Course loading skeleton behavior to lesson-level progress bars. While `useProgress(courseId)` is loading, each lesson row now renders a shimmer progress skeleton (label + track) instead of a real `ProgressBar` value, matching the course header loading treatment and avoiding misleading placeholder percentages during fetch.
+
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Issue 4 search tests 
 
 **Prompt:** Can you implement the necessary outlined tests for the search function?
@@ -847,6 +958,24 @@ Yes
 **Prompt:** Proceed
 **Changes:** Implemented Step 5 by updating `StockDataContext` to consume server batch payload fields for shared `history`, `isStale`, and cache timestamps (`cachedAt`, `expiresAt`), then exposed these in context value for downstream chart/UI use. Updated `StockDataContext` tests to validate history/stale metadata mapping and kept existing fetch/refresh behavior intact.
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Issue 18 Step 1 skeleton foundation
+
+**Prompt:** Proceed
+
+**Changes:** Started Issue 18 by adding a reusable `Skeleton` component (`client/src/components/common/Skeleton.jsx`) with configurable width/height/radius and block/inline variants. Added shared shimmer animation and base skeleton utility classes to dashboard styles so upcoming loading-state integrations can reuse one visual pattern across sidebar, stock info, stats, and chart sections.
+
+**Files Modified:** client/src/components/common/Skeleton.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Issue 18 Step 2 sidebar skeleton loading state
+
+**Prompt:** Proceed. Also look at places where you can implement this loading skeleton feature that aren't listed in the issue in @INSTRUCTIONS.md but would still benefit from it
+
+**Changes:** Replaced the sidebar's text-only loading placeholder with a structured skeleton list. `StockListSidebar` now renders five shimmer rows during initial stock fetch using the shared `Skeleton` component, while preserving an accessible live status label for screen readers. Added matching sidebar skeleton container/item styles in dashboard CSS and expanded the sidebar test suite with a loading-state assertion for skeleton row rendering.
+
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
 ---
 
 ### 28/2/2026 - Issue 16 Step 3 StockInfo bookmark toggle UI

@@ -78,6 +78,11 @@
   line-height: 1;
 }
 
+.sandbox-cash-skeleton {
+  margin-top: 0.05rem;
+  max-width: 8.8rem;
+}
+
 .sandbox-cash-error {
   color: #fca5a5;
   font-size: 0.78rem;
@@ -201,6 +206,10 @@
   color: #dcfce7;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+.sandbox-shares-skeleton {
+  max-width: 11rem;
 }
 
 .sandbox-held-shares-error {

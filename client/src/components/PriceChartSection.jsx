@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BaselineSeries, createChart } from 'lightweight-charts';
 import { useStockData } from '../context/useStockData';
+import Skeleton from './common/Skeleton';
 
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
@@ -395,6 +396,16 @@ export default function PriceChartSection() {
       <div className="price-chart-content">
         <div className="price-chart-canvas-wrap" role="img" aria-label={`${selectedStock} price chart`}>
           <div ref={chartContainerRef} className="price-chart-canvas" />
+          {loading && (
+            <div className="price-chart-loading-overlay" aria-hidden="true">
+              <div className="price-chart-loading-stack">
+                <span className="price-chart-loading-spinner" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="46%" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="62%" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="38%" />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

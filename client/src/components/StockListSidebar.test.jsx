@@ -83,6 +83,27 @@ describe('StockListSidebar', () => {
     expect(stockButtons).toHaveLength(5);
   });
 
+  it('renders skeleton rows while stock data is loading', () => {
+    let resolveFetch;
+    globalThis.fetch = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        })
+    );
+
+    renderSidebarWithProvider();
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getAllByText('Loading stock list...')).toHaveLength(1);
+    expect(document.querySelectorAll('.dashboard-list-item-skeleton')).toHaveLength(5);
+
+    resolveFetch({
+      ok: true,
+      json: async () => SUCCESS_PAYLOAD
+    });
+  });
+
   it('clicking a stock updates selected state', async () => {
     renderSidebarWithProvider();
 

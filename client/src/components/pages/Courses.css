@@ -103,6 +103,22 @@
     gap: 0.8rem;
 }
 
+.courses-skeleton-label {
+    max-width: 5rem;
+}
+
+.courses-skeleton-title {
+    max-width: 58%;
+}
+
+.courses-skeleton-progress {
+    margin: 0.85rem 0 0.35rem;
+}
+
+.courses-skeleton-lesson {
+    width: 100%;
+}
+
 .courses-card {
     display: grid;
     gap: 0.55rem;
@@ -159,6 +175,15 @@
     text-align: center;
 }
 
+.courses-sidebar-skeleton-number {
+    margin: 0.4rem auto 0.35rem;
+    max-width: 52%;
+}
+
+.courses-sidebar-skeleton-line {
+    max-width: 100%;
+}
+
 .courses-achievements-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -173,6 +198,10 @@
     border-radius: 0.35rem;
     min-height: 2rem;
     background-color: rgba(18, 18, 18, 0.7);
+}
+
+.courses-achievement-skeleton {
+    max-width: 1.2rem;
 }
 
 .courses-stat-line {
