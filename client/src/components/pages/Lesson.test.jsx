@@ -28,7 +28,7 @@ describe('Lesson page comment wiring', () => {
     vi.restoreAllMocks();
   });
 
-  it('passes current lesson id to CommentSection', () => {
+  it('passes current lesson id to CommentSection', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -50,6 +50,7 @@ describe('Lesson page comment wiring', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId('lesson-comment-section')).toHaveTextContent('1-2');
+    const commentEl = await screen.findByTestId('lesson-comment-section');
+    expect(commentEl).toHaveTextContent('1-2');
   });
 });
