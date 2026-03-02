@@ -6,11 +6,9 @@
 
 import express from 'express';
 import process from 'node:process';
-import cacheMiddleware, { cache60 } from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
-const inFlightQuoteRequests = new Map();
 
 async function fetchQuotePrice(symbol) {
   const apiKey = process.env.FINNHUB_API_KEY;
