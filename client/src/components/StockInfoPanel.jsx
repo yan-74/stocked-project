@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { useStockData } from '../context/useStockData';
 import { NavLink } from "react-router-dom";
@@ -31,8 +32,18 @@ function getChangeClass(quote) {
 }
 
 export default function StockInfoPanel() {
-  const { selectedStock, stockList, quotesCache, loading } = useStockData();
+  const {
+    selectedStock,
+    stockList,
+    quotesCache,
+    loading,
+    watchlistLoading,
+    watchlistError,
+    isWatchlisted,
+    toggleWatchlistSymbol
+  } = useStockData();
   const { isLoggedIn } = useAuth();
+  const [bookmarkPending, setBookmarkPending] = useState(false);
 
   // Fallback object protects render path if stock metadata is temporarily missing.
   const stock =
@@ -41,10 +52,21 @@ export default function StockInfoPanel() {
       name: selectedStock
     };
   const quote = quotesCache[selectedStock];
+  const isBookmarked = isWatchlisted(selectedStock);
   // Quote is looked up from context cache populated by the batch endpoint.
   const hasValidQuote = Boolean(quote) && !quote.error && typeof quote.c === 'number';
   const isQuoteError = Boolean(quote?.error);
   const showMissingDataHelper = !loading && !hasValidQuote && !isQuoteError;
+
+  async function handleBookmarkToggle() {
+    if (!isLoggedIn || bookmarkPending || watchlistLoading) return;
+    setBookmarkPending(true);
+    try {
+      await toggleWatchlistSymbol(selectedStock);
+    } finally {
+      setBookmarkPending(false);
+    }
+  }
 
   return (
     <fieldset className="dashboard-panel stock-info-panel" aria-label="Stock Info Panel">
@@ -67,8 +89,16 @@ export default function StockInfoPanel() {
 
       {isLoggedIn && (
         <div className="stock-info-actions">
-          {/* Bookmark UI is scaffolded for watchlist persistence work in later issues. */}
-          <span className="stock-info-bookmark">☆ Bookmark</span>
+          <button
+            type="button"
+            className={`stock-info-bookmark-button ${isBookmarked ? 'active' : ''}`}
+            aria-pressed={isBookmarked}
+            onClick={handleBookmarkToggle}
+            disabled={bookmarkPending || watchlistLoading}
+          >
+            <span aria-hidden="true">{isBookmarked ? '★' : '☆'}</span>{' '}
+            {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+          </button>
           <button type="button" className="stock-info-trade-button">
             {/* Navigation is declarative so this button remains test-friendly. */}
             <NavLink to={`/sandbox`}>
@@ -81,6 +111,12 @@ export default function StockInfoPanel() {
       {isQuoteError && (
         <p className="stock-info-error" role="status">
           {quote.message || 'Quote data is currently unavailable.'}
+        </p>
+      )}
+
+      {isLoggedIn && watchlistError && (
+        <p className="stock-info-error" role="status">
+          {watchlistError}
         </p>
       )}
     </fieldset>

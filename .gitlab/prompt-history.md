@@ -317,6 +317,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 16 Step 4 wire watchlist tab filtering
+
+**Prompt:** Perfect, proceed.
+
+**Changes:** Connected `StockListSidebar` Watchlist tab to real bookmark data from `StockDataContext` by filtering stock rows using `watchlistSymbols` instead of placeholder empty state logic. Kept contextual empty-state copy ("No bookmarked stocks yet.") when no bookmarks are present. Added watchlist error message rendering scoped to logged-in watchlist tab view using `watchlistError`. Expanded sidebar tests with logged-in auth context and mocked dual-fetch flow (`/api/stocks/quotes` + `/api/watchlist`) to validate: (1) Watchlist tab only shows bookmarked symbols and (2) empty-state messaging when bookmarks are empty.
+
+**Files Modified:** client/src/components/StockListSidebar.jsx, client/src/components/StockListSidebar.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 2/19/2026 - Add reactive stock info test and panel polish
 
 **Prompt:** Proceed with reactive stock info tests and include ui polish
@@ -840,6 +849,15 @@ Yes
 **Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---
 
+### 28/2/2026 - Issue 16 Step 3 StockInfo bookmark toggle UI
+
+**Prompt:** proceed
+
+**Changes:** Replaced the Stock Info placeholder bookmark text with a real interactive bookmark button wired to watchlist context actions. `StockInfoPanel` now reads `isWatchlisted`, `toggleWatchlistSymbol`, `watchlistLoading`, and `watchlistError`, displays filled/outline star states (`★`/`☆`), sets `aria-pressed`, disables during pending updates, and shows watchlist failure feedback for logged-in users. Added dedicated bookmark button styles (default/hover/active/disabled/focus-visible) in dashboard CSS. Expanded `StockInfoPanel` tests to cover active bookmark rendering, toggle invocation, and watchlist error messaging.
+
+**Files Modified:** client/src/components/StockInfoPanel.jsx, client/src/components/pages/Dashboard.css, client/src/components/StockInfoPanel.test.jsx, .gitlab/prompt-history.md
+---
+
 ### 21/2/2026 - Use server-shared history as primary chart data source
 
 **Prompt:** Proceed to step 6
@@ -1069,4 +1087,21 @@ can you implement this solution into my current codebase? whilst you're doing it
 **Prompt:** Yes, fix these tests
 **Changes:** Updated frontend tests to provide the contexts required by the new dashboard/sidebar auth and router dependencies. Wrapped `StockListSidebar` tests with `AuthContext.Provider` (logged-out value) so `useAuth()` resolves correctly. Wrapped `Dashboard` tests with `MemoryRouter` so `NavLink` usage in CTA/stock panels has router context. Re-ran the client suite and verified all tests pass.
 **Files Modified:** client/src/components/StockListSidebar.test.jsx, client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Start Issue 16 watchlist backend foundation
+
+**Prompt:** I want to work on Issue 16: Implement Stock Bookmarking (Add/Remove from Watchlist). Do you understand how I want you to work?
+**Changes:** Implemented Step 1 backend foundation for bookmarks/watchlist. Added Supabase migration for a new `watchlist` table with `user_id + symbol` uniqueness, symbol format checks, indexes, and RLS owner policies (select/insert/delete). Added authenticated watchlist API routes (`GET /api/watchlist`, `POST /api/watchlist/:symbol`, `DELETE /api/watchlist/:symbol`) with token verification and symbol normalization/validation. Mounted the route in the Express app and added a dedicated backend test suite covering auth failures, fetch/list, add/upsert, remove, and 404-not-bookmarked behavior.
+
+**Files Modified:** supabase/migrations/014_watchlist.sql, server/routes/watchlist.mjs, server/app.mjs, server/test/watchlist.test.js, .gitlab/prompt-history.md
+---
+
+### 28/2/2026 - Issue 16 Step 2 watchlist client state integration
+
+**Prompt:** Proceed
+
+**Changes:** Extended `StockDataContext` with authenticated watchlist state and actions: `watchlistSymbols`, `watchlistLoading`, `watchlistError`, `fetchWatchlist()`, `toggleWatchlistSymbol()`, and `isWatchlisted()`. Wired context to `useAuth()` so watchlist loads only for logged-in sessions using bearer token auth to `/api/watchlist`, clears on logout, and performs optimistic bookmark toggles with rollback + error messaging on request failure. Updated `StockDataContext` tests to provide `AuthContext`, assert authenticated watchlist bootstrap, and validate optimistic rollback behavior when toggle requests fail.
+
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
 ---

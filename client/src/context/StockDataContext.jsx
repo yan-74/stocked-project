@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StockDataContext } from './stockDataContextValue';
+import { useAuth } from '../auth/useAuth';
 
 // Keep client refresh in lockstep with server cache TTL.
 // This avoids excessive polling while still refreshing right when cache expires.
@@ -15,6 +16,7 @@ const DEFAULT_STOCK_LIST = [
 ];
 
 export function StockDataProvider({ children }) {
+  const { isLoggedIn, session } = useAuth();
   // Symbol currently selected in Dashboard.
   const [selectedStock, setSelectedStock] = useState('AAPL');
   // Rendered list in sidebar. Starts from defaults; may be replaced by backend symbols.
@@ -28,12 +30,20 @@ export function StockDataProvider({ children }) {
   // Cache metadata from backend to display freshness/debug if needed.
   const [cachedAt, setCachedAt] = useState(0);
   const [expiresAt, setExpiresAt] = useState(0);
+  const [watchlistSymbols, setWatchlistSymbols] = useState([]);
+  const [watchlistLoading, setWatchlistLoading] = useState(false);
+  const [watchlistError, setWatchlistError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   // Used to avoid initial-loading flicker on background refresh.
   const hasLoadedOnceRef = useRef(false);
   // Protects against state updates after unmount in async flows.
   const isMountedRef = useRef(true);
+  const watchlistSymbolsRef = useRef([]);
+
+  useEffect(() => {
+    watchlistSymbolsRef.current = watchlistSymbols;
+  }, [watchlistSymbols]);
 
   const fetchBatchQuotes = useCallback(async ({ background = false } = {}) => {
     if (!isMountedRef.current) return;
@@ -88,6 +98,90 @@ export function StockDataProvider({ children }) {
     }
   }, []);
 
+  const fetchWatchlist = useCallback(async () => {
+    const token = session?.access_token;
+    if (!isLoggedIn || !token || !isMountedRef.current) return;
+
+    setWatchlistLoading(true);
+    try {
+      const response = await fetch('/api/watchlist', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Failed to load watchlist');
+      }
+
+      const normalizedSymbols = Array.isArray(payload?.watchlist)
+        ? payload.watchlist
+            .map((row) => (typeof row?.symbol === 'string' ? row.symbol.trim().toUpperCase() : ''))
+            .filter(Boolean)
+        : [];
+
+      if (!isMountedRef.current) return;
+      setWatchlistSymbols(normalizedSymbols);
+      setWatchlistError('');
+    } catch (requestError) {
+      if (!isMountedRef.current) return;
+      setWatchlistError(requestError.message || 'Failed to load watchlist');
+    } finally {
+      if (isMountedRef.current) {
+        setWatchlistLoading(false);
+      }
+    }
+  }, [isLoggedIn, session?.access_token]);
+
+  const toggleWatchlistSymbol = useCallback(
+    async (rawSymbol) => {
+      const token = session?.access_token;
+      const symbol = typeof rawSymbol === 'string' ? rawSymbol.trim().toUpperCase() : '';
+      if (!isLoggedIn || !token || !symbol) return { ok: false, reason: 'unauthenticated_or_invalid' };
+
+      const previousSymbols = watchlistSymbolsRef.current;
+      const wasBookmarked = previousSymbols.includes(symbol);
+      const nextSymbols = wasBookmarked
+        ? previousSymbols.filter((entry) => entry !== symbol)
+        : [...previousSymbols, symbol];
+
+      setWatchlistSymbols(nextSymbols);
+      setWatchlistError('');
+
+      try {
+        const response = await fetch(`/api/watchlist/${encodeURIComponent(symbol)}`, {
+          method: wasBookmarked ? 'DELETE' : 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload?.error || 'Failed to update watchlist');
+        }
+
+        return { ok: true, bookmarked: !wasBookmarked };
+      } catch (requestError) {
+        if (isMountedRef.current) {
+          // Roll back optimistic change if network/server update fails.
+          setWatchlistSymbols(previousSymbols);
+          setWatchlistError(requestError.message || 'Failed to update watchlist');
+        }
+        return { ok: false, reason: 'request_failed' };
+      }
+    },
+    [isLoggedIn, session?.access_token]
+  );
+
+  const isWatchlisted = useCallback(
+    (rawSymbol) => {
+      const symbol = typeof rawSymbol === 'string' ? rawSymbol.trim().toUpperCase() : '';
+      return symbol ? watchlistSymbols.includes(symbol) : false;
+    },
+    [watchlistSymbols]
+  );
+
   useEffect(() => {
     isMountedRef.current = true;
     // Immediate initial fetch so dashboard has data as soon as possible.
@@ -104,6 +198,16 @@ export function StockDataProvider({ children }) {
     };
   }, [fetchBatchQuotes]);
 
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setWatchlistSymbols([]);
+      setWatchlistError('');
+      setWatchlistLoading(false);
+      return;
+    }
+    fetchWatchlist();
+  }, [isLoggedIn, fetchWatchlist]);
+
   // Memoized context value prevents unnecessary rerenders in consumers.
   const value = useMemo(() => {
     return {
@@ -115,10 +219,32 @@ export function StockDataProvider({ children }) {
       isStale,
       cachedAt,
       expiresAt,
+      watchlistSymbols,
+      watchlistLoading,
+      watchlistError,
+      fetchWatchlist,
+      toggleWatchlistSymbol,
+      isWatchlisted,
       loading,
       error
     };
-  }, [selectedStock, stockList, quotesCache, historyCache, isStale, cachedAt, expiresAt, loading, error]);
+  }, [
+    selectedStock,
+    stockList,
+    quotesCache,
+    historyCache,
+    isStale,
+    cachedAt,
+    expiresAt,
+    watchlistSymbols,
+    watchlistLoading,
+    watchlistError,
+    fetchWatchlist,
+    toggleWatchlistSymbol,
+    isWatchlisted,
+    loading,
+    error
+  ]);
 
   return <StockDataContext.Provider value={value}>{children}</StockDataContext.Provider>;
 }

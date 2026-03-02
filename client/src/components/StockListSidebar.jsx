@@ -38,6 +38,8 @@ export default function StockListSidebar() {
     selectedStock,
     stockList,
     quotesCache,
+    watchlistSymbols,
+    watchlistError,
     setSelectedStock,
     loading,
     error
@@ -50,7 +52,8 @@ export default function StockListSidebar() {
     let list = stockList;
 
     if (isLoggedIn && activeTab === 'watchlist') {
-      list = [];
+      const watchlistSet = new Set(watchlistSymbols);
+      list = stockList.filter((stock) => watchlistSet.has(stock.ticker));
     } else if (isLoggedIn && activeTab === 'etfs') {
       list = stockList.filter((stock) => stock.type === 'etf');
     }
@@ -63,7 +66,7 @@ export default function StockListSidebar() {
       const companyMatch = stock.name.toLowerCase().includes(normalizedQuery);
       return tickerMatch || companyMatch;
     });
-  }, [searchQuery, stockList, isLoggedIn, activeTab]);
+  }, [searchQuery, stockList, isLoggedIn, activeTab, watchlistSymbols]);
 
   const emptyMessage = useMemo(() => {
     if (loading || filteredStockList.length > 0) return null;
@@ -113,6 +116,9 @@ export default function StockListSidebar() {
           </div>
         )}
         {error && <p className="dashboard-sidebar-message error">{error}</p>}
+        {isLoggedIn && watchlistError && activeTab === 'watchlist' && (
+          <p className="dashboard-sidebar-message error">{watchlistError}</p>
+        )}
         {emptyMessage && (
           <p className="dashboard-sidebar-message">{emptyMessage}</p>
         )}

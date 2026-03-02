@@ -152,9 +152,40 @@
   padding-top: 0.45rem;
 }
 
-.stock-info-bookmark {
+.stock-info-bookmark-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 0.35rem;
+  background-color: rgba(18, 18, 18, 0.72);
   color: var(--dashboard-text-muted);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.34rem 0.5rem;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.stock-info-bookmark-button:hover {
+  border-color: rgba(156, 163, 175, 0.45);
+  color: var(--dashboard-text);
+}
+
+.stock-info-bookmark-button.active {
+  border-color: rgba(34, 197, 94, 0.55);
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #d1fae5;
+}
+
+.stock-info-bookmark-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.stock-info-bookmark-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent);
+  outline-offset: 1px;
 }
 
 .stock-info-trade-button {
