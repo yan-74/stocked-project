@@ -1218,19 +1218,29 @@ can you implement this solution into my current codebase? whilst you're doing it
 **Files Modified:** client/src/components/StockListSidebar.test.jsx, client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
 ---
 
-### 28/2/2026 - Start Issue 16 watchlist backend foundation
+### 2/3/2026 - Reuse cache-60 in fetchQuotePrice helper
 
-**Prompt:** I want to work on Issue 16: Implement Stock Bookmarking (Add/Remove from Watchlist). Do you understand how I want you to work?
-**Changes:** Implemented Step 1 backend foundation for bookmarks/watchlist. Added Supabase migration for a new `watchlist` table with `user_id + symbol` uniqueness, symbol format checks, indexes, and RLS owner policies (select/insert/delete). Added authenticated watchlist API routes (`GET /api/watchlist`, `POST /api/watchlist/:symbol`, `DELETE /api/watchlist/:symbol`) with token verification and symbol normalization/validation. Mounted the route in the Express app and added a dedicated backend test suite covering auth failures, fetch/list, add/upsert, remove, and 404-not-bookmarked behavior.
+**Prompt:** use the4 cache-60 for the fetchQuotePrice
 
-**Files Modified:** supabase/migrations/014_watchlist.sql, server/routes/watchlist.mjs, server/app.mjs, server/test/watchlist.test.js, .gitlab/prompt-history.md
+**Changes:** Exported the shared 60-second NodeCache instance from `cache-60.mjs` and updated `fetchQuotePrice` in `stock-info.mjs` to use that cache with symbol-based keys before/after Finnhub fetches. This reduces repeated quote calls during portfolio valuation refresh.
+
+**Files Modified:** server/middleware/cache-60.mjs, server/routes/stock-info.mjs, .gitlab/prompt-history.md
 ---
 
-### 28/2/2026 - Issue 16 Step 2 watchlist client state integration
+### 2/3/2026 - Prevent Finnhub key overuse in fetchQuotePrice
 
-**Prompt:** Proceed
+**Prompt:** Fetch from cache if in cache in fetchQuotePrice. Prevent API Key overusage
 
-**Changes:** Extended `StockDataContext` with authenticated watchlist state and actions: `watchlistSymbols`, `watchlistLoading`, `watchlistError`, `fetchWatchlist()`, `toggleWatchlistSymbol()`, and `isWatchlisted()`. Wired context to `useAuth()` so watchlist loads only for logged-in sessions using bearer token auth to `/api/watchlist`, clears on logout, and performs optimistic bookmark toggles with rollback + error messaging on request failure. Updated `StockDataContext` tests to provide `AuthContext`, assert authenticated watchlist bootstrap, and validate optimistic rollback behavior when toggle requests fail.
+**Changes:** Hardened `fetchQuotePrice` with cache-first return and in-flight request deduplication keyed by symbol so concurrent valuation refreshes reuse the same pending quote request instead of issuing duplicate Finnhub calls.
 
-**Files Modified:** client/src/context/StockDataContext.jsx, client/src/context/StockDataContext.test.jsx, .gitlab/prompt-history.md
+**Files Modified:** server/routes/stock-info.mjs, .gitlab/prompt-history.md
+---
+
+### 2/3/2026 - Use cache in transactions fetchLivePrice
+
+**Prompt:** Use The Cache in fetchLivePrice
+
+**Changes:** Updated `fetchLivePrice` in transactions route to use shared 60-second cache keys by symbol and added in-flight request deduplication so simultaneous buy/sell requests for the same symbol reuse one Finnhub call.
+
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
 ---
