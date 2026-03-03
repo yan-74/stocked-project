@@ -24,6 +24,7 @@ const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
 function Courses() {
   const { isLoggedIn } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
+  const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
   const [courses, setCourses] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -105,7 +106,20 @@ function Courses() {
             <h3 className="courses-section-title">All Courses</h3>
             <div className="courses-grid">
               {catalogLoading || isLoggedIn && loading ? (
-                <p>Loading courses...</p>
+                <>
+                  {courseSkeletonCards.map((index) => (
+                    <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
+                      <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
+                      <Skeleton className="courses-skeleton-title" height={28} width="58%" />
+                      <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
+                      <div className="courses-lesson-shortcuts" aria-hidden="true">
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                      </div>
+                    </article>
+                  ))}
+                </>
               ) : (
                 courses.map((course, index) => (
                   <article key={course.id} className="courses-panel courses-card">
