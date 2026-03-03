@@ -6,18 +6,25 @@
 
 import express from 'express';
 import process from 'node:process';
-import cacheMiddleware from '../middleware/cache-60.mjs';
+import cacheMiddleware, { cache60 } from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
 async function fetchQuotePrice(symbol) {
+  const normalizedSymbol = String(symbol || '').trim().toUpperCase();
+  const cacheKey = `portfolio-quote:${normalizedSymbol}`;
+  const cachedPrice = cache60.get(cacheKey);
+  if (Number.isFinite(cachedPrice) && cachedPrice > 0) {
+    return cachedPrice;
+  }
+
   const apiKey = process.env.FINNHUB_API_KEY;
   if (!apiKey) {
     throw new Error('FINNHUB_API_KEY is not configured');
   }
 
-  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${apiKey}`;
+  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(normalizedSymbol)}&token=${apiKey}`;
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -26,12 +33,17 @@ async function fetchQuotePrice(symbol) {
 
   const data = await response.json();
   const currentPrice = Number(data?.c);
+  const fallbackPreviousClose = Number(data?.pc);
+  const resolvedPrice = Number.isFinite(currentPrice) && currentPrice > 0
+    ? currentPrice
+    : fallbackPreviousClose;
 
-  if (!Number.isFinite(currentPrice)) {
-    throw new Error(`Invalid stock price for ${symbol}`);
+  if (!Number.isFinite(resolvedPrice) || resolvedPrice <= 0) {
+    throw new Error(`Invalid stock price for ${normalizedSymbol}`);
   }
 
-  return currentPrice;
+  cache60.set(cacheKey, resolvedPrice);
+  return resolvedPrice;
 }
 
 

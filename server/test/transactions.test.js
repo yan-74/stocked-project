@@ -207,6 +207,70 @@ describe("Transactions API", () => {
     expect(res.body.Error).to.equal("Insufficient User Balance");
   });
 
+  it("POST /transactions/buy/:symbol -> 200 when balance exactly matches cost", async () => {
+    const fromStub = sinon.stub(supabase, "from");
+    const queue = [
+      {
+        table: "profiles",
+        builder: {
+          select: () =>
+            makeEqChain({
+              single: async () => ({ data: { balance: 100 }, error: null }),
+            }),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () =>
+            makeEqChain({
+              maybeSingle: async () => ({ data: null, error: null }),
+            }),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          insert: async () => ({ data: null, error: null }),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+      {
+        table: "portfolios",
+        builder: {
+          select: () => ({
+            eq: async () => ({ data: [{ last_valuation: 100 }], error: null }),
+          }),
+        },
+      },
+      {
+        table: "profiles",
+        builder: {
+          update: () => makeEqChain(),
+        },
+      },
+    ];
+
+    fromStub.callsFake((table) => {
+      const next = queue.shift();
+      expect(next.table).to.equal(table);
+      return next.builder;
+    });
+
+    const res = await request(app)
+      .post("/transactions/buy/AAPL")
+      .send({ quant: 1, id: "user-1" });
+
+    expect(res.status).to.equal(200);
+    expect(res.body.Message).to.include("Bought 1 of AAPL");
+    expect(queue.length).to.equal(0);
+  });
+
   it("POST /transactions/sell/:symbol -> 200 when user has enough shares (update remaining)", async () => {
     const fromStub = sinon.stub(supabase, "from");
     const queue = [
