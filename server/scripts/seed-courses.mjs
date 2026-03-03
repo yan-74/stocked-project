@@ -18,10 +18,11 @@ export function getDifficultyByIndex(index) {
  * Maps raw course objects into rows for the `courses` table.
  *
  * @param {Array<{title: string, lessons?: Array<object>}>} courses - Source courses.
- * @returns {Array<{title: string, description: string | null, difficulty: string, lesson_count: number}>} Course insert payload.
+ * @returns {Array<{id: number, title: string, description: string | null, difficulty: string, lesson_count: number}>} Course insert payload.
  */
 export function buildCourseRows(courses) {
   return courses.map((course, index) => ({
+    id: index + 1,
     title: course.title,
     description: null,
     difficulty: getDifficultyByIndex(index),

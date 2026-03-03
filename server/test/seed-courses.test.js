@@ -75,6 +75,7 @@ describe('seed-courses helpers', () => {
 
     expect(rows).to.have.lengthOf(3);
     expect(rows[0]).to.deep.equal({
+      id: 1,
       title: 'Course A',
       description: null,
       difficulty: 'beginner',

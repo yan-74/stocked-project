@@ -28,7 +28,20 @@ describe('Lesson page comment wiring', () => {
     vi.restoreAllMocks();
   });
 
-  it('passes current lesson id to CommentSection', () => {
+  it('passes current lesson id to CommentSection', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        lesson: {
+          id: '1-2',
+          title: 'Liquidity',
+          course_title: 'Liquidity Foundations',
+          sections: [],
+          exercises: [],
+        },
+      }),
+    });
+
     render(
       <MemoryRouter initialEntries={['/courses/1/1-2']}>
         <Routes>
@@ -37,6 +50,7 @@ describe('Lesson page comment wiring', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId('lesson-comment-section')).toHaveTextContent('1-2');
+    const commentEl = await screen.findByTestId('lesson-comment-section');
+    expect(commentEl).toHaveTextContent('1-2');
   });
 });

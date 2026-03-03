@@ -1,8 +1,7 @@
 import './Lesson.css'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, Link } from "react-router-dom";
 import parse from 'html-react-parser';
-import courses from "../../data/course-data.js";
 import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
@@ -12,16 +11,56 @@ function Lesson() {
 
   //get courseId & lessonId from route (eg. courses/2)
   const { courseId, lessonId } = useParams();
-  const course = courses[courseId];
-  const lesson = course.lessons.find(l => l.id === lessonId);
+  const [lesson, setLesson] = useState(null);
+  const [courseTitle, setCourseTitle] = useState('Course');
+  const [lessonLoading, setLessonLoading] = useState(true);
 
+  //fetch lesson data when courseId and lessonId change
+  useEffect(() => {
+    //isMounted used as a guard if component unmounts (user navigates away) before fetch finishes
+    let isMounted = true;
+    async function fetchLesson(){
+      setLessonLoading(true);
+      try{
+        const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`);
+        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+
+        const json = await res.json();
+        //only setLesson if component is currently mounted
+        if(isMounted){
+          setLesson(json.lesson ?? null);
+          setCourseTitle(json.lesson.course_title ?? 'Course');
+        }
+      }
+      catch(error){
+        console.error('Failed to fetch lesson', error);
+        if (isMounted) {
+          setLesson(null);
+          setCourseTitle('Course');
+        }
+      }
+      finally {
+        if (isMounted) {
+          setLessonLoading(false);
+        }
+      }
+    }
+
+    fetchLesson();
+    //cleanup function that sets isMounted to false
+    return () => {
+      isMounted = false;
+    };
+  }, [courseId, lessonId]);
+
+  
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
   const [results, setResults] = useState({}); 
 
   const { markExerciseComplete } = useProgress(courseId);
 
-  if (!lesson) {
+  if (lessonLoading) {
     return <h2>Lesson not found</h2>;
   }
 
@@ -63,12 +102,12 @@ function Lesson() {
   return (
     <section className="lesson-page" aria-label="Lesson page">
       <header className="lesson-header">
-        <Link className="lesson-back-link" to={`/courses/${courseId}`}>← Back to {course.title}</Link>
+        <Link className="lesson-back-link" to={`/courses/${courseId}`}>← Back to {courseTitle}</Link>
         <h1 className="lesson-title">{lesson.title}</h1>
       </header>
 
       <section className="lesson-content" aria-label="Lesson content">
-      {lesson.sections.map((section, index) => (
+      {(lesson.sections ?? []).map((section, index) => (
         <article key={index} className="lesson-section-card">
           <h2 className="lesson-section-heading">{section.heading}</h2>
 
@@ -113,12 +152,12 @@ function Lesson() {
             handleExerciseSubmit(exercise.id);
           }}>
             <fieldset className="lesson-exercise-fieldset">
-              <legend>{parse(exercise.legend)}</legend>
+              <legend>{parse(exercise.legend || '')}</legend>
 
               {/* MULTIPLE CHOICE QUESTION */}
               {exercise.type === 'multiple-choice' && (
                 <ul className="lesson-options-list">
-                  {exercise.options.map((option, oIndex) => (
+                  {(exercise.options ?? []).map((option, oIndex) => (
                     <li key={oIndex} className="lesson-option-item">
                       <input
                         type="radio"

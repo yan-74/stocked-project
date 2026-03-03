@@ -16,11 +16,7 @@ export function useProgress(courseId, courseTitle) {
     setError(null);
     try {
       console.log("fetchProgres hook triggered");
-      // Map client 0-based index to DB 1-based id when courseId is numeric
-      const numericCourseId = Number(courseId);
-      const effectiveCourseId = Number.isInteger(numericCourseId) ? numericCourseId + 1 : courseId;
-
-      const url = new URL(`${API_BASE}/course/${effectiveCourseId}`, window.location.origin);
+      const url = new URL(`${API_BASE}/course/${courseId}`, window.location.origin);
       if (courseTitle) url.searchParams.set('title', courseTitle);
 
       const res = await fetch(url.toString(), {

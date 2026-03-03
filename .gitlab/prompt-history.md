@@ -1262,4 +1262,31 @@ when loading the portfolio page
 **Changes:** Hardened `fetchQuotePrice` in `stock-info.mjs` by normalizing symbols, adding cache lookup/storage via `cache60` for portfolio quote fetches, and falling back to Finnhub `pc` (previous close) when `c` is missing/invalid. Updated stock-info tests to cover this fallback path in portfolio valuation refresh.
 
 **Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md
+### 25/2/2026 - Stabilize child table IDs during course reseed
+
+**Prompt:** can you fix the stable id problem for exercises_data, exercises_options and sections tables as well, since the id's for those are also drifting.
+**Changes:** Updated seed builders to assign deterministic explicit IDs for `sections`, `exercises_data`, and `exercises_options` rows on every run, preventing reseed ID drift for those serial-key tables. Also updated seed helper unit tests to validate deterministic IDs for those payloads (and aligned existing course-row expectation with explicit course IDs).
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
 ---
+
+### 25/2/2026 - Decouple courses UI from seed index and reseed ID drift
+
+**Prompt:** i have a problem:
+
+every time I reseed the database, the course_ids go up everytime. (first time I seed the id's are 1,2 then when I reseed they become 3,4)
+
+
+and in courses, I compare the course_id in the db with the index of the courses list in course-data, which is always 0,1,2,3
+
+so that causes an error
+
+is there a way I can fix this by implementing a bridge table between courses and lessons so that in courses, i don't have to use the course_data list to access each courses' lessons
+**Changes:** Implemented a DB-backed course catalog flow so frontend course/lesson pages no longer depend on `course-data` indexes for course/lesson lookup. Added new server course routes (`GET /api/courses`, `GET /api/courses/:courseId`, `GET /api/courses/:courseId/lessons/:lessonId`) and wired them in `app.mjs`. Updated `Courses`, `Course`, and `Lesson` pages to fetch course/lesson metadata from the backend and map progress by `course_id` instead of array index. Removed the `+1` ID remap hack from `useProgress`. Updated seed script to insert deterministic course IDs (`id: index + 1`) so reseeding keeps stable IDs. Adjusted Lesson test to mock async lesson fetch.
+**Files Modified:** server/routes/courses.mjs, server/app.mjs, server/scripts/seed-courses.mjs, client/src/components/pages/Courses.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Lesson.jsx, client/src/hooks/useProgress.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
+---
+
+### 3/2/2026 - Add unit tests for courses router
+
+**Prompt:** Generate unit tests for this courses router
+**Changes:** Added `server/test/courses.test.js` with mocked Supabase route-level tests for all courses endpoints, including success flows, input validation, not-found responses, grouped lesson mapping, exercise option/data enrichment, numeric conversion in exercise candles, and representative 500 error handling.
+**Files Modified:** server/test/courses.test.js, .gitlab/prompt-history.md
