@@ -1283,3 +1283,10 @@ so that causes an error
 is there a way I can fix this by implementing a bridge table between courses and lessons so that in courses, i don't have to use the course_data list to access each courses' lessons
 **Changes:** Implemented a DB-backed course catalog flow so frontend course/lesson pages no longer depend on `course-data` indexes for course/lesson lookup. Added new server course routes (`GET /api/courses`, `GET /api/courses/:courseId`, `GET /api/courses/:courseId/lessons/:lessonId`) and wired them in `app.mjs`. Updated `Courses`, `Course`, and `Lesson` pages to fetch course/lesson metadata from the backend and map progress by `course_id` instead of array index. Removed the `+1` ID remap hack from `useProgress`. Updated seed script to insert deterministic course IDs (`id: index + 1`) so reseeding keeps stable IDs. Adjusted Lesson test to mock async lesson fetch.
 **Files Modified:** server/routes/courses.mjs, server/app.mjs, server/scripts/seed-courses.mjs, client/src/components/pages/Courses.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Lesson.jsx, client/src/hooks/useProgress.js, client/src/components/pages/Lesson.test.jsx, .gitlab/prompt-history.md
+---
+
+### 3/2/2026 - Add unit tests for courses router
+
+**Prompt:** Generate unit tests for this courses router
+**Changes:** Added `server/test/courses.test.js` with mocked Supabase route-level tests for all courses endpoints, including success flows, input validation, not-found responses, grouped lesson mapping, exercise option/data enrichment, numeric conversion in exercise candles, and representative 500 error handling.
+**Files Modified:** server/test/courses.test.js, .gitlab/prompt-history.md

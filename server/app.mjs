@@ -46,10 +46,12 @@ app.use('/api/watchlist', watchlistRouter);
 app.use('/api/courses', coursesRouter);
 
 if (hasClientBuild) {
+  app.get(/.*/, (req, res, next) => {
     if (req.path.startsWith("/api") || path.extname(req.path)) {
       return next();
     }
     return res.sendFile(clientIndexPath);
+  });
 }
 
 export default app;
