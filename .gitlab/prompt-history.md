@@ -1298,3 +1298,67 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** (Continuation session) Re-apply all JWT auth security changes from scratch onto auth-improve-2 branch after rebase reset wiped previous work. All changes to be applied directly to files.
 **Changes:** Created shared `server/middleware/ensure-auth.mjs` (Supabase JWT verification middleware). Updated `progress.mjs` to import from shared middleware (removed inline copy). Protected `comments.mjs` POST with `ensureAuth` — server now fetches username from profiles instead of trusting body input. Protected `transactions.mjs` with `router.use(ensureAuth)` and switched `req.body.id` → `req.user.id` in buy/sell handlers. Protected `user-info.mjs` with `router.use(ensureAuth)`. Updated all three test files (`transactions.test.js`, `user-info.test.js`, `comments.test.js`) to stub `supabase.auth.getUser`, add `Authorization: Bearer test-token` headers, add 401 tests, and remove spoofable `id` fields from request bodies. Client: `AuthContext.jsx` `register()` now accepts `username` and passes it as Supabase metadata. `Register.jsx` adds username field with min-3-char validation. `CommentSection.jsx` drops profile-fetch useEffect and username input; sends auth header on POST. `BuySell.jsx` threads `session.access_token` through to buy/sell fetch calls and removes `id` from request bodies. `Portfolio.jsx` and `Sandbox.jsx` pass auth headers to all `/api/user-info/` fetch calls. Created `supabase/migrations/013_fix_handle_new_user_username.sql` — updates `handle_new_user` trigger to read username from `raw_user_meta_data`. All 97 server tests pass.
 **Files Modified:** server/middleware/ensure-auth.mjs, server/routes/progress.mjs, server/routes/comments.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/test/transactions.test.js, server/test/user-info.test.js, server/test/comments.test.js, client/src/auth/AuthContext.jsx, client/src/components/pages/Register.jsx, client/src/components/CommentSection.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Sandbox.jsx, supabase/migrations/013_fix_handle_new_user_username.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Switch last valuation refresh to server-side 24h schedule
+
+**Prompt:** Hi, I'd like to switch the last_valuation updating from on-page close to periodically every 24hours
+**Changes:** Removed the client unload sync from `Layout` so `last_valuation` no longer depends on page close. Extracted portfolio valuation refresh logic into `server/services/portfolio-valuations.mjs` and refactored `POST /api/stock/portfolio-valuations/:userId/refresh` to use it. Added a server scheduler in `server/bin/www` that checks hourly and refreshes users whose `last_valuation_refreshed_at` is older than 24 hours. Added migration `015_add_last_valuation_refreshed_at.sql` and updated stock-info route test assertions for the new refresh timestamp field.
+**Files Modified:** client/src/Layout.jsx, server/services/portfolio-valuations.mjs, server/routes/stock-info.mjs, server/bin/www, server/test/stock-info.test.js, supabase/migrations/015_add_last_valuation_refreshed_at.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Remove manual portfolio valuation refresh route
+
+**Prompt:** remove it POST /portfolio-valuations/:userId/refresh and its test
+**Changes:** Removed `POST /api/stock/portfolio-valuations/:userId/refresh` from the stock-info router and deleted its dedicated tests from `server/test/stock-info.test.js`. Kept stock quote route coverage intact.
+**Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Run valuation refresh daily at 5PM Eastern for all users
+
+**Prompt:** We don't need this: The valuation should be done every day for all users at 5PM EST. Remove the migration and update the code accordingly.
+**Changes:** Removed `last_valuation_refreshed_at` tracking from portfolio valuation service and replaced due-user filtering with all-user refresh logic (`refreshAllPortfolioValuations`). Updated server scheduler to run once daily at 5PM America/New_York using dynamic next-run timeout scheduling. Deleted migration `015_add_last_valuation_refreshed_at.sql`.
+**Files Modified:** server/services/portfolio-valuations.mjs, server/bin/www, supabase/migrations/015_add_last_valuation_refreshed_at.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add startup log for next daily valuation refresh time
+
+**Prompt:** Please add a short startup log to print the next scheduled timestamp.
+**Changes:** Updated valuation scheduler logging in `server/bin/www` to print the exact next scheduled run timestamp (`nextRun=<ISO>`) along with seconds-until-run for the 5PM America/New_York daily job.
+**Files Modified:** server/bin/www, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add JSDoc comments to new valuation scheduler code
+
+**Prompt:** can you comment the code that was added in this chat? Follow JSDOC style.
+**Changes:** Added JSDoc comments for the new portfolio valuation service and scheduler helpers, including error class constructor docs, refresh helper contracts, scheduler timing helpers, and graceful shutdown behavior.
+**Files Modified:** server/services/portfolio-valuations.mjs, server/bin/www, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add detailed transaction logs for buy/sell flows
+
+**Prompt:** can you add detailed logs for the transactions?
+**Changes:** Added structured transaction logs in `transactions.mjs` for buy/sell lifecycle steps, including request start, parameter validation failures, live price fetch/cache behavior, holding updates/inserts/deletes, balance updates, profile baseline sync, and error cases. Added helper log wrappers to keep message format consistent.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Fix NaN transaction cost via shared quote price service
+
+**Prompt:** I get error logs that show the required balance as NaN, I think there's an issue with the way the stock information is cached between the portfolio and buy/sell -- Can we fix this with a common get info method?
+**Changes:** Added shared quote resolver `server/services/quote-price.mjs` that returns a numeric price with namespaced cache keys (`quote-price:<SYMBOL>`) and in-flight dedupe to avoid collisions with route-response cache entries. Refactored `transactions.mjs`, `user-info.mjs`, and `portfolio-valuations.mjs` to use this common method. Updated `user-info` tests for the new Finnhub URL shape and added `cache60.flushAll()` in `transactions`/`user-info` tests to isolate shared cache state across suites.
+**Files Modified:** server/services/quote-price.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/services/portfolio-valuations.mjs, server/test/user-info.test.js, server/test/transactions.test.js, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add quote-price cache hit/miss logs
+
+**Prompt:** can you add cache-hit/miss logs here or in cache-60?
+**Changes:** Added targeted cache observability logs in `quote-price.mjs` for cache hit, cache miss, in-flight dedupe, cache write, and unexpected non-numeric cached values.
+**Files Modified:** server/services/quote-price.mjs, .gitlab/prompt-history.md

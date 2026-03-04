@@ -3,14 +3,22 @@ import {
   forceRefreshQuotesCache,
   STOCKS_REFRESH_INTERVAL_MS
 } from '../services/stocks-cache.mjs';
+import {
+  refreshAllPortfolioValuations,
+} from '../services/portfolio-valuations.mjs';
 
 const port = process.env.PORT || 3000;
 
 try{
   let quotesRefreshIntervalId = null;
+  let portfolioValuationTimeoutId = null;
   let isShuttingDown = false;
 
-  // Shared helper used both on startup and periodic refresh interval.
+  /**
+   * Runs the shared stocks quote cache refresh routine.
+   * @param {string} reason - Log context (e.g. startup, interval).
+   * @returns {Promise<void>}
+   */
   const runQuotesRefresh = async (reason) => {
     const result = await forceRefreshQuotesCache();
     if (result.status !== 'ok') {
@@ -21,6 +29,80 @@ try{
     console.info(
       `[stocks-cache] ${reason} refresh complete: symbols=${result.symbols.join(',')} cachedAt=${result.cachedAt}`
     );
+  };
+
+  /**
+   * Runs daily portfolio valuation refresh for all users and emits summary logs.
+   * @param {string} reason - Log context (e.g. scheduled).
+   * @returns {Promise<void>}
+   */
+  const runPortfolioValuationRefresh = async (reason) => {
+    const summary = await refreshAllPortfolioValuations();
+    console.info(
+      `[portfolio-valuations] ${reason} daily refresh complete: users=${summary.scannedUsers} refreshed=${summary.refreshedUsers} failures=${summary.failures.length}`
+    );
+
+    if (summary.failures.length > 0) {
+      summary.failures.forEach((failure) => {
+        console.warn(`[portfolio-valuations] refresh failed user=${failure.userId} error=${failure.message}`);
+      });
+    }
+  };
+
+  /**
+   * Computes milliseconds until the next 5:00 PM in America/New_York.
+   * @returns {number} Delay in milliseconds until the next scheduled run.
+   */
+  const getMsUntilNextFivePmEastern = () => {
+    const nowEastern = new Date(
+      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
+    );
+    const nextRunEastern = new Date(nowEastern);
+    nextRunEastern.setHours(17, 0, 0, 0);
+
+    if (nowEastern >= nextRunEastern) {
+      nextRunEastern.setDate(nextRunEastern.getDate() + 1);
+    }
+
+    return nextRunEastern.getTime() - nowEastern.getTime();
+  };
+
+  /**
+   * Computes the next 5:00 PM America/New_York run as an ISO timestamp.
+   * @returns {string} ISO timestamp for the next scheduled run.
+   */
+  const getNextFivePmEasternIso = () => {
+    const nowEastern = new Date(
+      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
+    );
+    const nextRunEastern = new Date(nowEastern);
+    nextRunEastern.setHours(17, 0, 0, 0);
+
+    if (nowEastern >= nextRunEastern) {
+      nextRunEastern.setDate(nextRunEastern.getDate() + 1);
+    }
+
+    return nextRunEastern.toISOString();
+  };
+
+  /**
+   * Schedules the next daily portfolio valuation refresh and re-schedules after completion.
+   * @returns {void}
+   */
+  const scheduleNextPortfolioRefresh = () => {
+    const nextRunInMs = getMsUntilNextFivePmEastern();
+    const nextRunIso = getNextFivePmEasternIso();
+    console.info(`[portfolio-valuations] next daily refresh in ${Math.round(nextRunInMs / 1000)}s (nextRun=${nextRunIso}, 5PM America/New_York)`);
+
+    portfolioValuationTimeoutId = setTimeout(async () => {
+      try {
+        await runPortfolioValuationRefresh('scheduled');
+      } catch (error) {
+        console.warn(`[portfolio-valuations] scheduled refresh failed: ${error.message}`);
+      } finally {
+        scheduleNextPortfolioRefresh();
+      }
+    }, nextRunInMs);
   };
 
   const server = app.listen(port, () => {
@@ -36,9 +118,15 @@ try{
         console.warn(`[stocks-cache] interval refresh failed: ${error.message}`);
       });
     }, STOCKS_REFRESH_INTERVAL_MS);
+
+    scheduleNextPortfolioRefresh();
   });
 
-  //shut down server gracefully
+  /**
+   * Gracefully shuts down background refresh timers and the HTTP server.
+   * @param {string} signal - OS signal name that initiated shutdown.
+   * @returns {void}
+   */
   const shutdown = (signal) => {
     if (isShuttingDown) return;
     isShuttingDown = true;
@@ -47,6 +135,11 @@ try{
     if (quotesRefreshIntervalId) {
       clearInterval(quotesRefreshIntervalId);
       quotesRefreshIntervalId = null;
+    }
+
+    if (portfolioValuationTimeoutId) {
+      clearTimeout(portfolioValuationTimeoutId);
+      portfolioValuationTimeoutId = null;
     }
 
     server.close(() => {
