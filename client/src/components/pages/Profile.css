@@ -27,11 +27,7 @@
   border: 1px solid #2a2a3e;
   border-radius: 0.45rem;
   margin-bottom: 1rem;
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 47, 0.55) 0%,
-    rgba(18, 18, 18, 0.85) 100%
-  );
+  background: rgba(24, 24, 30, 0.6);
   animation: fadeIn 0.3s ease-in;
 }
 
@@ -73,11 +69,7 @@
 .profile-card {
   border: 1px solid #2a2a3e;
   border-radius: 0.45rem;
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 47, 0.55) 0%,
-    rgba(18, 18, 18, 0.85) 100%
-  );
+  background: rgba(24, 24, 30, 0.6);
   padding: 1.2rem;
 }
 
@@ -99,7 +91,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #2a2a3e;
-  background-color: #1e1e2f;
+  background-color: #18181e;
 }
 
 /* Avatar Upload Section */
@@ -127,7 +119,7 @@
   padding: 0.5rem;
   border: 1px solid #2a2a3e;
   border-radius: 0.35rem;
-  background-color: #1e1e2f;
+  background-color: #18181e;
   color: #f3f4f6;
   font-size: 0.85rem;
 }
@@ -196,7 +188,7 @@
   padding: 0.75rem;
   border: 1px solid #2a2a3e;
   border-radius: 0.35rem;
-  background-color: #1e1e2f;
+  background-color: #18181e;
   color: #f3f4f6;
   font-size: 0.95rem;
   transition: border-color 0.2s;
@@ -278,11 +270,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 47, 0.55) 0%,
-    rgba(18, 18, 18, 0.85) 100%
-  );
+  background: rgba(24, 24, 30, 0.6);
   transition: transform 0.2s, border-color 0.2s;
 }
 
@@ -389,11 +377,7 @@
 }
 
 .profile-modal {
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 47, 0.98) 0%,
-    rgba(18, 18, 18, 0.98) 100%
-  );
+  background: rgba(24, 24, 30, 0.98);
   border: 1px solid #2a2a3e;
   border-radius: 0.5rem;
   width: min(100%, 500px);
