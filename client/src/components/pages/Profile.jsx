@@ -3,16 +3,21 @@ import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
 import Skeleton from "../common/Skeleton";
+import "./Profile.css";
 
 import defaultAvatar from "../../assets/react.svg";
 
 function AuthLoadingSkeleton() {
   return (
-    <div style={{ padding: 16, maxWidth: 540 }}>
-      <Skeleton height={26} width="10rem" />
-      <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-        <Skeleton height={16} width="75%" />
-        <Skeleton height={16} width="58%" />
+    <div className="profile-page">
+      <div className="profile-shell">
+        <div style={{ maxWidth: 540 }}>
+          <Skeleton height={26} width="10rem" />
+          <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
+            <Skeleton height={16} width="75%" />
+            <Skeleton height={16} width="58%" />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -20,48 +25,29 @@ function AuthLoadingSkeleton() {
 
 function ProfileLoadingSkeleton() {
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "360px 1fr",
-        gap: 24,
-        alignItems: "start",
-      }}
-    >
-      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
-        <Skeleton height={160} width={160} rounded={16} />
-        <Skeleton height={12} width="55%" />
-        <Skeleton height={34} width="100%" rounded={8} />
-        <Skeleton height={34} width="8.5rem" rounded={8} />
-        <Skeleton height={1} width="100%" rounded={0} />
-        <Skeleton height={12} width="78%" />
-        <Skeleton height={12} width="92%" />
-        <Skeleton height={12} width="26%" />
-        <Skeleton height={36} width="100%" rounded={8} />
-        <Skeleton height={34} width="7.5rem" rounded={8} />
+    <div className="profile-grid">
+      <div className="profile-card">
+        <div style={{ display: "grid", gap: 12, placeItems: "center" }}>
+          <Skeleton height={160} width={160} rounded={80} />
+          <Skeleton height={12} width="55%" />
+          <Skeleton height={34} width="100%" rounded={8} />
+          <Skeleton height={34} width="8.5rem" rounded={8} />
+          <Skeleton height={1} width="100%" rounded={0} />
+          <Skeleton height={12} width="78%" />
+          <Skeleton height={12} width="92%" />
+          <Skeleton height={12} width="26%" />
+          <Skeleton height={36} width="100%" rounded={8} />
+          <Skeleton height={34} width="7.5rem" rounded={8} />
+        </div>
       </div>
 
-      <div style={{ display: "grid", gap: 12 }}>
-        <Skeleton height={24} width="6.5rem" />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-            gap: 16,
-          }}
-        >
+      <div>
+        <Skeleton height={24} width="6.5rem" style={{ marginBottom: 12 }} />
+        <div className="profile-badges-grid">
           {Array.from({ length: 6 }, (_, index) => (
             <div
               key={`profile-badge-skeleton-${index}`}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: 12,
-                padding: 12,
-                minHeight: 170,
-                display: "grid",
-                placeItems: "center",
-                gap: 8,
-              }}
+              className="profile-badge-card"
             >
               <Skeleton height={96} width={96} />
               <Skeleton height={12} width="70%" />
@@ -138,7 +124,7 @@ export default function Profile() {
     }
 
     setProfile(updated);
-    setStatus({ type: "success", text: "Avatar updated." });
+    setStatus({ type: "success", text: "Avatar updated successfully!" });
 
     return publicUrl;
   };
@@ -185,7 +171,7 @@ export default function Profile() {
       setUsername(data.username ?? "");
       setLoadingProfile(false);
 
-      // One-time “Start badge unlocked” notification (per browser)
+      // One-time "Start badge unlocked" notification (per browser)
       // we track this with browser's localStorage
       // [Note - green badge unlocked on registration, other badges need to be earned]
       const hasStart = (data.badges ?? []).includes("start");
@@ -233,160 +219,145 @@ export default function Profile() {
     }
 
     setProfile(data);
-    setStatus({ type: "success", text: "Profile updated." });
+    setStatus({ type: "success", text: "Profile updated successfully!" });
     setLoadingProfile(false);
   };
 
   if (initializing) return <AuthLoadingSkeleton />;
-  if (!user) return <div style={{ padding: 16 }}>Not logged in.</div>;
+  if (!user) {
+    return (
+      <div className="profile-page">
+        <div className="profile-shell">
+          <div className="profile-status error">Not logged in.</div>
+        </div>
+      </div>
+    );
+  }
 
   // Main profile UI
   return (
-    <div style={{ padding: 16, maxWidth: 1100, margin: "0 auto" }}>
-      <h1 style={{ marginBottom: 12 }}>Profile</h1>
-
-      {showStartUnlocked && (
-        <div style={{ padding: 12, border: "1px solid #ddd", marginBottom: 16 }}>
-          Unlocked: <strong>Start</strong> badge (thanks for registering!)
+    <div className="profile-page">
+      <div className="profile-shell">
+        <div className="profile-header">
+          <h1 className="profile-title">Profile</h1>
         </div>
-      )}
 
-      {status.text && (
-        <div
-          style={{
-            padding: 12,
-            border: "1px solid #ddd",
-            marginBottom: 16,
-            color: status.type === "error" ? "crimson" : "inherit",
-          }}
-        >
-          {status.text}
-        </div>
-      )}
-
-      {loadingProfile && !profile ? (
-        <ProfileLoadingSkeleton />
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "360px 1fr",
-            gap: 24,
-            alignItems: "start",
-          }}
-        >
-          {/* LEFT: profile info */}
-          <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16 }}>
-            <div style={{ display: "grid", gap: 12 }}>
-              <img
-                src={profile?.avatar_url || defaultAvatar}
-                alt="avatar"
-                style={{
-                  width: 160,
-                  height: 160,
-                  borderRadius: 16,
-                  objectFit: "cover",
-                  border: "1px solid #ddd",
-                }}
-              />
-
-              <div style={{ display: "grid", gap: 8 }}>
-                <label style={{ display: "grid", gap: 4 }}>
-                  <span>Upload profile picture</span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={onAvatarFileChange}
-                    disabled={uploadingAvatar}
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  onClick={onUploadAvatar}
-                  disabled={!avatarFile || uploadingAvatar}
-                  style={{ padding: 10, width: "fit-content" }}
-                >
-                  {uploadingAvatar ? "Uploading…" : "Upload avatar"}
-                </button>
-              </div>
-
-              <div style={{ borderTop: "1px solid #ddd", paddingTop: 12, display: "grid", gap: 6, opacity: 0.9 }}>
-                <div><strong>Email:</strong> {user.email}</div>
-                <div style={{ wordBreak: "break-all" }}><strong>User ID:</strong> {user.id}</div>
-              </div>
-
-              {/* Profile editor */}
-              <form onSubmit={onSave} style={{ display: "grid", gap: 10, marginTop: 8 }}>
-                <label style={{ display: "grid", gap: 4 }}>
-                  <span>Username</span>
-                  <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="optional"
-                    style={{ padding: 10 }}
-                  />
-                </label>
-
-                <button type="submit" disabled={loadingProfile} style={{ padding: 10, width: "fit-content" }}>
-                  {loadingProfile ? "Saving…" : "Save changes"}
-                </button>
-              </form>
-            </div>
+        {showStartUnlocked && (
+          <div className="profile-status unlock">
+            🎉 Unlocked: <strong>Start</strong> badge — thanks for registering!
           </div>
+        )}
 
-          {/* RIGHT: badges */}
-          <div>
-            {/* Badges */}
-            <h2 style={{ marginBottom: 12 }}>Badges</h2>
+        {status.text && (
+          <div className={`profile-status ${status.type}`}>
+            {status.text}
+          </div>
+        )}
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                gap: 16,
-              }}
-            >
-              {BADGES.map((b) => {
-                const unlocked = unlockedBadges.has(b.key);
+        {loadingProfile && !profile ? (
+          <ProfileLoadingSkeleton />
+        ) : (
+          <div className="profile-grid">
+            {/* LEFT: profile info */}
+            <div className="profile-card">
+              <div className="profile-card-content">
+                <div className="profile-avatar-wrapper">
+                  <img
+                    src={profile?.avatar_url || defaultAvatar}
+                    alt="avatar"
+                    className="profile-avatar"
+                  />
+                </div>
 
-                return (
-                  <div
-                    key={b.key}
-                    style={{
-                      border: "1px solid #ddd",
-                      borderRadius: 12,
-                      padding: 12,
-                      textAlign: "center",
-                      position: "relative",
-                      overflow: "hidden",
-                      opacity: unlocked ? 1 : 0.5,
-                      minHeight: 170,
-                      display: "grid",
-                      placeItems: "center",
-                      gap: 6,
-                    }}
-                    title={unlocked ? "Unlocked" : "Locked: do more courses to unlock"}
-                  >
-                    <img
-                      src={b.img}
-                      alt={b.label}
-                      style={{ width: 96, height: 96, objectFit: "contain" }}
+                <div className="profile-upload-section">
+                  <label className="profile-upload-label">
+                    <span>Upload profile picture</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={onAvatarFileChange}
+                      disabled={uploadingAvatar}
+                      className="profile-upload-input"
                     />
-                    <div style={{ fontWeight: 600 }}>{b.label}</div>
+                  </label>
 
-                    {!unlocked && (
-                      <div style={{ fontSize: 12 }}>
-                        Locked — complete more courses
-                      </div>
-                    )}
+                  <button
+                    type="button"
+                    onClick={onUploadAvatar}
+                    disabled={!avatarFile || uploadingAvatar}
+                    className="profile-btn profile-btn-secondary"
+                  >
+                    {uploadingAvatar ? "Uploading…" : "Upload avatar"}
+                  </button>
+                </div>
+
+                <div className="profile-info-section">
+                  <div className="profile-info-row">
+                    <strong>Email:</strong> {user.email}
                   </div>
-                );
-              })}
+                  <div className="profile-info-row">
+                    <strong>User ID:</strong>{" "}
+                    <span className="profile-user-id">{user.id}</span>
+                  </div>
+                </div>
+
+                {/* Profile editor */}
+                <form onSubmit={onSave} className="profile-form">
+                  <label className="profile-form-label">
+                    <span>Username</span>
+                    <input
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Enter username (optional)"
+                      className="profile-input"
+                    />
+                  </label>
+
+                  <button 
+                    type="submit" 
+                    disabled={loadingProfile}
+                    className="profile-btn profile-btn-primary"
+                  >
+                    {loadingProfile ? "Saving…" : "Save changes"}
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            {/* RIGHT: badges */}
+            <div className="profile-badges-section">
+              <h2 className="profile-badges-header">Badges</h2>
+
+              <div className="profile-badges-grid">
+                {BADGES.map((b) => {
+                  const unlocked = unlockedBadges.has(b.key);
+
+                  return (
+                    <div
+                      key={b.key}
+                      className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
+                      title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                    >
+                      <img
+                        src={b.img}
+                        alt={b.label}
+                        className="profile-badge-img"
+                      />
+                      <p className="profile-badge-label">{b.label}</p>
+
+                      {!unlocked && (
+                        <p className="profile-badge-locked-text">
+                          Locked — complete more courses
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
