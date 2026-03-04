@@ -3,11 +3,16 @@ import {
   forceRefreshQuotesCache,
   STOCKS_REFRESH_INTERVAL_MS
 } from '../services/stocks-cache.mjs';
+import {
+  PORTFOLIO_VALUATION_REFRESH_CHECK_INTERVAL_MS,
+  refreshDuePortfolioValuations,
+} from '../services/portfolio-valuations.mjs';
 
 const port = process.env.PORT || 3000;
 
 try{
   let quotesRefreshIntervalId = null;
+  let portfolioValuationIntervalId = null;
   let isShuttingDown = false;
 
   // Shared helper used both on startup and periodic refresh interval.
@@ -23,6 +28,19 @@ try{
     );
   };
 
+  const runPortfolioValuationRefresh = async (reason) => {
+    const summary = await refreshDuePortfolioValuations();
+    console.info(
+      `[portfolio-valuations] ${reason} check complete: scanned=${summary.scannedUsers} due=${summary.dueUsers} refreshed=${summary.refreshedUsers} failures=${summary.failures.length}`
+    );
+
+    if (summary.failures.length > 0) {
+      summary.failures.forEach((failure) => {
+        console.warn(`[portfolio-valuations] refresh failed user=${failure.userId} error=${failure.message}`);
+      });
+    }
+  };
+
   const server = app.listen(port, () => {
     console.log(`Example app listening at http://localhost:${port}`);
     // Warm cache immediately so first dashboard visitor gets chart data faster.
@@ -36,6 +54,16 @@ try{
         console.warn(`[stocks-cache] interval refresh failed: ${error.message}`);
       });
     }, STOCKS_REFRESH_INTERVAL_MS);
+
+    runPortfolioValuationRefresh('startup').catch((error) => {
+      console.warn(`[portfolio-valuations] startup check failed: ${error.message}`);
+    });
+
+    portfolioValuationIntervalId = setInterval(() => {
+      runPortfolioValuationRefresh('interval').catch((error) => {
+        console.warn(`[portfolio-valuations] interval check failed: ${error.message}`);
+      });
+    }, PORTFOLIO_VALUATION_REFRESH_CHECK_INTERVAL_MS);
   });
 
   //shut down server gracefully
@@ -47,6 +75,11 @@ try{
     if (quotesRefreshIntervalId) {
       clearInterval(quotesRefreshIntervalId);
       quotesRefreshIntervalId = null;
+    }
+
+    if (portfolioValuationIntervalId) {
+      clearInterval(portfolioValuationIntervalId);
+      portfolioValuationIntervalId = null;
     }
 
     server.close(() => {

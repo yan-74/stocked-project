@@ -1298,3 +1298,19 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** (Continuation session) Re-apply all JWT auth security changes from scratch onto auth-improve-2 branch after rebase reset wiped previous work. All changes to be applied directly to files.
 **Changes:** Created shared `server/middleware/ensure-auth.mjs` (Supabase JWT verification middleware). Updated `progress.mjs` to import from shared middleware (removed inline copy). Protected `comments.mjs` POST with `ensureAuth` — server now fetches username from profiles instead of trusting body input. Protected `transactions.mjs` with `router.use(ensureAuth)` and switched `req.body.id` → `req.user.id` in buy/sell handlers. Protected `user-info.mjs` with `router.use(ensureAuth)`. Updated all three test files (`transactions.test.js`, `user-info.test.js`, `comments.test.js`) to stub `supabase.auth.getUser`, add `Authorization: Bearer test-token` headers, add 401 tests, and remove spoofable `id` fields from request bodies. Client: `AuthContext.jsx` `register()` now accepts `username` and passes it as Supabase metadata. `Register.jsx` adds username field with min-3-char validation. `CommentSection.jsx` drops profile-fetch useEffect and username input; sends auth header on POST. `BuySell.jsx` threads `session.access_token` through to buy/sell fetch calls and removes `id` from request bodies. `Portfolio.jsx` and `Sandbox.jsx` pass auth headers to all `/api/user-info/` fetch calls. Created `supabase/migrations/013_fix_handle_new_user_username.sql` — updates `handle_new_user` trigger to read username from `raw_user_meta_data`. All 97 server tests pass.
 **Files Modified:** server/middleware/ensure-auth.mjs, server/routes/progress.mjs, server/routes/comments.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/test/transactions.test.js, server/test/user-info.test.js, server/test/comments.test.js, client/src/auth/AuthContext.jsx, client/src/components/pages/Register.jsx, client/src/components/CommentSection.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Sandbox.jsx, supabase/migrations/013_fix_handle_new_user_username.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Switch last valuation refresh to server-side 24h schedule
+
+**Prompt:** Hi, I'd like to switch the last_valuation updating from on-page close to periodically every 24hours
+**Changes:** Removed the client unload sync from `Layout` so `last_valuation` no longer depends on page close. Extracted portfolio valuation refresh logic into `server/services/portfolio-valuations.mjs` and refactored `POST /api/stock/portfolio-valuations/:userId/refresh` to use it. Added a server scheduler in `server/bin/www` that checks hourly and refreshes users whose `last_valuation_refreshed_at` is older than 24 hours. Added migration `015_add_last_valuation_refreshed_at.sql` and updated stock-info route test assertions for the new refresh timestamp field.
+**Files Modified:** client/src/Layout.jsx, server/services/portfolio-valuations.mjs, server/routes/stock-info.mjs, server/bin/www, server/test/stock-info.test.js, supabase/migrations/015_add_last_valuation_refreshed_at.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Remove manual portfolio valuation refresh route
+
+**Prompt:** remove it POST /portfolio-valuations/:userId/refresh and its test
+**Changes:** Removed `POST /api/stock/portfolio-valuations/:userId/refresh` from the stock-info router and deleted its dedicated tests from `server/test/stock-info.test.js`. Kept stock quote route coverage intact.
+**Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md

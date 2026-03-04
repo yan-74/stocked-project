@@ -1,0 +1,2 @@
+-- ALTER TABLE profiles
+-- ADD COLUMN IF NOT EXISTS last_valuation_refreshed_at TIMESTAMP WITH TIME ZONE;
