@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import express from 'express';
+=======
+import express  from 'express';
+>>>>>>> 03e3f32 (Modify questions route to verify correct answers from db)
 import supabase from '../config/supabase.mjs';
 
 const router = express.Router();

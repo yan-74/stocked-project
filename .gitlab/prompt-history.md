@@ -1730,3 +1730,10 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 
 **Files Modified:** client/src/components/pages/Lesson.test.jsx
 ---
+### 3/4/2026 - Generate seeded lesson/exercise IDs and move answer checks to DB
+
+**Prompt:** i also need to change lessons and exercise ids to be generated right? how do i do this for db and course-data
+
+go ahead
+**Changes:** Updated course seeding helpers to generate deterministic IDs for lessons/exercises when source IDs are missing (while preserving explicit IDs if present for compatibility). Added stable ID helpers and ensured dependent rows (`sections`, `exercises_data`, `exercises_options`) reference the same generated IDs. Removed hardcoded lesson/exercise IDs from `course-data.js` so seeding now owns ID generation. Migrated `POST /question/check-answer` from static `course-data` lookup to Supabase `exercises` lookup (`correct_answer`) so DB IDs are the source of truth. Updated `questions` tests to mock Supabase, and extended seed helper tests for deterministic generation and invalid-exercise filtering.
+**Files Modified:** server/scripts/seed-courses.mjs, client/src/data/course-data.js, server/routes/questions.mjs, server/test/questions.test.js, server/test/seed-courses.test.js, .gitlab/prompt-history.md

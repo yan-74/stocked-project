@@ -5,6 +5,7 @@ import questionRouter from '../routes/questions.mjs';
 import supabase from '../config/supabase.mjs';
 import request from 'supertest';
 import express from 'express';
+import supabase from '../config/supabase.mjs';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -24,7 +25,7 @@ const MISSING_JSON = {
   'answer' : '2024-01-06'
 };
 
-describe('GET /question/check-answer', () => {
+describe('POST /question/check-answer', () => {
   let app;
 
   before(() => {
@@ -107,6 +108,26 @@ describe('GET /question/check-answer', () => {
 
     expect(res.status).to.equal(400);
     expect(res.body).to.have.property('error', 'Missing data');
+  });
+
+  it('should return 500 when exercises lookup fails', async () => {
+    sinon.stub(supabase, 'from').withArgs('exercises').returns({
+      select: sinon.stub().withArgs('id, correct_answer').returns({
+        eq: sinon.stub().withArgs('id', CORRECT_JSON.exerciseId).returns({
+          maybeSingle: sinon.stub().resolves({
+            data: null,
+            error: { message: 'db fail' },
+          }),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/question/check-answer')
+      .send(CORRECT_JSON);
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.have.property('error', 'db fail');
   });
   
 });

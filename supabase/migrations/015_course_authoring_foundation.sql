@@ -3,7 +3,7 @@ BEGIN;
 -- Add ownership and lifecycle metadata to courses for user-generated content.
 ALTER TABLE IF EXISTS courses
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
-  ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'official',
+  ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'official';
 
 -- Add deterministic ordering for nested authoring entities.
 ALTER TABLE IF EXISTS lessons
