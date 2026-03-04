@@ -6,6 +6,7 @@ import Skeleton from "../common/Skeleton";
 import "./Profile.css";
 
 import defaultAvatar from "../../assets/react.svg";
+import lockIcon from "../../assets/Icons/unlock.png";
 
 function AuthLoadingSkeleton() {
   return (
@@ -341,18 +342,21 @@ export default function Profile() {
                       className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
                       title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
                     >
-                      <img
-                        src={b.img}
-                        alt={b.label}
-                        className="profile-badge-img"
-                      />
-                      <p className="profile-badge-label">{b.label}</p>
-
+                      <div className="profile-badge-img-wrapper">
+                        <img
+                          src={b.img}
+                          alt={b.label}
+                          className="profile-badge-img"
+                        />
+                      </div>
                       {!unlocked && (
-                        <p className="profile-badge-locked-text">
-                          Locked — complete more courses
-                        </p>
+                        <img
+                          src={lockIcon}
+                          alt="Locked"
+                          className="profile-badge-lock-icon"
+                        />
                       )}
+                      <p className="profile-badge-label">{b.label}</p>
                     </div>
                   );
                 })}

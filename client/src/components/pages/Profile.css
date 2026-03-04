@@ -351,22 +351,31 @@
   border-color: #16a34a;
 }
 
+.profile-badge-img-wrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
 .profile-badge-img {
-  width: 96px;
-  height: 96px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+}
+
+.profile-badge-lock-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: brightness(0) invert(0.6);
+  opacity: 0.8;
+  margin-top: 0.5rem;
 }
 
 .profile-badge-label {
   font-weight: 600;
   font-size: 1rem;
   color: #f3f4f6;
-  margin: 0;
-}
-
-.profile-badge-locked-text {
-  font-size: 0.82rem;
-  color: #6b7280;
   margin: 0;
 }
 
@@ -418,9 +427,14 @@
     padding: 0.9rem;
   }
 
-  .profile-badge-img {
-    width: 72px;
-    height: 72px;
+  .profile-badge-img-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-badge-lock-icon {
+    width: 32px;
+    height: 32px;
   }
 }
 
