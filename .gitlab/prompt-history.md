@@ -1387,3 +1387,19 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Prompt:** I'm trying to make the Dashboard's chart update whenever a time option button is clicked accordingly. Follow the same format used in sandbox.jsx. Report any conflicts to me, I will help you find an alternative. TODOS: Dashboard Chart Updates Every Interval Specified By The Button. Clicking a button changes the intervals and chart displayed to the one corresponding the button interval. Keep it to 1-5-15 minutes.
 **Changes:** Replaced `PriceChartSection` with `IrtVisualizer` on the Dashboard (same pattern as Sandbox). Added `selectedTimeframe` state with buttons for 1m/15m/30m (5m not supported server-side; user chose 1-15-30 instead). Each button sets the chart timeframe AND the batch-quote refresh cadence. Added `refreshInterval` prop to `IrtVisualizer` so the chart's own polling matches the selected timeframe. Updated `ALLOWED_REFRESH_INTERVALS_MS` in context to include 30 min. Added `.dashboard-chart-wrap` CSS for sizing.
 **Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/context/StockDataContext.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add hh:mm time format to chart visualizers
+
+**Prompt:** Can you make the charts display times in the format hh:mm
+**Changes:** Added `formatHHMM` helper and applied `tickMarkFormatter`, `localization.timeFormatter`, and `timeVisible`/`secondsVisible` options to both `Irt-Visualizer.jsx` and `BT-Visualizer.jsx` so chart axis labels and crosshair tooltips display times as hh:mm. User undid changes to Irt-Visualizer; only BT-Visualizer retained the edit.
+**Files Modified:** client/src/components/Visualizers/BT-Visualizer.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx (reverted by user), .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add date+time format to chart X-axis
+
+**Prompt:** Display the date on the X-Axis Too. Date (YYYY:MM:DD), Time (HH:MM)
+**Changes:** Renamed `formatHHMM` to `formatDateTime` in both `Irt-Visualizer.jsx` and `BT-Visualizer.jsx`. The formatter now outputs `YYYY:MM:DD, HH:MM` on both the axis tick marks and crosshair tooltip.
+**Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Visualizers/BT-Visualizer.jsx, .gitlab/prompt-history.md
