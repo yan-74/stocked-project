@@ -2,9 +2,6 @@ import process from 'node:process';
 import supabase from '../config/supabase.mjs';
 import { cache60 } from '../middleware/cache-60.mjs';
 
-export const PORTFOLIO_VALUATION_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
-export const PORTFOLIO_VALUATION_REFRESH_CHECK_INTERVAL_MS = 60 * 60 * 1000;
-
 export class PortfolioValuationError extends Error {
   constructor(message, status = 500) {
     super(message);
@@ -91,15 +88,11 @@ export async function refreshUserPortfolioValuations(userId) {
     }
   }
 
-  const refreshedAt = new Date().toISOString();
   const { data: updatedProfile, error: updateProfileError } = await supabase
     .from('profiles')
-    .update({
-      last_valuation: totalValuation,
-      last_valuation_refreshed_at: refreshedAt,
-    })
+    .update({ last_valuation: totalValuation })
     .eq('id', userId)
-    .select('last_valuation, last_valuation_refreshed_at')
+    .select('last_valuation')
     .maybeSingle();
 
   if (updateProfileError) throw new PortfolioValuationError(updateProfileError.message, 500);
@@ -111,32 +104,24 @@ export async function refreshUserPortfolioValuations(userId) {
     user_id: userId,
     holdings_updated: rows.length,
     last_valuation: Number(updatedProfile.last_valuation) || 0,
-    last_valuation_refreshed_at: updatedProfile.last_valuation_refreshed_at || refreshedAt,
   };
 }
 
-export async function refreshDuePortfolioValuations() {
-  const cutoffIso = new Date(Date.now() - PORTFOLIO_VALUATION_REFRESH_INTERVAL_MS).toISOString();
-
+export async function refreshAllPortfolioValuations() {
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, last_valuation_refreshed_at');
+    .select('id');
 
   if (profilesError) {
     throw new PortfolioValuationError(profilesError.message, 500);
   }
 
-  const dueUsers = (profiles || [])
-    .filter((profile) => {
-      if (!profile.last_valuation_refreshed_at) return true;
-      return profile.last_valuation_refreshed_at <= cutoffIso;
-    })
-    .map((profile) => profile.id);
+  const userIds = (profiles || []).map((profile) => profile.id);
 
   let refreshedCount = 0;
   const failures = [];
 
-  for (const userId of dueUsers) {
+  for (const userId of userIds) {
     try {
       await refreshUserPortfolioValuations(userId);
       refreshedCount += 1;
@@ -150,7 +135,6 @@ export async function refreshDuePortfolioValuations() {
 
   return {
     scannedUsers: (profiles || []).length,
-    dueUsers: dueUsers.length,
     refreshedUsers: refreshedCount,
     failures,
   };

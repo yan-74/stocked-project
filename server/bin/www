@@ -4,15 +4,14 @@ import {
   STOCKS_REFRESH_INTERVAL_MS
 } from '../services/stocks-cache.mjs';
 import {
-  PORTFOLIO_VALUATION_REFRESH_CHECK_INTERVAL_MS,
-  refreshDuePortfolioValuations,
+  refreshAllPortfolioValuations,
 } from '../services/portfolio-valuations.mjs';
 
 const port = process.env.PORT || 3000;
 
 try{
   let quotesRefreshIntervalId = null;
-  let portfolioValuationIntervalId = null;
+  let portfolioValuationTimeoutId = null;
   let isShuttingDown = false;
 
   // Shared helper used both on startup and periodic refresh interval.
@@ -29,9 +28,9 @@ try{
   };
 
   const runPortfolioValuationRefresh = async (reason) => {
-    const summary = await refreshDuePortfolioValuations();
+    const summary = await refreshAllPortfolioValuations();
     console.info(
-      `[portfolio-valuations] ${reason} check complete: scanned=${summary.scannedUsers} due=${summary.dueUsers} refreshed=${summary.refreshedUsers} failures=${summary.failures.length}`
+      `[portfolio-valuations] ${reason} daily refresh complete: users=${summary.scannedUsers} refreshed=${summary.refreshedUsers} failures=${summary.failures.length}`
     );
 
     if (summary.failures.length > 0) {
@@ -39,6 +38,50 @@ try{
         console.warn(`[portfolio-valuations] refresh failed user=${failure.userId} error=${failure.message}`);
       });
     }
+  };
+
+  const getMsUntilNextFivePmEastern = () => {
+    const nowEastern = new Date(
+      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
+    );
+    const nextRunEastern = new Date(nowEastern);
+    nextRunEastern.setHours(17, 0, 0, 0);
+
+    if (nowEastern >= nextRunEastern) {
+      nextRunEastern.setDate(nextRunEastern.getDate() + 1);
+    }
+
+    return nextRunEastern.getTime() - nowEastern.getTime();
+  };
+
+  const getNextFivePmEasternIso = () => {
+    const nowEastern = new Date(
+      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
+    );
+    const nextRunEastern = new Date(nowEastern);
+    nextRunEastern.setHours(17, 0, 0, 0);
+
+    if (nowEastern >= nextRunEastern) {
+      nextRunEastern.setDate(nextRunEastern.getDate() + 1);
+    }
+
+    return nextRunEastern.toISOString();
+  };
+
+  const scheduleNextPortfolioRefresh = () => {
+    const nextRunInMs = getMsUntilNextFivePmEastern();
+    const nextRunIso = getNextFivePmEasternIso();
+    console.info(`[portfolio-valuations] next daily refresh in ${Math.round(nextRunInMs / 1000)}s (nextRun=${nextRunIso}, 5PM America/New_York)`);
+
+    portfolioValuationTimeoutId = setTimeout(async () => {
+      try {
+        await runPortfolioValuationRefresh('scheduled');
+      } catch (error) {
+        console.warn(`[portfolio-valuations] scheduled refresh failed: ${error.message}`);
+      } finally {
+        scheduleNextPortfolioRefresh();
+      }
+    }, nextRunInMs);
   };
 
   const server = app.listen(port, () => {
@@ -55,15 +98,7 @@ try{
       });
     }, STOCKS_REFRESH_INTERVAL_MS);
 
-    runPortfolioValuationRefresh('startup').catch((error) => {
-      console.warn(`[portfolio-valuations] startup check failed: ${error.message}`);
-    });
-
-    portfolioValuationIntervalId = setInterval(() => {
-      runPortfolioValuationRefresh('interval').catch((error) => {
-        console.warn(`[portfolio-valuations] interval check failed: ${error.message}`);
-      });
-    }, PORTFOLIO_VALUATION_REFRESH_CHECK_INTERVAL_MS);
+    scheduleNextPortfolioRefresh();
   });
 
   //shut down server gracefully
@@ -77,9 +112,9 @@ try{
       quotesRefreshIntervalId = null;
     }
 
-    if (portfolioValuationIntervalId) {
-      clearInterval(portfolioValuationIntervalId);
-      portfolioValuationIntervalId = null;
+    if (portfolioValuationTimeoutId) {
+      clearTimeout(portfolioValuationTimeoutId);
+      portfolioValuationTimeoutId = null;
     }
 
     server.close(() => {
