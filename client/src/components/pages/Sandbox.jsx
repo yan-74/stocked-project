@@ -41,7 +41,7 @@ function Sandbox() {
   const [sharesLoading, setSharesLoading] = useState(false);
   const [statsError, setStatsError] = useState(null);
   const [sharesError, setSharesError] = useState(null);
-  const { user, isLoggedIn } = useAuth();
+  const { user, isLoggedIn, session } = useAuth();
   const { selectedStock, quotesCache } = useStockData();
 
   const quote = quotesCache[selectedStock];
@@ -69,7 +69,11 @@ function Sandbox() {
       setStatsLoading(true);
 
       try {
-        const balanceResponse = await fetch(`/api/user-info/${encodeURIComponent(userId)}/balance`);
+        const token = session?.access_token;
+        const balanceResponse = await fetch(
+          `/api/user-info/${encodeURIComponent(userId)}/balance`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        );
         const balanceJson = await balanceResponse.json();
 
         if (!balanceResponse.ok) {
@@ -118,8 +122,10 @@ function Sandbox() {
       setSharesLoading(true);
 
       try {
+        const token = session?.access_token;
         const response = await fetch(
-          `/api/user-info/${encodeURIComponent(userId)}/shares/${encodeURIComponent(selectedStock)}`
+          `/api/user-info/${encodeURIComponent(userId)}/shares/${encodeURIComponent(selectedStock)}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
         const payload = await response.json();
 

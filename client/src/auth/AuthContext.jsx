@@ -53,10 +53,13 @@ export function AuthProvider ({ children }) {
     // useMemo -> so they are not recreated on every render
     const actions = useMemo(() => {
         return {
-            async register(email, password) {
+            // username is stored in Supabase user metadata so the DB trigger
+            // (handle_new_user) can read it and populate the profiles table.
+            async register(email, password, username) {
                 const { data, error } = await supabase.auth.signUp({
                     email,
                     password,
+                    options: { data: { username } },
                 });
 
                 if (error) throw error;

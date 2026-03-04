@@ -29,10 +29,27 @@ describe("Transactions API", () => {
     sinon.stub(globalThis, "fetch").resolves({
       json: async () => ({ c: 100 }),
     });
+    sinon.stub(supabase.auth, "getUser").callsFake(async (token) => {
+      if (token === "test-token") {
+        return { data: { user: { id: "user-1" } }, error: null };
+      }
+      return { data: null, error: new Error("Invalid token") };
+    });
   });
 
   afterEach(() => {
     sinon.restore();
+  });
+
+  it("POST /transactions/buy/:symbol -> 401 without Authorization header", async () => {
+    const fromStub = sinon.stub(supabase, "from");
+
+    const res = await request(app)
+      .post("/transactions/buy/AAPL")
+      .send({ quant: 1 });
+
+    expect(res.status).to.equal(401);
+    expect(fromStub.called).to.equal(false);
   });
 
   it("POST /transactions/buy/:symbol -> 404 for invalid parameters", async () => {
@@ -40,7 +57,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
-      .send({ quant: 0, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 0 });
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: "Error in Parameters" });
@@ -52,7 +70,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/AAPL")
-      .send({ quant: 0, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 0 });
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: "Error in Parameters" });
@@ -116,7 +135,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
-      .send({ quant: 3, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 3 });
 
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Bought 3 of AAPL");
@@ -180,7 +200,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/TSLA")
-      .send({ quant: 1, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 1 });
 
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Bought 1 of TSLA");
@@ -201,7 +222,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/NVDA")
-      .send({ quant: 1, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 1 });
 
     expect(res.status).to.equal(500);
     expect(res.body.Error).to.equal("Insufficient User Balance");
@@ -264,7 +286,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
-      .send({ quant: 1, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 1 });
 
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Bought 1 of AAPL");
@@ -328,7 +351,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/MSFT")
-      .send({ quant: 4, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 4 });
 
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Sold 4 of MSFT");
@@ -392,7 +416,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/GOOG")
-      .send({ quant: 5, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 5 });
 
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Sold 5 of GOOG");
@@ -430,7 +455,8 @@ describe("Transactions API", () => {
 
     const res = await request(app)
       .post("/transactions/sell/AMZN")
-      .send({ quant: 3, id: "user-1" });
+      .set("Authorization", "Bearer test-token")
+      .send({ quant: 3 });
 
     expect(res.status).to.equal(400);
     expect(res.body.Error).to.include("You do not own this many stocks");

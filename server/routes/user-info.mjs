@@ -1,7 +1,11 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
+
+// All user-info routes require a valid JWT so users can only access their own data.
+router.use(ensureAuth);
 
 /**
  * Validates stock ticker symbol format.

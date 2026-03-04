@@ -22,8 +22,8 @@ function formatSignedCurrency(value) {
   return `${sign}${formatCurrency(amount)}`;
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url);
+async function fetchJson(url, extraHeaders = {}) {
+  const response = await fetch(url, { headers: extraHeaders });
   const payload = await response.json();
 
   if (!response.ok) {
@@ -34,7 +34,7 @@ async function fetchJson(url) {
 }
 
 function Portfolio() {
-  const { user, isLoggedIn } = useAuth();
+  const { user, isLoggedIn, session } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null });
@@ -55,11 +55,15 @@ function Portfolio() {
         setLoading(true);
         setError("");
 
+        const authHeaders = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {};
+
         const [balanceData, networthData, holdingsData, lastValuationData] = await Promise.all([
-          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/balance`),
-          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/networth`),
-          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/holdings`),
-          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/last-valuation`),
+          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/balance`, authHeaders),
+          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/networth`, authHeaders),
+          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/holdings`, authHeaders),
+          fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/last-valuation`, authHeaders),
         ]);
 
         if (!isActive) return;

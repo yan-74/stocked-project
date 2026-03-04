@@ -17,6 +17,7 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [username, setUsername] = useState("");
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,8 +30,9 @@ export default function Register() {
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
+    if (!username.trim() || username.trim().length < 3) return false;
     return true;
-  }, [email, pw, confirm, pwError]);
+  }, [email, pw, confirm, pwError, username]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -57,6 +59,12 @@ export default function Register() {
 
     setLoading(true);
     try {
+      // Validate username before hitting the server
+      if (!username.trim() || username.trim().length < 3) {
+        setMsg("Username must be at least 3 characters.");
+        setLoading(false);
+        return;
+      }
       // 1) precheck email exists (server-side, reliable)
       const res = await fetch(`/api/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
       const json = await res.json();
@@ -78,7 +86,7 @@ export default function Register() {
       }
 
       // 2) create account
-      await register(trimmedEmail, pw);
+      await register(trimmedEmail, pw, username.trim());
 
       setMsg("Registered. Check your email to confirm, then log in.");
     } catch (err) {
@@ -95,6 +103,15 @@ export default function Register() {
           <h2 className="register-title">Register</h2>
 
           <form onSubmit={onSubmit} className="register-form">
+            <input
+              placeholder="Username (min 3 characters)"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              disabled={loading}
+            />
+
             <input
               placeholder="Email"
               type="email"

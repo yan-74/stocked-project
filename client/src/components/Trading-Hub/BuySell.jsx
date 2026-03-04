@@ -19,7 +19,7 @@ export default function BuySell({
     const [quantity, setQuantity] = useState(1);
     const [side, setSide] = useState('buy');
     const [message, setMessage] = useState(null);
-    const { user } = useAuth();
+    const { user, session } = useAuth();
     const hasSellableShares = Number.isFinite(heldShares) && heldShares > 0;
     const activeSide = hasSellableShares ? side : 'buy';
 
@@ -100,7 +100,7 @@ export default function BuySell({
                 <BuyButton
                     quantity={safeQuantity}
                     symbol={symbol}
-                    userId={user?.id}
+                    token={session?.access_token}
                     setMessage={setMessage}
                     disabled={isBuyActionDisabled}
                 />
@@ -108,7 +108,7 @@ export default function BuySell({
                 <SellButton
                     quantity={safeQuantity}
                     symbol={symbol}
-                    userId={user?.id}
+                    token={session?.access_token}
                     setMessage={setMessage}
                     disabled={isSellActionDisabled}
                 />
@@ -129,11 +129,11 @@ export default function BuySell({
  * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
  * @returns {JSX.Element} Buy button element.
  */
-function BuyButton({ quantity, symbol, userId, setMessage, disabled = false }) {
+function BuyButton({ quantity, symbol, token, setMessage, disabled = false }) {
     return (
         <button
             className="buy-sell-button buy"
-            onClick={async () => await buy(quantity, symbol, userId, setMessage)}
+            onClick={async () => await buy(quantity, symbol, token, setMessage)}
             disabled={disabled}
             title={disabled ? 'Estimated total exceeds available balance.' : undefined}>
                 Buy
@@ -147,11 +147,11 @@ function BuyButton({ quantity, symbol, userId, setMessage, disabled = false }) {
  * @param {{ quantity: number, symbol: string, userId?: string, setMessage: Function }} props - Button props.
  * @returns {JSX.Element} Sell button element.
  */
-function SellButton({ quantity, symbol, userId, setMessage, disabled = false }) {
+function SellButton({ quantity, symbol, token, setMessage, disabled = false }) {
     return (
         <button
             className="buy-sell-button sell"
-            onClick={async () => await sell(quantity, symbol, userId, setMessage)}
+            onClick={async () => await sell(quantity, symbol, token, setMessage)}
             disabled={disabled}
             title={disabled ? 'You do not hold enough shares for this sell quantity.' : undefined}>
                 Sell
@@ -168,12 +168,15 @@ function SellButton({ quantity, symbol, userId, setMessage, disabled = false }) 
  * @param {(value: { text: string, type: 'success' | 'error' }) => void} setMessage - Toast message setter.
  * @returns {Promise<void>} Resolves after request completion.
  */
-async function buy(quant, symbol, userId, setMessage) {
+async function buy(quant, symbol, token, setMessage) {
     try {
         const resp = await fetch(`/api/transactions/buy/${symbol}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ quant, id: userId }),
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ quant }),
         })
 
         const response = await resp.json();
@@ -198,12 +201,15 @@ async function buy(quant, symbol, userId, setMessage) {
  * @param {(value: { text: string, type: 'success' | 'error' }) => void} setMessage - Toast message setter.
  * @returns {Promise<void>} Resolves after request completion.
  */
-async function sell(quant, symbol, userId, setMessage) {
+async function sell(quant, symbol, token, setMessage) {
     try {
         const resp = await fetch(`/api/transactions/sell/${symbol}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ quant, id: userId }),
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ quant }),
         })
 
         const response = await resp.json();
