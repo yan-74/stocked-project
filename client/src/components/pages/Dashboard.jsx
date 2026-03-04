@@ -10,6 +10,7 @@ import CtaBanner from '../CtaBanner'
 
 const TIMEFRAME_OPTIONS = [
   { value: '1m',  label: '1 min',  refreshMs: 60 * 1000 },
+  { value: '5m',  label: '5 min',  refreshMs: 5 * 60 * 1000 },
   { value: '15m', label: '15 min', refreshMs: 15 * 60 * 1000 },
   { value: '30m', label: '30 min', refreshMs: 30 * 60 * 1000 }
 ]

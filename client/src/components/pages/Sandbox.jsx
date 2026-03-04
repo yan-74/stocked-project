@@ -11,6 +11,7 @@ import './Sandbox.css';
 
 const TIMEFRAME_OPTIONS = [
   { value: '1m', label: '1 minute' },
+  { value: '5m', label: '5 minutes' },
   { value: '15m', label: '15 minutes' },
   { value: '30m', label: '30 minutes' },
   { value: '1h', label: '1 hour' },
