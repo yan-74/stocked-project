@@ -188,6 +188,16 @@ export default function Profile() {
     load();
   }, [initializing, user]);
 
+  // Auto-dismiss success messages after 4 seconds
+  useEffect(() => {
+    if (status.type === "success" && status.text) {
+      const timer = setTimeout(() => {
+        setStatus({ type: "", text: "" });
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [status]);
+
   // Save profile changes
   const onSave = async (e) => {
     e.preventDefault();

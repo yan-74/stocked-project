@@ -32,10 +32,23 @@
     rgba(30, 30, 47, 0.55) 0%,
     rgba(18, 18, 18, 0.85) 100%
   );
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .profile-status.success {
-  border-left: 3px solid #22c55e;
+  border-left: 3px solid #4b5563;
+  color: #f3f4f6;
 }
 
 .profile-status.error {
@@ -448,10 +461,10 @@
 
 .profile-modal-file-info {
   padding: 0.75rem;
-  background-color: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 0.35rem;
-  color: #22c55e;
+  color: #60a5fa;
   font-size: 0.875rem;
   word-break: break-word;
 }
