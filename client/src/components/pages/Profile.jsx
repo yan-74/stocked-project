@@ -295,9 +295,12 @@ export default function Profile() {
                   <div className="profile-info-row">
                     <strong>Email:</strong> {user.email}
                   </div>
-                  <div className="profile-info-row">
+                  <div className="profile-info-row profile-user-id-row">
                     <strong>User ID:</strong>{" "}
-                    <span className="profile-user-id">{user.id}</span>
+                    <span className="profile-user-id-hover">
+                      Hover to view
+                      <span className="profile-user-id-tooltip">{user.id}</span>
+                    </span>
                   </div>
                 </div>
 
