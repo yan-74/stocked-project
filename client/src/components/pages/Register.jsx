@@ -24,6 +24,10 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const pwError = useMemo(() => validatePassword(pw), [pw]);
+  const usernameError = useMemo(() => {
+    if (!username.trim()) return null;
+    return validateUsername(username);
+  }, [username]);
 
   const canSubmit = useMemo(() => {
     const e = email.trim();
@@ -31,9 +35,9 @@ export default function Register() {
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
-    if (validateUsername(username)) return false;
+    if (usernameError) return false;
     return true;
-  }, [email, pw, confirm, pwError, username]);
+  }, [email, pw, confirm, pwError, usernameError]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -121,6 +125,12 @@ export default function Register() {
                 </div>
               )}
             </div>
+
+            {usernameError && (
+              <div className="register-field-error">
+                {usernameError}
+              </div>
+            )}
 
             <input
               placeholder="Email"

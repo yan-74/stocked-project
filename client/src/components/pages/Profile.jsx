@@ -82,6 +82,11 @@ export default function Profile() {
   const [tempUsername, setTempUsername] = useState("");
   
 
+  const usernameError = useMemo(() => {
+    if (!tempUsername.trim()) return null;
+    return validateUsername(tempUsername);
+  }, [tempUsername]);
+
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
   }, [profile]);
@@ -488,6 +493,12 @@ export default function Profile() {
                   <div className="profile-modal-info-text">
                     Username must be 3-20 characters or leave empty to reset.
                   </div>
+
+                  {usernameError && (
+                    <div className="profile-modal-error">
+                      {usernameError}
+                    </div>
+                  )}
 
                   <div className="profile-modal-actions">
                     <button
