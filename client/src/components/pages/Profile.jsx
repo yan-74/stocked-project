@@ -258,10 +258,6 @@ export default function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-shell">
-        <div className="profile-header">
-          <h1 className="profile-title">Profile</h1>
-        </div>
-
         {showStartUnlocked && (
           <div className="profile-status unlock">
             🎉 Unlocked: <strong>Start</strong> badge — thanks for registering!
@@ -279,7 +275,9 @@ export default function Profile() {
         ) : (
           <div className="profile-grid">
             {/* LEFT: profile info */}
-            <div className="profile-card">
+            <div>
+              <h1 className="profile-section-title">Profile</h1>
+              <div className="profile-card">
               <div className="profile-card-content">
                 <div className="profile-avatar-wrapper">
                   <img
@@ -327,10 +325,12 @@ export default function Profile() {
                 </button>
               </div>
             </div>
+            </div>
 
             {/* RIGHT: badges */}
-            <div className="profile-badges-section">
-              <h2 className="profile-badges-header">Badges</h2>
+            <div>
+              <h1 className="profile-section-title">Badges</h1>
+              <div className="profile-badges-section">
 
               <div className="profile-badges-grid">
                 {BADGES.map((b) => {
@@ -361,6 +361,7 @@ export default function Profile() {
                   );
                 })}
               </div>
+            </div>
             </div>
           </div>
         )}

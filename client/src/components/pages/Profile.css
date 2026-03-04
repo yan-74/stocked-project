@@ -10,12 +10,8 @@
   margin: 0 auto;
 }
 
-.profile-header {
-  margin-bottom: 1.5rem;
-}
-
-.profile-title {
-  margin: 0;
+.profile-section-title {
+  margin: 0 0 1rem 0;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.2;
@@ -305,12 +301,6 @@
 /* Right Section - Badges */
 .profile-badges-section {
   min-height: 0;
-}
-
-.profile-badges-header {
-  margin: 0 0 1rem;
-  font-size: 1.5rem;
-  font-weight: 700;
 }
 
 .profile-badges-grid {
