@@ -5,6 +5,7 @@ import express from "express";
 
 import transactionsRouter from "../routes/transactions.mjs";
 import supabase from "../config/supabase.mjs";
+import { cache60 } from "../middleware/cache-60.mjs";
 
 const expect = chai.expect;
 
@@ -26,6 +27,7 @@ describe("Transactions API", () => {
   });
 
   beforeEach(() => {
+    cache60.flushAll();
     sinon.stub(globalThis, "fetch").resolves({
       json: async () => ({ c: 100 }),
     });

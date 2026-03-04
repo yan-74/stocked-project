@@ -1346,3 +1346,19 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** can you add detailed logs for the transactions?
 **Changes:** Added structured transaction logs in `transactions.mjs` for buy/sell lifecycle steps, including request start, parameter validation failures, live price fetch/cache behavior, holding updates/inserts/deletes, balance updates, profile baseline sync, and error cases. Added helper log wrappers to keep message format consistent.
 **Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Fix NaN transaction cost via shared quote price service
+
+**Prompt:** I get error logs that show the required balance as NaN, I think there's an issue with the way the stock information is cached between the portfolio and buy/sell -- Can we fix this with a common get info method?
+**Changes:** Added shared quote resolver `server/services/quote-price.mjs` that returns a numeric price with namespaced cache keys (`quote-price:<SYMBOL>`) and in-flight dedupe to avoid collisions with route-response cache entries. Refactored `transactions.mjs`, `user-info.mjs`, and `portfolio-valuations.mjs` to use this common method. Updated `user-info` tests for the new Finnhub URL shape and added `cache60.flushAll()` in `transactions`/`user-info` tests to isolate shared cache state across suites.
+**Files Modified:** server/services/quote-price.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/services/portfolio-valuations.mjs, server/test/user-info.test.js, server/test/transactions.test.js, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add quote-price cache hit/miss logs
+
+**Prompt:** can you add cache-hit/miss logs here or in cache-60?
+**Changes:** Added targeted cache observability logs in `quote-price.mjs` for cache hit, cache miss, in-flight dedupe, cache write, and unexpected non-numeric cached values.
+**Files Modified:** server/services/quote-price.mjs, .gitlab/prompt-history.md

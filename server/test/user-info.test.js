@@ -5,6 +5,7 @@ import express from 'express';
 
 import userInfoRouter from '../routes/user-info.mjs';
 import supabase from '../config/supabase.mjs';
+import { cache60 } from '../middleware/cache-60.mjs';
 
 const expect = chai.expect;
 
@@ -26,6 +27,7 @@ describe('User Info API', () => {
   });
 
   beforeEach(() => {
+    cache60.flushAll();
     sinon.stub(supabase.auth, 'getUser').callsFake(async (token) => {
       if (token === 'test-token') {
         return { data: { user: { id: 'user-1' } }, error: null };
@@ -132,11 +134,11 @@ describe('User Info API', () => {
     });
 
     const fetchStub = sinon.stub(globalThis, 'fetch').callsFake(async (url) => {
-      if (url.includes('/AAPL')) {
+      if (url.includes('symbol=AAPL')) {
         return { ok: true, json: async () => ({ c: 100 }) };
       }
 
-      if (url.includes('/MSFT')) {
+      if (url.includes('symbol=MSFT')) {
         return { ok: true, json: async () => ({ c: 50 }) };
       }
 
@@ -213,11 +215,11 @@ describe('User Info API', () => {
     });
 
     sinon.stub(globalThis, 'fetch').callsFake(async (url) => {
-      if (url.includes('/AAPL')) {
+      if (url.includes('symbol=AAPL')) {
         return { ok: true, json: async () => ({ c: 150 }) };
       }
 
-      if (url.includes('/MSFT')) {
+      if (url.includes('symbol=MSFT')) {
         return { ok: true, json: async () => ({ c: 220 }) };
       }
 
@@ -363,11 +365,11 @@ describe('User Info API', () => {
     });
 
     sinon.stub(globalThis, 'fetch').callsFake(async (url) => {
-      if (url.includes('/AAPL')) {
+      if (url.includes('symbol=AAPL')) {
         return { ok: true, json: async () => ({ c: 150 }) };
       }
 
-      if (url.includes('/MSFT')) {
+      if (url.includes('symbol=MSFT')) {
         return { ok: true, json: async () => ({ c: 100 }) };
       }
 

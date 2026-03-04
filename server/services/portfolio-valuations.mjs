@@ -1,6 +1,5 @@
-import process from 'node:process';
 import supabase from '../config/supabase.mjs';
-import { cache60 } from '../middleware/cache-60.mjs';
+import { getLiveQuotePrice } from './quote-price.mjs';
 
 /**
  * Error wrapper for portfolio valuation refresh operations.
@@ -15,47 +14,6 @@ export class PortfolioValuationError extends Error {
     this.name = 'PortfolioValuationError';
     this.status = status;
   }
-}
-
-/**
- * Fetches a symbol quote price, with 60s cache and previous-close fallback.
- * @param {string} symbol - Stock ticker symbol.
- * @returns {Promise<number>} Resolved positive market price.
- * @throws {PortfolioValuationError} When API config, upstream call, or price data is invalid.
- */
-async function fetchQuotePrice(symbol) {
-  const normalizedSymbol = String(symbol || '').trim().toUpperCase();
-  const cacheKey = `portfolio-quote:${normalizedSymbol}`;
-  const cachedPrice = cache60.get(cacheKey);
-  if (Number.isFinite(cachedPrice) && cachedPrice > 0) {
-    return cachedPrice;
-  }
-
-  const apiKey = process.env.FINNHUB_API_KEY;
-  if (!apiKey) {
-    throw new PortfolioValuationError('FINNHUB_API_KEY is not configured', 500);
-  }
-
-  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(normalizedSymbol)}&token=${apiKey}`;
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new PortfolioValuationError(`Finnhub API returned status ${response.status}`, 500);
-  }
-
-  const data = await response.json();
-  const currentPrice = Number(data?.c);
-  const fallbackPreviousClose = Number(data?.pc);
-  const resolvedPrice = Number.isFinite(currentPrice) && currentPrice > 0
-    ? currentPrice
-    : fallbackPreviousClose;
-
-  if (!Number.isFinite(resolvedPrice) || resolvedPrice <= 0) {
-    throw new PortfolioValuationError(`Invalid stock price for ${normalizedSymbol}`, 500);
-  }
-
-  cache60.set(cacheKey, resolvedPrice);
-  return resolvedPrice;
 }
 
 /**
@@ -93,7 +51,7 @@ export async function refreshUserPortfolioValuations(userId) {
 
   for (const row of rows) {
     const shares = Number(row.quantity) || 0;
-    const currentPrice = await fetchQuotePrice(row.stock_symbol);
+    const currentPrice = await getLiveQuotePrice(row.stock_symbol);
     const rowValuation = shares * currentPrice;
     totalValuation += rowValuation;
 

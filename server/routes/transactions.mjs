@@ -5,17 +5,14 @@
  */
 
 import express from 'express';
-import process from 'node:process';
-import { cache60 } from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { getLiveQuotePrice } from '../services/quote-price.mjs';
 
 const router = express.Router();
 
 // All transaction routes require a verified JWT.
 router.use(ensureAuth);
-
-const inFlightPriceRequests = new Map();
 
 function logInfo(message) {
   console.info(`[transactions] ${message}`);
@@ -31,52 +28,10 @@ function logError(message) {
 
 async function fetchLivePrice(symbol) {
   const normalizedSymbol = String(symbol || '').trim().toUpperCase();
-  const cacheKey = `/api/stock/${normalizedSymbol}`;
-  const cachedPrice = cache60.get(cacheKey);
-
-  if (cachedPrice !== undefined) {
-    logInfo(`price cache hit symbol=${normalizedSymbol} price=${cachedPrice}`);
-    return cachedPrice;
-  }
-
-  const existingRequest = inFlightPriceRequests.get(cacheKey);
-  if (existingRequest) {
-    logInfo(`price request deduped symbol=${normalizedSymbol}`);
-    return existingRequest;
-  }
-
-  const requestPromise = (async () => {
-  logInfo(`price fetch start symbol=${normalizedSymbol}`);
-  const apiKey = process.env.FINNHUB_API_KEY;
-  if (!apiKey) {
-    throw new Error('FINNHUB_API_KEY is not configured');
-  }
-
-  const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(normalizedSymbol)}&token=${apiKey}`;
-  const response = await fetch(url);
-  if (response.ok === false) {
-    throw new Error(`Finnhub API returned status ${response.status}`);
-  }
-
-  const quote = await response.json();
-  const price = Number(quote?.c);
-  if (!Number.isFinite(price) || price <= 0) {
-    throw new Error('Invalid stock price returned by market data API');
-  }
-
-  cache60.set(cacheKey, price);
-  logInfo(`price fetch success symbol=${normalizedSymbol} price=${price}`);
-
+  logInfo(`price resolve start symbol=${normalizedSymbol}`);
+  const price = await getLiveQuotePrice(normalizedSymbol);
+  logInfo(`price resolve success symbol=${normalizedSymbol} price=${price}`);
   return price;
-  })();
-
-  inFlightPriceRequests.set(cacheKey, requestPromise);
-
-  try {
-    return await requestPromise;
-  } finally {
-    inFlightPriceRequests.delete(cacheKey);
-  }
 }
 
 async function syncProfileLastValuation(userId) {

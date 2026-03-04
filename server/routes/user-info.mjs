@@ -1,6 +1,7 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { getLiveQuotePrice } from '../services/quote-price.mjs';
 
 const router = express.Router();
 
@@ -17,27 +18,13 @@ function isValidSymbol(symbol) {
 }
 
 /**
- * Fetches the latest market price for a stock symbol through the existing stock route.
- * @param {import('express').Request} req - Express request object.
+ * Fetches the latest market price for a stock symbol via shared quote service.
  * @param {string} symbol - Stock ticker symbol.
  * @returns {Promise<number>} Current stock price.
  * @throws {Error} When upstream fetch fails or returns invalid price data.
  */
-async function fetchCurrentPrice(req, symbol) {
-	const stockResponse = await fetch(`${req.protocol}://${req.get('host')}/api/stock/${encodeURIComponent(symbol)}`);
-
-	if (!stockResponse.ok) {
-		throw new Error(`Unable to fetch price for ${symbol}`);
-	}
-
-	const stockJson = await stockResponse.json();
-	const currentPrice = Number(stockJson?.c);
-
-	if (!Number.isFinite(currentPrice)) {
-		throw new Error(`Invalid stock price for ${symbol}`);
-	}
-
-	return currentPrice;
+async function fetchCurrentPrice(symbol) {
+	return getLiveQuotePrice(symbol);
 }
 
 /**
@@ -67,7 +54,7 @@ async function getDetailedHoldings(req, userId) {
 	}
 
 	const symbolPrices = await Promise.all(
-		symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+		symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(symbol)])
 	);
 
 	const priceMap = new Map(symbolPrices);
@@ -186,7 +173,7 @@ router.get('/:userId/networth', async (req, res) => {
 
 		const uniqueSymbols = [...new Set(holdings.map((row) => row.symbol))];
 		const symbolPrices = await Promise.all(
-			uniqueSymbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+			uniqueSymbols.map(async (symbol) => [symbol, await fetchCurrentPrice(symbol)])
 		);
 		const priceMap = new Map(symbolPrices);
 
