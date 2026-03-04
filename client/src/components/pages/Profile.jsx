@@ -73,6 +73,8 @@ export default function Profile() {
 
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  
 
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
@@ -142,6 +144,7 @@ export default function Profile() {
     }
     await uploadAvatar(avatarFile);
     setAvatarFile(null);
+    setShowAvatarModal(false);
   };
 
   // Load profile on mount (and when user changes)
@@ -269,27 +272,14 @@ export default function Profile() {
                   />
                 </div>
 
-                <div className="profile-upload-section">
-                  <label className="profile-upload-label">
-                    <span>Upload profile picture</span>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={onAvatarFileChange}
-                      disabled={uploadingAvatar}
-                      className="profile-upload-input"
-                    />
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={onUploadAvatar}
-                    disabled={!avatarFile || uploadingAvatar}
-                    className="profile-btn profile-btn-secondary"
-                  >
-                    {uploadingAvatar ? "Uploading…" : "Upload avatar"}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarModal(true)}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%' }}
+                >
+                  Change profile picture
+                </button>
 
                 <div className="profile-info-section">
                   <div className="profile-info-row">
@@ -353,6 +343,74 @@ export default function Profile() {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Avatar Upload Modal */}
+        {showAvatarModal && (
+          <div className="profile-modal-overlay" onClick={() => setShowAvatarModal(false)}>
+            <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">Change Profile Picture</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowAvatarModal(false)}
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <div className="profile-modal-preview">
+                  <img
+                    src={profile?.avatar_url || defaultAvatar}
+                    alt="Current avatar"
+                    className="profile-avatar"
+                  />
+                </div>
+
+                <form onSubmit={onUploadAvatar} className="profile-modal-form">
+                  <label className="profile-upload-label">
+                    <span>Choose a new image</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={onAvatarFileChange}
+                      disabled={uploadingAvatar}
+                      className="profile-upload-input"
+                    />
+                  </label>
+
+                  {avatarFile && (
+                    <div className="profile-modal-file-info">
+                      Selected: {avatarFile.name}
+                    </div>
+                  )}
+
+                  <div className="profile-modal-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAvatarModal(false);
+                        setAvatarFile(null);
+                      }}
+                      className="profile-btn profile-btn-secondary"
+                      disabled={uploadingAvatar}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!avatarFile || uploadingAvatar}
+                      className="profile-btn profile-btn-primary"
+                    >
+                      {uploadingAvatar ? "Uploading…" : "Upload"}
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>
