@@ -499,6 +499,16 @@
   word-break: break-word;
 }
 
+.profile-modal-info-text {
+  padding: 0.75rem;
+  background-color: rgba(107, 114, 128, 0.1);
+  border: 1px solid rgba(107, 114, 128, 0.2);
+  border-radius: 0.35rem;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 .profile-modal-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

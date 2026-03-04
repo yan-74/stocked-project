@@ -75,6 +75,9 @@ export default function Profile() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [tempUsername, setTempUsername] = useState("");
+  
 
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
@@ -205,7 +208,7 @@ export default function Profile() {
 
     if (!user) return;
 
-    const trimmedUsername = username.trim();
+    const trimmedUsername = tempUsername.trim();
 
     if (trimmedUsername.length > 0 && trimmedUsername.length < 3) {
       setStatus({ type: "error", text: "Username must be at least 3 characters (or leave it empty)." });
@@ -232,8 +235,11 @@ export default function Profile() {
     }
 
     setProfile(data);
-    setStatus({ type: "success", text: "Profile updated successfully!" });
+    setUsername(data.username ?? "");
+    setStatus({ type: "success", text: "Username updated successfully!" });
     setLoadingProfile(false);
+    setShowUsernameModal(false);
+    setTempUsername("");
   };
 
   if (initializing) return <AuthLoadingSkeleton />;
@@ -295,6 +301,9 @@ export default function Profile() {
                   <div className="profile-info-row">
                     <strong>Email:</strong> {user.email}
                   </div>
+                  <div className="profile-info-row">
+                    <strong>Username:</strong> {profile?.username || "Not set"}
+                  </div>
                   <div className="profile-info-row profile-user-id-row">
                     <strong>User ID:</strong>{" "}
                     <span className="profile-user-id-hover">
@@ -304,26 +313,17 @@ export default function Profile() {
                   </div>
                 </div>
 
-                {/* Profile editor */}
-                <form onSubmit={onSave} className="profile-form">
-                  <label className="profile-form-label">
-                    <span>Username</span>
-                    <input
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Enter username (optional)"
-                      className="profile-input"
-                    />
-                  </label>
-
-                  <button 
-                    type="submit" 
-                    disabled={loadingProfile}
-                    className="profile-btn profile-btn-primary"
-                  >
-                    {loadingProfile ? "Saving…" : "Save changes"}
-                  </button>
-                </form>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTempUsername(profile?.username || "");
+                    setShowUsernameModal(true);
+                  }}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%', marginTop: '1rem' }}
+                >
+                  Change username
+                </button>
               </div>
             </div>
 
@@ -421,6 +421,64 @@ export default function Profile() {
                       className="profile-btn profile-btn-primary"
                     >
                       {uploadingAvatar ? "Uploading…" : "Upload"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Username Edit Modal */}
+        {showUsernameModal && (
+          <div className="profile-modal-overlay" onClick={() => setShowUsernameModal(false)}>
+            <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">Change Username</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowUsernameModal(false)}
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <form onSubmit={onSave} className="profile-modal-form">
+                  <label className="profile-form-label">
+                    <span>Username</span>
+                    <input
+                      value={tempUsername}
+                      onChange={(e) => setTempUsername(e.target.value)}
+                      placeholder="Enter username (optional)"
+                      className="profile-input"
+                      autoFocus
+                    />
+                  </label>
+
+                  <div className="profile-modal-info-text">
+                    Username must be at least 3 characters or leave empty to reset.
+                  </div>
+
+                  <div className="profile-modal-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUsernameModal(false);
+                        setTempUsername("");
+                      }}
+                      className="profile-btn profile-btn-secondary"
+                      disabled={loadingProfile}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loadingProfile}
+                      className="profile-btn profile-btn-primary"
+                    >
+                      {loadingProfile ? "Saving…" : "Save"}
                     </button>
                   </div>
                 </form>
