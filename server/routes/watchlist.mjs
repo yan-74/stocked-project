@@ -1,5 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
@@ -11,25 +12,6 @@ function normalizeSymbol(input) {
 function isValidSymbol(symbol) {
   // Allows common ticker formats like BRK.B while rejecting unsafe input.
   return /^[A-Z0-9.-]{1,10}$/.test(symbol);
-}
-
-async function ensureAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Missing or invalid Authorization header' });
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    const { data, error } = await supabase.auth.getUser(token);
-    if (error || !data?.user) {
-      return res.status(401).json({ error: 'Invalid auth token' });
-    }
-    req.user = data.user;
-    return next();
-  } catch (authError) {
-    return res.status(500).json({ error: 'Auth verification failed' });
-  }
 }
 
 router.use(ensureAuth);
