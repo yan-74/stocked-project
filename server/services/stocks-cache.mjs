@@ -102,11 +102,8 @@ function appendQuoteToHistory(symbol, quote, timeframe) {
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
-  const sourceSec = typeof quote.t === 'number' && Number.isFinite(quote.t)
-    ? quote.t
-    : nowSec;
   const bucketSizeSec = TIMEFRAME_BUCKET_SECONDS[timeframe];
-  const bucketSec = Math.floor(sourceSec / bucketSizeSec) * bucketSizeSec;
+  const bucketSec = Math.floor(nowSec / bucketSizeSec) * bucketSizeSec;
 
   const timeframeCache = quotesCacheState.historyBySymbolByTimeframe[timeframe];
   const history = timeframeCache[symbol] || [];

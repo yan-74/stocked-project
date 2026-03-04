@@ -1362,3 +1362,28 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** can you add cache-hit/miss logs here or in cache-60?
 **Changes:** Added targeted cache observability logs in `quote-price.mjs` for cache hit, cache miss, in-flight dedupe, cache write, and unexpected non-numeric cached values.
 **Files Modified:** server/services/quote-price.mjs, .gitlab/prompt-history.md
+
+---
+
+### 3/4/2026 - Add dashboard refresh interval toggle
+
+**Prompt:** How would I go about making update every 5 minutes or letting people toggle the times like I have set up in Sandbox
+**Changes:** Added configurable Dashboard quote refresh cadence in stock context with `localStorage` persistence and allowed options (1m, 5m, 15m). Wired polling effect to the selected interval and exposed controls in Dashboard with tab-style buttons that mirror Sandbox's toggle UX.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Fix dashboard refresh toggle + chart minute bucketing
+
+**Prompt:** The dashboard sometimes keeps the same price for 2 minutes in a row, the timer buttons aren't updating the chart accordingly.
+I think there's a bug with the new quote-price.mjs we implemented. Some charts have 3 x indices and other only have 2. Can you diagnose the issue?
+**Changes:** Diagnosed that Dashboard chart data does not come from `quote-price.mjs`; it uses `/api/stocks/quotes` via `stocks-cache`. Fixed refresh-toggle UX by triggering an immediate background fetch when interval is changed. Fixed inconsistent x-axis point counts by bucketing history points on refresh receipt time (`Date.now`) instead of upstream quote timestamp (`quote.t`) in both shared server history and client fallback history logic.
+**Files Modified:** client/src/context/StockDataContext.jsx, client/src/components/PriceChartSection.jsx, server/services/stocks-cache.mjs, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Dashboard chart uses IrtVisualizer with timeframe buttons
+
+**Prompt:** I'm trying to make the Dashboard's chart update whenever a time option button is clicked accordingly. Follow the same format used in sandbox.jsx. Report any conflicts to me, I will help you find an alternative. TODOS: Dashboard Chart Updates Every Interval Specified By The Button. Clicking a button changes the intervals and chart displayed to the one corresponding the button interval. Keep it to 1-5-15 minutes.
+**Changes:** Replaced `PriceChartSection` with `IrtVisualizer` on the Dashboard (same pattern as Sandbox). Added `selectedTimeframe` state with buttons for 1m/15m/30m (5m not supported server-side; user chose 1-15-30 instead). Each button sets the chart timeframe AND the batch-quote refresh cadence. Added `refreshInterval` prop to `IrtVisualizer` so the chart's own polling matches the selected timeframe. Updated `ALLOWED_REFRESH_INTERVALS_MS` in context to include 30 min. Added `.dashboard-chart-wrap` CSS for sizing.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/context/StockDataContext.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md

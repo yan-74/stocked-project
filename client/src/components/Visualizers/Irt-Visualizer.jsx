@@ -4,7 +4,7 @@ import {
   BaselineSeries
 } from 'lightweight-charts';
 
-const HISTORY_REFRESH_INTERVAL_MS = 60 * 1000;
+const DEFAULT_HISTORY_REFRESH_MS = 60 * 1000;
 
 function normalizeHistoryPoints(points) {
     if (!Array.isArray(points)) return [];
@@ -30,7 +30,10 @@ function normalizeHistoryPoints(points) {
     return deduped;
 }
 
-export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
+export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInterval }) {
+    const effectiveRefreshMs = typeof refreshInterval === 'number' && refreshInterval > 0
+        ? refreshInterval
+        : DEFAULT_HISTORY_REFRESH_MS;
     const containerRef = useRef(null);
     const pointsRef = useRef(null);
     const chartRef = useRef(null);
@@ -101,7 +104,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
         pointsRef.current = baselineSeries;
         loadHistory();
 
-        const interval = setInterval(loadHistory, HISTORY_REFRESH_INTERVAL_MS);
+        const interval = setInterval(loadHistory, effectiveRefreshMs);
 
         const resizeChart = () => {
             if (!containerRef.current || !chartRef.current) {
@@ -127,7 +130,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
             chartRef.current = null;
             pointsRef.current = null;
         };
-    }, [ symbol, timeframe ]);
+    }, [ symbol, timeframe, effectiveRefreshMs ]);
 
     return (
         <div
