@@ -2,7 +2,14 @@ import process from 'node:process';
 import supabase from '../config/supabase.mjs';
 import { cache60 } from '../middleware/cache-60.mjs';
 
+/**
+ * Error wrapper for portfolio valuation refresh operations.
+ */
 export class PortfolioValuationError extends Error {
+  /**
+   * @param {string} message - Human-readable error message.
+   * @param {number} [status=500] - HTTP status code aligned with API error responses.
+   */
   constructor(message, status = 500) {
     super(message);
     this.name = 'PortfolioValuationError';
@@ -10,6 +17,12 @@ export class PortfolioValuationError extends Error {
   }
 }
 
+/**
+ * Fetches a symbol quote price, with 60s cache and previous-close fallback.
+ * @param {string} symbol - Stock ticker symbol.
+ * @returns {Promise<number>} Resolved positive market price.
+ * @throws {PortfolioValuationError} When API config, upstream call, or price data is invalid.
+ */
 async function fetchQuotePrice(symbol) {
   const normalizedSymbol = String(symbol || '').trim().toUpperCase();
   const cacheKey = `portfolio-quote:${normalizedSymbol}`;
@@ -45,6 +58,13 @@ async function fetchQuotePrice(symbol) {
   return resolvedPrice;
 }
 
+/**
+ * Recomputes and persists per-holding and profile-level last valuation for one user.
+ * @param {string} userId - Auth user id.
+ * @returns {Promise<{user_id: string, holdings_updated: number, last_valuation: number}>}
+ * Refresh summary for the updated user.
+ * @throws {PortfolioValuationError} When user lookup, quote fetch, or DB updates fail.
+ */
 export async function refreshUserPortfolioValuations(userId) {
   if (!userId) {
     throw new PortfolioValuationError('Missing userId parameter', 400);
@@ -107,6 +127,12 @@ export async function refreshUserPortfolioValuations(userId) {
   };
 }
 
+/**
+ * Refreshes portfolio valuations for all users in the profiles table.
+ * @returns {Promise<{scannedUsers: number, refreshedUsers: number, failures: Array<{userId: string, message: string}>}>}
+ * Batch refresh summary with per-user failure details.
+ * @throws {PortfolioValuationError} When the initial user list query fails.
+ */
 export async function refreshAllPortfolioValuations() {
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')

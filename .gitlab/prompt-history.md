@@ -1314,3 +1314,27 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** remove it POST /portfolio-valuations/:userId/refresh and its test
 **Changes:** Removed `POST /api/stock/portfolio-valuations/:userId/refresh` from the stock-info router and deleted its dedicated tests from `server/test/stock-info.test.js`. Kept stock quote route coverage intact.
 **Files Modified:** server/routes/stock-info.mjs, server/test/stock-info.test.js, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Run valuation refresh daily at 5PM Eastern for all users
+
+**Prompt:** We don't need this: The valuation should be done every day for all users at 5PM EST. Remove the migration and update the code accordingly.
+**Changes:** Removed `last_valuation_refreshed_at` tracking from portfolio valuation service and replaced due-user filtering with all-user refresh logic (`refreshAllPortfolioValuations`). Updated server scheduler to run once daily at 5PM America/New_York using dynamic next-run timeout scheduling. Deleted migration `015_add_last_valuation_refreshed_at.sql`.
+**Files Modified:** server/services/portfolio-valuations.mjs, server/bin/www, supabase/migrations/015_add_last_valuation_refreshed_at.sql, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add startup log for next daily valuation refresh time
+
+**Prompt:** Please add a short startup log to print the next scheduled timestamp.
+**Changes:** Updated valuation scheduler logging in `server/bin/www` to print the exact next scheduled run timestamp (`nextRun=<ISO>`) along with seconds-until-run for the 5PM America/New_York daily job.
+**Files Modified:** server/bin/www, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add JSDoc comments to new valuation scheduler code
+
+**Prompt:** can you comment the code that was added in this chat? Follow JSDOC style.
+**Changes:** Added JSDoc comments for the new portfolio valuation service and scheduler helpers, including error class constructor docs, refresh helper contracts, scheduler timing helpers, and graceful shutdown behavior.
+**Files Modified:** server/services/portfolio-valuations.mjs, server/bin/www, .gitlab/prompt-history.md
