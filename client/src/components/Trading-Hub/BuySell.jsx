@@ -19,7 +19,7 @@ export default function BuySell({
     const [quantity, setQuantity] = useState(1);
     const [side, setSide] = useState('buy');
     const [message, setMessage] = useState(null);
-    const { user, session } = useAuth();
+    const { session } = useAuth();
     const hasSellableShares = Number.isFinite(heldShares) && heldShares > 0;
     const activeSide = hasSellableShares ? side : 'buy';
 

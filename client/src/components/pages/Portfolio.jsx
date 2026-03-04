@@ -92,7 +92,7 @@ function Portfolio() {
     return () => {
       isActive = false;
     };
-  }, [isLoggedIn, user?.id]);
+  }, [isLoggedIn, user?.id, session?.access_token]);
 
   const currentHoldingsValuation = holdings.reduce(
     (sum, holding) => sum + (Number(holding.total_valuation) || 0),

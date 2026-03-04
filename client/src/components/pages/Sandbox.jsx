@@ -107,7 +107,7 @@ function Sandbox() {
       clearInterval(interval);
       window.removeEventListener('sandbox-trade-complete', onTradeComplete);
     };
-  }, [userId]);
+  }, [userId, session?.access_token]);
 
   useEffect(() => {
     if (!userId) {
@@ -158,7 +158,7 @@ function Sandbox() {
       cancelled = true;
       window.removeEventListener('sandbox-trade-complete', onTradeComplete);
     };
-  }, [selectedStock, userId]);
+  }, [selectedStock, userId, session?.access_token]);
 
   return (
     <section className="sandbox-page">
