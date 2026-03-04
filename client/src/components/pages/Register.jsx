@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { validatePassword } from "../../auth/passwordRules";
+import { validateUsername } from "../../auth/usernameValidator";
 import PasswordField from "../common/PasswordField";
 import Skeleton from "../common/Skeleton";
 import "./Register.css";
@@ -30,7 +31,7 @@ export default function Register() {
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
-    if (!username.trim() || username.trim().length < 3) return false;
+    if (validateUsername(username)) return false;
     return true;
   }, [email, pw, confirm, pwError, username]);
 
@@ -60,8 +61,9 @@ export default function Register() {
     setLoading(true);
     try {
       // Validate username before hitting the server
-      if (!username.trim() || username.trim().length < 3) {
-        setMsg("Username must be at least 3 characters.");
+      const usernameError = validateUsername(username);
+      if (usernameError) {
+        setMsg(usernameError);
         setLoading(false);
         return;
       }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
+import { validateUsername } from "../../auth/usernameValidator";
 import Skeleton from "../common/Skeleton";
 import GlareHover from "../common/GlareHover";
 import "./Profile.css";
@@ -212,9 +213,12 @@ export default function Profile() {
 
     const trimmedUsername = tempUsername.trim();
 
-    if (trimmedUsername.length > 0 && trimmedUsername.length < 3) {
-      setStatus({ type: "error", text: "Username must be at least 3 characters (or leave it empty)." });
-      return;
+    if (trimmedUsername.length > 0) {
+      const usernameError = validateUsername(trimmedUsername);
+      if (usernameError) {
+        setStatus({ type: "error", text: usernameError });
+        return;
+      }
     }
 
     setLoadingProfile(true);
