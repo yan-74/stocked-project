@@ -9,11 +9,11 @@ import diamondBadge from "../assets/Images/Badges/Stocked-Badge-Diamond.png";
 import rubyBadge from "../assets/Images/Badges/Stocked-Badge-Ruby.png";
 
 export const BADGES = [
-  { key: "start", label: "Start", img: startBadge },
-  { key: "bronze", label: "Bronze", img: bronzeBadge },
-  { key: "silver", label: "Silver", img: silverBadge },
-  { key: "gold", label: "Gold", img: goldBadge },
-  { key: "plat", label: "Platinum", img: platBadge },
-  { key: "diamond", label: "Diamond", img: diamondBadge },
-  { key: "ruby", label: "Ruby", img: rubyBadge },
+  { key: "start", label: "Start", img: startBadge, color: "#22c55e" },
+  { key: "bronze", label: "Bronze", img: bronzeBadge, color: "#cd7f32" },
+  { key: "silver", label: "Silver", img: silverBadge, color: "#c0c0c0" },
+  { key: "gold", label: "Gold", img: goldBadge, color: "#ffd700" },
+  { key: "plat", label: "Platinum", img: platBadge, color: "#e5e4e2" },
+  { key: "diamond", label: "Diamond", img: diamondBadge, color: "#b9f2ff" },
+  { key: "ruby", label: "Ruby", img: rubyBadge, color: "#ff1744" },
 ];

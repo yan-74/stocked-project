@@ -3,6 +3,7 @@ import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
 import Skeleton from "../common/Skeleton";
+import GlareHover from "../common/GlareHover";
 import "./Profile.css";
 
 import defaultAvatar from "../../assets/react.svg";
@@ -337,27 +338,37 @@ export default function Profile() {
                   const unlocked = unlockedBadges.has(b.key);
 
                   return (
-                    <div
+                    <GlareHover
                       key={b.key}
-                      className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
-                      title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                      glareColor={b.color}
+                      glareOpacity={0.4}
+                      glareAngle={-30}
+                      glareSize={400}
+                      transitionDuration={800}
+                      playOnce={false}
+                      borderRadius="0.45rem"
                     >
-                      <div className="profile-badge-img-wrapper">
-                        <img
-                          src={b.img}
-                          alt={b.label}
-                          className="profile-badge-img"
-                        />
+                      <div
+                        className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
+                        title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                      >
+                        <div className="profile-badge-img-wrapper">
+                          <img
+                            src={b.img}
+                            alt={b.label}
+                            className="profile-badge-img"
+                          />
+                        </div>
+                        {!unlocked && (
+                          <img
+                            src={lockIcon}
+                            alt="Locked"
+                            className="profile-badge-lock-icon"
+                          />
+                        )}
+                        <p className="profile-badge-label">{b.label}</p>
                       </div>
-                      {!unlocked && (
-                        <img
-                          src={lockIcon}
-                          alt="Locked"
-                          className="profile-badge-lock-icon"
-                        />
-                      )}
-                      <p className="profile-badge-label">{b.label}</p>
-                    </div>
+                    </GlareHover>
                   );
                 })}
               </div>
