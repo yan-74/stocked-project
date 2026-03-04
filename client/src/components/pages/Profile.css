@@ -1,0 +1,361 @@
+.profile-page {
+  min-height: 100%;
+  background-color: #121212;
+  color: #f3f4f6;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.profile-shell {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+}
+
+.profile-header {
+  margin-bottom: 1.5rem;
+}
+
+.profile-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Status Messages */
+.profile-status {
+  padding: 0.9rem 1rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 47, 0.55) 0%,
+    rgba(18, 18, 18, 0.85) 100%
+  );
+}
+
+.profile-status.success {
+  border-left: 3px solid #22c55e;
+}
+
+.profile-status.error {
+  border-left: 3px solid #ef4444;
+  color: #ef4444;
+}
+
+.profile-status.unlock {
+  border-left: 3px solid #22c55e;
+  color: #22c55e;
+}
+
+/* Main Grid Layout */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Left Card - Profile Info */
+.profile-card {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 47, 0.55) 0%,
+    rgba(18, 18, 18, 0.85) 100%
+  );
+  padding: 1.2rem;
+}
+
+.profile-card-content {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Avatar */
+.profile-avatar-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.profile-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #2a2a3e;
+  background-color: #1e1e2f;
+}
+
+/* Avatar Upload Section */
+.profile-upload-section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  background-color: rgba(18, 18, 18, 0.5);
+}
+
+.profile-upload-label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.profile-upload-label span {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.profile-upload-input {
+  padding: 0.5rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.35rem;
+  background-color: #1e1e2f;
+  color: #f3f4f6;
+  font-size: 0.85rem;
+}
+
+.profile-upload-input::-webkit-file-upload-button {
+  padding: 0.4rem 0.8rem;
+  margin-right: 0.75rem;
+  border: none;
+  border-radius: 0.35rem;
+  background-color: #2a2a3e;
+  color: #f3f4f6;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: background-color 0.2s;
+}
+
+.profile-upload-input::-webkit-file-upload-button:hover {
+  background-color: #353550;
+}
+
+/* User Info Section */
+.profile-info-section {
+  border-top: 1px solid #2a2a3e;
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.profile-info-row {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #9ca3af;
+}
+
+.profile-info-row strong {
+  color: #f3f4f6;
+  font-weight: 600;
+}
+
+.profile-info-row .profile-user-id {
+  word-break: break-all;
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  color: #9ca3af;
+}
+
+/* Form Section */
+.profile-form {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.profile-form-label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.profile-form-label span {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.profile-input {
+  padding: 0.75rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.35rem;
+  background-color: #1e1e2f;
+  color: #f3f4f6;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+}
+
+.profile-input:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+
+.profile-input::placeholder {
+  color: #6b7280;
+}
+
+/* Buttons */
+.profile-btn {
+  padding: 0.7rem 1.2rem;
+  border: none;
+  border-radius: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: fit-content;
+}
+
+.profile-btn-primary {
+  background-color: #22c55e;
+  color: #000;
+}
+
+.profile-btn-primary:hover:not(:disabled) {
+  background-color: #16a34a;
+  transform: translateY(-1px);
+}
+
+.profile-btn-secondary {
+  background-color: #2a2a3e;
+  color: #f3f4f6;
+}
+
+.profile-btn-secondary:hover:not(:disabled) {
+  background-color: #353550;
+}
+
+.profile-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Right Section - Badges */
+.profile-badges-section {
+  min-height: 0;
+}
+
+.profile-badges-header {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.profile-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+/* Badge Card */
+.profile-badge-card {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  padding: 1.2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 47, 0.55) 0%,
+    rgba(18, 18, 18, 0.85) 100%
+  );
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.profile-badge-card.unlocked {
+  opacity: 1;
+  border-color: #22c55e;
+}
+
+.profile-badge-card.locked {
+  opacity: 0.4;
+}
+
+.profile-badge-card.unlocked:hover {
+  transform: translateY(-2px);
+  border-color: #16a34a;
+}
+
+.profile-badge-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.profile-badge-label {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #f3f4f6;
+  margin: 0;
+}
+
+.profile-badge-locked-text {
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Loading States */
+.profile-loading-skeleton {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-badges-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding: 1rem;
+  }
+
+  .profile-title {
+    font-size: 1.5rem;
+  }
+
+  .profile-card {
+    padding: 1rem;
+  }
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+  }
+
+  .profile-badges-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .profile-badge-card {
+    min-height: 160px;
+    padding: 0.9rem;
+  }
+
+  .profile-badge-img {
+    width: 72px;
+    height: 72px;
+  }
+}
