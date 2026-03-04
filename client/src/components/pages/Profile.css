@@ -230,6 +230,23 @@
   font-weight: 500;
 }
 
+.profile-username-input-wrapper {
+  position: relative;
+}
+
+.profile-char-counter {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: #6b7280;
+  pointer-events: none;
+  background-color: #18181e;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
 .profile-input {
   padding: 0.75rem;
   border: 1px solid #2a2a3e;

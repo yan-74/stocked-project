@@ -103,14 +103,22 @@ export default function Register() {
           <h2 className="register-title">Register</h2>
 
           <form onSubmit={onSubmit} className="register-form">
-            <input
-              placeholder="Username (min 3 characters)"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              disabled={loading}
-            />
+            <div className="register-field-wrapper">
+              <input
+                placeholder="Username (3-20 characters)"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                disabled={loading}
+                maxLength={20}
+              />
+              {username.length > 0 && (
+                <div className="register-char-counter">
+                  {username.length}/20
+                </div>
+              )}
+            </div>
 
             <input
               placeholder="Email"

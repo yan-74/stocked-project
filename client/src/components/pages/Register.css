@@ -31,6 +31,23 @@
   gap: 1rem;
 }
 
+.register-field-wrapper {
+  position: relative;
+}
+
+.register-char-counter {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: #6b7280;
+  pointer-events: none;
+  background-color: #2d2d2d;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
 .register-form input {
   width: 100%;
   padding: 0.75rem;

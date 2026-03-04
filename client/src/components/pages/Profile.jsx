@@ -448,17 +448,25 @@ export default function Profile() {
                 <form onSubmit={onSave} className="profile-modal-form">
                   <label className="profile-form-label">
                     <span>Username</span>
-                    <input
-                      value={tempUsername}
-                      onChange={(e) => setTempUsername(e.target.value)}
-                      placeholder="Enter username (optional)"
-                      className="profile-input"
-                      autoFocus
-                    />
+                    <div className="profile-username-input-wrapper">
+                      <input
+                        value={tempUsername}
+                        onChange={(e) => setTempUsername(e.target.value)}
+                        placeholder="Enter username (optional)"
+                        className="profile-input"
+                        maxLength={20}
+                        autoFocus
+                      />
+                      {tempUsername.length > 0 && (
+                        <div className="profile-char-counter">
+                          {tempUsername.length}/20
+                        </div>
+                      )}
+                    </div>
                   </label>
 
                   <div className="profile-modal-info-text">
-                    Username must be at least 3 characters or leave empty to reset.
+                    Username must be 3-20 characters or leave empty to reset.
                   </div>
 
                   <div className="profile-modal-actions">
