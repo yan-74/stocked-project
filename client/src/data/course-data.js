@@ -4,7 +4,6 @@ const courses = [
     title: "Stock Market Fundamentals",
     lessons: [
       {
-        id: "0-1",
         title: "Candlestick Basics",
         sections: [
           {
@@ -25,7 +24,6 @@ const courses = [
         ]
       },
       {
-        id: "0-2",
         title: "Market Structure",
         sections: [
           {
@@ -57,7 +55,6 @@ const courses = [
     title: "Liquidity Foundations",
     lessons: [
       {
-        id: "1-1",
         title: "Break of Structure",
         sections: [
           {
@@ -78,7 +75,6 @@ const courses = [
         ],
         exercises: [
           {
-            id: "bos-1",
             title: "Exercise: Identify the Trend",
             type: "multiple-choice",
             data: [
@@ -102,7 +98,6 @@ const courses = [
         ]
       },
       {
-        id: "1-2",
         title: "Liquidty",
         sections: [
           {
@@ -128,7 +123,6 @@ const courses = [
         ],
         exercises: [
           {
-            id: "liquid-1",
             title: "Exercise: Identify the Trend",
             type: "multiple-choice",
             data: [
@@ -152,7 +146,6 @@ const courses = [
         ]
       },
       {
-        id: "1-3",
         title: "Equilibrium",
         sections: [
           {

@@ -1,5 +1,6 @@
 import coursesData from '../../client/src/data/course-data.js';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -44,14 +45,72 @@ export function buildLessonRows(courses, titleToCourseId) {
       throw new Error(`Unable to resolve course_id for course: ${course.title}`);
     }
 
-    return (course.lessons ?? []).map((lesson) => ({
-      id: lesson.id,
+    return (course.lessons ?? []).map((lesson, lessonIndex) => ({
+      id: getLessonId(course, lesson, lessonIndex),
       course_id: courseId,
       title: lesson.title,
       description: null,
       exercise_count: lesson.exercises?.length ?? 0,
     }));
   });
+}
+
+/**
+ * Builds a deterministic stable text id.
+ *
+ * @param {string} prefix - Entity prefix (`lsn`, `ex`).
+ * @param {string} seed - Stable input string.
+ * @returns {string} Deterministic identifier.
+ */
+export function buildStableId(prefix, seed) {
+  const hash = createHash('sha1').update(seed).digest('hex').slice(0, 16);
+  return `${prefix}_${hash}`;
+}
+
+/**
+ * Returns lesson id from source data, or generates a deterministic one.
+ *
+ * @param {{ title: string }} course - Parent course.
+ * @param {{ id?: string, title: string }} lesson - Lesson data.
+ * @param {number} lessonIndex - Lesson index in course.
+ * @returns {string} Lesson identifier.
+ */
+export function getLessonId(course, lesson, lessonIndex) {
+  if (typeof lesson.id === 'string' && lesson.id.trim()) {
+    return lesson.id;
+  }
+
+  return buildStableId('lsn', `${course.title}::${lessonIndex}::${lesson.title}`);
+}
+
+/**
+ * Returns exercise id from source data, or generates a deterministic one.
+ *
+ * @param {{ title: string }} course - Parent course.
+ * @param {{ id?: string, title: string }} lesson - Parent lesson.
+ * @param {{ id?: string, title: string }} exercise - Exercise data.
+ * @param {number} exerciseIndex - Exercise index in lesson.
+ * @returns {string} Exercise identifier.
+ */
+export function getExerciseId(course, lesson, exercise, exerciseIndex) {
+  if (typeof exercise.id === 'string' && exercise.id.trim()) {
+    return exercise.id;
+  }
+
+  return buildStableId(
+    'ex',
+    `${course.title}::${lesson.title}::${exerciseIndex}::${exercise.title}`
+  );
+}
+
+/**
+ * Checks whether an exercise can be seeded to the `exercises` table.
+ *
+ * @param {{ correctAnswer?: string | number | null }} exercise - Exercise data.
+ * @returns {boolean} True when valid for insert.
+ */
+export function isSeedableExercise(exercise) {
+  return exercise?.correctAnswer != null;
 }
 
 /**
@@ -62,9 +121,9 @@ export function buildLessonRows(courses, titleToCourseId) {
  */
 export function buildSectionRows(courses) {
   return courses.flatMap((course) =>
-    (course.lessons ?? []).flatMap((lesson) =>
+    (course.lessons ?? []).flatMap((lesson, lessonIndex) =>
       (lesson.sections ?? []).map((section) => ({
-        lesson_id: lesson.id,
+        lesson_id: getLessonId(course, lesson, lessonIndex),
         heading: section.heading ?? null,
         image: section.image ?? null,
         paragraphs: section.paragraphs ?? [],
@@ -82,17 +141,19 @@ export function buildSectionRows(courses) {
  */
 export function buildExerciseRows(courses) {
   return courses.flatMap((course) =>
-    (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? [])
-        .filter((exercise) => exercise.correctAnswer != null) // skip invalid exercises
-        .map((exercise) => ({
-          id: exercise.id,
-          lesson_id: lesson.id,
+    (course.lessons ?? []).flatMap((lesson, lessonIndex) =>
+      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+        if (!isSeedableExercise(exercise)) return [];
+
+        return [{
+          id: getExerciseId(course, lesson, exercise, exerciseIndex),
+          lesson_id: getLessonId(course, lesson, lessonIndex),
           title: exercise.title,
           type: exercise.type,
           legend: exercise.legend ?? null,
           correct_answer: String(exercise.correctAnswer),
-        }))
+        }];
+      })
     )
   );
 }
@@ -106,16 +167,18 @@ export function buildExerciseRows(courses) {
 export function buildExerciseDataRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? []).flatMap((exercise) =>
-        (exercise.data ?? []).map((candle) => ({
-          exercise_id: exercise.id,
+      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+        if (!isSeedableExercise(exercise)) return [];
+
+        return (exercise.data ?? []).map((candle) => ({
+          exercise_id: getExerciseId(course, lesson, exercise, exerciseIndex),
           time: candle.time,
           open: candle.open,
           close: candle.close,
           high: candle.high,
           low: candle.low,
-        }))
-      )
+        }));
+      })
     )
   );
 }
@@ -129,13 +192,15 @@ export function buildExerciseDataRows(courses) {
 export function buildExerciseOptionRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? []).flatMap((exercise) =>
-        (exercise.options ?? []).map((option) => ({
-          exercise_id: exercise.id,
+      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+        if (!isSeedableExercise(exercise)) return [];
+
+        return (exercise.options ?? []).map((option) => ({
+          exercise_id: getExerciseId(course, lesson, exercise, exerciseIndex),
           value: option.value,
           label: option.label,
-        }))
-      )
+        }));
+      })
     )
   );
 }
