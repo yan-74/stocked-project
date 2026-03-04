@@ -17,21 +17,36 @@ router.use(ensureAuth);
 
 const inFlightPriceRequests = new Map();
 
+function logInfo(message) {
+  console.info(`[transactions] ${message}`);
+}
+
+function logWarn(message) {
+  console.warn(`[transactions] ${message}`);
+}
+
+function logError(message) {
+  console.error(`[transactions] ${message}`);
+}
+
 async function fetchLivePrice(symbol) {
   const normalizedSymbol = String(symbol || '').trim().toUpperCase();
   const cacheKey = `/api/stock/${normalizedSymbol}`;
   const cachedPrice = cache60.get(cacheKey);
 
   if (cachedPrice !== undefined) {
+    logInfo(`price cache hit symbol=${normalizedSymbol} price=${cachedPrice}`);
     return cachedPrice;
   }
 
   const existingRequest = inFlightPriceRequests.get(cacheKey);
   if (existingRequest) {
+    logInfo(`price request deduped symbol=${normalizedSymbol}`);
     return existingRequest;
   }
 
   const requestPromise = (async () => {
+  logInfo(`price fetch start symbol=${normalizedSymbol}`);
   const apiKey = process.env.FINNHUB_API_KEY;
   if (!apiKey) {
     throw new Error('FINNHUB_API_KEY is not configured');
@@ -50,6 +65,7 @@ async function fetchLivePrice(symbol) {
   }
 
   cache60.set(cacheKey, price);
+  logInfo(`price fetch success symbol=${normalizedSymbol} price=${price}`);
 
   return price;
   })();
@@ -64,6 +80,7 @@ async function fetchLivePrice(symbol) {
 }
 
 async function syncProfileLastValuation(userId) {
+  logInfo(`profile baseline sync start user=${userId}`);
   const { data: portfolioRows, error: portfolioError } = await supabase
     .from('portfolios')
     .select('last_valuation')
@@ -82,6 +99,8 @@ async function syncProfileLastValuation(userId) {
     .eq('id', userId);
 
   if (profileError) throw profileError;
+
+  logInfo(`profile baseline sync complete user=${userId} totalBaseline=${totalBaseline}`);
 }
 
 /**
@@ -103,7 +122,10 @@ router.post('/buy/:symbol', async (req, res) => {
     const quant = Number(req.body.quant);
     const user_id = req.user.id;
 
+    logInfo(`buy start user=${user_id} symbol=${symbol} quant=${quant}`);
+
     if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
+      logWarn(`buy invalid parameters user=${user_id} symbol=${symbol} quant=${quant}`);
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -116,6 +138,7 @@ router.post('/buy/:symbol', async (req, res) => {
       if(error) throw error;
       const user_balance = Number(data.balance);
       const transaction_costs = quant * price;
+      logInfo(`buy priced user=${user_id} symbol=${symbol} price=${price} cost=${transaction_costs} balance=${user_balance}`);
       const hasSufficientBalance = Number.isFinite(user_balance) && user_balance + Number.EPSILON >= transaction_costs;
       if (hasSufficientBalance) {
         const { data: portfolioRow, error: portfolioError } = await supabase
@@ -128,6 +151,7 @@ router.post('/buy/:symbol', async (req, res) => {
 
         if (portfolioRow) {
           const currentBaseline = Number(portfolioRow.last_valuation) || 0;
+          logInfo(`buy update holding user=${user_id} symbol=${symbol} prevQty=${portfolioRow.quantity} addQty=${quant} prevBaseline=${currentBaseline}`);
 
           await supabase
             .from('portfolios')
@@ -138,6 +162,7 @@ router.post('/buy/:symbol', async (req, res) => {
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
         } else {
+          logInfo(`buy create holding user=${user_id} symbol=${symbol} qty=${quant} baseline=${transaction_costs}`);
           await supabase
             .from('portfolios')
             .insert({
@@ -154,16 +179,22 @@ router.post('/buy/:symbol', async (req, res) => {
           })
           .eq('id', user_id);
 
+        logInfo(`buy balance updated user=${user_id} previous=${user_balance} next=${user_balance - transaction_costs}`);
+
         await syncProfileLastValuation(user_id);
+
+        logInfo(`buy success user=${user_id} symbol=${symbol} quant=${quant}`);
 
         return res.status(200).json({
           Message: `Bought ${quant} of ${symbol} for $${transaction_costs} at $${price} per share`
         });
       } else {
+        logWarn(`buy insufficient balance user=${user_id} symbol=${symbol} required=${transaction_costs} balance=${user_balance}`);
         throw new Error("Insufficient User Balance");
       }
     }
   } catch (error) {
+    logError(`buy failed user=${req.user?.id || 'unknown'} symbol=${req.params?.symbol || 'unknown'} error=${error.message}`);
     return res.status(500).json({
       Error: error.message
     });
@@ -190,7 +221,10 @@ router.post('/sell/:symbol', async (req, res) => {
     const quant = Number(req.body.quant);
     const user_id = req.user.id;
 
+    logInfo(`sell start user=${user_id} symbol=${symbol} quant=${quant}`);
+
     if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
+      logWarn(`sell invalid parameters user=${user_id} symbol=${symbol} quant=${quant}`);
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -202,6 +236,7 @@ router.post('/sell/:symbol', async (req, res) => {
         .single();
       if(bal_error) throw new Error("Error In Fetching user balance");
       const user_balance = bal_data.balance;
+      logInfo(`sell priced user=${user_id} symbol=${symbol} price=${price} balance=${user_balance}`);
 
       const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
         .select('quantity, last_valuation')
@@ -213,18 +248,22 @@ router.post('/sell/:symbol', async (req, res) => {
       
       const user_stock_quantity = quant_data.quantity;
       const user_stock_baseline = Number(quant_data.last_valuation) || 0;
+      logInfo(`sell holdings loaded user=${user_id} symbol=${symbol} qty=${user_stock_quantity} baseline=${user_stock_baseline}`);
 
       if (user_stock_quantity >= quant) {
         const remainingQuantity = user_stock_quantity - quant;
         const baselinePerShare = user_stock_quantity > 0 ? user_stock_baseline / user_stock_quantity : 0;
         const remainingBaseline = Math.max(0, user_stock_baseline - baselinePerShare * quant);
+        logInfo(`sell computed user=${user_id} symbol=${symbol} sellQty=${quant} remainingQty=${remainingQuantity} remainingBaseline=${remainingBaseline}`);
 
         if (remainingQuantity === 0) {
+          logInfo(`sell delete holding user=${user_id} symbol=${symbol}`);
           await supabase.from('portfolios')
             .delete()
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
         } else {
+          logInfo(`sell update holding user=${user_id} symbol=${symbol} remainingQty=${remainingQuantity}`);
           await supabase.from('portfolios')
             .update({
               stock_symbol: symbol,
@@ -240,19 +279,25 @@ router.post('/sell/:symbol', async (req, res) => {
           })
           .eq('id', user_id);
 
+        logInfo(`sell balance updated user=${user_id} previous=${user_balance} next=${user_balance + price * quant}`);
+
         await syncProfileLastValuation(user_id);
+
+        logInfo(`sell success user=${user_id} symbol=${symbol} quant=${quant}`);
 
         return res.status(200).json({
           Message: `Sold ${quant} of ${symbol} for $${quant * price} at $${price} per share.`
         });
       }
       else {
+        logWarn(`sell insufficient shares user=${user_id} symbol=${symbol} requested=${quant} available=${user_stock_quantity}`);
         return res.status(400).json({
           Error: `You do not own this many stocks, you only have ${user_stock_quantity} share(s) of ${symbol}.`
         });
       }
     }
   } catch (error) {
+    logError(`sell failed user=${req.user?.id || 'unknown'} symbol=${req.params?.symbol || 'unknown'} error=${error.message}`);
     return res.status(500).json({
       Error: error.message
     });

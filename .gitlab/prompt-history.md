@@ -1338,3 +1338,11 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** can you comment the code that was added in this chat? Follow JSDOC style.
 **Changes:** Added JSDoc comments for the new portfolio valuation service and scheduler helpers, including error class constructor docs, refresh helper contracts, scheduler timing helpers, and graceful shutdown behavior.
 **Files Modified:** server/services/portfolio-valuations.mjs, server/bin/www, .gitlab/prompt-history.md
+
+---
+
+### 4/3/2026 - Add detailed transaction logs for buy/sell flows
+
+**Prompt:** can you add detailed logs for the transactions?
+**Changes:** Added structured transaction logs in `transactions.mjs` for buy/sell lifecycle steps, including request start, parameter validation failures, live price fetch/cache behavior, holding updates/inserts/deletes, balance updates, profile baseline sync, and error cases. Added helper log wrappers to keep message format consistent.
+**Files Modified:** server/routes/transactions.mjs, .gitlab/prompt-history.md
