@@ -1298,3 +1298,19 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** (Continuation session) Re-apply all JWT auth security changes from scratch onto auth-improve-2 branch after rebase reset wiped previous work. All changes to be applied directly to files.
 **Changes:** Created shared `server/middleware/ensure-auth.mjs` (Supabase JWT verification middleware). Updated `progress.mjs` to import from shared middleware (removed inline copy). Protected `comments.mjs` POST with `ensureAuth` — server now fetches username from profiles instead of trusting body input. Protected `transactions.mjs` with `router.use(ensureAuth)` and switched `req.body.id` → `req.user.id` in buy/sell handlers. Protected `user-info.mjs` with `router.use(ensureAuth)`. Updated all three test files (`transactions.test.js`, `user-info.test.js`, `comments.test.js`) to stub `supabase.auth.getUser`, add `Authorization: Bearer test-token` headers, add 401 tests, and remove spoofable `id` fields from request bodies. Client: `AuthContext.jsx` `register()` now accepts `username` and passes it as Supabase metadata. `Register.jsx` adds username field with min-3-char validation. `CommentSection.jsx` drops profile-fetch useEffect and username input; sends auth header on POST. `BuySell.jsx` threads `session.access_token` through to buy/sell fetch calls and removes `id` from request bodies. `Portfolio.jsx` and `Sandbox.jsx` pass auth headers to all `/api/user-info/` fetch calls. Created `supabase/migrations/013_fix_handle_new_user_username.sql` — updates `handle_new_user` trigger to read username from `raw_user_meta_data`. All 97 server tests pass.
 **Files Modified:** server/middleware/ensure-auth.mjs, server/routes/progress.mjs, server/routes/comments.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/test/transactions.test.js, server/test/user-info.test.js, server/test/comments.test.js, client/src/auth/AuthContext.jsx, client/src/components/pages/Register.jsx, client/src/components/CommentSection.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Sandbox.jsx, supabase/migrations/013_fix_handle_new_user_username.sql, .gitlab/prompt-history.md
+
+---
+
+### 3/4/2026 - Add course authoring backend foundation
+
+**Prompt:** I want to make a feature that is a form users can fill out to create their own courses
+
+they can enter the title, add sections, add exercises, etc...
+
+however I'm not sure how all of that would be added to the database--do we add it directly to supabase or add it to course-data and reseed the db... not sure
+
+give me a detailed plan on how to proceed with this feature
+
+proceed
+**Changes:** Implemented phase 1-2 backend foundation for user-generated course authoring. Added migration `015_course_authoring_foundation.sql` with course ownership/lifecycle columns (`created_by`, `source`, `status`, `is_public`, `updated_at`), sort ordering fields for nested authoring entities (`lessons`, `sections`, `exercises`), integrity checks, and supporting indexes. Added secured authoring routes (`/api/course-authoring`) with `ensureAuth`: list authored courses, create course draft, update course metadata/status, add lessons to owned courses, add sections to owned lessons, and add exercises (with options/data validation) to owned lessons. Registered router in `app.mjs` and added route tests for auth, draft creation, ownership checks, MCQ validation, and publish guard when no lessons exist.
+**Files Modified:** supabase/migrations/015_course_authoring_foundation.sql, server/routes/course-authoring.mjs, server/app.mjs, server/test/course-authoring.test.js, .gitlab/prompt-history.md

@@ -11,6 +11,7 @@ import userInfoRouter from './routes/user-info.mjs'
 import progressRouter from './routes/progress.mjs'
 import watchlistRouter from './routes/watchlist.mjs'
 import coursesRouter from './routes/courses.mjs'
+import courseAuthoringRouter from './routes/course-authoring.mjs'
 import "./config/env.mjs";
 import authRouter from "./routes/auth.mjs";
 
@@ -44,6 +45,7 @@ app.use("/api/auth", authRouter);
 app.use('/api/progress', progressRouter);
 app.use('/api/watchlist', watchlistRouter);
 app.use('/api/courses', coursesRouter);
+app.use('/api/course-authoring', courseAuthoringRouter);
 
 if (hasClientBuild) {
   app.get(/.*/, (req, res, next) => {
