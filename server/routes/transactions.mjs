@@ -8,8 +8,13 @@ import express from 'express';
 import process from 'node:process';
 import { cache60 } from '../middleware/cache-60.mjs';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
+
+// All transaction routes require a verified JWT.
+router.use(ensureAuth);
+
 const inFlightPriceRequests = new Map();
 
 async function fetchLivePrice(symbol) {
@@ -96,9 +101,9 @@ router.post('/buy/:symbol', async (req, res) => {
     
 
     const quant = Number(req.body.quant);
-    const user_id = req.body.id;
+    const user_id = req.user.id;
 
-    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });
@@ -183,9 +188,9 @@ router.post('/sell/:symbol', async (req, res) => {
 
     //TODO Validate these paramters
     const quant = Number(req.body.quant);
-    const user_id = req.body.id;
+    const user_id = req.user.id;
 
-    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000 || !user_id) {
+    if (symbol.length < 1 || symbol.length > 5 || !Number.isFinite(quant) || quant < 1 || quant > 1000000) {
       return res.status(404).json({
         Error: 'Error in Parameters'
       });

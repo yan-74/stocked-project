@@ -94,13 +94,25 @@ describe('Comments API', () => {
     expect(res.body[1].profile).to.equal(null);
   });
 
-  it('POST /comments -> 400 when lessonId is missing', async () => {
+  it('POST /comments -> 401 without Authorization header', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
-    const res = await request(app).post('/comments').send({
-      username: 'Riad',
-      comment: 'No lesson id'
-    });
+    const res = await request(app)
+      .post('/comments')
+      .send({ comment: 'test', lessonId: '1-2' });
+
+    expect(res.status).to.equal(401);
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /comments -> 400 when lessonId is missing', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: 'No lesson id' });
 
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'lessonId is required' });
@@ -108,6 +120,20 @@ describe('Comments API', () => {
   });
 
   it('POST /comments -> inserts lesson-scoped comment row', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // First call: profiles (fetch username by authenticated user id)
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { username: 'Riad' }, error: null })
+        })
+      })
+    });
+
+    // Second call: comments (insert)
     const insertSpy = sinon.stub().callsFake((row) => {
       expect(row).to.deep.equal({
         username: 'Riad',
@@ -126,16 +152,17 @@ describe('Comments API', () => {
       };
     });
 
-    sinon.stub(supabase, 'from').returns({
+    fromStub.onSecondCall().returns({
       insert: insertSpy
     });
 
-    const res = await request(app).post('/comments').send({
-      username: ' Riad ',
-      comment: ' Scoped comment ',
-      lessonId: ' 1-2 ',
-      user_id: 'user-1'
-    });
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: ' Scoped comment ',
+        lessonId: ' 1-2 ',
+      });
 
     expect(res.status).to.equal(201);
     expect(res.body).to.include({

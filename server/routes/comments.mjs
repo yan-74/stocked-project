@@ -1,5 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
@@ -54,34 +55,39 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST /api/comments - create a new comment
-router.post('/', async (req, res) => {
+// POST /api/comments - create a new comment (auth required)
+// Username is fetched from the DB using the verified JWT — cannot be spoofed.
+router.post('/', ensureAuth, async (req, res) => {
   try {
-    const { username, comment, user_id, lessonId } = req.body;
+    const { comment, lessonId } = req.body;
     const normalizedLessonId = normalizeLessonId(lessonId);
 
     // Validate required fields
     if (!normalizedLessonId) {
       return res.status(400).json({ error: 'lessonId is required' });
     }
-    if (!username || !username.trim()) {
-      return res.status(400).json({ error: 'Username is required' });
-    }
     if (!comment || !comment.trim()) {
       return res.status(400).json({ error: 'Comment is required' });
     }
 
+    // Fetch username from the DB rather than trusting supplied input.
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('username')
+      .eq('id', req.user.id)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      return res.status(400).json({ error: 'User profile not found' });
+    }
+
     const row = {
-      username: username.trim(),
+      username: profile.username,
       comment: comment.trim(),
       // lesson_id is required so each lesson has an isolated thread.
       lesson_id: normalizedLessonId,
+      user_id: req.user.id,
     };
-
-    // Attach user_id if provided (logged-in user)
-    if (user_id) {
-      row.user_id = user_id;
-    }
 
     const { data, error } = await supabase
       .from('comments')
