@@ -126,7 +126,7 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 
 		const { data, error } = await supabase
 			.from('portfolios')
-			.select('quantity')
+			.select('quantity, last_valuation')
 			.eq('user_id', userId)
 			.eq('stock_symbol', normalizedSymbol)
 			.maybeSingle();
@@ -136,7 +136,8 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 		return res.status(200).json({
 			user_id: userId,
 			symbol: normalizedSymbol,
-			shares: data ? Number(data.quantity) : 0
+			shares: data ? Number(data.quantity) : 0,
+			last_valuation: data ? Number(data.last_valuation) || 0 : 0
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });

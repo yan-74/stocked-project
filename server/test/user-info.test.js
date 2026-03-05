@@ -101,6 +101,7 @@ describe('User Info API', () => {
       user_id: 'user-1',
       symbol: 'AAPL',
       shares: 0,
+      last_valuation: 0,
     });
   });
 

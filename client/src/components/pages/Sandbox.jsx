@@ -38,12 +38,13 @@ function Sandbox() {
   const [selectedTimeframe, setSelectedTimeframe] = useState('1m');
   const [balance, setBalance] = useState(0);
   const [shareCount, setShareCount] = useState(0);
+  const [costBasis, setCostBasis] = useState(0);
   const [statsLoading, setStatsLoading] = useState(false);
   const [sharesLoading, setSharesLoading] = useState(false);
   const [statsError, setStatsError] = useState(null);
   const [sharesError, setSharesError] = useState(null);
   const { user, isLoggedIn, session } = useAuth();
-  const { selectedStock, quotesCache } = useStockData();
+  const { selectedStock, quotesCache, fetchBatchQuotes } = useStockData();
 
   const quote = quotesCache[selectedStock];
   const currentPrice = typeof quote?.c === 'number' ? quote.c : 0;
@@ -113,6 +114,7 @@ function Sandbox() {
   useEffect(() => {
     if (!userId) {
       setShareCount(0);
+      setCostBasis(0);
       setSharesError('Sign in to view owned shares.');
       return undefined;
     }
@@ -136,6 +138,7 @@ function Sandbox() {
 
         if (cancelled) return;
         setShareCount(Number(payload.shares) || 0);
+        setCostBasis(Number(payload.last_valuation) || 0);
         setSharesError(null);
       } catch (error) {
         if (!cancelled) {
@@ -150,6 +153,7 @@ function Sandbox() {
 
     fetchShares();
 
+    const interval = setInterval(fetchShares, 30000);
     const onTradeComplete = () => {
       fetchShares();
     };
@@ -157,9 +161,18 @@ function Sandbox() {
 
     return () => {
       cancelled = true;
+      clearInterval(interval);
       window.removeEventListener('sandbox-trade-complete', onTradeComplete);
     };
   }, [selectedStock, userId, session?.access_token]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchBatchQuotes({ background: true });
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [fetchBatchQuotes]);
 
   return (
     <section className="sandbox-page">
@@ -220,13 +233,37 @@ function Sandbox() {
           </div>
 
           <aside className="sandbox-card sandbox-order-card">
-            <p className="sandbox-held-shares">
-              {sharesLoading
-                ? (
-                  <Skeleton className="sandbox-shares-skeleton" height={13} width="11rem" />
-                )
-                : `You hold ${sharesFormatter.format(shareCount)} ${selectedStock} shares`}
-            </p>
+            <div className="sandbox-stats-row">
+              <div className="sandbox-stat-pill">
+                <span className="sandbox-stat-label">Shares</span>
+                {sharesLoading
+                  ? <Skeleton height={22} width="3.5rem" />
+                  : <span className="sandbox-stat-value accent">{sharesFormatter.format(shareCount)}</span>}
+              </div>
+              <div className="sandbox-stat-pill">
+                <span className="sandbox-stat-label">Share Value</span>
+                {sharesLoading
+                  ? <Skeleton height={22} width="4.5rem" />
+                  : <span className="sandbox-stat-value accent">{currencyFormatter.format(shareCount * currentPrice)}</span>}
+              </div>
+              <div className="sandbox-stat-pill">
+                <span className="sandbox-stat-label">Gain / Loss</span>
+                {sharesLoading
+                  ? <Skeleton height={22} width="5rem" />
+                  : (() => {
+                      const marketValue = shareCount * currentPrice;
+                      const gainLoss = marketValue - costBasis;
+                      const gainPct = costBasis > 0 ? (gainLoss / costBasis) * 100 : 0;
+                      const sign = gainLoss >= 0 ? '+' : '';
+                      const cls = gainLoss === 0 ? 'neutral' : gainLoss > 0 ? 'positive' : 'negative';
+                      return (
+                        <span className={`sandbox-stat-value ${cls}`}>
+                          {sign}{currencyFormatter.format(gainLoss)} ({sign}{gainPct.toFixed(2)}%)
+                        </span>
+                      );
+                    })()}
+              </div>
+            </div>
             {sharesError && <p className="sandbox-held-shares-error">{sharesError}</p>}
             <h2 className="sandbox-order-title">Place Order</h2>
             <BuySellForm

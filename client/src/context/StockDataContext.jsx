@@ -252,6 +252,7 @@ export function StockDataProvider({ children }) {
       isWatchlisted,
       refreshIntervalMs,
       updateRefreshInterval,
+      fetchBatchQuotes,
       loading,
       error
     };
@@ -271,6 +272,7 @@ export function StockDataProvider({ children }) {
     isWatchlisted,
     refreshIntervalMs,
     updateRefreshInterval,
+    fetchBatchQuotes,
     loading,
     error
   ]);
