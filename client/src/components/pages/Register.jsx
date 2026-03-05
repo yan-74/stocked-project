@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { validatePassword } from "../../auth/passwordRules";
+import { validateUsername } from "../../auth/usernameValidator";
 import PasswordField from "../common/PasswordField";
 import Skeleton from "../common/Skeleton";
 import "./Register.css";
@@ -23,6 +24,10 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const pwError = useMemo(() => validatePassword(pw), [pw]);
+  const usernameError = useMemo(() => {
+    if (!username.trim()) return null;
+    return validateUsername(username);
+  }, [username]);
 
   const canSubmit = useMemo(() => {
     const e = email.trim();
@@ -30,9 +35,9 @@ export default function Register() {
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
-    if (!username.trim() || username.trim().length < 3) return false;
+    if (usernameError) return false;
     return true;
-  }, [email, pw, confirm, pwError, username]);
+  }, [email, pw, confirm, pwError, usernameError]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -60,8 +65,9 @@ export default function Register() {
     setLoading(true);
     try {
       // Validate username before hitting the server
-      if (!username.trim() || username.trim().length < 3) {
-        setMsg("Username must be at least 3 characters.");
+      const usernameError = validateUsername(username);
+      if (usernameError) {
+        setMsg(usernameError);
         setLoading(false);
         return;
       }
@@ -103,14 +109,28 @@ export default function Register() {
           <h2 className="register-title">Register</h2>
 
           <form onSubmit={onSubmit} className="register-form">
-            <input
-              placeholder="Username (min 3 characters)"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              disabled={loading}
-            />
+            <div className="register-field-wrapper">
+              <input
+                placeholder="Username (3-20 characters)"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                disabled={loading}
+                maxLength={20}
+              />
+              {username.length > 0 && (
+                <div className="register-char-counter">
+                  {username.length}/20
+                </div>
+              )}
+            </div>
+
+            {usernameError && (
+              <div className="register-field-error">
+                {usernameError}
+              </div>
+            )}
 
             <input
               placeholder="Email"

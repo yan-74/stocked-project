@@ -2,17 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
+import { validateUsername } from "../../auth/usernameValidator";
 import Skeleton from "../common/Skeleton";
+import GlareHover from "../common/GlareHover";
+import "./Profile.css";
 
 import defaultAvatar from "../../assets/react.svg";
+import lockIcon from "../../assets/Icons/unlock.png";
 
 function AuthLoadingSkeleton() {
   return (
-    <div style={{ padding: 16, maxWidth: 540 }}>
-      <Skeleton height={26} width="10rem" />
-      <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-        <Skeleton height={16} width="75%" />
-        <Skeleton height={16} width="58%" />
+    <div className="profile-page">
+      <div className="profile-shell">
+        <div style={{ maxWidth: 540 }}>
+          <Skeleton height={26} width="10rem" />
+          <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
+            <Skeleton height={16} width="75%" />
+            <Skeleton height={16} width="58%" />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -20,48 +28,29 @@ function AuthLoadingSkeleton() {
 
 function ProfileLoadingSkeleton() {
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "360px 1fr",
-        gap: 24,
-        alignItems: "start",
-      }}
-    >
-      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
-        <Skeleton height={160} width={160} rounded={16} />
-        <Skeleton height={12} width="55%" />
-        <Skeleton height={34} width="100%" rounded={8} />
-        <Skeleton height={34} width="8.5rem" rounded={8} />
-        <Skeleton height={1} width="100%" rounded={0} />
-        <Skeleton height={12} width="78%" />
-        <Skeleton height={12} width="92%" />
-        <Skeleton height={12} width="26%" />
-        <Skeleton height={36} width="100%" rounded={8} />
-        <Skeleton height={34} width="7.5rem" rounded={8} />
+    <div className="profile-grid">
+      <div className="profile-card">
+        <div style={{ display: "grid", gap: 12, placeItems: "center" }}>
+          <Skeleton height={160} width={160} rounded={80} />
+          <Skeleton height={12} width="55%" />
+          <Skeleton height={34} width="100%" rounded={8} />
+          <Skeleton height={34} width="8.5rem" rounded={8} />
+          <Skeleton height={1} width="100%" rounded={0} />
+          <Skeleton height={12} width="78%" />
+          <Skeleton height={12} width="92%" />
+          <Skeleton height={12} width="26%" />
+          <Skeleton height={36} width="100%" rounded={8} />
+          <Skeleton height={34} width="7.5rem" rounded={8} />
+        </div>
       </div>
 
-      <div style={{ display: "grid", gap: 12 }}>
-        <Skeleton height={24} width="6.5rem" />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-            gap: 16,
-          }}
-        >
+      <div>
+        <Skeleton height={24} width="6.5rem" style={{ marginBottom: 12 }} />
+        <div className="profile-badges-grid">
           {Array.from({ length: 6 }, (_, index) => (
             <div
               key={`profile-badge-skeleton-${index}`}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: 12,
-                padding: 12,
-                minHeight: 170,
-                display: "grid",
-                placeItems: "center",
-                gap: 8,
-              }}
+              className="profile-badge-card"
             >
               <Skeleton height={96} width={96} />
               <Skeleton height={12} width="70%" />
@@ -80,13 +69,23 @@ export default function Profile() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
 
-  const [username, setUsername] = useState("");
-
   const [status, setStatus] = useState({ type: "", text: "" });
   const [showStartUnlocked, setShowStartUnlocked] = useState(false);
 
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [tempUsername, setTempUsername] = useState("");
+  
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resettingBalance, setResettingBalance] = useState(false);
+
+  const usernameError = useMemo(() => {
+    if (!tempUsername.trim()) return null;
+    return validateUsername(tempUsername);
+  }, [tempUsername]);
 
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
@@ -138,7 +137,7 @@ export default function Profile() {
     }
 
     setProfile(updated);
-    setStatus({ type: "success", text: "Avatar updated." });
+    setStatus({ type: "success", text: "Avatar updated successfully!" });
 
     return publicUrl;
   };
@@ -156,6 +155,7 @@ export default function Profile() {
     }
     await uploadAvatar(avatarFile);
     setAvatarFile(null);
+    setShowAvatarModal(false);
   };
 
   // Load profile on mount (and when user changes)
@@ -182,10 +182,9 @@ export default function Profile() {
       }
 
       setProfile(data);
-      setUsername(data.username ?? "");
       setLoadingProfile(false);
 
-      // One-time “Start badge unlocked” notification (per browser)
+      // One-time "Start badge unlocked" notification (per browser)
       // we track this with browser's localStorage
       // [Note - green badge unlocked on registration, other badges need to be earned]
       const hasStart = (data.badges ?? []).includes("start");
@@ -199,6 +198,16 @@ export default function Profile() {
     load();
   }, [initializing, user]);
 
+  // Auto-dismiss success messages after 4 seconds
+  useEffect(() => {
+    if (status.type === "success" && status.text) {
+      const timer = setTimeout(() => {
+        setStatus({ type: "", text: "" });
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [status]);
+
   // Save profile changes
   const onSave = async (e) => {
     e.preventDefault();
@@ -206,11 +215,14 @@ export default function Profile() {
 
     if (!user) return;
 
-    const trimmedUsername = username.trim();
+    const trimmedUsername = tempUsername.trim();
 
-    if (trimmedUsername.length > 0 && trimmedUsername.length < 3) {
-      setStatus({ type: "error", text: "Username must be at least 3 characters (or leave it empty)." });
-      return;
+    if (trimmedUsername.length > 0) {
+      const usernameError = validateUsername(trimmedUsername);
+      if (usernameError) {
+        setStatus({ type: "error", text: usernameError });
+        return;
+      }
     }
 
     setLoadingProfile(true);
@@ -233,160 +245,389 @@ export default function Profile() {
     }
 
     setProfile(data);
-    setStatus({ type: "success", text: "Profile updated." });
+    setStatus({ type: "success", text: "Username updated successfully!" });
     setLoadingProfile(false);
+    setShowUsernameModal(false);
+    setTempUsername("");
+  };
+
+  const onResetBalance = async () => {
+    if (!user) return;
+    
+    setResettingBalance(true);
+    setStatus({ type: "", text: "" });
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (!accessToken) {
+        setStatus({ type: "error", text: "Authentication required" });
+        setResettingBalance(false);
+        return;
+      }
+
+      const response = await fetch(`/api/user-info/${user.id}/reset-balance`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setStatus({ type: "error", text: result.Error || "Failed to reset balance" });
+        setResettingBalance(false);
+        return;
+      }
+
+      setStatus({ type: "success", text: "Balance reset to $100,000! All stocks sold." });
+      setShowResetModal(false);
+      setResettingBalance(false);
+    } catch (error) {
+      setStatus({ type: "error", text: error.message });
+      setResettingBalance(false);
+    }
   };
 
   if (initializing) return <AuthLoadingSkeleton />;
-  if (!user) return <div style={{ padding: 16 }}>Not logged in.</div>;
+  if (!user) {
+    return (
+      <div className="profile-page">
+        <div className="profile-shell">
+          <div className="profile-status error">Not logged in.</div>
+        </div>
+      </div>
+    );
+  }
 
   // Main profile UI
   return (
-    <div style={{ padding: 16, maxWidth: 1100, margin: "0 auto" }}>
-      <h1 style={{ marginBottom: 12 }}>Profile</h1>
+    <div className="profile-page">
+      <div className="profile-shell">
+        {showStartUnlocked && (
+          <div className="profile-status unlock">
+            🎉 Unlocked: <strong>Start</strong> badge — thanks for registering!
+          </div>
+        )}
 
-      {showStartUnlocked && (
-        <div style={{ padding: 12, border: "1px solid #ddd", marginBottom: 16 }}>
-          Unlocked: <strong>Start</strong> badge (thanks for registering!)
-        </div>
-      )}
+        {status.text && (
+          <div className={`profile-status ${status.type}`}>
+            {status.text}
+          </div>
+        )}
 
-      {status.text && (
-        <div
-          style={{
-            padding: 12,
-            border: "1px solid #ddd",
-            marginBottom: 16,
-            color: status.type === "error" ? "crimson" : "inherit",
-          }}
-        >
-          {status.text}
-        </div>
-      )}
-
-      {loadingProfile && !profile ? (
-        <ProfileLoadingSkeleton />
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "360px 1fr",
-            gap: 24,
-            alignItems: "start",
-          }}
-        >
-          {/* LEFT: profile info */}
-          <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 16 }}>
-            <div style={{ display: "grid", gap: 12 }}>
-              <img
-                src={profile?.avatar_url || defaultAvatar}
-                alt="avatar"
-                style={{
-                  width: 160,
-                  height: 160,
-                  borderRadius: 16,
-                  objectFit: "cover",
-                  border: "1px solid #ddd",
-                }}
-              />
-
-              <div style={{ display: "grid", gap: 8 }}>
-                <label style={{ display: "grid", gap: 4 }}>
-                  <span>Upload profile picture</span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={onAvatarFileChange}
-                    disabled={uploadingAvatar}
+        {loadingProfile && !profile ? (
+          <ProfileLoadingSkeleton />
+        ) : (
+          <div className="profile-grid">
+            {/* LEFT: profile info */}
+            <div>
+              <h1 className="profile-section-title">Profile</h1>
+              <div className="profile-card">
+              <div className="profile-card-content">
+                <div className="profile-avatar-wrapper">
+                  <img
+                    src={profile?.avatar_url || defaultAvatar}
+                    alt="avatar"
+                    className="profile-avatar"
                   />
-                </label>
+                </div>
 
                 <button
                   type="button"
-                  onClick={onUploadAvatar}
-                  disabled={!avatarFile || uploadingAvatar}
-                  style={{ padding: 10, width: "fit-content" }}
+                  onClick={() => setShowAvatarModal(true)}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%' }}
                 >
-                  {uploadingAvatar ? "Uploading…" : "Upload avatar"}
+                  Change profile picture
                 </button>
-              </div>
 
-              <div style={{ borderTop: "1px solid #ddd", paddingTop: 12, display: "grid", gap: 6, opacity: 0.9 }}>
-                <div><strong>Email:</strong> {user.email}</div>
-                <div style={{ wordBreak: "break-all" }}><strong>User ID:</strong> {user.id}</div>
-              </div>
-
-              {/* Profile editor */}
-              <form onSubmit={onSave} style={{ display: "grid", gap: 10, marginTop: 8 }}>
-                <label style={{ display: "grid", gap: 4 }}>
-                  <span>Username</span>
-                  <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="optional"
-                    style={{ padding: 10 }}
-                  />
-                </label>
-
-                <button type="submit" disabled={loadingProfile} style={{ padding: 10, width: "fit-content" }}>
-                  {loadingProfile ? "Saving…" : "Save changes"}
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* RIGHT: badges */}
-          <div>
-            {/* Badges */}
-            <h2 style={{ marginBottom: 12 }}>Badges</h2>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                gap: 16,
-              }}
-            >
-              {BADGES.map((b) => {
-                const unlocked = unlockedBadges.has(b.key);
-
-                return (
-                  <div
-                    key={b.key}
-                    style={{
-                      border: "1px solid #ddd",
-                      borderRadius: 12,
-                      padding: 12,
-                      textAlign: "center",
-                      position: "relative",
-                      overflow: "hidden",
-                      opacity: unlocked ? 1 : 0.5,
-                      minHeight: 170,
-                      display: "grid",
-                      placeItems: "center",
-                      gap: 6,
-                    }}
-                    title={unlocked ? "Unlocked" : "Locked: do more courses to unlock"}
-                  >
-                    <img
-                      src={b.img}
-                      alt={b.label}
-                      style={{ width: 96, height: 96, objectFit: "contain" }}
-                    />
-                    <div style={{ fontWeight: 600 }}>{b.label}</div>
-
-                    {!unlocked && (
-                      <div style={{ fontSize: 12 }}>
-                        Locked — complete more courses
-                      </div>
-                    )}
+                <div className="profile-info-section">
+                  <div className="profile-info-row">
+                    <strong>Email:</strong> {user.email}
                   </div>
-                );
-              })}
+                  <div className="profile-info-row">
+                    <strong>Username:</strong> {profile?.username || "Not set"}
+                  </div>
+                  <div className="profile-info-row profile-user-id-row">
+                    <strong>User ID:</strong>{" "}
+                    <span className="profile-user-id-hover">
+                      Hover to view
+                      <span className="profile-user-id-tooltip">{user.id}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTempUsername(profile?.username || "");
+                    setShowUsernameModal(true);
+                  }}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%', marginTop: '1rem' }}
+                >
+                  Change username
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowResetModal(true)}
+                  className="profile-btn profile-btn-danger"
+                  style={{ width: '100%', marginTop: '0.75rem' }}
+                >
+                  Reset Balance
+                </button>
+              </div>
+            </div>
+            </div>
+
+            {/* RIGHT: badges */}
+            <div>
+              <h1 className="profile-section-title">Badges</h1>
+              <div className="profile-badges-section">
+
+              <div className="profile-badges-grid">
+                {BADGES.map((b) => {
+                  const unlocked = unlockedBadges.has(b.key);
+
+                  return (
+                    <GlareHover
+                      key={b.key}
+                      glareColor={b.color}
+                      glareOpacity={0.4}
+                      glareAngle={-30}
+                      glareSize={400}
+                      transitionDuration={800}
+                      playOnce={false}
+                      borderRadius="0.45rem"
+                    >
+                      <div
+                        className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
+                        title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                      >
+                        <div className="profile-badge-img-wrapper">
+                          <img
+                            src={b.img}
+                            alt={b.label}
+                            className="profile-badge-img"
+                          />
+                        </div>
+                        {!unlocked && (
+                          <img
+                            src={lockIcon}
+                            alt="Locked"
+                            className="profile-badge-lock-icon"
+                          />
+                        )}
+                        <p className="profile-badge-label">{b.label}</p>
+                      </div>
+                    </GlareHover>
+                  );
+                })}
+              </div>
+            </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Avatar Upload Modal */}
+        {showAvatarModal && (
+          <div className="profile-modal-overlay" onClick={() => setShowAvatarModal(false)}>
+            <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">Change Profile Picture</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowAvatarModal(false)}
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <div className="profile-modal-preview">
+                  <img
+                    src={profile?.avatar_url || defaultAvatar}
+                    alt="Current avatar"
+                    className="profile-avatar"
+                  />
+                </div>
+
+                <form onSubmit={onUploadAvatar} className="profile-modal-form">
+                  <label className="profile-upload-label">
+                    <span>Choose a new image</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={onAvatarFileChange}
+                      disabled={uploadingAvatar}
+                      className="profile-upload-input"
+                    />
+                  </label>
+
+                  {avatarFile && (
+                    <div className="profile-modal-file-info">
+                      Selected: {avatarFile.name}
+                    </div>
+                  )}
+
+                  <div className="profile-modal-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAvatarModal(false);
+                        setAvatarFile(null);
+                      }}
+                      className="profile-btn profile-btn-secondary"
+                      disabled={uploadingAvatar}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!avatarFile || uploadingAvatar}
+                      className="profile-btn profile-btn-primary"
+                    >
+                      {uploadingAvatar ? "Uploading…" : "Upload"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Username Edit Modal */}
+        {showUsernameModal && (
+          <div className="profile-modal-overlay" onClick={() => setShowUsernameModal(false)}>
+            <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">Change Username</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowUsernameModal(false)}
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <form onSubmit={onSave} className="profile-modal-form">
+                  <label className="profile-form-label">
+                    <span>Username</span>
+                    <div className="profile-username-input-wrapper">
+                      <input
+                        value={tempUsername}
+                        onChange={(e) => setTempUsername(e.target.value)}
+                        placeholder="Enter username (optional)"
+                        className="profile-input"
+                        maxLength={20}
+                        autoFocus
+                      />
+                      {tempUsername.length > 0 && (
+                        <div className="profile-char-counter">
+                          {tempUsername.length}/20
+                        </div>
+                      )}
+                    </div>
+                  </label>
+
+                  <div className="profile-modal-info-text">
+                    Username must be 3-20 characters or leave empty to reset.
+                  </div>
+
+                  {usernameError && (
+                    <div className="profile-modal-error">
+                      {usernameError}
+                    </div>
+                  )}
+
+                  <div className="profile-modal-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUsernameModal(false);
+                        setTempUsername("");
+                      }}
+                      className="profile-btn profile-btn-secondary"
+                      disabled={loadingProfile}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loadingProfile}
+                      className="profile-btn profile-btn-primary"
+                    >
+                      {loadingProfile ? "Saving…" : "Save"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reset Balance Confirmation Modal */}
+        {showResetModal && (
+          <div className="profile-modal-overlay" onClick={() => !resettingBalance && setShowResetModal(false)}>
+            <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">⚠️ Reset Balance</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowResetModal(false)}
+                  aria-label="Close"
+                  disabled={resettingBalance}
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <div className="profile-modal-warning">
+                  <p className="profile-modal-warning-text">
+                    This action will permanently:
+                  </p>
+                  <ul className="profile-modal-warning-list">
+                    <li>Reset your cash balance to <strong>$100,000</strong></li>
+                    <li>Sell all your current stock holdings</li>
+                    <li>Clear your entire portfolio</li>
+                  </ul>
+                  <p className="profile-modal-warning-footer">
+                    This cannot be undone. Are you sure you want to continue?
+                  </p>
+                </div>
+
+                <div className="profile-modal-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(false)}
+                    className="profile-btn profile-btn-secondary"
+                    disabled={resettingBalance}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResetBalance}
+                    disabled={resettingBalance}
+                    className="profile-btn profile-btn-danger"
+                  >
+                    {resettingBalance ? "Resetting…" : "Yes, Reset Balance"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

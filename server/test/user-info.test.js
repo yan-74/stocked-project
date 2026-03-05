@@ -475,4 +475,95 @@ describe('User Info API', () => {
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: 'User not found' });
   });
+
+  it('POST /user-info/:userId/reset-balance -> 401 without Authorization header', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app).post('/user-info/user-1/reset-balance');
+
+    expect(res.status).to.equal(401);
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /user-info/:userId/reset-balance -> 200 and resets balance and portfolio', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    let deleteCalledForPortfolios = false;
+
+    fromStub.callsFake((table) => {
+      if (table === 'profiles') {
+        // First call is to verify user exists
+        const selectChain = {
+          eq: sinon.stub().callsFake(() => selectChain),
+          select: sinon.stub().callsFake(() => selectChain),
+          maybeSingle: async () => ({ data: { id: 'user-1' }, error: null }),
+        };
+
+        // Second call is to update balance
+        const updateChain = {
+          eq: sinon.stub().callsFake(() => updateChain),
+          select: sinon.stub().callsFake(() => updateChain),
+          maybeSingle: async () => ({ 
+            data: { balance: 100000, last_valuation: 0 }, 
+            error: null 
+          }),
+        };
+
+        let callCount = 0;
+        return {
+          select: () => {
+            callCount++;
+            if (callCount === 1) return selectChain;
+            return selectChain;
+          },
+          update: sinon.stub().returns(updateChain),
+        };
+      }
+
+      if (table === 'portfolios') {
+        deleteCalledForPortfolios = true;
+        return {
+          delete: () => ({
+            eq: async () => ({ error: null }),
+          }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app)
+      .post('/user-info/user-1/reset-balance')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      balance: 100000,
+      last_valuation: 0,
+      message: 'Balance reset successfully'
+    });
+    expect(deleteCalledForPortfolios).to.equal(true);
+  });
+
+  it('POST /user-info/:userId/reset-balance -> 404 when user not found', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      return {
+        select: () =>
+          makeEqChain({
+            maybeSingle: async () => ({ data: null, error: null }),
+          }),
+      };
+    });
+
+    const res = await request(app)
+      .post('/user-info/user-404/reset-balance')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ Error: 'User not found' });
+  });
 });
