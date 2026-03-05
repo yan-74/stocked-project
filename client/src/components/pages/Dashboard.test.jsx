@@ -9,7 +9,9 @@ const chartMocks = vi.hoisted(() => {
   const setData = vi.fn();
   const applySeriesOptions = vi.fn();
   const setVisibleLogicalRange = vi.fn();
+  const fitContent = vi.fn();
   const applyChartOptions = vi.fn();
+  const resize = vi.fn();
   const remove = vi.fn();
 
   const chart = {
@@ -19,8 +21,10 @@ const chartMocks = vi.hoisted(() => {
     })),
     applyOptions: applyChartOptions,
     timeScale: vi.fn(() => ({
-      setVisibleLogicalRange
+      setVisibleLogicalRange,
+      fitContent
     })),
+    resize,
     remove
   };
 
@@ -101,7 +105,9 @@ describe('Dashboard stock info integration', () => {
     expect(panelQueries.getByText('AAPL')).toBeInTheDocument();
     expect(panelQueries.getByText('$190.25')).toBeInTheDocument();
     expect(panelQueries.getByText('+1.20 (+0.63%)')).toBeInTheDocument();
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    const quotesCallCount = globalThis.fetch.mock.calls
+      .filter(([url]) => String(url).includes('/api/stocks/quotes')).length;
+    expect(quotesCallCount).toBe(1);
 
     fireEvent.click(screen.getByRole('button', { name: /NVDA/i }));
 
@@ -112,6 +118,8 @@ describe('Dashboard stock info integration', () => {
       expect(panelQueries.getByText('-3.80 (-0.46%)')).toBeInTheDocument();
     });
 
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    const finalQuotesCallCount = globalThis.fetch.mock.calls
+      .filter(([url]) => String(url).includes('/api/stocks/quotes')).length;
+    expect(finalQuotesCallCount).toBe(1);
   });
 });

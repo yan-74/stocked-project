@@ -1403,3 +1403,11 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Prompt:** Display the date on the X-Axis Too. Date (YYYY:MM:DD), Time (HH:MM)
 **Changes:** Renamed `formatHHMM` to `formatDateTime` in both `Irt-Visualizer.jsx` and `BT-Visualizer.jsx`. The formatter now outputs `YYYY:MM:DD, HH:MM` on both the axis tick marks and crosshair tooltip.
 **Files Modified:** client/src/components/Visualizers/Irt-Visualizer.jsx, client/src/components/Visualizers/BT-Visualizer.jsx, .gitlab/prompt-history.md
+
+---
+
+### 5/3/2026 - Patch front-end tests for Dashboard.jsx
+
+**Prompt:** Patch front-end tests for Dashboard.jsx
+**Changes:** Fixed `Dashboard.test.jsx` which was failing due to the `IrtVisualizer` component now fetching `/api/stocks/history/...` in addition to the quotes endpoint. Added missing `resize` and `fitContent` methods to the `lightweight-charts` mock so chart resize and fit callbacks don't throw. Changed fetch-count assertions from `toHaveBeenCalledTimes(1)` to filter only `/api/stocks/quotes` calls, since the visualizer's separate history fetch inflated the total count.
+**Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md

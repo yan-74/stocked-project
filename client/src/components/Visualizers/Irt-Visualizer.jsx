@@ -100,6 +100,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
                 tickMarkFormatter: formatDateTime,
                 timeVisible: true,
                 secondsVisible: false,
+                fixLeftEdge: true,
             },
             localization: {
                 timeFormatter: formatDateTime,
