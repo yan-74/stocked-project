@@ -293,6 +293,17 @@
   background-color: #353550;
 }
 
+.profile-btn-danger {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.profile-btn-danger:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+}
+
 .profile-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -578,6 +589,50 @@
 
 .profile-modal-actions .profile-btn {
   width: 100%;
+}
+
+/* Reset Balance Confirmation Modal */
+.profile-modal-confirm {
+  max-width: 500px;
+}
+
+.profile-modal-warning {
+  margin-bottom: 1.5rem;
+}
+
+.profile-modal-warning-text {
+  font-size: 0.95rem;
+  color: #d1d5db;
+  margin-bottom: 0.75rem;
+}
+
+.profile-modal-warning-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+.profile-modal-warning-list li {
+  padding: 0.6rem;
+  margin-bottom: 0.5rem;
+  background-color: rgba(239, 68, 68, 0.1);
+  border-left: 3px solid #ef4444;
+  border-radius: 0.25rem;
+  font-size: 0.9rem;
+  color: #f3f4f6;
+}
+
+.profile-modal-warning-list li strong {
+  color: #ef4444;
+}
+
+.profile-modal-warning-footer {
+  font-size: 0.9rem;
+  color: #9ca3af;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #2a2a3e;
+  font-weight: 500;
 }
 
 /* Responsive modal */

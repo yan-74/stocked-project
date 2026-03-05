@@ -346,4 +346,64 @@ router.post('/:userId/last-valuation', async (req, res) => {
 	}
 });
 
+/**
+ * POST /:userId/reset-balance
+ * Resets user's balance to 100000 and removes all portfolio holdings.
+ * This is a destructive operation typically used to restart sandbox trading.
+ */
+router.post('/:userId/reset-balance', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		// Verify user exists
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		// Delete all portfolio holdings for this user
+		const { error: deletePortfolioError } = await supabase
+			.from('portfolios')
+			.delete()
+			.eq('user_id', userId);
+
+		if (deletePortfolioError) throw deletePortfolioError;
+
+		// Reset balance to 100000 and clear last_valuation
+		const { data: updateData, error: updateError } = await supabase
+			.from('profiles')
+			.update({ 
+				balance: 100000,
+				last_valuation: 0
+			})
+			.eq('id', userId)
+			.select('balance, last_valuation')
+			.maybeSingle();
+
+		if (updateError) throw updateError;
+		if (!updateData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			balance: Number(updateData.balance),
+			last_valuation: Number(updateData.last_valuation),
+			message: 'Balance reset successfully'
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
 export default router;

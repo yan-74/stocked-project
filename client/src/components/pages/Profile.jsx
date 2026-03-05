@@ -81,6 +81,8 @@ export default function Profile() {
   const [showUsernameModal, setShowUsernameModal] = useState(false);
   const [tempUsername, setTempUsername] = useState("");
   
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resettingBalance, setResettingBalance] = useState(false);
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -253,6 +255,47 @@ export default function Profile() {
     setTempUsername("");
   };
 
+  const onResetBalance = async () => {
+    if (!user) return;
+    
+    setResettingBalance(true);
+    setStatus({ type: "", text: "" });
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (!accessToken) {
+        setStatus({ type: "error", text: "Authentication required" });
+        setResettingBalance(false);
+        return;
+      }
+
+      const response = await fetch(`/api/user-info/${user.id}/reset-balance`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setStatus({ type: "error", text: result.Error || "Failed to reset balance" });
+        setResettingBalance(false);
+        return;
+      }
+
+      setStatus({ type: "success", text: "Balance reset to $100,000! All stocks sold." });
+      setShowResetModal(false);
+      setResettingBalance(false);
+    } catch (error) {
+      setStatus({ type: "error", text: error.message });
+      setResettingBalance(false);
+    }
+  };
+
   if (initializing) return <AuthLoadingSkeleton />;
   if (!user) {
     return (
@@ -332,6 +375,15 @@ export default function Profile() {
                   style={{ width: '100%', marginTop: '1rem' }}
                 >
                   Change username
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowResetModal(true)}
+                  className="profile-btn profile-btn-danger"
+                  style={{ width: '100%', marginTop: '0.75rem' }}
+                >
+                  Reset Balance
                 </button>
               </div>
             </div>
@@ -521,6 +573,60 @@ export default function Profile() {
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reset Balance Confirmation Modal */}
+        {showResetModal && (
+          <div className="profile-modal-overlay" onClick={() => !resettingBalance && setShowResetModal(false)}>
+            <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">⚠️ Reset Balance</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowResetModal(false)}
+                  aria-label="Close"
+                  disabled={resettingBalance}
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <div className="profile-modal-warning">
+                  <p className="profile-modal-warning-text">
+                    This action will permanently:
+                  </p>
+                  <ul className="profile-modal-warning-list">
+                    <li>Reset your cash balance to <strong>$100,000</strong></li>
+                    <li>Sell all your current stock holdings</li>
+                    <li>Clear your entire portfolio</li>
+                  </ul>
+                  <p className="profile-modal-warning-footer">
+                    This cannot be undone. Are you sure you want to continue?
+                  </p>
+                </div>
+
+                <div className="profile-modal-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(false)}
+                    className="profile-btn profile-btn-secondary"
+                    disabled={resettingBalance}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResetBalance}
+                    disabled={resettingBalance}
+                    className="profile-btn profile-btn-danger"
+                  >
+                    {resettingBalance ? "Resetting…" : "Yes, Reset Balance"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

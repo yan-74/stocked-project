@@ -1432,3 +1432,13 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Prompt:** Want to add this to the sandbox.jsx right-pane (with image showing Shares, Share Value, Gain/Loss stat cards)
 **Changes:** Added three stat pill cards (Shares, Share Value, Gain/Loss) to the Sandbox order sidebar. Updated the server shares endpoint to also return `last_valuation` so gain/loss can be computed client-side.
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, server/routes/user-info.mjs
+---
+
+### 3/5/2026 - Add reset balance functionality to Profile page
+
+**Prompt:** I also want to add additional functionality in the profile for us to have reset balance back to 100k, somewhere where I circled on the profile page. This is directly related to our cash balance for sandbox page, so we should reset the balance and the person should also loose all the stocks they purchased. So on the profile, we should add that as a button or something and then have another popup window that warns user about consequences and asks for double action (like are you sure?)
+
+**Changes:** Added complete reset balance functionality with backend endpoint and frontend UI. Created `POST /api/user-info/:userId/reset-balance` endpoint that resets user balance to $100,000 and deletes all portfolio holdings. Added "Reset Balance" danger button to Profile page positioned below "Change username". Implemented confirmation modal with warning message listing consequences (balance reset, sell all stocks, clear portfolio) and "Are you sure?" confirmation. Added danger button styling (red theme) and modal warning styles to Profile.css. Created comprehensive tests for reset-balance endpoint (401 unauthorized, 200 success with portfolio deletion, 404 not found). All tests passing.
+
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
