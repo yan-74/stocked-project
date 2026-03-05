@@ -1,5 +1,7 @@
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
@@ -216,5 +218,125 @@ router.post('/lessons/:lessonId/sections', async(req, res) => {
   }
 });
 
+router.post('/lessons/:lessonId/exercises', async(req, res) => {
+  const lessonId = normalizeText(req.params?.lessonId, 128);
+  if (!lessonId) {
+    return res.status(400).json({ error: 'Invalid lesson ID' });
+  }
+
+  //normalize exercise fields
+  const title = normalizeText(req.body?.title);
+  const type = normalizeText(req.body?.type, 50);
+  const legend = normalizeText(req.body?.legend, 2000);
+  const correctAnswer = normalizeText(req.body?.correct_answer);
+  const options = Array.isArray(req.body?.options) ? req.body.options: [];
+  const dataRows = Array.isArray(req.body?.data) ? req.body.data : [];
+
+  if(!title || !type || !correctAnswer) {
+    return res.status(400).json({ error: 'Missing required fields: title, type, or correct_answer' });
+  }
+
+  //validate options for multiple-choice exercises
+  if(type.toLowerCase() === 'multiple-choice'){
+    const normalizedOptions = options
+      .map((option) => ({
+        value: normalizeText(option?.value, 255),
+        label: normalizeText(option?.label, 255),
+      }))
+      .filter((option) => option.value && option.label);
+
+    if (normalizedOptions.length < 2) {
+      return res.status(400).json({ error: 'Multiple-choice exercises require at least 2 valid options' });
+    }
+
+    //check if correct answer matches one of the option values for multiple-choice exercises
+    const hasCorrectAnswer = normalizedOptions.some((option) => option.value === correctAnswer);
+    if (!hasCorrectAnswer) {
+      return res.status(400).json({ error: 'Correct answer must match one option value' });
+    }
+  }
+
+  try{
+    const lesson = await getOwnedLesson(lessonId, req.user.id);
+    if (!lesson) {
+      return res.status(404).json({ error: 'Lesson not found' });
+    }
+    
+    const exerciseId = randomUUID();
+    const sortOrder = Number.isInteger(req.body?.sort_order) && req.body.sort_order >= 0 ? req.body.sort_order : (lesson.exercise_count ?? 0);
+
+    //insert new exercise into supabase
+    const { data: exerciseRow, error: exerciseError } = await supabase
+      .from('exercises')
+      .insert({
+        id: exerciseId,
+        lesson_id: lessonId,
+        title,
+        type,
+        legend,
+        correct_answer : correctAnswer,
+        sort_order: sortOrder
+      })
+      .select('id, lesson_id, title, type, legend, sort_order')
+      .single();
+    if (exerciseError) throw exerciseError;
+
+    //map options to exercise_id
+    const normalizedOptions = options
+      .map((option) => ({
+        exercise_id: exerciseId,
+        value: normalizeText(option?.value, 255),
+        label: normalizeText(option?.label, 255),
+      }))
+      .filter((option) => option.value && option.label);
+
+    //insert new options into supabase
+    if (normalizedOptions.length > 0) {
+      const { error: optionsError } = await supabase
+        .from('exercise_options')
+        .insert(normalizedOptions);
+      if (optionsError) throw optionsError;
+    }
+
+    //map data rows to exercise_id
+    const normalizedDataRows = dataRows
+      .map((candle) => ({
+        exercise_id: exerciseId,
+        time: normalizeText(candle?.time, 32),
+        open: Number(candle?.open),
+        close: Number(candle?.close),
+        high: Number(candle?.high),
+        low: Number(candle?.low)
+      }))
+      .filter(
+        (candle) => 
+          candle.time && 
+          Number.isFinite(candle.open) && 
+          Number.isFinite(candle.close) && 
+          Number.isFinite(candle.high) && 
+          Number.isFinite(candle.low)
+      );
+
+    //insert new data rows into supabase
+    if (normalizedDataRows.length > 0) {
+      const { error: dataError } = await supabase
+        .from('exercise_data')
+        .insert(normalizedDataRows);
+      if (dataError) throw dataError;
+    }
+
+    //update corresponding lesson's exercise count
+    const { error: updateError } = await supabase
+      .from('lessons')
+      .update({ exercise_count: (lesson.exercise_count ?? 0) + 1 })
+      .eq('id', lessonId);
+    if (updateError) throw updateError;
+
+    return res.status(201).json({ exercise: exerciseRow });
+  } catch (err) {
+    console.error('Failed to create exercise', err.message || err);
+    res.status(500).json({ error: err.message || 'Failed to create exercise' });
+  }
+});
 
 export default router;
