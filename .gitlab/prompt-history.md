@@ -1434,11 +1434,65 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, server/routes/user-info.mjs
 ---
 
-### 3/5/2026 - Add reset balance functionality to Profile page
+### 4/3/2026 - Redesign Profile page UI with dark theme
+
+**Prompt:** Change the profile tab UI css to fit with the rest of our app
+
+**Changes:** Complete Profile page redesign with dedicated CSS stylesheet matching Dashboard/Portfolio dark theme. Created Profile.css with 587 lines of styling including card layouts, button styles, badge grid, and responsive design. Refactored Profile.jsx to use new component structure with proper dark color palette (background #121212, cards rgba(24,24,30,0.6), borders #2a2a3e). Added loading skeletons for better UX during data fetch.
+
+**Files Modified:** client/src/components/pages/Profile.css, client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
+### 4/3/2026 - Add modal-based avatar upload and username editing
+
+**Prompt:** Change to smaller 'change profile picture' button, and then the whole process of uploading another small overall window should pop up. For username, can we have it as a field together with email and user id, and similarly with pfp upload process we do the same for username change process?
+
+**Changes:** Implemented modal overlay system for both avatar upload and username editing. Avatar modal includes file picker, preview of current avatar, and upload button. Username modal includes input field with validation. Both modals feature dark-themed styling with backdrop blur, centered positioning, and close buttons. Updated profile info section to display Email, Username (with edit button), and User ID in a clean list format. Added auto-dismiss for success messages after 4 seconds.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 4/3/2026 - Add username character limits and live counters
+
+**Prompt:** We need to add a character limit that we set for a username. Can we update it on register as well? And as the user types in the username, we show them how many characters left
+
+**Changes:** Added maxLength={20} to username inputs on both Profile and Register pages. Implemented live character counter that displays "X/20" as users type. Applied 3-20 character validation rules with helpful error messages. Counter appears only when user has typed at least one character. Updated Register.jsx and Register.css with matching styles and validation logic.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 4/3/2026 - Enhance badge display with larger images and hover effects
+
+**Prompt:** In assets/icons I added a lock icon. So for the badges pictures themselves, can we make them bigger? And instead of text that says locked etc we just add the lock icon. Instead, we're going to use glare effect on hover from react-bits website.
+
+**Changes:** Increased badge images from 96px to 140px for better visibility. Replaced "Locked — complete more courses" text with 40px lock icon positioned below badge image. Implemented GlareHover component from react-bits.dev for animated hover effects on badges. Added rarity colors to badges.js (green, bronze, silver, gold, platinum, cyan, red) that power the glare effect. Each badge now displays its unique color on hover with smooth 800ms transition. Brought "Badges" section title to same level as "Profile" title for better visual hierarchy.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/components/common/GlareHover.jsx, client/src/components/common/GlareHover.css, client/src/auth/badges.js, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Implement username profanity filtering with real-time validation
+
+**Prompt:** For when entering a user name in registration or changing it from the profile, on top of the character check I want to add profanity check as well. Can we add the bad-words library and integrate it? Is there a way to strengthen our profanity checks? Because currently it detects usernames like 'Fuck', but if we name ourselves like 'Fuck_me' it doesn't detect it.
+
+**Changes:** Integrated bad-words@4.0.0 library for username profanity filtering. Created usernameValidator.js utility with comprehensive validation (length + profanity). Implemented three-tier profanity checking: checks original username, checks with special chars replaced by spaces (catches "Fuck_me"), and checks with special chars removed entirely (catches "F-u-c-k"). Added real-time validation using useMemo in both Profile and Register pages. Created error display boxes with red styling and slideDownFade animation (0.3s ease-out) for smooth appearance without jarring layout shifts. Error messages appear immediately as user types inappropriate text.
+
+**Files Modified:** client/src/auth/usernameValidator.js, client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/package.json, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Add reset balance functionality to Profile page
 
 **Prompt:** I also want to add additional functionality in the profile for us to have reset balance back to 100k, somewhere where I circled on the profile page. This is directly related to our cash balance for sandbox page, so we should reset the balance and the person should also loose all the stocks they purchased. So on the profile, we should add that as a button or something and then have another popup window that warns user about consequences and asks for double action (like are you sure?)
 
 **Changes:** Added complete reset balance functionality with backend endpoint and frontend UI. Created `POST /api/user-info/:userId/reset-balance` endpoint that resets user balance to $100,000 and deletes all portfolio holdings. Added "Reset Balance" danger button to Profile page positioned below "Change username". Implemented confirmation modal with warning message listing consequences (balance reset, sell all stocks, clear portfolio) and "Are you sure?" confirmation. Added danger button styling (red theme) and modal warning styles to Profile.css. Created comprehensive tests for reset-balance endpoint (401 unauthorized, 200 success with portfolio deletion, 404 not found). All tests passing.
 
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Fix linting errors after profile redesign
+
+**Prompt:** Can you run lint in the client and fix the issues?
+
+**Changes:** Removed unused `username` state variable from Profile.jsx that was being set but never used. The component correctly uses `profile?.username` for display and `tempUsername` for modal editing. All ESLint checks now pass with no errors or warnings.
+
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
