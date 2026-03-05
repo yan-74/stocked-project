@@ -1411,3 +1411,10 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Prompt:** Patch front-end tests for Dashboard.jsx
 **Changes:** Fixed `Dashboard.test.jsx` which was failing due to the `IrtVisualizer` component now fetching `/api/stocks/history/...` in addition to the quotes endpoint. Added missing `resize` and `fitContent` methods to the `lightweight-charts` mock so chart resize and fit callbacks don't throw. Changed fetch-count assertions from `toHaveBeenCalledTimes(1)` to filter only `/api/stocks/quotes` calls, since the visualizer's separate history fetch inflated the total count.
 **Files Modified:** client/src/components/pages/Dashboard.test.jsx, .gitlab/prompt-history.md
+
+
+### 5/3/2026 - Sandbox right-pane stat cards (Shares, Share Value, Gain/Loss)
+
+**Prompt:** Want to add this to the sandbox.jsx right-pane (with image showing Shares, Share Value, Gain/Loss stat cards)
+**Changes:** Added three stat pill cards (Shares, Share Value, Gain/Loss) to the Sandbox order sidebar. Updated the server shares endpoint to also return `last_valuation` so gain/loss can be computed client-side.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, server/routes/user-info.mjs

@@ -201,6 +201,50 @@
   gap: 0.65rem;
 }
 
+/* ── Stat pills row ── */
+.sandbox-stats-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sandbox-stat-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--sandbox-border);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: rgba(18, 18, 18, 0.55);
+}
+
+.sandbox-stat-label {
+  color: var(--sandbox-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sandbox-stat-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.sandbox-stat-value.accent {
+  color: #4ade80;
+}
+
+.sandbox-stat-value.positive {
+  color: #4ade80;
+}
+
+.sandbox-stat-value.negative {
+  color: #ef4444;
+}
+
+.sandbox-stat-value.neutral {
+  color: var(--sandbox-text-muted);
+}
+
 .sandbox-held-shares {
   margin: 0;
   color: #dcfce7;
