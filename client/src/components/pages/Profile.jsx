@@ -69,8 +69,6 @@ export default function Profile() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
 
-  const [username, setUsername] = useState("");
-
   const [status, setStatus] = useState({ type: "", text: "" });
   const [showStartUnlocked, setShowStartUnlocked] = useState(false);
 
@@ -184,7 +182,6 @@ export default function Profile() {
       }
 
       setProfile(data);
-      setUsername(data.username ?? "");
       setLoadingProfile(false);
 
       // One-time "Start badge unlocked" notification (per browser)
@@ -248,7 +245,6 @@ export default function Profile() {
     }
 
     setProfile(data);
-    setUsername(data.username ?? "");
     setStatus({ type: "success", text: "Username updated successfully!" });
     setLoadingProfile(false);
     setShowUsernameModal(false);
