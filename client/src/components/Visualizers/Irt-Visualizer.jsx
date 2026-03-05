@@ -4,7 +4,17 @@ import {
   BaselineSeries
 } from 'lightweight-charts';
 
-const HISTORY_REFRESH_INTERVAL_MS = 60 * 1000;
+const DEFAULT_HISTORY_REFRESH_MS = 60 * 1000;
+
+function formatDateTime(epochSeconds) {
+    const date = new Date(epochSeconds * 1000);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}/${month}/${day}, ${hours}:${minutes}`;
+}
 
 function normalizeHistoryPoints(points) {
     if (!Array.isArray(points)) return [];
@@ -30,7 +40,10 @@ function normalizeHistoryPoints(points) {
     return deduped;
 }
 
-export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
+export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInterval }) {
+    const effectiveRefreshMs = typeof refreshInterval === 'number' && refreshInterval > 0
+        ? refreshInterval
+        : DEFAULT_HISTORY_REFRESH_MS;
     const containerRef = useRef(null);
     const pointsRef = useRef(null);
     const chartRef = useRef(null);
@@ -83,6 +96,15 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
                 vertLines: { color: 'rgba(255,255,255,0.05)' },
                 horzLines: { color: 'rgba(255,255,255,0.05)' },
             },
+            timeScale: {
+                tickMarkFormatter: formatDateTime,
+                timeVisible: true,
+                secondsVisible: false,
+                fixLeftEdge: true,
+            },
+            localization: {
+                timeFormatter: formatDateTime,
+            },
         });
         chartRef.current = chart;
 
@@ -101,7 +123,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
         pointsRef.current = baselineSeries;
         loadHistory();
 
-        const interval = setInterval(loadHistory, HISTORY_REFRESH_INTERVAL_MS);
+        const interval = setInterval(loadHistory, effectiveRefreshMs);
 
         const resizeChart = () => {
             if (!containerRef.current || !chartRef.current) {
@@ -127,7 +149,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m' }) {
             chartRef.current = null;
             pointsRef.current = null;
         };
-    }, [ symbol, timeframe ]);
+    }, [ symbol, timeframe, effectiveRefreshMs ]);
 
     return (
         <div

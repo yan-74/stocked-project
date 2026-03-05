@@ -7,6 +7,7 @@ export const STOCKS_REFRESH_INTERVAL_MS = 60 * 1000;
 const MAX_HISTORY_POINTS = 5;
 const TIMEFRAME_BUCKET_SECONDS = {
   '1m': 60,
+  '5m': 5 * 60,
   '15m': 15 * 60,
   '30m': 30 * 60,
   '1h': 60 * 60,
@@ -102,11 +103,8 @@ function appendQuoteToHistory(symbol, quote, timeframe) {
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
-  const sourceSec = typeof quote.t === 'number' && Number.isFinite(quote.t)
-    ? quote.t
-    : nowSec;
   const bucketSizeSec = TIMEFRAME_BUCKET_SECONDS[timeframe];
-  const bucketSec = Math.floor(sourceSec / bucketSizeSec) * bucketSizeSec;
+  const bucketSec = Math.floor(nowSec / bucketSizeSec) * bucketSizeSec;
 
   const timeframeCache = quotesCacheState.historyBySymbolByTimeframe[timeframe];
   const history = timeframeCache[symbol] || [];

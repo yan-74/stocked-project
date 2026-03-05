@@ -119,19 +119,11 @@ function toChartLocalTimestamp(epochSeconds) {
   return epochSeconds - date.getTimezoneOffset() * 60;
 }
 
-// Prefer upstream source timestamp from Finnhub quote payload when present.
-function getQuoteSourceTimestamp(quote) {
-  if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) {
-    return quote.t;
-  }
-  return Math.floor(Date.now() / 1000);
-}
-
 // Buckets points to 1-minute granularity so repeated refreshes don't create noisy duplicates.
-function getLivePointTimestamp(receivedAtSec, quote) {
+function getLivePointTimestamp(receivedAtSec) {
   const baseSeconds = Number.isFinite(receivedAtSec)
     ? receivedAtSec
-    : getQuoteSourceTimestamp(quote);
+    : Math.floor(Date.now() / 1000);
   const minuteBucketSeconds = Math.floor(baseSeconds / 60) * 60;
   return toChartLocalTimestamp(minuteBucketSeconds);
 }
@@ -153,7 +145,7 @@ function inspectQuoteUpdate(history, quote, receivedAtSec) {
     };
   }
 
-  const timestampSec = getLivePointTimestamp(receivedAtSec, quote);
+  const timestampSec = getLivePointTimestamp(receivedAtSec);
   const nextPoint = { time: timestampSec, value: quote.c };
 
   if (history.length === 0) {

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StockDataContext } from './stockDataContextValue';
 import { useAuth } from '../auth/useAuth';
 
+const REFRESH_INTERVAL_STORAGE_KEY = 'stocked.dashboard.refreshIntervalMs';
+const ALLOWED_REFRESH_INTERVALS_MS = [60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000, 30 * 60 * 1000];
 // Keep client refresh in lockstep with server cache TTL.
 // This avoids excessive polling while still refreshing right when cache expires.
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
@@ -17,6 +19,13 @@ const DEFAULT_STOCK_LIST = [
 
 export function StockDataProvider({ children }) {
   const { isLoggedIn, session } = useAuth();
+  const [refreshIntervalMs, setRefreshIntervalMs] = useState(() => {
+    if (typeof window === 'undefined') return REFRESH_INTERVAL_MS;
+
+    const rawValue = window.localStorage.getItem(REFRESH_INTERVAL_STORAGE_KEY);
+    const parsed = Number(rawValue);
+    return ALLOWED_REFRESH_INTERVALS_MS.includes(parsed) ? parsed : REFRESH_INTERVAL_MS;
+  });
   // Symbol currently selected in Dashboard.
   const [selectedStock, setSelectedStock] = useState('AAPL');
   // Rendered list in sidebar. Starts from defaults; may be replaced by backend symbols.
@@ -182,21 +191,37 @@ export function StockDataProvider({ children }) {
     [watchlistSymbols]
   );
 
+  const updateRefreshInterval = useCallback((nextIntervalMs) => {
+    const normalizedInterval = Number(nextIntervalMs);
+    if (!ALLOWED_REFRESH_INTERVALS_MS.includes(normalizedInterval)) {
+      return;
+    }
+
+    setRefreshIntervalMs(normalizedInterval);
+
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(REFRESH_INTERVAL_STORAGE_KEY, String(normalizedInterval));
+    }
+
+    // Apply new cadence immediately so users see the effect right after toggling.
+    fetchBatchQuotes({ background: true });
+  }, [fetchBatchQuotes]);
+
   useEffect(() => {
     isMountedRef.current = true;
     // Immediate initial fetch so dashboard has data as soon as possible.
     fetchBatchQuotes();
 
-    // Frontend refresh cadence mirrors server cache TTL for consistent freshness.
+    // Frontend refresh cadence follows user-selected quote refresh frequency.
     const intervalId = setInterval(() => {
       fetchBatchQuotes({ background: true });
-    }, REFRESH_INTERVAL_MS);
+    }, refreshIntervalMs);
 
     return () => {
       isMountedRef.current = false;
       clearInterval(intervalId);
     };
-  }, [fetchBatchQuotes]);
+  }, [fetchBatchQuotes, refreshIntervalMs]);
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -225,6 +250,8 @@ export function StockDataProvider({ children }) {
       fetchWatchlist,
       toggleWatchlistSymbol,
       isWatchlisted,
+      refreshIntervalMs,
+      updateRefreshInterval,
       loading,
       error
     };
@@ -242,6 +269,8 @@ export function StockDataProvider({ children }) {
     fetchWatchlist,
     toggleWatchlistSymbol,
     isWatchlisted,
+    refreshIntervalMs,
+    updateRefreshInterval,
     loading,
     error
   ]);
