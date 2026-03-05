@@ -20,7 +20,21 @@ export function validateUsername(username, minLength = 3, maxLength = 20) {
     return `Username must be at most ${maxLength} characters.`;
   }
   
+  // Check original username
   if (filter.isProfane(trimmed)) {
+    return 'Username contains inappropriate language.';
+  }
+  
+  // Also check with special characters replaced by spaces to catch obfuscated profanity
+  // e.g., "Fuck_me" -> "Fuck me"
+  const cleanedForCheck = trimmed.replace(/[^a-zA-Z0-9]/g, ' ');
+  if (filter.isProfane(cleanedForCheck)) {
+    return 'Username contains inappropriate language.';
+  }
+  
+  // Check without special characters entirely to catch things like "F-u-c-k"
+  const withoutSpecialChars = trimmed.replace(/[^a-zA-Z0-9]/g, '');
+  if (filter.isProfane(withoutSpecialChars)) {
     return 'Username contains inappropriate language.';
   }
   
