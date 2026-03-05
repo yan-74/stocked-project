@@ -48,6 +48,20 @@ Each entry should follow this structure:
 **Files Modified:** client/src/data/course-data.js
 ---
 
+### 5/3/2026 - Sandbox right-pane stat cards (Shares, Share Value, Gain/Loss)
+
+**Prompt:** Want to add this to the sandbox.jsx right-pane (with image showing Shares, Share Value, Gain/Loss stat cards)
+**Changes:** Added three stat pill cards (Shares, Share Value, Gain/Loss) to the Sandbox order sidebar. Updated the server shares endpoint to also return `last_valuation` so gain/loss can be computed client-side.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/components/pages/Sandbox.css, server/routes/user-info.mjs
+---
+
+### 5/3/2026 - Make Sandbox stats update dynamically
+
+**Prompt:** 1. Make Share Value Pill Update Dynamically 2. Make Gain/Loss Pill Update Dynamically 3. Make the Stock List statistics update dynamically too.
+**Changes:** Added 30-second periodic polling to shares/costBasis effect (matching balance). Exposed `fetchBatchQuotes` from StockDataContext and added a 30-second quote refresh in Sandbox so the stock list sidebar prices update more frequently.
+**Files Modified:** client/src/components/pages/Sandbox.jsx, client/src/context/StockDataContext.jsx
+---
+
 ### 2/13/2026 - Update AGENTS.md to reflect actual codebase
 
 **Prompt:** Update AGENTS.md to match reality : fix tech references, file extensions, route filenames, project structure, env var references, and port numbers.

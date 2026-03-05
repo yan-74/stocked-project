@@ -44,7 +44,7 @@ function Sandbox() {
   const [statsError, setStatsError] = useState(null);
   const [sharesError, setSharesError] = useState(null);
   const { user, isLoggedIn, session } = useAuth();
-  const { selectedStock, quotesCache } = useStockData();
+  const { selectedStock, quotesCache, fetchBatchQuotes } = useStockData();
 
   const quote = quotesCache[selectedStock];
   const currentPrice = typeof quote?.c === 'number' ? quote.c : 0;
@@ -153,6 +153,7 @@ function Sandbox() {
 
     fetchShares();
 
+    const interval = setInterval(fetchShares, 30000);
     const onTradeComplete = () => {
       fetchShares();
     };
@@ -160,9 +161,18 @@ function Sandbox() {
 
     return () => {
       cancelled = true;
+      clearInterval(interval);
       window.removeEventListener('sandbox-trade-complete', onTradeComplete);
     };
   }, [selectedStock, userId, session?.access_token]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchBatchQuotes({ background: true });
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [fetchBatchQuotes]);
 
   return (
     <section className="sandbox-page">
