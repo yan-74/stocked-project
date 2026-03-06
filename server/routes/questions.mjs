@@ -1,40 +1,37 @@
-import express  from 'express';
-import courses from '../../client/src/data/course-data.js'
+import express from 'express';
+import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
 router.post('/check-answer', async (req, res) => {
   const { exerciseId, answer } = req.body;
 
-  if(!answer || !exerciseId){
-    return res.status(400).json(
-      {error: "Missing data"}
-    );
+  if (!answer || !exerciseId) {
+    return res.status(400).json({ error: "Missing data" });
   }
 
-  //find correct answer based on exerciseId
-  let correctAnswer;
-  for(const course of courses){
-    for(const lesson of course.lessons){
-      //if course has no exercises, skip
-      if (!Array.isArray(lesson.exercises)) continue;
-      for(const exercise of lesson.exercises){
-        if(exercise.id === exerciseId){
-          correctAnswer = exercise.correctAnswer;
-          break;
-        }
-      }
+  try {
+    // Fetch correct answer from database
+    const { data: exercise, error } = await supabase
+      .from('exercises')
+      .select('correct_answer')
+      .eq('id', exerciseId)
+      .single();
+
+    if (error || !exercise) {
+      return res.status(404).json({ error: "Exercise not found" });
     }
-  }
 
-  if (!correctAnswer) {
-    return res.status(400).json({ error: "Exercise not found" });
-  }
-  
-  if(answer === correctAnswer){
-    res.json({ message: 'correct!' });
-  } else{
-    res.json({ message: 'incorrect!' });
+    const correctAnswer = exercise.correct_answer;
+
+    if (answer === correctAnswer) {
+      res.json({ message: 'correct!' });
+    } else {
+      res.json({ message: 'incorrect!' });
+    }
+  } catch (err) {
+    console.error('Error checking answer:', err);
+    res.status(500).json({ error: 'Failed to check answer' });
   }
 });
 

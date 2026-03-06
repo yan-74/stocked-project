@@ -155,6 +155,124 @@ async function computeCourseProgress(userId, courseId) {
     };
 }
 
+// Helper: compute hybrid progress for course 2 (Liquidity Foundations)
+// - Lesson "1-3" (Equilibrium): tracked by visit
+// - Lessons "1-1", "1-2": tracked by exercise completion
+async function computeHybridCourseProgress(userId, courseId) {
+    const courseIdInt = Number(courseId);
+
+    // 1) fetch lessons for course
+    const { data: lessons, error: lessonsErr } = await supabase
+        .from('lessons')
+        .select('id, title')
+        .eq('course_id', courseIdInt);
+
+    if (lessonsErr) throw lessonsErr;
+
+    if (!lessons || lessons.length === 0) {
+        return {
+            course_id: courseIdInt,
+            total_items: 0,
+            completed_items: 0,
+            progress_pct: 0,
+            lessons: [],
+        };
+    }
+
+    const lessonIds = lessons.map((l) => l.id);
+
+    // 2) fetch exercises for lessons with exercises
+    const { data: exercises, error: exercisesErr } = await supabase
+        .from('exercises')
+        .select('id, lesson_id')
+        .in('lesson_id', lessonIds);
+
+    if (exercisesErr) throw exercisesErr;
+
+    const exercisesByLesson = {};
+    const allExerciseIds = [];
+    for (const ex of (exercises || [])) {
+        allExerciseIds.push(ex.id);
+        exercisesByLesson[ex.lesson_id] = (exercisesByLesson[ex.lesson_id] || 0) + 1;
+    }
+
+    // 3) fetch user progress for exercises
+    let userProgressRows = [];
+    if (allExerciseIds.length > 0) {
+        const { data: upr, error: uprErr } = await supabase
+            .from('users_exercises')
+            .select('exercise_id, progress')
+            .eq('user_id', userId)
+            .in('exercise_id', allExerciseIds);
+
+        if (uprErr) throw uprErr;
+        userProgressRows = upr || [];
+    }
+
+    const completedExerciseSet = new Set(
+        userProgressRows.filter((r) => Number(r.progress) > 0).map((r) => r.exercise_id)
+    );
+
+    // 4) fetch visited lessons
+    const { data: visitedLessons, error: visitErr } = await supabase
+        .from('users_lessons')
+        .select('lesson_id')
+        .eq('user_id', userId)
+        .in('lesson_id', lessonIds);
+
+    if (visitErr) throw visitErr;
+
+    const visitedLessonIds = new Set((visitedLessons || []).map(v => v.lesson_id));
+
+    // 5) compute progress for each lesson
+    let totalItems = 0;
+    let completedItems = 0;
+
+    const lessonProgress = lessons.map((lesson) => {
+        const lessonExerciseCount = exercisesByLesson[lesson.id] || 0;
+
+        // Lesson 1-3 (Equilibrium): visit-based
+        if (lesson.id === '1-3') {
+            totalItems += 1;
+            const isVisited = visitedLessonIds.has(lesson.id);
+            if (isVisited) completedItems += 1;
+
+            return {
+                lesson_id: lesson.id,
+                title: lesson.title,
+                visited: isVisited,
+                progress_pct: isVisited ? 100 : 0,
+            };
+        }
+
+        // Lessons 1-1, 1-2: exercise-based
+        totalItems += lessonExerciseCount;
+        const completedInLesson = (exercises || [])
+            .filter((e) => e.lesson_id === lesson.id && completedExerciseSet.has(e.id)).length;
+        completedItems += completedInLesson;
+
+        const progress_pct = lessonExerciseCount === 0 ? 0 : Math.round((completedInLesson / lessonExerciseCount) * 100);
+
+        return {
+            lesson_id: lesson.id,
+            title: lesson.title,
+            exercise_count: lessonExerciseCount,
+            completed_exercises: completedInLesson,
+            progress_pct,
+        };
+    });
+
+    const progressPct = totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100);
+
+    return {
+        course_id: courseIdInt,
+        total_items: totalItems,
+        completed_items: completedItems,
+        progress_pct: progressPct,
+        lessons: lessonProgress,
+    };
+}
+
 // Fetch progress for a course
 router.get('/course/:courseId', async (req, res) => {
     const { courseId } = req.params;
@@ -163,10 +281,18 @@ router.get('/course/:courseId', async (req, res) => {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        // Use lesson visit tracking for course 1 (Stock Market Fundamentals)
-        const progress = Number(courseId) === 1 
-            ? await computeCourseProgressByLessonVisits(userId, courseId)
-            : await computeCourseProgress(userId, courseId);
+        // Use different tracking methods based on course:
+        // Course 1: all lessons tracked by visits
+        // Course 2: hybrid (lesson 1-3 by visit, others by exercises)
+        // Other courses: exercise-based tracking
+        let progress;
+        if (Number(courseId) === 1) {
+            progress = await computeCourseProgressByLessonVisits(userId, courseId);
+        } else if (Number(courseId) === 2) {
+            progress = await computeHybridCourseProgress(userId, courseId);
+        } else {
+            progress = await computeCourseProgress(userId, courseId);
+        }
         res.status(200).json({ progress });
     } catch (err) {
         console.error('Failed to compute course progress', err.message || err);
@@ -187,12 +313,17 @@ router.get('/courses', async (req, res) => {
 
         if (error) throw error;
 
-        // Compute progress for each course (use lesson visits for course 1)
-        const progressPromises = courses.map((course) => 
-            Number(course.id) === 1 
-                ? computeCourseProgressByLessonVisits(userId, course.id)
-                : computeCourseProgress(userId, course.id)
-        );
+        // Compute progress for each course with appropriate tracking method
+        const progressPromises = courses.map((course) => {
+            const courseId = Number(course.id);
+            if (courseId === 1) {
+                return computeCourseProgressByLessonVisits(userId, course.id);
+            } else if (courseId === 2) {
+                return computeHybridCourseProgress(userId, course.id);
+            } else {
+                return computeCourseProgress(userId, course.id);
+            }
+        });
         const progress = await Promise.all(progressPromises);
 
         res.status(200).json({ progress });

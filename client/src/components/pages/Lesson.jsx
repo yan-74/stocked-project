@@ -62,11 +62,20 @@ function Lesson() {
   }, [courseId, lessonId]);
 
   // Mark lesson as visited when successfully loaded (for course progress)
+  // Only for specific lessons that use visit-based tracking:
+  // - Course 1: all lessons
+  // - Course 2: only lesson 1-3 (Equilibrium)
   useEffect(() => {
     if (!lessonLoading && lesson && lessonId && markLessonVisited) {
-      markLessonVisited(lessonId);
+      const shouldTrackVisit = 
+        (courseId === '1') || // Course 1: all lessons tracked by visit
+        (courseId === '2' && lessonId === '1-3'); // Course 2: only Equilibrium
+      
+      if (shouldTrackVisit) {
+        markLessonVisited(lessonId);
+      }
     }
-  }, [lessonLoading, lesson, lessonId, markLessonVisited]);
+  }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited]);
 
   if (lessonLoading) {
     return <h2>Lesson not found</h2>;
