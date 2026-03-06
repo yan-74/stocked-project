@@ -1789,3 +1789,11 @@ Lets finish issue 9
 **Changes:** Restored the missing lesson and trade streak hooks after review. `server/routes/progress.mjs` now records `"lesson"` activity on successful exercise updates and lesson visits, while `server/routes/transactions.mjs` now records `"trade"` activity after successful buy/sell flows. Re-added focused tests proving these hooks fire and that streak write failures do not block the main lesson/trade response.
 **Files Modified:** server/routes/progress.mjs, server/routes/transactions.mjs, server/test/progress.test.js, server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Add authenticated streak endpoint
+
+**Prompt:** Perfect, lets work on Issue 10: Create Streak API Endpoint now. Do you remember how I want you to work?
+
+Approved with your recommendations. Proceed and take your time to get this right.
+**Changes:** Added `GET /api/user-info/:userId/streak` to `server/routes/user-info.mjs` for fast reads from `profiles.current_streak` and `profiles.last_active_date`. The endpoint requires auth and additionally rejects cross-user access with `403 Forbidden` so it does not inherit the broader `user-info` trust issue. Added tests covering forbidden access, normal streak reads, and the zero/null default state for users with no recorded activity yet.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
+---
