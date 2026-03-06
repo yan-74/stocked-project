@@ -104,6 +104,26 @@
   gap: 1rem;
 }
 
+.comment-thread-toggle {
+  justify-self: start;
+  padding: 0.35rem 0.85rem;
+  background: transparent;
+  color: #93c5fd;
+  border: 1px dashed rgba(147, 197, 253, 0.4);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comment-thread-toggle:hover {
+  background: rgba(147, 197, 253, 0.08);
+}
+
+.comment-thread-toggle-expanded {
+  margin-bottom: 0.15rem;
+}
+
 .comment-list-loading {
   align-content: start;
 }

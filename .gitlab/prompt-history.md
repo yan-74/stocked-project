@@ -382,6 +382,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Collapse deep comment threads with reply toggles
+
+**Prompt:** Perfect, lets work on Collapse Deep Threads with "Show More Replies" now.
+
+**Changes:** Updated the recursive comment renderer to keep thread depths 0 through 3 visible and collapse deeper reply branches behind a per-thread toggle. Added a `Show X more replies` button that counts all hidden replies in the collapsed branch, plus a matching `Hide replies` control after expansion. Styled the toggle to fit the existing dark comment UI without redesigning the component.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Add inline reply form to threaded comments
 
 **Prompt:** Perfect, lets work on Addding the "Reply" Button and Inline Reply Form now

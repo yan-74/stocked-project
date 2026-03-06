@@ -7,6 +7,7 @@ import './CommentSection.css';
 import defaultAvatar from '../assets/react.svg';
 
 const MAX_THREAD_INDENT_LEVEL = 4;
+const MAX_VISIBLE_THREAD_DEPTH = 3;
 
 // Get the badge image for the user's highest badge
 function getHighestBadge(badgeKeys) {
@@ -58,6 +59,12 @@ function formatDate(dateStr) {
   });
 }
 
+function countNestedComments(comments) {
+  return comments.reduce((total, comment) => {
+    return total + 1 + countNestedComments(comment.children);
+  }, 0);
+}
+
 function CommentThread({
   comment,
   depth = 0,
@@ -71,11 +78,14 @@ function CommentThread({
   onReplySubmit,
   onReplyCancel,
 }) {
+  const [areRepliesExpanded, setAreRepliesExpanded] = useState(false);
   const badge = getHighestBadge(comment.profile?.badges);
   const avatar = comment.profile?.avatar_url || defaultAvatar;
   const indentationLevel = Math.min(depth, MAX_THREAD_INDENT_LEVEL);
   const threadClassName = depth > 0 ? 'comment-thread comment-thread-nested' : 'comment-thread';
   const isReplyFormOpen = replyingTo === comment.id;
+  const shouldCollapseChildren = comment.children.length > 0 && depth >= MAX_VISIBLE_THREAD_DEPTH;
+  const hiddenReplyCount = shouldCollapseChildren ? countNestedComments(comment.children) : 0;
 
   return (
     <article
@@ -141,8 +151,25 @@ function CommentThread({
         </form>
       )}
 
-      {comment.children.length > 0 && (
+      {shouldCollapseChildren && !areRepliesExpanded ? (
+        <button
+          type="button"
+          className="comment-thread-toggle"
+          onClick={() => setAreRepliesExpanded(true)}
+        >
+          Show {hiddenReplyCount} more {hiddenReplyCount === 1 ? 'reply' : 'replies'}
+        </button>
+      ) : comment.children.length > 0 && (
         <div className="comment-thread-children">
+          {shouldCollapseChildren && (
+            <button
+              type="button"
+              className="comment-thread-toggle comment-thread-toggle-expanded"
+              onClick={() => setAreRepliesExpanded(false)}
+            >
+              Hide replies
+            </button>
+          )}
           {comment.children.map((child) => (
             <CommentThread
               key={child.id}
