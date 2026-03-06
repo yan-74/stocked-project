@@ -138,3 +138,7 @@ export async function recordUserActivity(userId, activityType, options = {}) {
     reason: streakDecision.reason
   };
 }
+
+export const streakService = {
+  recordUserActivity
+};

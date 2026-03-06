@@ -5,6 +5,8 @@
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
 import "../config/env.mjs";
+import { ensureAuth } from "../middleware/ensure-auth.mjs";
+import { streakService } from "../services/streak.mjs";
 
 const router = express.Router();
 
@@ -81,6 +83,15 @@ router.get("/email-exists", async (req, res) => {
     return res.json({ exists: false });
   } catch (e) {
     return res.status(500).json({ error: e?.message || "Server error" });
+  }
+});
+
+router.post("/login-activity", ensureAuth, async (req, res) => {
+  try {
+    await streakService.recordUserActivity(req.user.id, "login");
+    return res.status(204).send();
+  } catch (error) {
+    return res.status(500).json({ error: "Failed to record login activity" });
   }
 });
 

@@ -1773,3 +1773,11 @@ Proceed with your recommendations.
 **Changes:** Added `server/services/streak.mjs` with reusable UTC-based streak helpers and `recordUserActivity(userId, activityType)` logic. The service reads the user's current streak state, writes a deduplicated `user_activity` row, and updates `profiles.current_streak` plus `profiles.last_active_date` only when the day should count toward the streak. Added `server/test/streak.test.js` covering first activity, consecutive-day increment, streak reset after a gap, and same-day no-op behavior.
 **Files Modified:** server/services/streak.mjs, server/test/streak.test.js, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Record login streak activity
+
+**Prompt:** Okay, lets work on Issue 9: Record Activity on Login, Lesson, and Trade now.
+
+Approved with your recommendations. Take your time to get this right.
+**Changes:** Added `POST /api/auth/login-activity` in `server/routes/auth.mjs` behind `ensureAuth`, which records `"login"` activity through the streak service. Updated `client/src/auth/AuthContext.jsx` so successful password logins fire a non-blocking request to that endpoint using the fresh access token, while avoiding session-restore or token-refresh events. Expanded `server/test/auth.test.js` to cover unauthorized access, successful login activity recording, and route failure handling.
+**Files Modified:** server/routes/auth.mjs, client/src/auth/AuthContext.jsx, server/test/auth.test.js, .gitlab/prompt-history.md
+---

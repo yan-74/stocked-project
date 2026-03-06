@@ -73,6 +73,26 @@ export function AuthProvider ({ children }) {
                 });
 
                 if (error) throw error;
+
+                const accessToken = data?.session?.access_token;
+                if (accessToken) {
+                    // Record explicit login events only here, not during session restore.
+                    void fetch('/api/auth/login-activity', {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                    })
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error(`Login activity failed with status ${response.status}`);
+                            }
+                        })
+                        .catch((activityError) => {
+                            console.error('Failed to record login activity:', activityError);
+                        });
+                }
+
                 return data;
             },
 
