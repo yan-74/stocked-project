@@ -50,6 +50,14 @@ Both with the shimmer animation we have for other loading states
 **Changes:** Added a new `Development Deployment` section near the top of `README.md` and included the live dev environment URL as a clickable markdown link.
 **Files Modified:** README.md, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Add UI personality pass (tokens + header)
+
+**Prompt:** /frontend-design can you have a look at our UI? We think it looks too AI-generated. Propose a plan to update our UI keeping our same colors and structure but more personality
+
+I like your plan. Proceed
+**Changes:** Implemented the first UI personality pass while preserving the existing layout and color palette. Updated `client/src/index.css` with global design tokens, refined typography pairing (`Fraunces` for display + `IBM Plex Sans` for body), motion tokens, and stronger base button/focus behavior. Refreshed `client/src/Header.css` to introduce a more distinctive navbar treatment (subtle accent glow, branded logo typography, pill-like nav links, improved button states, and richer streak/avatar styling) without changing header structure or route behavior.
+**Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
+---
 
 ### 3/6/2026 - Make avatar open profile
 
