@@ -7,6 +7,65 @@ const router = express.Router();
 // apply to all progress routes
 router.use(ensureAuth);
 
+// Helper: compute course progress based on lesson visits (for course 1)
+async function computeCourseProgressByLessonVisits(userId, courseId) {
+    const courseIdInt = Number(courseId);
+
+    // 1) fetch lessons for course
+    const { data: lessons, error: lessonsErr } = await supabase
+        .from('lessons')
+        .select('id, title')
+        .eq('course_id', courseIdInt);
+
+    if (lessonsErr) throw lessonsErr;
+
+    const lessonIds = (lessons || []).map((l) => l.id);
+
+    if (lessonIds.length === 0) {
+        return {
+            course_id: courseIdInt,
+            total_lessons: 0,
+            visited_lessons: 0,
+            progress_pct: 0,
+            lessons: [],
+        };
+    }
+
+    // 2) fetch user's visited lessons
+    const { data: visitedLessons, error: visitErr } = await supabase
+        .from('users_lessons')
+        .select('lesson_id')
+        .eq('user_id', userId)
+        .in('lesson_id', lessonIds);
+
+    if (visitErr) throw visitErr;
+
+    const visitedLessonIds = new Set((visitedLessons || []).map(v => v.lesson_id));
+
+    // per-lesson visited status
+    const lessonProgress = lessons.map((lesson) => {
+        const isVisited = visitedLessonIds.has(lesson.id);
+        return {
+            lesson_id: lesson.id,
+            title: lesson.title,
+            visited: isVisited,
+            progress_pct: isVisited ? 100 : 0,
+        };
+    });
+
+    const totalLessons = lessons.length;
+    const visitedCount = visitedLessonIds.size;
+    const progressPct = totalLessons === 0 ? 0 : Math.round((visitedCount / totalLessons) * 100);
+
+    return {
+        course_id: courseIdInt,
+        total_lessons: totalLessons,
+        visited_lessons: visitedCount,
+        progress_pct: progressPct,
+        lessons: lessonProgress,
+    };
+}
+
 // Helper: compute course progress for a user
 // Uses: lessons -> exercises -> users_exercises
 // A user's exercise is considered "completed" when their `progress` value is > 0.
@@ -104,7 +163,10 @@ router.get('/course/:courseId', async (req, res) => {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        const progress = await computeCourseProgress(userId, courseId);
+        // Use lesson visit tracking for course 1 (Stock Market Fundamentals)
+        const progress = Number(courseId) === 1 
+            ? await computeCourseProgressByLessonVisits(userId, courseId)
+            : await computeCourseProgress(userId, courseId);
         res.status(200).json({ progress });
     } catch (err) {
         console.error('Failed to compute course progress', err.message || err);
@@ -125,8 +187,12 @@ router.get('/courses', async (req, res) => {
 
         if (error) throw error;
 
-        // Compute progress for each course
-        const progressPromises = courses.map((course) => computeCourseProgress(userId, course.id));
+        // Compute progress for each course (use lesson visits for course 1)
+        const progressPromises = courses.map((course) => 
+            Number(course.id) === 1 
+                ? computeCourseProgressByLessonVisits(userId, course.id)
+                : computeCourseProgress(userId, course.id)
+        );
         const progress = await Promise.all(progressPromises);
 
         res.status(200).json({ progress });
@@ -200,6 +266,32 @@ router.post('/course/:courseId', async (req, res) => {
         res.status(200).json({ message: 'Course progress updated', data });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update course progress' });
+    }
+});
+
+// Mark a lesson as visited
+router.post('/lesson/:lessonId/visit', async (req, res) => {
+    const { lessonId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const { data, error } = await supabase
+            .from('users_lessons')
+            .upsert({
+                user_id: userId,
+                lesson_id: lessonId,
+                visited: true,
+                visited_at: new Date().toISOString(),
+            }, {
+                onConflict: 'user_id,lesson_id'
+            });
+
+        if (error) return res.status(400).json({ error: error.message });
+
+        res.status(200).json({ message: 'Lesson marked as visited', data });
+    } catch (err) {
+        console.error('Failed to mark lesson as visited', err);
+        res.status(500).json({ error: 'Failed to mark lesson as visited' });
     }
 });
 

@@ -54,12 +54,19 @@ function Lesson() {
     };
   }, [courseId, lessonId]);
 
+  // Mark lesson as visited when successfully loaded (for course progress)
+  useEffect(() => {
+    if (!lessonLoading && lesson && lessonId && markLessonVisited) {
+      markLessonVisited(lessonId);
+    }
+  }, [lessonLoading, lesson, lessonId, markLessonVisited]);
+
   
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
   const [results, setResults] = useState({}); 
 
-  const { markExerciseComplete } = useProgress(courseId);
+  const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
   const { checkAndAwardBadges } = useBadges();
 
   if (lessonLoading) {
