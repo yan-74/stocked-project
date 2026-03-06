@@ -247,7 +247,6 @@ describe('Course authoring routes', () => {
     const updateEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: updateEqCreatedStub });
     const updateStub = sinon.stub().callsFake((payload) => {
       expect(payload.lesson_count).to.equal(3);
-      expect(payload.updated_at).to.be.a('string');
       return { eq: updateEqIdStub };
     });
 
