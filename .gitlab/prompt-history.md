@@ -1757,3 +1757,10 @@ proceed
 **Prompt:** add whatever you deem is needed to tests
 **Changes:** Expanded `server/test/create-course.test.js` to cover implemented course-authoring routes while intentionally skipping the unfinished PATCH route. Added tests for invalid auth token, `GET /my-courses` success/error, course creation validation and difficulty normalization, lessons route validation/success, sections route not-found/success with array normalization, and exercises route validation/not-found/success including options/data inserts and exercise count update. Verified with `npx mocha test/create-course.test.js` (18 passing).
 **Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
+---
+
+### 3/6/2026 - Align questions test with route behavior
+
+**Prompt:** change the test according to whats in the route
+**Changes:** Updated the failing `questions.test.js` case to match the route's actual Supabase chain (`select('correct_answer').eq(...).single()`) and current error handling (`400 Exercise not found` when lookup fails).
+**Files Modified:** server/test/questions.test.js, .gitlab/prompt-history.md
