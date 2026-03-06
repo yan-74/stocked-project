@@ -351,12 +351,6 @@ export default function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-shell">
-        {showStartUnlocked && (
-          <div className="profile-status unlock">
-            🎉 Unlocked: <strong>Start</strong> badge — thanks for registering!
-          </div>
-        )}
-
         {status.text && (
           <div className={`profile-status ${status.type}`}>
             {status.text}
