@@ -1807,3 +1807,9 @@ Approved with your recommendations.
 **Changes:** Updated `client/src/Header.jsx` to replace the `TEMP_STREAK` placeholder with a real authenticated fetch to `/api/user-info/:userId/streak`. Added a stable loading display (`🔥 Streak: ...`) while the request is in flight, reset behavior on logout, and a lightweight `stocked:streak-refresh` listener so the navbar can re-fetch when activity updates the streak during the session.
 **Files Modified:** client/src/Header.jsx, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Refresh navbar streak after activity
+
+**Prompt:** Proceed with finishing issue 11
+**Changes:** Finished the in-session streak update path for the navbar. Added a small shared `client/src/utils/streakRefresh.js` helper and wired it into successful login activity recording, lesson progress updates, lesson visits, and sandbox buy/sell actions. Lesson/trade refreshes dispatch both immediate and delayed events so the navbar can re-fetch after the backend's fire-and-forget streak writes settle.
+**Files Modified:** client/src/utils/streakRefresh.js, client/src/Header.jsx, client/src/auth/AuthContext.jsx, client/src/hooks/useProgress.js, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
 import candlestickLogo from "./assets/Icons/candlestick-logo.png";
+import { STREAK_REFRESH_EVENT } from "./utils/streakRefresh";
 import "./Header.css";
 
 const NAV_ITEMS = [
@@ -95,11 +96,11 @@ export default function Header() {
       void loadStreak();
     };
 
-    window.addEventListener("stocked:streak-refresh", handleStreakRefresh);
+    window.addEventListener(STREAK_REFRESH_EVENT, handleStreakRefresh);
 
     return () => {
       active = false;
-      window.removeEventListener("stocked:streak-refresh", handleStreakRefresh);
+      window.removeEventListener(STREAK_REFRESH_EVENT, handleStreakRefresh);
     };
   }, [isLoggedIn, session?.access_token, user?.id]);
 

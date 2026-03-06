@@ -4,6 +4,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";
 import { AuthContext } from "./authContext";
+import { requestStreakRefresh } from "../utils/streakRefresh";
 
 // Authprovider -> wrapper component
 // Owns and manages all auth state and logic
@@ -87,6 +88,7 @@ export function AuthProvider ({ children }) {
                             if (!response.ok) {
                                 throw new Error(`Login activity failed with status ${response.status}`);
                             }
+                            requestStreakRefresh();
                         })
                         .catch((activityError) => {
                             console.error('Failed to record login activity:', activityError);

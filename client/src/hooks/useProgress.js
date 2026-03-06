@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
+import { requestStreakRefresh } from '../utils/streakRefresh';
 
 const API_BASE = '/api/progress';
 
@@ -64,7 +65,7 @@ export function useProgress(courseId, courseTitle) {
     async (exerciseId) => {
       if (!session?.access_token || !exerciseId) return;
       try {
-        await fetch(`${API_BASE}/exercise/${exerciseId}`, {
+        const response = await fetch(`${API_BASE}/exercise/${exerciseId}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -72,6 +73,12 @@ export function useProgress(courseId, courseTitle) {
           },
           body: JSON.stringify({ progress: 100 }),
         });
+
+        if (!response.ok) {
+          throw new Error(`Failed to update exercise progress (${response.status})`);
+        }
+
+        requestStreakRefresh({ includeDelayed: true });
         await fetchProgress();
       } catch (err) {
         console.error('markExerciseComplete', err);
@@ -85,13 +92,19 @@ export function useProgress(courseId, courseTitle) {
     async (lessonId) => {
       if (!session?.access_token || !lessonId) return;
       try {
-        await fetch(`${API_BASE}/lesson/${lessonId}/visit`, {
+        const response = await fetch(`${API_BASE}/lesson/${lessonId}/visit`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session.access_token}`,
           },
         });
+
+        if (!response.ok) {
+          throw new Error(`Failed to mark lesson as visited (${response.status})`);
+        }
+
+        requestStreakRefresh({ includeDelayed: true });
         await fetchProgress();
       } catch (err) {
         console.error('markLessonVisited', err);
