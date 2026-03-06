@@ -45,7 +45,7 @@ app.use("/api/auth", authRouter);
 app.use('/api/progress', progressRouter);
 app.use('/api/watchlist', watchlistRouter);
 app.use('/api/courses', coursesRouter);
-app.use('/api/badge-awards', badgeAwardsRouter);
+app.use('/api/badges', badgeAwardsRouter);
 
 if (hasClientBuild) {
   app.get(/.*/, (req, res, next) => {

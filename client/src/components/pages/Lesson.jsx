@@ -72,10 +72,19 @@ function Lesson() {
         (courseId === '2' && lesson.title === 'Equilibrium'); // Course 2: only Equilibrium
       
       if (shouldTrackVisit) {
-        markLessonVisited(lessonId);
+        markLessonVisited(lessonId).then(() => {
+          // Check for newly earned badges after visiting lesson
+          if (checkAndAwardBadges) {
+            checkAndAwardBadges().catch(err => {
+              console.warn('Failed to check badges after visit', err);
+            });
+          }
+        }).catch(err => {
+          console.warn('Failed to mark lesson as visited', err);
+        });
       }
     }
-  }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited]);
+  }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited, checkAndAwardBadges]);
 
   if (lessonLoading) {
     return <h2>Lesson not found</h2>;

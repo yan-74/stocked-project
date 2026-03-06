@@ -10,40 +10,103 @@ router.use(ensureAuth);
 /**
  * Badge award conditions:
  * - start: awarded on signup (default in migration)
- * - bronze: complete course 1 (Stock Market Fundamentals)
- * - silver: complete course 2 (Liquidity Foundations)
+ * - bronze: complete course 1 (Stock Market Fundamentals) - 100% progress
+ * - silver: complete course 2 (Liquidity Foundations) - 100% progress
  * - gold, plat, diamond, ruby: not yet implemented
  */
 
-// Check if course is completed (100% progress)
+// Check if course is completed (100% progress) using the progress system
 async function isCourseCompleted(userId, courseId) {
   const courseIdInt = Number(courseId);
 
-  // 1) Fetch lessons for course
+  // Course 1: visit-based tracking
+  if (courseIdInt === 1) {
+    const { data: lessons, error: lessonsErr } = await supabase
+      .from('lessons')
+      .select('id')
+      .eq('course_id', courseIdInt);
+
+    if (lessonsErr || !lessons || lessons.length === 0) return false;
+
+    const lessonIds = lessons.map(l => l.id);
+    const { data: visitedLessons, error: visitErr } = await supabase
+      .from('users_lessons')
+      .select('lesson_id')
+      .eq('user_id', userId)
+      .in('lesson_id', lessonIds);
+
+    if (visitErr) return false;
+
+    // All lessons must be visited
+    return (visitedLessons || []).length === lessonIds.length;
+  }
+
+  // Course 2: hybrid tracking (1 visit-based + 2 exercise-based)
+  if (courseIdInt === 2) {
+    const { data: lessons, error: lessonsErr } = await supabase
+      .from('lessons')
+      .select('id, title')
+      .eq('course_id', courseIdInt);
+
+    if (lessonsErr || !lessons || lessons.length === 0) return false;
+
+    // Check Equilibrium lesson is visited
+    const equilibriumLesson = lessons.find(l => l.title === 'Equilibrium');
+    if (equilibriumLesson) {
+      const { data: visited, error: visitErr } = await supabase
+        .from('users_lessons')
+        .select('lesson_id')
+        .eq('user_id', userId)
+        .eq('lesson_id', equilibriumLesson.id)
+        .single();
+
+      if (visitErr || !visited) return false;
+    }
+
+    // Check other lessons (Break of Structure, Liquidity) have exercises completed
+    const otherLessons = lessons.filter(l => l.title !== 'Equilibrium');
+    const lessonIds = otherLessons.map(l => l.id);
+
+    if (lessonIds.length === 0) return true; // Only Equilibrium exists
+
+    const { data: exercises, error: exercisesErr } = await supabase
+      .from('exercises')
+      .select('id, lesson_id')
+      .in('lesson_id', lessonIds);
+
+    if (exercisesErr || !exercises || exercises.length === 0) return false;
+
+    const exerciseIds = exercises.map(e => e.id);
+    const { data: progressData, error: progressErr } = await supabase
+      .from('users_exercises')
+      .select('exercise_id, progress')
+      .eq('user_id', userId)
+      .in('exercise_id', exerciseIds);
+
+    if (progressErr) return false;
+
+    // All exercises must be completed
+    const completedCount = (progressData || []).filter(p => Number(p.progress) > 0).length;
+    return completedCount === exerciseIds.length;
+  }
+
+  // Other courses: exercise-based tracking
   const { data: lessons, error: lessonsErr } = await supabase
     .from('lessons')
     .select('id')
     .eq('course_id', courseIdInt);
 
-  if (lessonsErr || !lessons || lessons.length === 0) {
-    return false;
-  }
+  if (lessonsErr || !lessons || lessons.length === 0) return false;
 
   const lessonIds = lessons.map(l => l.id);
-
-  // 2) Fetch all exercises for these lessons
   const { data: exercises, error: exercisesErr } = await supabase
     .from('exercises')
     .select('id')
     .in('lesson_id', lessonIds);
 
-  if (exercisesErr || !exercises || exercises.length === 0) {
-    return false;
-  }
+  if (exercisesErr || !exercises || exercises.length === 0) return false;
 
   const exerciseIds = exercises.map(e => e.id);
-
-  // 3) Check user progress for all exercises
   const { data: progressData, error: progressErr } = await supabase
     .from('users_exercises')
     .select('exercise_id, progress')
@@ -52,7 +115,6 @@ async function isCourseCompleted(userId, courseId) {
 
   if (progressErr) return false;
 
-  // Course is complete if all exercises have progress > 0
   const completedCount = (progressData || []).filter(p => Number(p.progress) > 0).length;
   return completedCount === exerciseIds.length;
 }
