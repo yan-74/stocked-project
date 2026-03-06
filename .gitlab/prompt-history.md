@@ -45,6 +45,12 @@ Each entry should follow this structure:
 **Changes:** Applied a final visual consistency sweep across remaining pages/components to align with the updated design language while preserving existing structure and behavior. Updated `Portfolio.css`, `Sandbox.css`, `About.css`, `Profile.css`, and `buySell.css` with consistent panel depth/radius, heading hierarchy (`Figtree`), interaction polish, and accessibility improvements (mobile `44px` touch targets, `16px` input sizing on mobile, and reduced-motion fallbacks).
 **Files Modified:** client/src/components/pages/Portfolio.css, client/src/components/pages/Sandbox.css, client/src/components/pages/About.css, client/src/components/pages/Profile.css, client/src/components/Trading-Hub/buySell.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Auth surfaces consistency pass (step 7)
+
+**Prompt:** Approved, proceed
+**Changes:** Continued the visual consistency rollout on authentication and password reset pages. Updated `Login.css`, `Register.css`, `ResetPassword.css`, and `ResetPasswordRequest.css` to match the shared design language (background atmosphere, panel depth/radius, heading typography with `Figtree`, and button styling). Added mobile accessibility improvements (`44px` touch targets and `16px` input sizing where relevant) and reduced-motion fallbacks for submit interactions.
+**Files Modified:** client/src/components/pages/Login.css, client/src/components/pages/Register.css, client/src/components/pages/ResetPassword.css, client/src/components/pages/ResetPasswordRequest.css, .gitlab/prompt-history.md
+---
 ### 3/6/2026 - Add course and lesson loading skeletons
 
 **Prompt:** Can you :
