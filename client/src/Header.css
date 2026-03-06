@@ -111,30 +111,48 @@
 
 .streak-pill-copy {
   display: flex;
-  align-items: baseline;
-  gap: 0.38rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.02rem;
+  line-height: 1;
 }
 
 .streak-pill-label {
-  color: #d1d5db;
-  font-size: 0.77rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  color: #c4cad4;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.streak-pill-value-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
 .streak-pill-value {
   color: #f9fafb;
-  font-size: 0.87rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1;
+}
+
+.streak-pill-unit {
+  color: #f6d37a;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .streak-pill-loading {
   position: relative;
   display: inline-block;
-  width: 2rem;
-  height: 0.82rem;
+  width: 3.1rem;
+  height: 0.9rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 0.35rem;
   background: linear-gradient(
     180deg,
     rgba(55, 65, 81, 0.45) 0%,

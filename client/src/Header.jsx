@@ -199,7 +199,10 @@ export default function Header() {
                   {streakLoading ? (
                     <span className="streak-pill-loading" aria-hidden="true" />
                   ) : (
-                    <span className="streak-pill-value">{streak}</span>
+                    <span className="streak-pill-value-group">
+                      <span className="streak-pill-value">{streak}</span>
+                      <span className="streak-pill-unit">{streak === 1 ? "DAY" : "DAYS"}</span>
+                    </span>
                   )}
                 </span>
               </button>

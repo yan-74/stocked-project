@@ -1834,3 +1834,9 @@ Approved with your recommendations
 **Changes:** Refined the navbar streak pill styling in `client/src/Header.jsx` and `client/src/Header.css` to stay compact while borrowing the warm amber accent and clearer hierarchy from the reference image. Replaced the plain loading text with an inline shimmer skeleton that matches the app's existing skeleton animation style, and tightened the pill layout so the icon, label, and value feel more intentional without making the navbar heavier.
 **Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Match streak pill text layout
+
+**Prompt:** Now, can you modify the text to be like the attached image
+**Changes:** Adjusted the navbar streak pill text layout in `client/src/Header.jsx` and `client/src/Header.css` to more closely match the reference: a small uppercase `STREAK` label above a larger numeric count with an uppercase `DAY/DAYS` unit on the same line. Kept the component compact and preserved the shimmer loading state.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
