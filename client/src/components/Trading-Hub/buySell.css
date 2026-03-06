@@ -11,10 +11,14 @@
 
 .buy-sell-side-button {
 	border: 1px solid rgba(156, 163, 175, 0.22);
-	border-radius: 0.35rem;
+	border-radius: 0.45rem;
 	padding: 0.58rem 0.72rem;
-	font-size: 0.82rem;
+	font-size: 0.76rem;
 	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	line-height: 1;
+	min-height: 2.2rem;
 	cursor: pointer;
 	background-color: rgba(31, 41, 55, 0.5);
 	color: #9ca3af;
@@ -44,8 +48,10 @@
 }
 
 .buy-sell-label {
-	font-size: 0.78rem;
-	color: #9ca3af;
+	font-size: 0.74rem;
+	color: #c2cada;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 }
 
 .buy-sell-quantity {
@@ -53,7 +59,9 @@
 	border: 1px solid rgba(156, 163, 175, 0.2);
 	background-color: rgba(2, 6, 23, 0.8);
 	color: #f3f4f6;
-	border-radius: 0.35rem;
+	border-radius: 0.45rem;
+	font-size: 0.95rem;
+	min-height: 2.2rem;
 	padding: 0.56rem 0.62rem;
 }
 
@@ -64,10 +72,14 @@
 
 .buy-sell-button {
 	border: 1px solid rgba(34, 197, 94, 0.45);
-	border-radius: 0.35rem;
+	border-radius: 0.45rem;
 	color: #04140a;
-	font-size: 0.84rem;
+	font-size: 0.78rem;
 	font-weight: 700;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	line-height: 1;
+	min-height: 2.2rem;
 	padding: 0.62rem 0.9rem;
 	cursor: pointer;
 	width: 100%;
@@ -106,7 +118,7 @@
 	display: grid;
 	gap: 0.38rem;
 	border: 1px solid rgba(156, 163, 175, 0.2);
-	border-radius: 0.4rem;
+	border-radius: 0.5rem;
 	background-color: rgba(2, 6, 23, 0.8);
 	padding: 0.62rem;
 }
@@ -149,7 +161,7 @@
 	z-index: 1200;
 	min-width: 220px;
 	max-width: 360px;
-	border-radius: 0.45rem;
+	border-radius: 0.55rem;
 	border: 1px solid rgba(156, 163, 175, 0.3);
 	padding: 0.65rem 0.8rem;
 	font-size: 0.86rem;
@@ -167,4 +179,28 @@
 	background-color: rgba(239, 68, 68, 0.18);
 	color: #fee2e2;
 	border-color: rgba(239, 68, 68, 0.42);
+}
+
+@media (max-width: 768px) {
+	.buy-sell-side-button,
+	.buy-sell-quantity,
+	.buy-sell-button {
+		min-height: 44px;
+	}
+
+	.buy-sell-quantity {
+		font-size: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.buy-sell-side-button,
+	.buy-sell-button {
+		transition: none;
+	}
+
+	.buy-sell-button:hover {
+		transform: none;
+		filter: none;
+	}
 }

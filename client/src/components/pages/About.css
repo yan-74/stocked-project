@@ -4,7 +4,9 @@
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
-  background-color: #121212;
+  background:
+    radial-gradient(120% 120% at 2% 0%, rgba(74, 222, 128, 0.06) 0%, rgba(74, 222, 128, 0) 38%),
+    #121212;
 }
 
 .about-container {
@@ -14,17 +16,22 @@
 
 .about-card {
   border: 1px solid #374151;
-  border-radius: 0.5rem;
+  border-radius: 0.6rem;
   background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.85) 100%);
   padding: 3rem 2.5rem;
   text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 30px rgba(0, 0, 0, 0.24);
 }
 
 .about-title {
   margin: 0 0 2rem 0;
   font-size: 2.5rem;
-  font-weight: 700;
+  font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
+  font-weight: 600;
   color: #f3f4f6;
+  letter-spacing: 0.01em;
 }
 
 .about-description {
@@ -43,6 +50,7 @@
 .about-section-title {
   margin: 0 0 1.5rem 0;
   font-size: 1.5rem;
+  font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
   font-weight: 600;
   color: #4ade80;
 }
@@ -63,17 +71,44 @@
   border: 1px solid rgba(74, 222, 128, 0.3);
   border-radius: 2rem;
   color: #86efac;
-  font-weight: 500;
-  font-size: 1rem;
-  transition: transform 0.2s, background-color 0.2s;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
 }
 
 .about-team-member:hover {
   transform: translateY(-2px);
   background: rgba(74, 222, 128, 0.15);
+  border-color: rgba(74, 222, 128, 0.45);
 }
 
 .about-highlight {
   color: #4ade80;
   font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .about-card {
+    padding: 2rem 1.15rem;
+  }
+
+  .about-title {
+    font-size: 2rem;
+  }
+
+  .about-description {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-team-member {
+    transition: none;
+  }
+
+  .about-team-member:hover {
+    transform: none;
+  }
 }
