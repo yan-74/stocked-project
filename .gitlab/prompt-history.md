@@ -373,6 +373,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Build threaded comment tree UI
+
+**Prompt:** Build Threaded Comment Tree UI now
+
+**Changes:** Refactored `CommentSection.jsx` to build a nested comment tree from the flat API response using `parent_id`, then render it recursively so replies appear beneath their parent comments. Preserved the existing comment card UI, avatar, badge, and timestamp markup while adding a capped indentation depth and a subtle left thread accent for nested replies. Kept orphaned comments visible at the root level instead of dropping them if a referenced parent is missing.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Update comments API for threaded fetch ordering
 
 **Prompt:** Update Backend to Support Threaded Comment Fetching.

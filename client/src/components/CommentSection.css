@@ -71,6 +71,22 @@
   gap: 1rem;
 }
 
+.comment-thread {
+  display: grid;
+  gap: 1rem;
+}
+
+.comment-thread-nested {
+  margin-left: var(--comment-thread-offset, 0);
+  padding-left: 0.9rem;
+  border-left: 1px solid rgba(74, 222, 128, 0.2);
+}
+
+.comment-thread-children {
+  display: grid;
+  gap: 1rem;
+}
+
 .comment-list-loading {
   align-content: start;
 }
@@ -80,6 +96,10 @@
   border: 1px solid #374151;
   border-radius: 8px;
   padding: 1rem;
+}
+
+.comment-card-reply {
+  background: #202020;
 }
 
 .comment-card-header {

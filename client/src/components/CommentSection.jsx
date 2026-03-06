@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { BADGES } from '../auth/badges';
 import Skeleton from './common/Skeleton';
 import './CommentSection.css';
 
 import defaultAvatar from '../assets/react.svg';
+
+const MAX_THREAD_INDENT_LEVEL = 4;
 
 // Get the badge image for the user's highest badge
 function getHighestBadge(badgeKeys) {
@@ -16,6 +18,89 @@ function getHighestBadge(badgeKeys) {
     }
   }
   return null;
+}
+
+function buildCommentTree(flatComments) {
+  const nodeMap = new Map(
+    flatComments.map((comment) => [comment.id, { ...comment, children: [] }])
+  );
+  const roots = [];
+
+  for (const comment of flatComments) {
+    const node = nodeMap.get(comment.id);
+    const parentId = comment.parent_id;
+
+    if (parentId == null || parentId === comment.id) {
+      roots.push(node);
+      continue;
+    }
+
+    const parentNode = nodeMap.get(parentId);
+    if (!parentNode) {
+      // If the parent is missing, keep the comment visible instead of dropping it.
+      roots.push(node);
+      continue;
+    }
+
+    parentNode.children.push(node);
+  }
+
+  return roots;
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function CommentThread({ comment, depth = 0 }) {
+  const badge = getHighestBadge(comment.profile?.badges);
+  const avatar = comment.profile?.avatar_url || defaultAvatar;
+  const indentationLevel = Math.min(depth, MAX_THREAD_INDENT_LEVEL);
+  const threadClassName = depth > 0 ? 'comment-thread comment-thread-nested' : 'comment-thread';
+
+  return (
+    <article
+      className={threadClassName}
+      style={{ '--comment-thread-offset': `${indentationLevel * 24}px` }}
+    >
+      <div className={`comment-card${depth > 0 ? ' comment-card-reply' : ''}`}>
+        <div className="comment-card-header">
+          <div className="comment-card-user">
+            <img
+              className="comment-card-avatar"
+              src={avatar}
+              alt={`${comment.username} avatar`}
+            />
+            <span className="comment-card-username">{comment.username}</span>
+            {badge && (
+              <img
+                className="comment-card-badge"
+                src={badge.img}
+                alt={badge.label}
+                title={`${badge.label} badge`}
+              />
+            )}
+          </div>
+          <span className="comment-card-date">{formatDate(comment.created_at)}</span>
+        </div>
+        <p className="comment-card-text">{comment.comment}</p>
+      </div>
+
+      {comment.children.length > 0 && (
+        <div className="comment-thread-children">
+          {comment.children.map((child) => (
+            <CommentThread key={child.id} comment={child} depth={depth + 1} />
+          ))}
+        </div>
+      )}
+    </article>
+  );
 }
 
 export default function CommentSection({ lessonId }) {
@@ -30,6 +115,7 @@ export default function CommentSection({ lessonId }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const loadingRows = Array.from({ length: 3 }, (_, index) => index);
+  const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
 
   // Fetch comments for the active lesson
   const fetchComments = useCallback(async () => {
@@ -105,16 +191,6 @@ export default function CommentSection({ lessonId }) {
     }
   };
 
-  const formatDate = (dateStr) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   return (
     <div className="comment-section">
       <h2>Comments</h2>
@@ -161,35 +237,9 @@ export default function CommentSection({ lessonId }) {
         <p className="comment-empty">No comments yet. Be the first!</p>
       ) : (
         <div className="comment-list">
-          {comments.map((c) => {
-            const badge = getHighestBadge(c.profile?.badges);
-            const avatar = c.profile?.avatar_url || defaultAvatar;
-
-            return (
-              <div key={c.id} className="comment-card">
-                <div className="comment-card-header">
-                  <div className="comment-card-user">
-                    <img
-                      className="comment-card-avatar"
-                      src={avatar}
-                      alt={`${c.username} avatar`}
-                    />
-                    <span className="comment-card-username">{c.username}</span>
-                    {badge && (
-                      <img
-                        className="comment-card-badge"
-                        src={badge.img}
-                        alt={badge.label}
-                        title={`${badge.label} badge`}
-                      />
-                    )}
-                  </div>
-                  <span className="comment-card-date">{formatDate(c.created_at)}</span>
-                </div>
-                <p className="comment-card-text">{c.comment}</p>
-              </div>
-            );
-          })}
+          {commentTree.map((commentNode) => (
+            <CommentThread key={commentNode.id} comment={commentNode} />
+          ))}
         </div>
       )}
     </div>
