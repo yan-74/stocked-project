@@ -117,19 +117,36 @@ function Courses() {
 
           <section className="courses-panel courses-continue" aria-label="Continue learning">
             <p className="courses-panel-label">Continue Learning</p>
-            <p className="courses-status">● {allComplete ? 'COMPLETED' : 'IN PROGRESS'}</p>
-            <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
-            <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
-            <div className="courses-continue-actions">
-              {!allComplete && (
-                <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
-                  ▶ Resume
-                </Link>
-              )}
-              <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
-                View Course
-              </Link>
-            </div>
+            {allComplete ? (
+              <>
+                <p className="courses-status" style={{ color: '#4ade80' }}>● COMPLETED</p>
+                <h3 className="courses-continue-title" style={{ fontSize: '1.5rem', marginTop: '1rem' }}>
+                  All courses are completed! 🎉
+                </h3>
+                <p className="courses-small-copy" style={{ marginTop: '0.5rem' }}>
+                  Stay tuned for more or feel free to revisit older ones.
+                </p>
+                <div className="courses-continue-actions">
+                  <Link to="/courses" className="courses-secondary-btn">
+                    Browse Courses
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="courses-status" style={{ color: '#fbbf24' }}>● IN PROGRESS</p>
+                <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
+                <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
+                <div className="courses-continue-actions">
+                  <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
+                    ▶ Resume
+                  </Link>
+                  <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
+                    View Course
+                  </Link>
+                </div>
+              </>
+            )}
           </section>
 
           <section aria-label="All courses">
