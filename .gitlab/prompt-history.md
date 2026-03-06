@@ -364,6 +364,19 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Separate badge corner accents from hover expansion
+
+**Prompt:** Can you be a little more bold with the chip? I like the angular thing but it doesn't translate as well when you hover over it. I want the "corners" that show up when you dont hover to just move and not extend. Ask questions if im unclear
+1. yes it should still expend but the "corners " shouldn't connect
+2. Yes
+3. Use your best judgment
+Approved
+
+**Changes:** Reworked the comment badge chip so the angular detail is now driven by independent corner accents instead of a connected beveled plate. The chip still expands to reveal the label on hover, but the corner marks stay visually separate and only shift subtly, which keeps the angular identity intact without making the hover state feel like the corners are stretching across the chip.
+
+**Files Modified:** client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Redesign comment badge chip to feel distinct
 
 **Prompt:** The badge chip shape looks too much like the user profile icon, can you make it look more different? Be bold
