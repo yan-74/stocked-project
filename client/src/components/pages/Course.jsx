@@ -6,6 +6,45 @@ import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
 
 
+function CourseLoadingSkeleton() {
+  return (
+    <section className="course-page" aria-label="Course page">
+      <header className="course-header course-header-loading" role="status" aria-live="polite">
+        <span className="course-loading-sr-only">Loading course...</span>
+        <Skeleton className="course-loading-back-link" height={14} width="9rem" />
+        <Skeleton className="course-loading-title" height={34} width="45%" />
+        <div className="course-progress-loading">
+          <Skeleton className="course-progress-skeleton-label" height={12} width="7rem" />
+          <Skeleton className="course-progress-skeleton-track" height={8} width="100%" rounded="999px" />
+        </div>
+        <section className="course-lessons" aria-label="Loading lessons">
+          <Skeleton className="course-loading-section-title" height={24} width="7rem" />
+          <ol className="course-lesson-list">
+            {Array.from({ length: 3 }, (_, index) => (
+              <li key={`course-loading-lesson-${index}`} className="course-lesson-item">
+                <Skeleton className="course-loading-lesson-index" height={34} width={34} rounded="999px" />
+                <div className="course-lesson-content">
+                  <Skeleton className="course-loading-lesson-title" height={18} width="42%" />
+                  <Skeleton className="course-loading-lesson-link" height={14} width="7.5rem" />
+                  <div className="course-lesson-progress-loading">
+                    <Skeleton className="course-lesson-progress-skeleton-label" height={12} width="5rem" />
+                    <Skeleton
+                      className="course-lesson-progress-skeleton-track"
+                      height={8}
+                      width="100%"
+                      rounded="999px"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </header>
+    </section>
+  );
+}
+
 function Course() {
 
   // get courseId from route (eg. courses/2)
@@ -53,7 +92,7 @@ function Course() {
   const { courseProgress, loading } = useProgress(courseId);
 
   if (courseLoading) {
-    return <h2>Loading course...</h2>;
+    return <CourseLoadingSkeleton />;
   }
 
   if (!course) {

@@ -1,3 +1,5 @@
+import './Skeleton.css';
+
 function toCssSize(value) {
   if (value === undefined || value === null) return undefined;
   return typeof value === 'number' ? `${value}px` : value;
