@@ -1,7 +1,9 @@
 .course-page {
     min-height: 100%;
     padding: 1rem 1.25rem;
-    background-color: #121212;
+    background:
+        radial-gradient(120% 120% at 2% 0%, rgba(74, 222, 128, 0.06) 0%, rgba(74, 222, 128, 0) 38%),
+        #121212;
     color: #f3f4f6;
     display: grid;
     gap: 1rem;
@@ -9,11 +11,14 @@
 
 .course-header {
     border: 1px solid #374151;
-    border-radius: 0.5rem;
+    border-radius: 0.55rem;
     background: linear-gradient(180deg, rgba(30, 30, 47, 0.55) 0%, rgba(18, 18, 18, 0.9) 100%);
     padding: 0.9rem;
     display: grid;
     gap: 0.65rem;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 28px rgba(0, 0, 0, 0.2);
 }
 
 .course-header-loading {
@@ -21,14 +26,19 @@
 }
 
 .course-back-link {
-    color: #9ca3af;
+    color: #b7c0cf;
     text-decoration: none;
-    font-size: 0.88rem;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
 .course-title {
     margin: 0;
     font-size: 1.8rem;
+    font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .course-loading-back-link {
@@ -126,14 +136,19 @@
 
 .course-lessons {
     border: 1px solid #374151;
-    border-radius: 0.5rem;
+    border-radius: 0.55rem;
     background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.9) 100%);
     padding: 0.9rem;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 28px rgba(0, 0, 0, 0.2);
 }
 
 .course-section-title {
     margin: 0 0 0.75rem;
     font-size: 1.28rem;
+    font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
+    font-weight: 600;
 }
 
 .course-lesson-list {
@@ -151,9 +166,16 @@
     align-items: start;
     border: 1px solid #374151;
     border-left: 3px solid #4ade80;
-    border-radius: 0.45rem;
+    border-radius: 0.5rem;
     background-color: rgba(18, 18, 18, 0.55);
     padding: 0.7rem;
+    transition: border-color 130ms ease, transform 130ms ease, box-shadow 130ms ease;
+}
+
+.course-lesson-item:hover {
+    border-color: rgba(74, 222, 128, 0.42);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 16px rgba(0, 0, 0, 0.2);
 }
 
 .course-lesson-index {
@@ -175,13 +197,17 @@
 .course-lesson-title {
     margin: 0 0 0.35rem;
     font-size: 1.03rem;
+    font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
+    font-weight: 600;
 }
 
 .course-lesson-link {
     color: #4ade80;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
 }
 
 .course-back-link:hover,
