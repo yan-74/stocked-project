@@ -24,8 +24,8 @@ async function computeCourseProgressByLessonVisits(userId, courseId) {
     if (lessonIds.length === 0) {
         return {
             course_id: courseIdInt,
-            total_lessons: 0,
-            visited_lessons: 0,
+            total_exercises: 0,
+            completed_exercises: 0,
             progress_pct: 0,
             lessons: [],
         };
@@ -61,8 +61,8 @@ async function computeCourseProgressByLessonVisits(userId, courseId) {
 
     return {
         course_id: courseIdInt,
-        total_lessons: totalLessons,
-        visited_lessons: visitedCount,
+        total_exercises: totalLessons,
+        completed_exercises: visitedCount,
         progress_pct: progressPct,
         lessons: lessonProgress,
     };
@@ -174,8 +174,8 @@ async function computeHybridCourseProgress(userId, courseId) {
     if (!lessons || lessons.length === 0) {
         return {
             course_id: courseIdInt,
-            total_items: 0,
-            completed_items: 0,
+            total_exercises: 0,
+            completed_exercises: 0,
             progress_pct: 0,
             lessons: [],
         };
@@ -270,8 +270,8 @@ async function computeHybridCourseProgress(userId, courseId) {
 
     return {
         course_id: courseIdInt,
-        total_items: totalItems,
-        completed_items: completedItems,
+        total_exercises: totalItems,
+        completed_exercises: completedItems,
         progress_pct: progressPct,
         lessons: lessonProgress,
     };
