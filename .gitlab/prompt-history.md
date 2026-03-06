@@ -364,6 +364,107 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Add inline SVG icons to comment action buttons
+
+**Prompt:** Can you add a little personality to all the buttons in the comments section? Ex. : Add a little icon that represents the button 
+1. svg
+2. Yes
+Approved
+
+**Changes:** Added small inline SVG icons to all comment-section buttons while keeping the existing wording and behavior unchanged. The top-level submit button, inline reply form buttons, reply/close actions, and show/hide replies controls now each have an icon that matches the action, with updated spacing so the icons feel integrated into the existing dark/green button styles.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Separate badge corner accents from hover expansion
+
+**Prompt:** Can you be a little more bold with the chip? I like the angular thing but it doesn't translate as well when you hover over it. I want the "corners" that show up when you dont hover to just move and not extend. Ask questions if im unclear
+1. yes it should still expend but the "corners " shouldn't connect
+2. Yes
+3. Use your best judgment
+Approved
+
+**Changes:** Reworked the comment badge chip so the angular detail is now driven by independent corner accents instead of a connected beveled plate. The chip still expands to reveal the label on hover, but the corner marks stay visually separate and only shift subtly, which keeps the angular identity intact without making the hover state feel like the corners are stretching across the chip.
+
+**Files Modified:** client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Redesign comment badge chip to feel distinct
+
+**Prompt:** The badge chip shape looks too much like the user profile icon, can you make it look more different? Be bold
+Approved
+
+**Changes:** Reworked the comment badge chip from a soft rounded pill into a more angular badge-plate shape so it feels clearly different from the round user avatar. Kept the icon size and hover-label behavior, but added beveled corners, a stronger dark-metal surface, and a more assertive silhouette so the badge reads as its own UI element instead of another profile token.
+
+**Files Modified:** client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Add reply creation support to comments API
+
+**Prompt:** Update Backend to Support Creating Reply Comments now.
+
+**Changes:** Updated `POST /api/comments` to accept an optional `parent_id` and validate it before insert. The route now rejects invalid non-positive or empty `parent_id` values, returns `400` if the parent comment does not exist, and rejects cross-lesson replies so a reply must use the same `lessonId` as its parent. Valid replies now persist `parent_id` in the inserted row and return it in the response. Expanded the backend comments tests to cover valid reply creation, invalid `parent_id`, missing parent comments, and cross-lesson rejection. Ran the `Comments API` test group and it passed.
+
+**Files Modified:** server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Build threaded comment tree UI
+
+**Prompt:** Build Threaded Comment Tree UI now
+
+**Changes:** Refactored `CommentSection.jsx` to build a nested comment tree from the flat API response using `parent_id`, then render it recursively so replies appear beneath their parent comments. Preserved the existing comment card UI, avatar, badge, and timestamp markup while adding a capped indentation depth and a subtle left thread accent for nested replies. Kept orphaned comments visible at the root level instead of dropping them if a referenced parent is missing.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Enforce 500 character limit for comments
+
+**Prompt:** Perfect, there's a few things I want to work on before moving on to the streak feature.
+
+1. I want to set a 500 character limit for comments
+2. I want to improve the UI for comments.
+
+**Changes:** Added a hard `500` character limit for both top-level comments and inline replies. The frontend now blocks typing past the limit with `maxLength`, shows a live character counter for each form, and keeps the existing submit validation messages. The backend comments route also enforces the same limit so oversized requests cannot bypass the UI. Expanded the backend comments tests to cover oversized top-level comments and oversized replies, and ran the `Comments API` test group successfully.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Collapse deep comment threads with reply toggles
+
+**Prompt:** Perfect, lets work on Collapse Deep Threads with "Show More Replies" now.
+
+**Changes:** Updated the recursive comment renderer to keep thread depths 0 through 3 visible and collapse deeper reply branches behind a per-thread toggle. Added a `Show X more replies` button that counts all hidden replies in the collapsed branch, plus a matching `Hide replies` control after expansion. Styled the toggle to fit the existing dark comment UI without redesigning the component.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Add inline reply form to threaded comments
+
+**Prompt:** Perfect, lets work on Addding the "Reply" Button and Inline Reply Form now
+
+**Changes:** Added a `Reply` action to each comment for authenticated users and wired it to a single inline reply form that opens directly under the selected comment card. The reply form reuses the existing comment form styling with a more compact nested layout, posts through the same backend comments endpoint with `parent_id`, refreshes the thread after success, and supports canceling or switching the active reply target so only one reply form is open at a time.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Update comments API for threaded fetch ordering
+
+**Prompt:** Update Backend to Support Threaded Comment Fetching.
+
+**Changes:** Updated the comments fetch route to return lesson comments in chronological order (`created_at` ascending) so threaded conversations can be rendered top-to-bottom on the frontend. Left `.select('*')` in place so the new `parent_id` column flows through automatically once the migration is applied. Expanded the backend comments route test to assert the ascending sort request and verify that `parent_id` is preserved in the response payload. Ran the `Comments API` backend test group and it passed.
+
+**Files Modified:** server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
+### 5/3/2026 - Add comments parent_id migration for threaded replies
+
+**Prompt:** Add `parent_id` Column to Comments Table.
+
+**Changes:** Added a new Supabase migration to extend `public.comments` with a nullable `parent_id` column, a self-referencing foreign key, and an index for reply lookups. Chose `ON DELETE SET NULL` so deleting a parent comment preserves child replies instead of cascading thread deletion. Included rollback SQL in the migration comments so the schema change is reversible.
+
+**Files Modified:** supabase/migrations/015_comments_parent_id.sql, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Skeleton rollout step 4 for Sandbox page
 
 **Prompt:** Proceed

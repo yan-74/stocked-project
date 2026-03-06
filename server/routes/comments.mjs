@@ -3,13 +3,26 @@ import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
+const COMMENT_MAX_LENGTH = 500;
 
 // API accepts lessonId from both query/body and normalizes whitespace-only values.
 function normalizeLessonId(input) {
   return typeof input === 'string' ? input.trim() : '';
 }
 
-// GET /api/comments?lessonId=... - fetch comments for a single lesson, newest first
+function normalizeParentId(input) {
+  if (input == null) return null;
+  if (typeof input === 'string' && input.trim() === '') return Number.NaN;
+
+  const parsed = Number(input);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    return Number.NaN;
+  }
+
+  return parsed;
+}
+
+// GET /api/comments?lessonId=... - fetch comments for a single lesson, oldest first
 router.get('/', async (req, res) => {
   try {
     const lessonId = normalizeLessonId(req.query.lessonId);
@@ -21,7 +34,7 @@ router.get('/', async (req, res) => {
       .from('comments')
       .select('*')
       .eq('lesson_id', lessonId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error) throw error;
 
@@ -59,15 +72,39 @@ router.get('/', async (req, res) => {
 // Username is fetched from the DB using the verified JWT — cannot be spoofed.
 router.post('/', ensureAuth, async (req, res) => {
   try {
-    const { comment, lessonId } = req.body;
+    const { comment, lessonId, parent_id: rawParentId } = req.body;
     const normalizedLessonId = normalizeLessonId(lessonId);
+    const normalizedParentId = normalizeParentId(rawParentId);
+    const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
 
     // Validate required fields
     if (!normalizedLessonId) {
       return res.status(400).json({ error: 'lessonId is required' });
     }
-    if (!comment || !comment.trim()) {
+    if (!trimmedComment) {
       return res.status(400).json({ error: 'Comment is required' });
+    }
+    if (trimmedComment.length > COMMENT_MAX_LENGTH) {
+      return res.status(400).json({ error: `Comment must be ${COMMENT_MAX_LENGTH} characters or fewer` });
+    }
+    if (Number.isNaN(normalizedParentId)) {
+      return res.status(400).json({ error: 'parent_id must be a positive integer when provided' });
+    }
+
+    if (normalizedParentId !== null) {
+      const { data: parentComment, error: parentError } = await supabase
+        .from('comments')
+        .select('id, lesson_id')
+        .eq('id', normalizedParentId)
+        .maybeSingle();
+
+      if (parentError) throw parentError;
+      if (!parentComment) {
+        return res.status(400).json({ error: 'Parent comment not found' });
+      }
+      if (parentComment.lesson_id !== normalizedLessonId) {
+        return res.status(400).json({ error: 'Reply must use the same lessonId as the parent comment' });
+      }
     }
 
     // Fetch username from the DB rather than trusting supplied input.
@@ -83,11 +120,14 @@ router.post('/', ensureAuth, async (req, res) => {
 
     const row = {
       username: profile.username,
-      comment: comment.trim(),
+      comment: trimmedComment,
       // lesson_id is required so each lesson has an isolated thread.
       lesson_id: normalizedLessonId,
       user_id: req.user.id,
     };
+    if (normalizedParentId !== null) {
+      row.parent_id = normalizedParentId;
+    }
 
     const { data, error } = await supabase
       .from('comments')
