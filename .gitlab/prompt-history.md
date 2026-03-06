@@ -1848,3 +1848,9 @@ HTML Element: <canvas width="1206" height="438" style="width: 804px; height: 292
 **Changes:** Moved the Dashboard chart and timeframe controls into a single `fieldset`-style panel in `client/src/components/pages/Dashboard.jsx` so it matches the rest of the dashboard cards. Repositioned the `1 min`, `5 min`, `15 min`, and `30 min` controls to the top inside the chart panel and updated `Dashboard.css` to style the chart surface and controls more like the attached reference while preserving the app's dark theme.
 **Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Localize dashboard chart filter state
+
+**Prompt:** Every time you switch filters, it rerenders everything on the page, can you fix that?
+**Changes:** Moved the Dashboard chart timeframe state into a dedicated local `DashboardChartPanel` inside `client/src/components/pages/Dashboard.jsx` so filter clicks only re-render the chart panel instead of the whole page. Also stopped wiring the chart filter buttons to the shared stock context refresh interval, which avoided unnecessary dashboard-wide context updates and quote refetches when switching chart timeframes.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
