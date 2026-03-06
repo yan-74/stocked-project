@@ -364,6 +364,16 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Redesign comment badge chip to feel distinct
+
+**Prompt:** The badge chip shape looks too much like the user profile icon, can you make it look more different? Be bold
+Approved
+
+**Changes:** Reworked the comment badge chip from a soft rounded pill into a more angular badge-plate shape so it feels clearly different from the round user avatar. Kept the icon size and hover-label behavior, but added beveled corners, a stronger dark-metal surface, and a more assertive silhouette so the badge reads as its own UI element instead of another profile token.
+
+**Files Modified:** client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Add reply creation support to comments API
 
 **Prompt:** Update Backend to Support Creating Reply Comments now.
