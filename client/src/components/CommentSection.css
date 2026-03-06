@@ -16,6 +16,11 @@
   margin-bottom: 2rem;
 }
 
+.comment-form-inline {
+  max-width: none;
+  margin: -0.15rem 0 0;
+}
+
 .comment-form input,
 .comment-form textarea {
   padding: 0.625rem 0.75rem;
@@ -49,9 +54,21 @@
   cursor: pointer;
 }
 
+.comment-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
 .comment-form button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.comment-form-cancel {
+  background: transparent;
+  color: #e5e7eb;
+  border: 1px solid #4b5563;
 }
 
 .comment-form-error {
@@ -142,6 +159,27 @@
 .comment-card-text {
   color: #e5e7eb;
   line-height: 1.5;
+}
+
+.comment-card-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.85rem;
+}
+
+.comment-reply-button {
+  padding: 0.35rem 0.85rem;
+  background: transparent;
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.comment-reply-button:hover {
+  background: rgba(74, 222, 128, 0.08);
 }
 
 .comment-card-skeleton {

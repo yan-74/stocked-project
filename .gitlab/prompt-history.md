@@ -382,6 +382,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Add inline reply form to threaded comments
+
+**Prompt:** Perfect, lets work on Addding the "Reply" Button and Inline Reply Form now
+
+**Changes:** Added a `Reply` action to each comment for authenticated users and wired it to a single inline reply form that opens directly under the selected comment card. The reply form reuses the existing comment form styling with a more compact nested layout, posts through the same backend comments endpoint with `parent_id`, refreshes the thread after success, and supports canceling or switching the active reply target so only one reply form is open at a time.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Update comments API for threaded fetch ordering
 
 **Prompt:** Update Backend to Support Threaded Comment Fetching.

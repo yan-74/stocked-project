@@ -58,11 +58,24 @@ function formatDate(dateStr) {
   });
 }
 
-function CommentThread({ comment, depth = 0 }) {
+function CommentThread({
+  comment,
+  depth = 0,
+  isLoggedIn,
+  replyingTo,
+  replyText,
+  replySubmitting,
+  replyError,
+  onReplyToggle,
+  onReplyChange,
+  onReplySubmit,
+  onReplyCancel,
+}) {
   const badge = getHighestBadge(comment.profile?.badges);
   const avatar = comment.profile?.avatar_url || defaultAvatar;
   const indentationLevel = Math.min(depth, MAX_THREAD_INDENT_LEVEL);
   const threadClassName = depth > 0 ? 'comment-thread comment-thread-nested' : 'comment-thread';
+  const isReplyFormOpen = replyingTo === comment.id;
 
   return (
     <article
@@ -90,12 +103,61 @@ function CommentThread({ comment, depth = 0 }) {
           <span className="comment-card-date">{formatDate(comment.created_at)}</span>
         </div>
         <p className="comment-card-text">{comment.comment}</p>
+
+        {isLoggedIn && (
+          <div className="comment-card-actions">
+            <button
+              type="button"
+              className="comment-reply-button"
+              onClick={() => onReplyToggle(comment.id)}
+            >
+              {isReplyFormOpen ? 'Close' : 'Reply'}
+            </button>
+          </div>
+        )}
       </div>
+
+      {isReplyFormOpen && (
+        <form className="comment-form comment-form-inline" onSubmit={(event) => onReplySubmit(event, comment.id)}>
+          <textarea
+            placeholder={`Reply to ${comment.username}...`}
+            value={replyText}
+            onChange={(event) => onReplyChange(event.target.value)}
+          />
+          <div className="comment-form-actions">
+            <button type="submit" disabled={replySubmitting}>
+              {replySubmitting ? 'Posting...' : 'Post Reply'}
+            </button>
+            <button
+              type="button"
+              className="comment-form-cancel"
+              onClick={onReplyCancel}
+              disabled={replySubmitting}
+            >
+              Cancel
+            </button>
+          </div>
+          {replyError && <div className="comment-form-error">{replyError}</div>}
+        </form>
+      )}
 
       {comment.children.length > 0 && (
         <div className="comment-thread-children">
           {comment.children.map((child) => (
-            <CommentThread key={child.id} comment={child} depth={depth + 1} />
+            <CommentThread
+              key={child.id}
+              comment={child}
+              depth={depth + 1}
+              isLoggedIn={isLoggedIn}
+              replyingTo={replyingTo}
+              replyText={replyText}
+              replySubmitting={replySubmitting}
+              replyError={replyError}
+              onReplyToggle={onReplyToggle}
+              onReplyChange={onReplyChange}
+              onReplySubmit={onReplySubmit}
+              onReplyCancel={onReplyCancel}
+            />
           ))}
         </div>
       )}
@@ -114,6 +176,10 @@ export default function CommentSection({ lessonId }) {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [replySubmitting, setReplySubmitting] = useState(false);
+  const [replyError, setReplyError] = useState('');
   const loadingRows = Array.from({ length: 3 }, (_, index) => index);
   const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
 
@@ -143,7 +209,39 @@ export default function CommentSection({ lessonId }) {
     fetchComments();
   }, [fetchComments]);
 
-  // Submit a new comment
+  const submitComment = useCallback(async ({ commentText, parentId = null }) => {
+    if (!normalizedLessonId) {
+      throw new Error('Lesson context is required.');
+    }
+    if (!session?.access_token) {
+      throw new Error('You must be logged in to comment.');
+    }
+
+    const body = {
+      comment: commentText.trim(),
+      // Required by backend + DB schema to isolate lesson threads.
+      lessonId: normalizedLessonId,
+    };
+    if (parentId != null) {
+      body.parent_id = parentId;
+    }
+
+    const res = await fetch('/api/comments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || 'Failed to post comment');
+    }
+  }, [normalizedLessonId, session?.access_token]);
+
+  // Submit a new top-level comment
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -152,42 +250,50 @@ export default function CommentSection({ lessonId }) {
       setError('Comment is required.');
       return;
     }
-    if (!normalizedLessonId) {
-      setError('Lesson context is required.');
-      return;
-    }
-    if (!session?.access_token) {
-      setError('You must be logged in to comment.');
-      return;
-    }
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/comments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          comment: comment.trim(),
-          // Required by backend + DB schema to isolate lesson threads.
-          lessonId: normalizedLessonId,
-        }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || 'Failed to post comment');
-      }
-
-      // Clear text field after successful submit.
+      await submitComment({ commentText: comment });
       setComment('');
       await fetchComments();
     } catch (err) {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleReplyToggle = (commentId) => {
+    setReplyError('');
+    setReplyText('');
+    setReplyingTo((currentReplyTarget) => (currentReplyTarget === commentId ? null : commentId));
+  };
+
+  const handleReplyCancel = () => {
+    setReplyingTo(null);
+    setReplyText('');
+    setReplyError('');
+  };
+
+  const handleReplySubmit = async (event, parentId) => {
+    event.preventDefault();
+    setReplyError('');
+
+    if (!replyText.trim()) {
+      setReplyError('Reply is required.');
+      return;
+    }
+
+    setReplySubmitting(true);
+    try {
+      await submitComment({ commentText: replyText, parentId });
+      setReplyText('');
+      setReplyingTo(null);
+      await fetchComments();
+    } catch (err) {
+      setReplyError(err.message);
+    } finally {
+      setReplySubmitting(false);
     }
   };
 
@@ -238,7 +344,19 @@ export default function CommentSection({ lessonId }) {
       ) : (
         <div className="comment-list">
           {commentTree.map((commentNode) => (
-            <CommentThread key={commentNode.id} comment={commentNode} />
+            <CommentThread
+              key={commentNode.id}
+              comment={commentNode}
+              isLoggedIn={isLoggedIn}
+              replyingTo={replyingTo}
+              replyText={replyText}
+              replySubmitting={replySubmitting}
+              replyError={replyError}
+              onReplyToggle={handleReplyToggle}
+              onReplyChange={setReplyText}
+              onReplySubmit={handleReplySubmit}
+              onReplyCancel={handleReplyCancel}
+            />
           ))}
         </div>
       )}
