@@ -1405,7 +1405,6 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** Generate unit tests for this courses router
 **Changes:** Added `server/test/courses.test.js` with mocked Supabase route-level tests for all courses endpoints, including success flows, input validation, not-found responses, grouped lesson mapping, exercise option/data enrichment, numeric conversion in exercise candles, and representative 500 error handling.
 **Files Modified:** server/test/courses.test.js, .gitlab/prompt-history.md
-
 ---
 
 ### 3/3/2026 - Re-apply JWT authentication security across all protected routes
@@ -1413,7 +1412,6 @@ is there a way I can fix this by implementing a bridge table between courses and
 **Prompt:** (Continuation session) Re-apply all JWT auth security changes from scratch onto auth-improve-2 branch after rebase reset wiped previous work. All changes to be applied directly to files.
 **Changes:** Created shared `server/middleware/ensure-auth.mjs` (Supabase JWT verification middleware). Updated `progress.mjs` to import from shared middleware (removed inline copy). Protected `comments.mjs` POST with `ensureAuth` — server now fetches username from profiles instead of trusting body input. Protected `transactions.mjs` with `router.use(ensureAuth)` and switched `req.body.id` → `req.user.id` in buy/sell handlers. Protected `user-info.mjs` with `router.use(ensureAuth)`. Updated all three test files (`transactions.test.js`, `user-info.test.js`, `comments.test.js`) to stub `supabase.auth.getUser`, add `Authorization: Bearer test-token` headers, add 401 tests, and remove spoofable `id` fields from request bodies. Client: `AuthContext.jsx` `register()` now accepts `username` and passes it as Supabase metadata. `Register.jsx` adds username field with min-3-char validation. `CommentSection.jsx` drops profile-fetch useEffect and username input; sends auth header on POST. `BuySell.jsx` threads `session.access_token` through to buy/sell fetch calls and removes `id` from request bodies. `Portfolio.jsx` and `Sandbox.jsx` pass auth headers to all `/api/user-info/` fetch calls. Created `supabase/migrations/013_fix_handle_new_user_username.sql` — updates `handle_new_user` trigger to read username from `raw_user_meta_data`. All 97 server tests pass.
 **Files Modified:** server/middleware/ensure-auth.mjs, server/routes/progress.mjs, server/routes/comments.mjs, server/routes/transactions.mjs, server/routes/user-info.mjs, server/test/transactions.test.js, server/test/user-info.test.js, server/test/comments.test.js, client/src/auth/AuthContext.jsx, client/src/components/pages/Register.jsx, client/src/components/CommentSection.jsx, client/src/components/Trading-Hub/BuySell.jsx, client/src/components/pages/Portfolio.jsx, client/src/components/pages/Sandbox.jsx, supabase/migrations/013_fix_handle_new_user_username.sql, .gitlab/prompt-history.md
-
 ---
 
 ### 4/3/2026 - Switch last valuation refresh to server-side 24h schedule
@@ -1737,3 +1735,25 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 go ahead
 **Changes:** Updated course seeding helpers to generate deterministic IDs for lessons/exercises when source IDs are missing (while preserving explicit IDs if present for compatibility). Added stable ID helpers and ensured dependent rows (`sections`, `exercises_data`, `exercises_options`) reference the same generated IDs. Removed hardcoded lesson/exercise IDs from `course-data.js` so seeding now owns ID generation. Migrated `POST /question/check-answer` from static `course-data` lookup to Supabase `exercises` lookup (`correct_answer`) so DB IDs are the source of truth. Updated `questions` tests to mock Supabase, and extended seed helper tests for deterministic generation and invalid-exercise filtering.
 **Files Modified:** server/scripts/seed-courses.mjs, client/src/data/course-data.js, server/routes/questions.mjs, server/test/questions.test.js, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/4/2026 - Add course authoring backend foundation
+
+**Prompt:** I want to make a feature that is a form users can fill out to create their own courses
+
+they can enter the title, add sections, add exercises, etc...
+
+however I'm not sure how all of that would be added to the database--do we add it directly to supabase or add it to course-data and reseed the db... not sure
+
+give me a detailed plan on how to proceed with this feature
+
+proceed
+**Changes:** Implemented phase 1-2 backend foundation for user-generated course authoring. Added migration `015_course_authoring_foundation.sql` with course ownership/lifecycle columns (`created_by`, `source`, `status`, `is_public`, `updated_at`), sort ordering fields for nested authoring entities (`lessons`, `sections`, `exercises`), integrity checks, and supporting indexes. Added secured authoring routes (`/api/course-authoring`) with `ensureAuth`: list authored courses, create course draft, update course metadata/status, add lessons to owned courses, add sections to owned lessons, and add exercises (with options/data validation) to owned lessons. Registered router in `app.mjs` and added route tests for auth, draft creation, ownership checks, MCQ validation, and publish guard when no lessons exist.
+**Files Modified:** supabase/migrations/015_course_authoring_foundation.sql, server/routes/course-authoring.mjs, server/app.mjs, server/test/course-authoring.test.js, .gitlab/prompt-history.md
+---
+
+### 3/5/2026 - Expand create-course route test coverage
+
+**Prompt:** add whatever you deem is needed to tests
+**Changes:** Expanded `server/test/create-course.test.js` to cover implemented course-authoring routes while intentionally skipping the unfinished PATCH route. Added tests for invalid auth token, `GET /my-courses` success/error, course creation validation and difficulty normalization, lessons route validation/success, sections route not-found/success with array normalization, and exercises route validation/not-found/success including options/data inserts and exercise count update. Verified with `npx mocha test/create-course.test.js` (18 passing).
+**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
