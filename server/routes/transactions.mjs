@@ -8,6 +8,7 @@ import express from 'express';
 import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
+import { streakService } from '../services/streak.mjs';
 
 const router = express.Router();
 
@@ -24,6 +25,12 @@ function logWarn(message) {
 
 function logError(message) {
   console.error(`[transactions] ${message}`);
+}
+
+function recordTradeActivity(userId) {
+  void streakService.recordUserActivity(userId, 'trade').catch((error) => {
+    logWarn(`streak activity record failed user=${userId} error=${error.message}`);
+  });
 }
 
 async function fetchLivePrice(symbol) {
@@ -137,6 +144,7 @@ router.post('/buy/:symbol', async (req, res) => {
         logInfo(`buy balance updated user=${user_id} previous=${user_balance} next=${user_balance - transaction_costs}`);
 
         await syncProfileLastValuation(user_id);
+        recordTradeActivity(user_id);
 
         logInfo(`buy success user=${user_id} symbol=${symbol} quant=${quant}`);
 
@@ -237,6 +245,7 @@ router.post('/sell/:symbol', async (req, res) => {
         logInfo(`sell balance updated user=${user_id} previous=${user_balance} next=${user_balance + price * quant}`);
 
         await syncProfileLastValuation(user_id);
+        recordTradeActivity(user_id);
 
         logInfo(`sell success user=${user_id} symbol=${symbol} quant=${quant}`);
 

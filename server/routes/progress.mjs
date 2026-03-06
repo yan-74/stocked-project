@@ -1,11 +1,18 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { streakService } from '../services/streak.mjs';
 
 const router = express.Router();
 
 // apply to all progress routes
 router.use(ensureAuth);
+
+function recordLessonActivity(userId) {
+    void streakService.recordUserActivity(userId, 'lesson').catch((error) => {
+        console.error(`[progress] Failed to record lesson activity for user=${userId}: ${error.message}`);
+    });
+}
 
 // Helper: compute course progress based on lesson visits (for course 1)
 async function computeCourseProgressByLessonVisits(userId, courseId) {
@@ -375,6 +382,7 @@ router.post('/exercise/:exerciseId', async (req, res) => {
 
         if (error) return res.status(400).json({ error: error.message });
 
+        recordLessonActivity(userId);
         res.status(200).json({ message: 'Exercise progress updated', data });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update exercise progress' });
@@ -423,6 +431,7 @@ router.post('/lesson/:lessonId/visit', async (req, res) => {
 
         if (error) return res.status(400).json({ error: error.message });
 
+        recordLessonActivity(userId);
         res.status(200).json({ message: 'Lesson marked as visited', data });
     } catch (err) {
         console.error('Failed to mark lesson as visited', err);

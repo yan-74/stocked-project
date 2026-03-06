@@ -5,6 +5,7 @@ import express from 'express';
 
 import progressRouter from '../routes/progress.mjs';
 import supabase from '../config/supabase.mjs';
+import { streakService } from '../services/streak.mjs';
 
 const expect = chai.expect;
 
@@ -96,6 +97,7 @@ describe('Progress routes', () => {
 
   it('POST /exercise/:exerciseId -> upserts progress', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const streakStub = sinon.stub(streakService, 'recordUserActivity').resolves();
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
@@ -112,6 +114,7 @@ describe('Progress routes', () => {
 
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('message', 'Exercise progress updated');
+    expect(streakStub.calledOnceWithExactly('user-1', 'lesson')).to.equal(true);
   });
 
   it('POST /course/:courseId -> upserts course progress', async () => {
@@ -249,5 +252,30 @@ describe('Progress routes', () => {
     expect(progress[1]).to.have.property('total_exercises', 1);
     expect(progress[1]).to.have.property('completed_exercises', 1);
     expect(progress[1]).to.have.property('progress_pct', 100);
+  });
+
+  it('POST /lesson/:lessonId/visit -> records lesson activity without blocking the response', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const streakStub = sinon.stub(streakService, 'recordUserActivity').rejects(new Error('streak write failed'));
+    const consoleErrorStub = sinon.stub(console, 'error');
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('users_lessons');
+      return {
+        upsert: async () => ({ data: null, error: null })
+      };
+    });
+
+    const res = await request(app)
+      .post('/progress/lesson/1-2/visit')
+      .set('Authorization', 'Bearer test-token');
+
+    await Promise.resolve();
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('message', 'Lesson marked as visited');
+    expect(streakStub.calledOnceWithExactly('user-1', 'lesson')).to.equal(true);
+    expect(consoleErrorStub.called).to.equal(true);
   });
 });

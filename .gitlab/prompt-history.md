@@ -1781,3 +1781,11 @@ Approved with your recommendations. Take your time to get this right.
 **Changes:** Added `POST /api/auth/login-activity` in `server/routes/auth.mjs` behind `ensureAuth`, which records `"login"` activity through the streak service. Updated `client/src/auth/AuthContext.jsx` so successful password logins fire a non-blocking request to that endpoint using the fresh access token, while avoiding session-restore or token-refresh events. Expanded `server/test/auth.test.js` to cover unauthorized access, successful login activity recording, and route failure handling.
 **Files Modified:** server/routes/auth.mjs, client/src/auth/AuthContext.jsx, server/test/auth.test.js, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Restore lesson and trade streak hooks
+
+**Prompt:** Can you do one final sweep to check that issue 9 is correctly implemented
+
+Lets finish issue 9
+**Changes:** Restored the missing lesson and trade streak hooks after review. `server/routes/progress.mjs` now records `"lesson"` activity on successful exercise updates and lesson visits, while `server/routes/transactions.mjs` now records `"trade"` activity after successful buy/sell flows. Re-added focused tests proving these hooks fire and that streak write failures do not block the main lesson/trade response.
+**Files Modified:** server/routes/progress.mjs, server/routes/transactions.mjs, server/test/progress.test.js, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
