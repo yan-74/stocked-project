@@ -58,6 +58,65 @@
   white-space: nowrap;
 }
 
+.streak-popover-wrap {
+  position: relative;
+}
+
+.streak-pill-button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.streak-pill-button.open,
+.streak-pill-button:hover {
+  border-color: #22c55e;
+}
+
+.streak-popover {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: min(18rem, calc(100vw - 2rem));
+  padding: 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid #2a2a3e;
+  background: #1e1e2f;
+  color: #f3f4f6;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  z-index: 1100;
+}
+
+.streak-popover-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.streak-popover-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.55rem;
+  color: #d1d5db;
+  font-size: 0.82rem;
+}
+
+.streak-popover-row strong {
+  color: #f9fafb;
+  font-size: 0.84rem;
+  text-align: right;
+}
+
+.streak-popover-help {
+  margin: 0.7rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid #2a2a3e;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 .avatar-circle {
   width: 2rem;
   height: 2rem;

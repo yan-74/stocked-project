@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
 import candlestickLogo from "./assets/Icons/candlestick-logo.png";
@@ -44,11 +44,32 @@ function authLinkClass(baseClass) {
   return ({ isActive }) => `${baseClass}${isActive ? " active" : ""}`;
 }
 
+function formatLastActiveDate(dateString) {
+  if (!dateString) {
+    return "No activity yet";
+  }
+
+  const parsed = new Date(`${dateString}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return "Unknown";
+  }
+
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export default function Header() {
   const { isLoggedIn, logout, user, session } = useAuth();
   const initials = getAvatarInitials(user);
   const [streak, setStreak] = useState(0);
   const [streakLoading, setStreakLoading] = useState(false);
+  const [lastActiveDate, setLastActiveDate] = useState(null);
+  const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
+  const streakPopoverRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +78,7 @@ export default function Header() {
       if (!isLoggedIn || !user?.id || !session?.access_token) {
         if (active) {
           setStreak(0);
+          setLastActiveDate(null);
           setStreakLoading(false);
         }
         return;
@@ -77,11 +99,13 @@ export default function Header() {
         const data = await response.json();
         if (active) {
           setStreak(Number(data.current_streak) || 0);
+          setLastActiveDate(data.last_active_date ?? null);
         }
       } catch (error) {
         console.error("Failed to fetch streak:", error);
         if (active) {
           setStreak(0);
+          setLastActiveDate(null);
         }
       } finally {
         if (active) {
@@ -103,6 +127,38 @@ export default function Header() {
       window.removeEventListener(STREAK_REFRESH_EVENT, handleStreakRefresh);
     };
   }, [isLoggedIn, session?.access_token, user?.id]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setIsStreakPopoverOpen(false);
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isStreakPopoverOpen) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event) => {
+      if (!streakPopoverRef.current?.contains(event.target)) {
+        setIsStreakPopoverOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsStreakPopoverOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isStreakPopoverOpen]);
 
   return (
     <header className="app-header">
@@ -128,8 +184,33 @@ export default function Header() {
         <div className="app-nav-actions">
         {isLoggedIn ? (
           <>
-            <div className="streak-pill" aria-label="Current streak">
-              🔥 Streak: {streakLoading ? "..." : streak}
+            <div className="streak-popover-wrap" ref={streakPopoverRef}>
+              <button
+                type="button"
+                className={`streak-pill streak-pill-button${isStreakPopoverOpen ? " open" : ""}`}
+                aria-label="Current streak"
+                aria-expanded={isStreakPopoverOpen}
+                aria-haspopup="dialog"
+                onClick={() => setIsStreakPopoverOpen((open) => !open)}
+              >
+                🔥 Streak: {streakLoading ? "..." : streak}
+              </button>
+              {isStreakPopoverOpen && (
+                <div className="streak-popover" role="dialog" aria-label="Streak details">
+                  <p className="streak-popover-title">Streak Details</p>
+                  <p className="streak-popover-row">
+                    <span>Current streak</span>
+                    <strong>{streakLoading ? "..." : streak}</strong>
+                  </p>
+                  <p className="streak-popover-row">
+                    <span>Last active</span>
+                    <strong>{streakLoading ? "Loading..." : formatLastActiveDate(lastActiveDate)}</strong>
+                  </p>
+                  <p className="streak-popover-help">
+                    Your streak grows when you log in, complete lesson activity, or make a practice trade.
+                  </p>
+                </div>
+              )}
             </div>
             <div className="avatar-circle" aria-label="User avatar initials">
               {initials}

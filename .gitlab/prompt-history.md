@@ -1813,3 +1813,11 @@ Approved with your recommendations.
 **Changes:** Finished the in-session streak update path for the navbar. Added a small shared `client/src/utils/streakRefresh.js` helper and wired it into successful login activity recording, lesson progress updates, lesson visits, and sandbox buy/sell actions. Lesson/trade refreshes dispatch both immediate and delayed events so the navbar can re-fetch after the backend's fire-and-forget streak writes settle.
 **Files Modified:** client/src/utils/streakRefresh.js, client/src/Header.jsx, client/src/auth/AuthContext.jsx, client/src/hooks/useProgress.js, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Add streak details popover
+
+**Prompt:** Perfect, lets work on Issue 12: Streak Detail Tooltip or Popup now.
+
+Approved with your recommendation to be click only
+**Changes:** Added a click-only streak details popover in `client/src/Header.jsx` and `client/src/Header.css`. The streak pill now toggles a dark-theme popover showing the current streak count, last active date, and a short explanation of qualifying activities. Added outside-click and Escape-key close behavior so the popover behaves predictably on both desktop and mobile.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
