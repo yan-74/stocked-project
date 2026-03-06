@@ -1854,3 +1854,9 @@ HTML Element: <canvas width="1206" height="438" style="width: 804px; height: 292
 **Changes:** Moved the Dashboard chart timeframe state into a dedicated local `DashboardChartPanel` inside `client/src/components/pages/Dashboard.jsx` so filter clicks only re-render the chart panel instead of the whole page. Also stopped wiring the chart filter buttons to the shared stock context refresh interval, which avoided unnecessary dashboard-wide context updates and quote refetches when switching chart timeframes.
 **Files Modified:** client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Shrink dashboard stat cards
+
+**Prompt:** The chart is now clipping through the fieldset. Make the open, high, and low component smaller so that the price chart fieldset fits well
+**Changes:** Reduced the footprint of the dashboard daily stats section in `client/src/components/pages/Dashboard.css` by tightening the helper copy size, stat card gap, padding, minimum height, and value/skeleton widths. This frees up more vertical space for the chart fieldset while keeping the same OHLC content and overall layout.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
