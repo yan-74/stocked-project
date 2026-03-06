@@ -34,31 +34,35 @@ function Dashboard() {
       <main className="dashboard-main" aria-label="Stock details area">
         <StockInfoPanel />
 
-        <div className="dashboard-chart-wrap">
-          <IrtVisualizer
-            symbol={selectedStock}
-            timeframe={selectedTimeframe}
-            refreshInterval={activeOption.refreshMs}
-          />
-        </div>
+        <fieldset className="dashboard-panel dashboard-chart-wrap">
+          <legend>Price Chart</legend>
 
-        <div className="dashboard-refresh-controls" role="tablist" aria-label="Chart timeframe">
-          {TIMEFRAME_OPTIONS.map((option) => {
-            const isActive = option.value === selectedTimeframe;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`dashboard-refresh-button${isActive ? ' active' : ''}`}
-                onClick={() => handleTimeframeChange(option)}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+          <div className="dashboard-refresh-controls" role="tablist" aria-label="Chart timeframe">
+            {TIMEFRAME_OPTIONS.map((option) => {
+              const isActive = option.value === selectedTimeframe;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`dashboard-refresh-button${isActive ? ' active' : ''}`}
+                  onClick={() => handleTimeframeChange(option)}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="dashboard-chart-surface">
+            <IrtVisualizer
+              symbol={selectedStock}
+              timeframe={selectedTimeframe}
+              refreshInterval={activeOption.refreshMs}
+            />
+          </div>
+        </fieldset>
 
         {isLoggedIn ? (
           <>

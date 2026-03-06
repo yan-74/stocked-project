@@ -1840,3 +1840,11 @@ Approved with your recommendations
 **Changes:** Adjusted the navbar streak pill text layout in `client/src/Header.jsx` and `client/src/Header.css` to more closely match the reference: a small uppercase `STREAK` label above a larger numeric count with an uppercase `DAY/DAYS` unit on the same line. Kept the component compact and preserved the shimmer loading state.
 **Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Wrap dashboard chart in fieldset
+
+**Prompt:** Can you make the price chart DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > div.da.hboard-chart-wrap > div > div.tv-lightweight-chart > table > tr[0] > td[1] > div > canvas[1]
+Position: top=208px, left=256px, width=804px, height=292px
+HTML Element: <canvas width="1206" height="438" style="width: 804px; height: 292px; position: absolute; z-index: 2; left: 0px; top: 0px;" data-cursor-element-id="cursor-el-1"></canvas> in the dashboard be wrapped in the fieldset as the other components? Use the attached image as reference as well for the 1 min, 5 min, 15 min, and 30 min filters to be at the top
+**Changes:** Moved the Dashboard chart and timeframe controls into a single `fieldset`-style panel in `client/src/components/pages/Dashboard.jsx` so it matches the rest of the dashboard cards. Repositioned the `1 min`, `5 min`, `15 min`, and `30 min` controls to the top inside the chart panel and updated `Dashboard.css` to style the chart surface and controls more like the attached reference while preserving the app's dark theme.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
