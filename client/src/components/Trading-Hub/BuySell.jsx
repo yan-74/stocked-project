@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
+import { requestStreakRefresh } from '../../utils/streakRefresh';
 import './buySell.css';
 
 /**
@@ -187,6 +188,7 @@ async function buy(quant, symbol, token, setMessage) {
 
         setMessage({ text: response.Message || 'Buy successful', type: 'success' });
         window.dispatchEvent(new CustomEvent('sandbox-trade-complete'));
+        requestStreakRefresh({ includeDelayed: true });
     } catch (error) {
         setMessage({ text: error.message || 'Buy failed', type: 'error' });
     }
@@ -220,6 +222,7 @@ async function sell(quant, symbol, token, setMessage) {
 
         setMessage({ text: response.Message || 'Sell successful', type: 'success' });
         window.dispatchEvent(new CustomEvent('sandbox-trade-complete'));
+        requestStreakRefresh({ includeDelayed: true });
     } catch (error) {
         setMessage({ text: error.message || 'Sell failed', type: 'error' });
     }

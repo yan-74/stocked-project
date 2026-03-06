@@ -4,6 +4,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from "../supabaseClient";
 import { AuthContext } from "./authContext";
+import { requestStreakRefresh } from "../utils/streakRefresh";
 
 // Authprovider -> wrapper component
 // Owns and manages all auth state and logic
@@ -73,6 +74,27 @@ export function AuthProvider ({ children }) {
                 });
 
                 if (error) throw error;
+
+                const accessToken = data?.session?.access_token;
+                if (accessToken) {
+                    // Record explicit login events only here, not during session restore.
+                    void fetch('/api/auth/login-activity', {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                        },
+                    })
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error(`Login activity failed with status ${response.status}`);
+                            }
+                            requestStreakRefresh();
+                        })
+                        .catch((activityError) => {
+                            console.error('Failed to record login activity:', activityError);
+                        });
+                }
+
                 return data;
             },
 

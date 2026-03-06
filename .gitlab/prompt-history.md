@@ -33,6 +33,43 @@ Each entry should follow this structure:
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
 **Files Modified:** Course.jsx
 ---
+### 3/6/2026 - Add course and lesson loading skeletons
+
+**Prompt:** Can you :
+
+1. Implement our loading state skeleton UI for when you click on a course (it says loading course right now)
+2. Implement our loading state skeleton UI for when you click on a lesson (it says loading lesson right now)
+
+Both with the shimmer animation we have for other loading states
+**Changes:** Replaced the plain text loading states in `client/src/components/pages/Course.jsx` and `client/src/components/pages/Lesson.jsx` with full-page skeleton layouts that match the app's existing shimmer style. Added shared shimmer styles to `client/src/components/common/Skeleton.css` and imported it from `client/src/components/common/Skeleton.jsx` so skeleton animation works consistently outside the dashboard route. Added page-specific skeleton sizing classes in `client/src/components/pages/Course.css` and `client/src/components/pages/Lesson.css`.
+**Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, client/src/components/common/Skeleton.jsx, client/src/components/common/Skeleton.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Add README dev deployment link
+
+**Prompt:** Can you update the @README.md ? also add our dev deployment link which is https://stocked-dev-ducsbjbqf9h7d7hw.eastus-01.azurewebsites.net/
+**Changes:** Added a new `Development Deployment` section near the top of `README.md` and included the live dev environment URL as a clickable markdown link.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
+
+### 3/6/2026 - Make avatar open profile
+
+**Prompt:** Yes, make the avatar clickable to go to Profile you can also remove DOM Path: div#root > div.app-.hell > header.app-header > nav.app-nav > div.app-nav-action > a.profile-link
+Position: top=20px, left=994px, width=41px, height=22px
+React Component: LinkWithRef
+HTML Element: <a class="profile-link" href="/profile" data-discover="true" data-cursor-element-id="cursor-el-144">Profile</a> because it'll be redundant also give me the commit message
+**Changes:** Updated `client/src/Header.jsx` so the avatar is now the clickable navigation target to `/profile`, and removed the separate `Profile` text link from the logged-in header actions to avoid redundancy. Added `avatar-link` focus/hover styles in `client/src/Header.css` for accessibility and visual feedback while keeping the existing navbar layout intact.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+
+### 3/6/2026 - Show profile image in navbar avatar
+
+**Prompt:** DOM Path: div#root > div.app-.hell > header.app-header > nav.app-nav > div.app-nav-action > div.avatar-circle
+Position: top=15px, left=953px, width=32px, height=32px
+React Component: Header
+HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-cursor-element-id="cursor-el-1">RI</div> Can you make it so this shows the user's profile image instead of initials
+**Changes:** Updated `client/src/Header.jsx` and `client/src/Header.css` so the header avatar now loads and displays `profiles.avatar_url` (with metadata fallback) for logged-in users. Kept the existing initials avatar as a fallback when no image exists or the image fails to load, while preserving the existing navbar layout and sizing.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
 
 ### 2/6/2026 - Add comment section CSS styling
 
@@ -1764,3 +1801,112 @@ proceed
 **Prompt:** change the test according to whats in the route
 **Changes:** Updated the failing `questions.test.js` case to match the route's actual Supabase chain (`select('correct_answer').eq(...).single()`) and current error handling (`400 Exercise not found` when lookup fails).
 **Files Modified:** server/test/questions.test.js, .gitlab/prompt-history.md
+
+### 3/6/2026 - Add streak calculation service
+
+**Prompt:** Implement Backend Streak Calculation Logic now.
+
+Proceed with your recommendations.
+**Changes:** Added `server/services/streak.mjs` with reusable UTC-based streak helpers and `recordUserActivity(userId, activityType)` logic. The service reads the user's current streak state, writes a deduplicated `user_activity` row, and updates `profiles.current_streak` plus `profiles.last_active_date` only when the day should count toward the streak. Added `server/test/streak.test.js` covering first activity, consecutive-day increment, streak reset after a gap, and same-day no-op behavior.
+**Files Modified:** server/services/streak.mjs, server/test/streak.test.js, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Record login streak activity
+
+**Prompt:** Okay, lets work on Issue 9: Record Activity on Login, Lesson, and Trade now.
+
+Approved with your recommendations. Take your time to get this right.
+**Changes:** Added `POST /api/auth/login-activity` in `server/routes/auth.mjs` behind `ensureAuth`, which records `"login"` activity through the streak service. Updated `client/src/auth/AuthContext.jsx` so successful password logins fire a non-blocking request to that endpoint using the fresh access token, while avoiding session-restore or token-refresh events. Expanded `server/test/auth.test.js` to cover unauthorized access, successful login activity recording, and route failure handling.
+**Files Modified:** server/routes/auth.mjs, client/src/auth/AuthContext.jsx, server/test/auth.test.js, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Restore lesson and trade streak hooks
+
+**Prompt:** Can you do one final sweep to check that issue 9 is correctly implemented
+
+Lets finish issue 9
+**Changes:** Restored the missing lesson and trade streak hooks after review. `server/routes/progress.mjs` now records `"lesson"` activity on successful exercise updates and lesson visits, while `server/routes/transactions.mjs` now records `"trade"` activity after successful buy/sell flows. Re-added focused tests proving these hooks fire and that streak write failures do not block the main lesson/trade response.
+**Files Modified:** server/routes/progress.mjs, server/routes/transactions.mjs, server/test/progress.test.js, server/test/transactions.test.js, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Add authenticated streak endpoint
+
+**Prompt:** Perfect, lets work on Issue 10: Create Streak API Endpoint now. Do you remember how I want you to work?
+
+Approved with your recommendations. Proceed and take your time to get this right.
+**Changes:** Added `GET /api/user-info/:userId/streak` to `server/routes/user-info.mjs` for fast reads from `profiles.current_streak` and `profiles.last_active_date`. The endpoint requires auth and additionally rejects cross-user access with `403 Forbidden` so it does not inherit the broader `user-info` trust issue. Added tests covering forbidden access, normal streak reads, and the zero/null default state for users with no recorded activity yet.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Show live streak count in navbar
+
+**Prompt:** If issue 10 is done, lets work on Issue 11: Display Real Streak Count in Navbar now.
+
+1. show something while the streak is loading
+
+Approved with your recommendations.
+**Changes:** Updated `client/src/Header.jsx` to replace the `TEMP_STREAK` placeholder with a real authenticated fetch to `/api/user-info/:userId/streak`. Added a stable loading display (`🔥 Streak: ...`) while the request is in flight, reset behavior on logout, and a lightweight `stocked:streak-refresh` listener so the navbar can re-fetch when activity updates the streak during the session.
+**Files Modified:** client/src/Header.jsx, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Refresh navbar streak after activity
+
+**Prompt:** Proceed with finishing issue 11
+**Changes:** Finished the in-session streak update path for the navbar. Added a small shared `client/src/utils/streakRefresh.js` helper and wired it into successful login activity recording, lesson progress updates, lesson visits, and sandbox buy/sell actions. Lesson/trade refreshes dispatch both immediate and delayed events so the navbar can re-fetch after the backend's fire-and-forget streak writes settle.
+**Files Modified:** client/src/utils/streakRefresh.js, client/src/Header.jsx, client/src/auth/AuthContext.jsx, client/src/hooks/useProgress.js, client/src/components/Trading-Hub/BuySell.jsx, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Add streak details popover
+
+**Prompt:** Perfect, lets work on Issue 12: Streak Detail Tooltip or Popup now.
+
+Approved with your recommendation to be click only
+**Changes:** Added a click-only streak details popover in `client/src/Header.jsx` and `client/src/Header.css`. The streak pill now toggles a dark-theme popover showing the current streak count, last active date, and a short explanation of qualifying activities. Added outside-click and Escape-key close behavior so the popover behaves predictably on both desktop and mobile.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Polish streak pill and loading state
+
+**Prompt:** Can you :
+1. Improve the look of the streak display
+2. Improve the loading state of the streak with a shimmer animation similar to the rest of our loading state skeleton animation
+
+I want it to stay compact/subtle.
+Use this image as inspiration
+
+Approved with your recommendations
+**Changes:** Refined the navbar streak pill styling in `client/src/Header.jsx` and `client/src/Header.css` to stay compact while borrowing the warm amber accent and clearer hierarchy from the reference image. Replaced the plain loading text with an inline shimmer skeleton that matches the app's existing skeleton animation style, and tightened the pill layout so the icon, label, and value feel more intentional without making the navbar heavier.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Match streak pill text layout
+
+**Prompt:** Now, can you modify the text to be like the attached image
+**Changes:** Adjusted the navbar streak pill text layout in `client/src/Header.jsx` and `client/src/Header.css` to more closely match the reference: a small uppercase `STREAK` label above a larger numeric count with an uppercase `DAY/DAYS` unit on the same line. Kept the component compact and preserved the shimmer loading state.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Wrap dashboard chart in fieldset
+
+**Prompt:** Can you make the price chart DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > div.da.hboard-chart-wrap > div > div.tv-lightweight-chart > table > tr[0] > td[1] > div > canvas[1]
+Position: top=208px, left=256px, width=804px, height=292px
+HTML Element: <canvas width="1206" height="438" style="width: 804px; height: 292px; position: absolute; z-index: 2; left: 0px; top: 0px;" data-cursor-element-id="cursor-el-1"></canvas> in the dashboard be wrapped in the fieldset as the other components? Use the attached image as reference as well for the 1 min, 5 min, 15 min, and 30 min filters to be at the top
+**Changes:** Moved the Dashboard chart and timeframe controls into a single `fieldset`-style panel in `client/src/components/pages/Dashboard.jsx` so it matches the rest of the dashboard cards. Repositioned the `1 min`, `5 min`, `15 min`, and `30 min` controls to the top inside the chart panel and updated `Dashboard.css` to style the chart surface and controls more like the attached reference while preserving the app's dark theme.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Localize dashboard chart filter state
+
+**Prompt:** Every time you switch filters, it rerenders everything on the page, can you fix that?
+**Changes:** Moved the Dashboard chart timeframe state into a dedicated local `DashboardChartPanel` inside `client/src/components/pages/Dashboard.jsx` so filter clicks only re-render the chart panel instead of the whole page. Also stopped wiring the chart filter buttons to the shared stock context refresh interval, which avoided unnecessary dashboard-wide context updates and quote refetches when switching chart timeframes.
+**Files Modified:** client/src/components/pages/Dashboard.jsx, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Shrink dashboard stat cards
+
+**Prompt:** The chart is now clipping through the fieldset. Make the open, high, and low component smaller so that the price chart fieldset fits well
+**Changes:** Reduced the footprint of the dashboard daily stats section in `client/src/components/pages/Dashboard.css` by tightening the helper copy size, stat card gap, padding, minimum height, and value/skeleton widths. This frees up more vertical space for the chart fieldset while keeping the same OHLC content and overall layout.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Prevent chart axis overlap
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel da.hboard-chart-wrap > div.da.hboard-chart-.urface > div > div.tv-lightweight-chart > table > tr[1] > td[1] > div > canvas[1]
+Position: top=625px, left=268px, width=780px, height=28px
+HTML Element: <canvas width="1170" height="42" style="width: 780px; height: 28px; position: absolute; z-index: 2; left: 0px; top: 0px;" data-cursor-element-id="cursor-el-410"></canvas> and DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel da.hboard-chart-wrap > div.da.hboard-chart-.urface > div > div.tv-lightweight-chart > table > tr[1] > td[2] > div > canvas
+Position: top=625px, left=1048px, width=58px, height=28px
+HTML Element: <canvas width="87" height="42" style="width: 58px; height: 28px;" data-cursor-element-id="cursor-el-413"></canvas> still overflow from the fieldset. And they hide DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > p.da.hboard-.tat.-note
+Position: top=635px, left=256px, width=862px, height=15px
+React Component: Dashboard
+HTML Element: <p class="dashboard-stats-note" data-cursor-element-id="cursor-el-363">Open, high, and low values reflect the latest daily quote snapshot.</p> entirely. I want you to take your time and fix this stuff!
+**Changes:** Updated dashboard and chart sizing to stop axis overflow into the stats note. In `client/src/components/pages/Dashboard.css`, reduced the chart surface fixed height and added clipping on the chart fieldset wrapper. In `client/src/components/Visualizers/Irt-Visualizer.jsx`, replaced the hardcoded 320px minimum chart height with a smaller shared constant so the lightweight-charts canvas can honor tighter dashboard layouts without spilling past its container.
+**Files Modified:** client/src/components/pages/Dashboard.css, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---

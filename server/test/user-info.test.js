@@ -49,6 +49,74 @@ describe('User Info API', () => {
     expect(fromStub.called).to.equal(false);
   });
 
+  it('GET /user-info/:userId/streak -> 403 when requesting another user', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .get('/user-info/user-2/streak')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ Error: 'Forbidden' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('GET /user-info/:userId/streak -> 200 with streak data', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      return {
+        select: () =>
+          makeEqChain({
+            maybeSingle: async () => ({
+              data: { current_streak: 5, last_active_date: '2026-03-06' },
+              error: null
+            }),
+          }),
+      };
+    });
+
+    const res = await request(app)
+      .get('/user-info/user-1/streak')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      current_streak: 5,
+      last_active_date: '2026-03-06'
+    });
+  });
+
+  it('GET /user-info/:userId/streak -> 200 with default zero streak when profile has no activity yet', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('profiles');
+      return {
+        select: () =>
+          makeEqChain({
+            maybeSingle: async () => ({
+              data: { current_streak: 0, last_active_date: null },
+              error: null
+            }),
+          }),
+      };
+    });
+
+    const res = await request(app)
+      .get('/user-info/user-1/streak')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      current_streak: 0,
+      last_active_date: null
+    });
+  });
+
   it('GET /user-info/:userId/balance -> 200 with user balance', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 

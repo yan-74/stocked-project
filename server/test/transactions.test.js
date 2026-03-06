@@ -6,6 +6,7 @@ import express from "express";
 import transactionsRouter from "../routes/transactions.mjs";
 import supabase from "../config/supabase.mjs";
 import { cache60 } from "../middleware/cache-60.mjs";
+import { streakService } from "../services/streak.mjs";
 
 const expect = chai.expect;
 
@@ -19,6 +20,7 @@ function makeEqChain(terminals = {}) {
 
 describe("Transactions API", () => {
   let app;
+  let recordUserActivityStub;
 
   before(() => {
     app = express();
@@ -31,6 +33,7 @@ describe("Transactions API", () => {
     sinon.stub(globalThis, "fetch").resolves({
       json: async () => ({ c: 100 }),
     });
+    recordUserActivityStub = sinon.stub(streakService, "recordUserActivity").resolves();
     sinon.stub(supabase.auth, "getUser").callsFake(async (token) => {
       if (token === "test-token") {
         return { data: { user: { id: "user-1" } }, error: null };
@@ -143,6 +146,7 @@ describe("Transactions API", () => {
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Bought 3 of AAPL");
     expect(queue.length).to.equal(0);
+    expect(recordUserActivityStub.calledOnceWithExactly("user-1", "trade")).to.equal(true);
   });
 
   it("POST /transactions/buy/:symbol -> 200 when portfolio row does not exist (inserts row)", async () => {
@@ -298,6 +302,8 @@ describe("Transactions API", () => {
 
   it("POST /transactions/sell/:symbol -> 200 when user has enough shares (update remaining)", async () => {
     const fromStub = sinon.stub(supabase, "from");
+    recordUserActivityStub.rejects(new Error("streak write failed"));
+    const warnStub = sinon.stub(console, "warn");
     const queue = [
       {
         table: "profiles",
@@ -356,9 +362,13 @@ describe("Transactions API", () => {
       .set("Authorization", "Bearer test-token")
       .send({ quant: 4 });
 
+    await Promise.resolve();
+
     expect(res.status).to.equal(200);
     expect(res.body.Message).to.include("Sold 4 of MSFT");
     expect(queue.length).to.equal(0);
+    expect(recordUserActivityStub.calledOnceWithExactly("user-1", "trade")).to.equal(true);
+    expect(warnStub.called).to.equal(true);
   });
 
   it("POST /transactions/sell/:symbol -> 200 and delete portfolio row when remaining = 0", async () => {

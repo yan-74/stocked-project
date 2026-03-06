@@ -5,15 +5,18 @@ import request from "supertest";
 import express from "express";
 
 import authRouter, { supabaseAdmin } from "../routes/auth.mjs";
+import supabase from "../config/supabase.mjs";
+import { streakService } from "../services/streak.mjs";
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
 
-describe("GET /api/auth/email-exists", () => {
+describe("Auth routes", () => {
   let app;
 
   before(() => {
     app = express();
+    app.use(express.json());
     app.use("/api/auth", authRouter);
   });
 
@@ -205,6 +208,45 @@ describe("GET /api/auth/email-exists", () => {
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({ exists: false });
     expect(listStub.callCount).to.equal(10);
+  });
+
+  it("POST /api/auth/login-activity -> 401 without Authorization header", async () => {
+    const streakStub = sinon.stub(streakService, "recordUserActivity");
+
+    const res = await request(app).post("/api/auth/login-activity");
+
+    expect(res.status).to.equal(401);
+    expect(streakStub.called).to.equal(false);
+  });
+
+  it("POST /api/auth/login-activity -> 204 and records login activity for authenticated user", async () => {
+    sinon.stub(supabase.auth, "getUser").resolves({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
+    const streakStub = sinon.stub(streakService, "recordUserActivity").resolves();
+
+    const res = await request(app)
+      .post("/api/auth/login-activity")
+      .set("Authorization", "Bearer test-token");
+
+    expect(res.status).to.equal(204);
+    expect(streakStub.calledOnceWithExactly("user-1", "login")).to.equal(true);
+  });
+
+  it("POST /api/auth/login-activity -> 500 when streak recording fails", async () => {
+    sinon.stub(supabase.auth, "getUser").resolves({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
+    sinon.stub(streakService, "recordUserActivity").rejects(new Error("write failed"));
+
+    const res = await request(app)
+      .post("/api/auth/login-activity")
+      .set("Authorization", "Bearer test-token");
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: "Failed to record login activity" });
   });
 });
 

@@ -80,6 +80,44 @@ async function getDetailedHoldings(req, userId) {
 }
 
 /**
+ * GET /:userId/streak
+ * Returns the authenticated user's current streak snapshot.
+ */
+router.get('/:userId/streak', async (req, res) => {
+	try {
+		const { userId } = req.params;
+		const authUserId = req.user?.id;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		if (!authUserId || authUserId !== userId) {
+			return res.status(403).json({ Error: 'Forbidden' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.select('current_streak, last_active_date')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			current_streak: Number(data.current_streak) || 0,
+			last_active_date: data.last_active_date ?? null
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
  * GET /:userId/balance
  * Returns a user's current virtual balance.
  */

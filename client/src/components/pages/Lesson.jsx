@@ -6,7 +6,45 @@ import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
 import { useBadges } from '../../context/BadgeContext';
+import Skeleton from '../common/Skeleton';
 
+function LessonLoadingSkeleton() {
+  return (
+    <section className="lesson-page" aria-label="Lesson page">
+      <header className="lesson-header" role="status" aria-live="polite">
+        <span className="lesson-loading-sr-only">Loading lesson...</span>
+        <Skeleton className="lesson-loading-back-link" height={14} width="12rem" />
+        <Skeleton className="lesson-loading-title" height={34} width="50%" />
+      </header>
+
+      <section className="lesson-content" aria-label="Loading lesson content">
+        {Array.from({ length: 2 }, (_, sectionIndex) => (
+          <article key={`lesson-loading-section-${sectionIndex}`} className="lesson-section-card">
+            <Skeleton className="lesson-loading-section-heading" height={26} width="35%" />
+            <Skeleton className="lesson-loading-section-line" height={12} width="100%" />
+            <Skeleton className="lesson-loading-section-line" height={12} width="92%" />
+            <Skeleton className="lesson-loading-section-line" height={12} width="78%" />
+          </article>
+        ))}
+      </section>
+
+      <section className="lesson-exercise-card" aria-label="Loading exercises">
+        <Skeleton className="lesson-loading-exercise-title" height={24} width="40%" />
+        <Skeleton className="lesson-loading-chart" height={220} width="100%" rounded="0.45rem" />
+        <Skeleton className="lesson-loading-option" height={20} width="52%" />
+        <Skeleton className="lesson-loading-option" height={20} width="46%" />
+        <Skeleton className="lesson-loading-option" height={20} width="49%" />
+        <Skeleton className="lesson-loading-answer-button" height={38} width="6rem" rounded="0.35rem" />
+      </section>
+
+      <div className="lesson-comments-wrap" aria-label="Loading comments">
+        <Skeleton className="lesson-loading-comments-title" height={22} width="9rem" />
+        <Skeleton className="lesson-loading-comments-line" height={12} width="100%" />
+        <Skeleton className="lesson-loading-comments-line" height={12} width="95%" />
+      </div>
+    </section>
+  );
+}
 
 function Lesson() {
 
@@ -87,7 +125,7 @@ function Lesson() {
   }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited, checkAndAwardBadges]);
 
   if (lessonLoading) {
-    return <h2>Loading lesson...</h2>;
+    return <LessonLoadingSkeleton />;
   }
 
   if (!lesson) {
