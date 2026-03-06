@@ -87,6 +87,10 @@ function Lesson() {
   }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited, checkAndAwardBadges]);
 
   if (lessonLoading) {
+    return <h2>Loading lesson...</h2>;
+  }
+
+  if (!lesson) {
     return <h2>Lesson not found</h2>;
   }
 
