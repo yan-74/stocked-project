@@ -10,6 +10,88 @@ const COMMENT_MAX_LENGTH = 500;
 const MAX_THREAD_INDENT_LEVEL = 4;
 const MAX_VISIBLE_THREAD_DEPTH = 1;
 
+function SendIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
+      <path
+        d="M3 9.5 16.5 3 13 17l-3.6-4-4.4-.6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ReplyIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
+      <path
+        d="M8 6 3.5 10 8 14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4 10h6.5c3.2 0 5.5 1.1 6.5 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
+      <path
+        d="m5 5 10 10M15 5 5 15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
+      <path
+        d="m5.5 8 4.5 4.5L14.5 8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronUpIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
+      <path
+        d="m5.5 12 4.5-4.5 4.5 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 // Get the badge image for the user's highest badge
 function getHighestBadge(badgeKeys) {
   if (!badgeKeys || badgeKeys.length === 0) return null;
@@ -125,7 +207,8 @@ function CommentThread({
               className="comment-reply-button"
               onClick={() => onReplyToggle(comment.id)}
             >
-              {isReplyFormOpen ? 'Close' : 'Reply'}
+              {isReplyFormOpen ? <CloseIcon /> : <ReplyIcon />}
+              <span>{isReplyFormOpen ? 'Close' : 'Reply'}</span>
             </button>
           </div>
         )}
@@ -146,7 +229,8 @@ function CommentThread({
           </div>
           <div className="comment-form-actions">
             <button type="submit" disabled={replySubmitting}>
-              {replySubmitting ? 'Posting...' : 'Post Reply'}
+              <SendIcon />
+              <span>{replySubmitting ? 'Posting...' : 'Post Reply'}</span>
             </button>
             <button
               type="button"
@@ -154,7 +238,8 @@ function CommentThread({
               onClick={onReplyCancel}
               disabled={replySubmitting}
             >
-              Cancel
+              <CloseIcon />
+              <span>Cancel</span>
             </button>
           </div>
           {replyError && <div className="comment-form-error">{replyError}</div>}
@@ -167,7 +252,8 @@ function CommentThread({
           className="comment-thread-toggle"
           onClick={() => setAreRepliesExpanded(true)}
         >
-          Show {hiddenReplyCount} more {hiddenReplyCount === 1 ? 'reply' : 'replies'}
+          <ChevronDownIcon />
+          <span>Show {hiddenReplyCount} more {hiddenReplyCount === 1 ? 'reply' : 'replies'}</span>
         </button>
       ) : comment.children.length > 0 && (
         <div className="comment-thread-children">
@@ -177,7 +263,8 @@ function CommentThread({
               className="comment-thread-toggle comment-thread-toggle-expanded"
               onClick={() => setAreRepliesExpanded(false)}
             >
-              Hide replies
+              <ChevronUpIcon />
+              <span>Hide replies</span>
             </button>
           )}
           {comment.children.map((child) => (
@@ -372,7 +459,8 @@ export default function CommentSection({ lessonId }) {
                 </span>
               </div>
               <button type="submit" disabled={submitting}>
-                {submitting ? 'Posting...' : 'Post Comment'}
+                <SendIcon />
+                <span>{submitting ? 'Posting...' : 'Post Comment'}</span>
               </button>
             </div>
             {error && <div className="comment-form-error">{error}</div>}

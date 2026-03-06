@@ -102,6 +102,10 @@
 }
 
 .comment-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   width: fit-content;
   min-height: 42px;
   padding: 0.65rem 1.3rem;
@@ -181,6 +185,9 @@
 }
 
 .comment-thread-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   justify-self: start;
   padding: 0.35rem 0.85rem;
   background: rgba(18, 18, 18, 0.72);
@@ -382,6 +389,9 @@
 }
 
 .comment-reply-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   min-height: 38px;
   padding: 0.4rem 0.95rem;
   background: rgba(18, 18, 18, 0.72);
@@ -405,6 +415,12 @@
   border-color: rgba(74, 222, 128, 0.52);
   box-shadow: 0 8px 18px rgba(34, 197, 94, 0.14);
   transform: translateY(-1px);
+}
+
+.comment-button-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
 }
 
 .comment-card-skeleton {

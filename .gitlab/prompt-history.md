@@ -364,6 +364,18 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Add inline SVG icons to comment action buttons
+
+**Prompt:** Can you add a little personality to all the buttons in the comments section? Ex. : Add a little icon that represents the button 
+1. svg
+2. Yes
+Approved
+
+**Changes:** Added small inline SVG icons to all comment-section buttons while keeping the existing wording and behavior unchanged. The top-level submit button, inline reply form buttons, reply/close actions, and show/hide replies controls now each have an icon that matches the action, with updated spacing so the icons feel integrated into the existing dark/green button styles.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Separate badge corner accents from hover expansion
 
 **Prompt:** Can you be a little more bold with the chip? I like the angular thing but it doesn't translate as well when you hover over it. I want the "corners" that show up when you dont hover to just move and not extend. Ask questions if im unclear
