@@ -293,7 +293,7 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     //insert new options into supabase
     if (normalizedOptions.length > 0) {
       const { error: optionsError } = await supabase
-        .from('exercise_options')
+        .from('exercises_options')
         .insert(normalizedOptions);
       if (optionsError) throw optionsError;
     }
@@ -320,7 +320,7 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     //insert new data rows into supabase
     if (normalizedDataRows.length > 0) {
       const { error: dataError } = await supabase
-        .from('exercise_data')
+        .from('exercises_data')
         .insert(normalizedDataRows);
       if (dataError) throw dataError;
     }

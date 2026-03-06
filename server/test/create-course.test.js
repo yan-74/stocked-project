@@ -523,8 +523,8 @@ describe('Course authoring routes', () => {
       select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: courseEqIdStub })
     });
     fromStub.withArgs('exercises').returns({ insert: insertExerciseStub });
-    fromStub.withArgs('exercise_options').returns({ insert: insertOptionsStub });
-    fromStub.withArgs('exercise_data').returns({ insert: insertDataStub });
+    fromStub.withArgs('exercises_options').returns({ insert: insertOptionsStub });
+    fromStub.withArgs('exercises_data').returns({ insert: insertDataStub });
 
     const res = await request(app)
       .post('/course-authoring/lessons/lesson-1/exercises')
@@ -547,8 +547,8 @@ describe('Course authoring routes', () => {
 
     expect(res.status).to.equal(201);
     expect(res.body.exercise).to.include({ lesson_id: 'lesson-1', title: 'Exercise A' });
-    expect(fromStub.calledWith('exercise_options')).to.equal(true);
-    expect(fromStub.calledWith('exercise_data')).to.equal(true);
+    expect(fromStub.calledWith('exercises_options')).to.equal(true);
+    expect(fromStub.calledWith('exercises_data')).to.equal(true);
   });
 
 });
