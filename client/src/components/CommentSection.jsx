@@ -14,7 +14,15 @@ function SendIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" className="comment-button-icon">
       <path
-        d="M3 9.5 16.5 3 13 17l-3.6-4-4.4-.6Z"
+        d="M3 9.25 16.75 3.5 12.6 16.5 9.3 11.7 3 9.25Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.15 11.35 16.75 3.5"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"
