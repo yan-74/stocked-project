@@ -90,6 +90,14 @@ HTML Element: <strong data-cursor-element-id="cursor-el-1">Stocked</strong> ?
 **Changes:** Adjusted navbar vertical alignment in `client/src/Header.css` by tightening line-height and centering behavior across nav groups. Added `line-height: 1` to the logo wordmark, nav links, streak pill, and auth buttons; ensured nav link/actions groups align to center; and set a stable navbar minimum height to keep all controls vertically aligned to the `Stocked` wordmark.
 **Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Dashboard personality pass (step 3)
+
+**Prompt:** Perfect, what would be step 3?
+
+Proceed
+**Changes:** Applied a CSS-focused dashboard personality pass in `client/src/components/pages/Dashboard.css` while preserving existing layout and behavior. Refined panel hierarchy (radius, shadows, legend treatment), improved data typography for ticker/price/stats, upgraded sidebar controls (search/filter tabs/list item interactions), polished chart shell and timeframe controls, and strengthened visual consistency with the updated global typography and motion language.
+**Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
+---
 
 ### 3/6/2026 - Make avatar open profile
 
