@@ -188,6 +188,7 @@
 	align-items: center;
 	gap: 0.45rem;
 	color: #e5e7eb;
+	min-height: 2rem;
 }
 
 .lesson-submit-btn {
@@ -201,6 +202,7 @@
 	letter-spacing: 0.07em;
 	text-transform: uppercase;
 	line-height: 1;
+	min-height: 2rem;
 	padding: 0.45rem 0.85rem;
 	cursor: pointer;
 	transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
@@ -251,4 +253,23 @@
 .lesson-submit-btn:focus-visible {
 	outline: 2px solid #4ade80;
 	outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+	.lesson-option-item,
+	.lesson-submit-btn {
+		min-height: 44px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lesson-submit-btn {
+		transition: none;
+	}
+
+	.lesson-submit-btn:hover {
+		transform: none;
+		filter: none;
+		box-shadow: none;
+	}
 }

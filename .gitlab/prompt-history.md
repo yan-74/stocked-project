@@ -33,6 +33,12 @@ Each entry should follow this structure:
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
 **Files Modified:** Course.jsx
 ---
+### 3/6/2026 - Motion and accessibility polish pass (step 5)
+
+**Prompt:** Perfect, proceed to the next step
+**Changes:** Applied cross-page motion/accessibility refinements without layout or logic changes. Updated `Header.css`, `Dashboard.css`, `Courses.css`, `Course.css`, and `Lesson.css` to improve touch-target sizing on mobile (`44px` minimum for key controls), strengthen input readability (`16px` dashboard search on mobile), and add `prefers-reduced-motion` fallbacks that disable hover transforms/transitions for motion-sensitive users.
+**Files Modified:** client/src/Header.css, client/src/components/pages/Dashboard.css, client/src/components/pages/Courses.css, client/src/components/pages/Course.css, client/src/components/pages/Lesson.css, .gitlab/prompt-history.md
+---
 ### 3/6/2026 - Add course and lesson loading skeletons
 
 **Prompt:** Can you :

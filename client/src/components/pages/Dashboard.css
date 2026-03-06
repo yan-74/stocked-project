@@ -918,4 +918,37 @@
     height: 260px;
     min-height: 260px;
   }
+
+  .dashboard-sidebar-search-input {
+    font-size: 16px;
+  }
+
+  .dashboard-filter-tab,
+  .dashboard-refresh-button,
+  .stock-info-bookmark-button,
+  .stock-info-trade-button,
+  .cta-banner-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-list-item-button,
+  .dashboard-filter-tab,
+  .dashboard-refresh-button,
+  .stock-info-bookmark-button,
+  .stock-info-trade-button,
+  .cta-banner-button {
+    transition: none;
+  }
+
+  .dashboard-list-item-button:hover,
+  .dashboard-filter-tab:hover,
+  .dashboard-refresh-button:hover,
+  .stock-info-bookmark-button:hover,
+  .stock-info-trade-button:hover,
+  .cta-banner-button:hover {
+    transform: none;
+    filter: none;
+  }
 }

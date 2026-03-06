@@ -67,12 +67,15 @@
 }
 
 .app-nav-link {
+  display: inline-flex;
+  align-items: center;
   color: #b9c1cf;
   text-decoration: none;
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   line-height: 1;
+  min-height: 2rem;
   padding: 0.36rem 0.58rem;
   border-radius: 0.3rem;
   border: 1px solid transparent;
@@ -325,11 +328,15 @@
 
 .btn-outline,
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 0.45rem;
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1;
+  min-height: 2rem;
   padding: 0.46rem 0.82rem;
   text-decoration: none;
   border: 1px solid transparent;
@@ -395,5 +402,30 @@
 
   .app-nav-actions {
     margin-left: auto;
+  }
+
+  .app-nav-link,
+  .btn-outline,
+  .btn-primary,
+  .streak-pill {
+    min-height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-logo,
+  .app-nav-link,
+  .btn-outline,
+  .btn-primary,
+  .avatar-circle {
+    transition: none;
+  }
+
+  .app-logo:hover,
+  .btn-outline:hover,
+  .btn-primary:hover,
+  .avatar-link:hover .avatar-circle {
+    transform: none;
+    filter: none;
   }
 }

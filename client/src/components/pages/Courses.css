@@ -102,6 +102,7 @@
     text-transform: uppercase;
     letter-spacing: 0.07em;
     line-height: 1;
+    min-height: 2.2rem;
     border: 1px solid transparent;
     transition: transform 140ms ease, filter 140ms ease, border-color 140ms ease;
 }
@@ -308,5 +309,31 @@
     .courses-grid,
     .courses-sidebar {
         grid-template-columns: 1fr;
+    }
+
+    .courses-primary-btn,
+    .courses-secondary-btn,
+    .courses-sandbox-btn,
+    .courses-lesson-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .courses-primary-btn,
+    .courses-secondary-btn,
+    .courses-sandbox-btn,
+    .courses-lesson-link {
+        transition: none;
+    }
+
+    .courses-primary-btn:hover,
+    .courses-sandbox-btn:hover,
+    .courses-secondary-btn:hover,
+    .courses-lesson-link:hover {
+        transform: none;
+        filter: none;
     }
 }

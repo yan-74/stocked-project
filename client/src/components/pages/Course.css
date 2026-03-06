@@ -208,6 +208,9 @@
     font-size: 0.74rem;
     letter-spacing: 0.07em;
     text-transform: uppercase;
+    min-height: 2rem;
+    display: inline-flex;
+    align-items: center;
 }
 
 .course-back-link:hover,
@@ -219,4 +222,22 @@
 .course-lesson-link:focus-visible {
     outline: 2px solid #4ade80;
     outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .course-lesson-link {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .course-lesson-item,
+    .course-lesson-link {
+        transition: none;
+    }
+
+    .course-lesson-item:hover {
+        transform: none;
+        box-shadow: none;
+    }
 }
