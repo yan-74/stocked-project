@@ -104,12 +104,14 @@ function CommentThread({
             />
             <span className="comment-card-username">{comment.username}</span>
             {badge && (
-              <img
-                className="comment-card-badge"
-                src={badge.img}
-                alt={badge.label}
-                title={`${badge.label} badge`}
-              />
+              <span className="comment-card-badge-chip" title={`${badge.label} badge`}>
+                <img
+                  className="comment-card-badge"
+                  src={badge.img}
+                  alt={badge.label}
+                />
+                <span className="comment-card-badge-label">{badge.label}</span>
+              </span>
             )}
           </div>
           <span className="comment-card-date">{formatDate(comment.created_at)}</span>
