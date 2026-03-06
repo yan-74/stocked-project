@@ -1797,3 +1797,13 @@ Approved with your recommendations. Proceed and take your time to get this right
 **Changes:** Added `GET /api/user-info/:userId/streak` to `server/routes/user-info.mjs` for fast reads from `profiles.current_streak` and `profiles.last_active_date`. The endpoint requires auth and additionally rejects cross-user access with `403 Forbidden` so it does not inherit the broader `user-info` trust issue. Added tests covering forbidden access, normal streak reads, and the zero/null default state for users with no recorded activity yet.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Show live streak count in navbar
+
+**Prompt:** If issue 10 is done, lets work on Issue 11: Display Real Streak Count in Navbar now.
+
+1. show something while the streak is loading
+
+Approved with your recommendations.
+**Changes:** Updated `client/src/Header.jsx` to replace the `TEMP_STREAK` placeholder with a real authenticated fetch to `/api/user-info/:userId/streak`. Added a stable loading display (`🔥 Streak: ...`) while the request is in flight, reset behavior on logout, and a lightweight `stocked:streak-refresh` listener so the navbar can re-fetch when activity updates the streak during the session.
+**Files Modified:** client/src/Header.jsx, .gitlab/prompt-history.md
+---

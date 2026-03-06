@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
 import candlestickLogo from "./assets/Icons/candlestick-logo.png";
@@ -10,8 +11,6 @@ const NAV_ITEMS = [
   { to: "/sandbox", label: "Sandbox" },
   { to: "/about", label: "About Us" },
 ];
-
-const TEMP_STREAK = 0;
 
 function getAvatarInitials(user) {
   const metadataName =
@@ -45,8 +44,64 @@ function authLinkClass(baseClass) {
 }
 
 export default function Header() {
-  const { isLoggedIn, logout, user } = useAuth();
+  const { isLoggedIn, logout, user, session } = useAuth();
   const initials = getAvatarInitials(user);
+  const [streak, setStreak] = useState(0);
+  const [streakLoading, setStreakLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadStreak = async () => {
+      if (!isLoggedIn || !user?.id || !session?.access_token) {
+        if (active) {
+          setStreak(0);
+          setStreakLoading(false);
+        }
+        return;
+      }
+
+      setStreakLoading(true);
+      try {
+        const response = await fetch(`/api/user-info/${encodeURIComponent(user.id)}/streak`, {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to load streak (${response.status})`);
+        }
+
+        const data = await response.json();
+        if (active) {
+          setStreak(Number(data.current_streak) || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch streak:", error);
+        if (active) {
+          setStreak(0);
+        }
+      } finally {
+        if (active) {
+          setStreakLoading(false);
+        }
+      }
+    };
+
+    loadStreak();
+
+    const handleStreakRefresh = () => {
+      void loadStreak();
+    };
+
+    window.addEventListener("stocked:streak-refresh", handleStreakRefresh);
+
+    return () => {
+      active = false;
+      window.removeEventListener("stocked:streak-refresh", handleStreakRefresh);
+    };
+  }, [isLoggedIn, session?.access_token, user?.id]);
 
   return (
     <header className="app-header">
@@ -73,7 +128,7 @@ export default function Header() {
         {isLoggedIn ? (
           <>
             <div className="streak-pill" aria-label="Current streak">
-              🔥 Streak: {TEMP_STREAK}
+              🔥 Streak: {streakLoading ? "..." : streak}
             </div>
             <div className="avatar-circle" aria-label="User avatar initials">
               {initials}
