@@ -5,6 +5,7 @@ import parse from 'html-react-parser';
 import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
+import { useBadges } from '../../context/BadgeContext';
 
 
 function Lesson() {
@@ -59,6 +60,7 @@ function Lesson() {
   const [results, setResults] = useState({}); 
 
   const { markExerciseComplete } = useProgress(courseId);
+  const { checkAndAwardBadges } = useBadges();
 
   if (lessonLoading) {
     return <h2>Lesson not found</h2>;
@@ -92,6 +94,8 @@ function Lesson() {
     try {
       if (data.message === 'correct!') {
         await markExerciseComplete(exerciseId);
+        // Check for newly earned badges after completing exercise
+        await checkAndAwardBadges();
       }
     } catch (err) {
       // non-fatal: show a console warning and keep the result shown
