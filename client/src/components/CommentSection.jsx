@@ -343,27 +343,39 @@ export default function CommentSection({ lessonId }) {
 
   return (
     <div className="comment-section">
-      <h2>Comments</h2>
+      <div className="comment-section-header">
+        <div>
+          <p className="comment-section-eyebrow">Community Discussion</p>
+          <h2>Comments</h2>
+        </div>
+        <p className="comment-section-subtitle">
+          Ask questions, share takeaways, and reply to other learners in the thread below.
+        </p>
+      </div>
 
       {/* Comment form -- only shown to logged-in users */}
       {isLoggedIn ? (
-        <form className="comment-form" onSubmit={onSubmit}>
-          <textarea
-            placeholder="Write a comment..."
-            value={comment}
-            maxLength={COMMENT_MAX_LENGTH}
-            onChange={(e) => setComment(e.target.value)}
-          />
-          <div className="comment-form-meta">
-            <span className={`comment-character-count${topLevelCharactersRemaining <= 50 ? ' comment-character-count-warning' : ''}`}>
-              {comment.length}/{COMMENT_MAX_LENGTH}
-            </span>
-          </div>
-          <button type="submit" disabled={submitting}>
-            {submitting ? 'Posting...' : 'Post Comment'}
-          </button>
-          {error && <div className="comment-form-error">{error}</div>}
-        </form>
+        <div className="comment-composer">
+          <form className="comment-form" onSubmit={onSubmit}>
+            <textarea
+              placeholder="Write a comment..."
+              value={comment}
+              maxLength={COMMENT_MAX_LENGTH}
+              onChange={(e) => setComment(e.target.value)}
+            />
+            <div className="comment-form-footer">
+              <div className="comment-form-meta">
+                <span className={`comment-character-count${topLevelCharactersRemaining <= 50 ? ' comment-character-count-warning' : ''}`}>
+                  {comment.length}/{COMMENT_MAX_LENGTH}
+                </span>
+              </div>
+              <button type="submit" disabled={submitting}>
+                {submitting ? 'Posting...' : 'Post Comment'}
+              </button>
+            </div>
+            {error && <div className="comment-form-error">{error}</div>}
+          </form>
+        </div>
       ) : (
         <p className="comment-login-prompt">
           Log in to leave a comment.
