@@ -1764,3 +1764,12 @@ proceed
 **Prompt:** change the test according to whats in the route
 **Changes:** Updated the failing `questions.test.js` case to match the route's actual Supabase chain (`select('correct_answer').eq(...).single()`) and current error handling (`400 Exercise not found` when lookup fails).
 **Files Modified:** server/test/questions.test.js, .gitlab/prompt-history.md
+
+### 3/6/2026 - Add streak calculation service
+
+**Prompt:** Implement Backend Streak Calculation Logic now.
+
+Proceed with your recommendations.
+**Changes:** Added `server/services/streak.mjs` with reusable UTC-based streak helpers and `recordUserActivity(userId, activityType)` logic. The service reads the user's current streak state, writes a deduplicated `user_activity` row, and updates `profiles.current_streak` plus `profiles.last_active_date` only when the day should count toward the streak. Added `server/test/streak.test.js` covering first activity, consecutive-day increment, streak reset after a gap, and same-day no-op behavior.
+**Files Modified:** server/services/streak.mjs, server/test/streak.test.js, .gitlab/prompt-history.md
+---
