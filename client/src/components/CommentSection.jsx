@@ -6,8 +6,9 @@ import './CommentSection.css';
 
 import defaultAvatar from '../assets/react.svg';
 
+const COMMENT_MAX_LENGTH = 500;
 const MAX_THREAD_INDENT_LEVEL = 4;
-const MAX_VISIBLE_THREAD_DEPTH = 3;
+const MAX_VISIBLE_THREAD_DEPTH = 1;
 
 // Get the badge image for the user's highest badge
 function getHighestBadge(badgeKeys) {
@@ -86,6 +87,7 @@ function CommentThread({
   const isReplyFormOpen = replyingTo === comment.id;
   const shouldCollapseChildren = comment.children.length > 0 && depth >= MAX_VISIBLE_THREAD_DEPTH;
   const hiddenReplyCount = shouldCollapseChildren ? countNestedComments(comment.children) : 0;
+  const replyCharactersRemaining = COMMENT_MAX_LENGTH - replyText.length;
 
   return (
     <article
@@ -132,8 +134,14 @@ function CommentThread({
           <textarea
             placeholder={`Reply to ${comment.username}...`}
             value={replyText}
+            maxLength={COMMENT_MAX_LENGTH}
             onChange={(event) => onReplyChange(event.target.value)}
           />
+          <div className="comment-form-meta">
+            <span className={`comment-character-count${replyCharactersRemaining <= 50 ? ' comment-character-count-warning' : ''}`}>
+              {replyText.length}/{COMMENT_MAX_LENGTH}
+            </span>
+          </div>
           <div className="comment-form-actions">
             <button type="submit" disabled={replySubmitting}>
               {replySubmitting ? 'Posting...' : 'Post Reply'}
@@ -209,6 +217,7 @@ export default function CommentSection({ lessonId }) {
   const [replyError, setReplyError] = useState('');
   const loadingRows = Array.from({ length: 3 }, (_, index) => index);
   const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
+  const topLevelCharactersRemaining = COMMENT_MAX_LENGTH - comment.length;
 
   // Fetch comments for the active lesson
   const fetchComments = useCallback(async () => {
@@ -237,15 +246,23 @@ export default function CommentSection({ lessonId }) {
   }, [fetchComments]);
 
   const submitComment = useCallback(async ({ commentText, parentId = null }) => {
+    const trimmedComment = commentText.trim();
+
     if (!normalizedLessonId) {
       throw new Error('Lesson context is required.');
     }
     if (!session?.access_token) {
       throw new Error('You must be logged in to comment.');
     }
+    if (!trimmedComment) {
+      throw new Error(parentId != null ? 'Reply is required.' : 'Comment is required.');
+    }
+    if (trimmedComment.length > COMMENT_MAX_LENGTH) {
+      throw new Error(`Comments must be ${COMMENT_MAX_LENGTH} characters or fewer.`);
+    }
 
     const body = {
-      comment: commentText.trim(),
+      comment: trimmedComment,
       // Required by backend + DB schema to isolate lesson threads.
       lessonId: normalizedLessonId,
     };
@@ -334,8 +351,14 @@ export default function CommentSection({ lessonId }) {
           <textarea
             placeholder="Write a comment..."
             value={comment}
+            maxLength={COMMENT_MAX_LENGTH}
             onChange={(e) => setComment(e.target.value)}
           />
+          <div className="comment-form-meta">
+            <span className={`comment-character-count${topLevelCharactersRemaining <= 50 ? ' comment-character-count-warning' : ''}`}>
+              {comment.length}/{COMMENT_MAX_LENGTH}
+            </span>
+          </div>
           <button type="submit" disabled={submitting}>
             {submitting ? 'Posting...' : 'Post Comment'}
           </button>

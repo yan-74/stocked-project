@@ -21,6 +21,11 @@
   margin: -0.15rem 0 0;
 }
 
+.comment-form-meta {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .comment-form input,
 .comment-form textarea {
   padding: 0.625rem 0.75rem;
@@ -74,6 +79,15 @@
 .comment-form-error {
   color: #ef4444;
   font-size: 0.875rem;
+}
+
+.comment-character-count {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.comment-character-count-warning {
+  color: #fbbf24;
 }
 
 .comment-login-prompt {

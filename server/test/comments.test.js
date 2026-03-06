@@ -127,6 +127,23 @@ describe('Comments API', () => {
     expect(fromStub.called).to.equal(false);
   });
 
+  it('POST /comments -> 400 when comment exceeds 500 characters', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: 'a'.repeat(501),
+        lessonId: '1-2'
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Comment must be 500 characters or fewer' });
+    expect(fromStub.called).to.equal(false);
+  });
+
   it('POST /comments -> inserts lesson-scoped comment row', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
 
@@ -264,6 +281,24 @@ describe('Comments API', () => {
 
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'parent_id must be a positive integer when provided' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /comments -> 400 when reply exceeds 500 characters', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: 'b'.repeat(501),
+        lessonId: '1-2',
+        parent_id: 7
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Comment must be 500 characters or fewer' });
     expect(fromStub.called).to.equal(false);
   });
 

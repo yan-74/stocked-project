@@ -382,6 +382,18 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Enforce 500 character limit for comments
+
+**Prompt:** Perfect, there's a few things I want to work on before moving on to the streak feature.
+
+1. I want to set a 500 character limit for comments
+2. I want to improve the UI for comments.
+
+**Changes:** Added a hard `500` character limit for both top-level comments and inline replies. The frontend now blocks typing past the limit with `maxLength`, shows a live character counter for each form, and keeps the existing submit validation messages. The backend comments route also enforces the same limit so oversized requests cannot bypass the UI. Expanded the backend comments tests to cover oversized top-level comments and oversized replies, and ran the `Comments API` test group successfully.
+
+**Files Modified:** client/src/components/CommentSection.jsx, client/src/components/CommentSection.css, server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Collapse deep comment threads with reply toggles
 
 **Prompt:** Perfect, lets work on Collapse Deep Threads with "Show More Replies" now.

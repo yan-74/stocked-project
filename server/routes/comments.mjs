@@ -3,6 +3,7 @@ import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
+const COMMENT_MAX_LENGTH = 500;
 
 // API accepts lessonId from both query/body and normalizes whitespace-only values.
 function normalizeLessonId(input) {
@@ -74,13 +75,17 @@ router.post('/', ensureAuth, async (req, res) => {
     const { comment, lessonId, parent_id: rawParentId } = req.body;
     const normalizedLessonId = normalizeLessonId(lessonId);
     const normalizedParentId = normalizeParentId(rawParentId);
+    const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
 
     // Validate required fields
     if (!normalizedLessonId) {
       return res.status(400).json({ error: 'lessonId is required' });
     }
-    if (!comment || !comment.trim()) {
+    if (!trimmedComment) {
       return res.status(400).json({ error: 'Comment is required' });
+    }
+    if (trimmedComment.length > COMMENT_MAX_LENGTH) {
+      return res.status(400).json({ error: `Comment must be ${COMMENT_MAX_LENGTH} characters or fewer` });
     }
     if (Number.isNaN(normalizedParentId)) {
       return res.status(400).json({ error: 'parent_id must be a positive integer when provided' });
@@ -115,7 +120,7 @@ router.post('/', ensureAuth, async (req, res) => {
 
     const row = {
       username: profile.username,
-      comment: comment.trim(),
+      comment: trimmedComment,
       // lesson_id is required so each lesson has an isolated thread.
       lesson_id: normalizedLessonId,
       user_id: req.user.id,
