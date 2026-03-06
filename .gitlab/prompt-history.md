@@ -34,6 +34,26 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/6/2026 - Make avatar open profile
+
+**Prompt:** Yes, make the avatar clickable to go to Profile you can also remove DOM Path: div#root > div.app-.hell > header.app-header > nav.app-nav > div.app-nav-action > a.profile-link
+Position: top=20px, left=994px, width=41px, height=22px
+React Component: LinkWithRef
+HTML Element: <a class="profile-link" href="/profile" data-discover="true" data-cursor-element-id="cursor-el-144">Profile</a> because it'll be redundant also give me the commit message
+**Changes:** Updated `client/src/Header.jsx` so the avatar is now the clickable navigation target to `/profile`, and removed the separate `Profile` text link from the logged-in header actions to avoid redundancy. Added `avatar-link` focus/hover styles in `client/src/Header.css` for accessibility and visual feedback while keeping the existing navbar layout intact.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+
+### 3/6/2026 - Show profile image in navbar avatar
+
+**Prompt:** DOM Path: div#root > div.app-.hell > header.app-header > nav.app-nav > div.app-nav-action > div.avatar-circle
+Position: top=15px, left=953px, width=32px, height=32px
+React Component: Header
+HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-cursor-element-id="cursor-el-1">RI</div> Can you make it so this shows the user's profile image instead of initials
+**Changes:** Updated `client/src/Header.jsx` and `client/src/Header.css` so the header avatar now loads and displays `profiles.avatar_url` (with metadata fallback) for logged-in users. Kept the existing initials avatar as a fallback when no image exists or the image fails to load, while preserving the existing navbar layout and sizing.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---
+
 ### 2/6/2026 - Add comment section CSS styling
 
 **Prompt:** Add dark-themed CSS styles for the CommentSection component including form inputs, comment cards with avatar/badge display, and login prompt styling.

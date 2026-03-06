@@ -233,6 +233,29 @@
   text-transform: uppercase;
 }
 
+.avatar-link {
+  display: inline-flex;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.avatar-link:focus-visible {
+  outline: 2px solid rgba(34, 197, 94, 0.65);
+  outline-offset: 2px;
+}
+
+.avatar-link:hover .avatar-circle {
+  border-color: #22c55e;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+}
+
 .profile-link {
   color: #9ca3af;
   text-decoration: none;

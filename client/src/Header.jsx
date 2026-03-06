@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "./auth/useAuth";
 import candlestickLogo from "./assets/Icons/candlestick-logo.png";
+import { supabase } from "./supabaseClient";
 import { STREAK_REFRESH_EVENT } from "./utils/streakRefresh";
 import "./Header.css";
 
@@ -65,11 +66,61 @@ function formatLastActiveDate(dateString) {
 export default function Header() {
   const { isLoggedIn, logout, user, session } = useAuth();
   const initials = getAvatarInitials(user);
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [streak, setStreak] = useState(0);
   const [streakLoading, setStreakLoading] = useState(false);
   const [lastActiveDate, setLastActiveDate] = useState(null);
   const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
   const streakPopoverRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadAvatar = async () => {
+      const metadataAvatar = (
+        user?.user_metadata?.avatar_url ||
+        user?.user_metadata?.picture ||
+        ""
+      ).trim();
+
+      if (!isLoggedIn || !user?.id) {
+        if (active) {
+          setAvatarUrl("");
+        }
+        return;
+      }
+
+      if (metadataAvatar && active) {
+        setAvatarUrl(metadataAvatar);
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("avatar_url")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (active) {
+          const profileAvatar = typeof data?.avatar_url === "string" ? data.avatar_url.trim() : "";
+          setAvatarUrl(profileAvatar || metadataAvatar);
+        }
+      } catch (error) {
+        console.error("Failed to fetch avatar:", error);
+        if (active && !metadataAvatar) {
+          setAvatarUrl("");
+        }
+      }
+    };
+
+    void loadAvatar();
+
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn, user?.id, user?.user_metadata?.avatar_url, user?.user_metadata?.picture]);
 
   useEffect(() => {
     let active = true;
@@ -223,11 +274,24 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <div className="avatar-circle" aria-label="User avatar initials">
-              {initials}
-            </div>
-            <NavLink to="/profile" className={authLinkClass("profile-link")}>
-              Profile
+            <NavLink
+              to="/profile"
+              className="avatar-link"
+              aria-label="Go to profile"
+              title="Profile"
+            >
+              <div className="avatar-circle" aria-label={avatarUrl ? "User profile image" : "User avatar initials"}>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt="Profile"
+                    className="avatar-image"
+                    onError={() => setAvatarUrl("")}
+                  />
+                ) : (
+                  initials
+                )}
+              </div>
             </NavLink>
             <button type="button" className="btn-outline" onClick={logout}>
               Logout
