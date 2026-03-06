@@ -16,6 +16,13 @@ function Lesson() {
   const [courseTitle, setCourseTitle] = useState('Course');
   const [lessonLoading, setLessonLoading] = useState(true);
 
+  //list useState that represents list of answers
+  const [answers, setAnswers] = useState({})
+  const [results, setResults] = useState({}); 
+
+  const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
+  const { checkAndAwardBadges } = useBadges();
+
   //fetch lesson data when courseId and lessonId change
   useEffect(() => {
     //isMounted used as a guard if component unmounts (user navigates away) before fetch finishes
@@ -60,14 +67,6 @@ function Lesson() {
       markLessonVisited(lessonId);
     }
   }, [lessonLoading, lesson, lessonId, markLessonVisited]);
-
-  
-  //list useState that represents list of answers
-  const [answers, setAnswers] = useState({})
-  const [results, setResults] = useState({}); 
-
-  const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
-  const { checkAndAwardBadges } = useBadges();
 
   if (lessonLoading) {
     return <h2>Lesson not found</h2>;
