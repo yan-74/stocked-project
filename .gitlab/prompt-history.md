@@ -1821,3 +1821,16 @@ Approved with your recommendation to be click only
 **Changes:** Added a click-only streak details popover in `client/src/Header.jsx` and `client/src/Header.css`. The streak pill now toggles a dark-theme popover showing the current streak count, last active date, and a short explanation of qualifying activities. Added outside-click and Escape-key close behavior so the popover behaves predictably on both desktop and mobile.
 **Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Polish streak pill and loading state
+
+**Prompt:** Can you :
+1. Improve the look of the streak display
+2. Improve the loading state of the streak with a shimmer animation similar to the rest of our loading state skeleton animation
+
+I want it to stay compact/subtle.
+Use this image as inspiration
+
+Approved with your recommendations
+**Changes:** Refined the navbar streak pill styling in `client/src/Header.jsx` and `client/src/Header.css` to stay compact while borrowing the warm amber accent and clearer hierarchy from the reference image. Replaced the plain loading text with an inline shimmer skeleton that matches the app's existing skeleton animation style, and tightened the pill layout so the icon, label, and value feel more intentional without making the navbar heavier.
+**Files Modified:** client/src/Header.jsx, client/src/Header.css, .gitlab/prompt-history.md
+---

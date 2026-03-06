@@ -48,14 +48,30 @@
   gap: 0.55rem;
 }
 
+@keyframes streak-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 .streak-pill {
-  padding: 0.36rem 0.62rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 2rem;
+  padding: 0.34rem 0.62rem 0.34rem 0.4rem;
   border-radius: 999px;
   border: 1px solid #2a2a3e;
-  background: #1e1e2f;
+  background:
+    linear-gradient(180deg, rgba(255, 184, 0, 0.11) 0%, rgba(255, 184, 0, 0.04) 100%),
+    #1e1e2f;
   color: #f3f4f6;
   font-size: 0.8rem;
   white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .streak-popover-wrap {
@@ -65,11 +81,78 @@
 .streak-pill-button {
   font: inherit;
   cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.streak-pill-button:focus-visible {
+  outline: 2px solid rgba(255, 184, 0, 0.55);
+  outline-offset: 2px;
 }
 
 .streak-pill-button.open,
 .streak-pill-button:hover {
-  border-color: #22c55e;
+  border-color: rgba(255, 184, 0, 0.48);
+  background:
+    linear-gradient(180deg, rgba(255, 184, 0, 0.16) 0%, rgba(255, 184, 0, 0.06) 100%),
+    #1f2333;
+}
+
+.streak-pill-flame {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 184, 0, 0.26) 0%, rgba(255, 184, 0, 0.08) 100%);
+  color: #ffb800;
+  font-size: 0.88rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.streak-pill-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 0.38rem;
+}
+
+.streak-pill-label {
+  color: #d1d5db;
+  font-size: 0.77rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.streak-pill-value {
+  color: #f9fafb;
+  font-size: 0.87rem;
+  font-weight: 700;
+}
+
+.streak-pill-loading {
+  position: relative;
+  display: inline-block;
+  width: 2rem;
+  height: 0.82rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(55, 65, 81, 0.45) 0%,
+    rgba(55, 65, 81, 0.25) 100%
+  );
+}
+
+.streak-pill-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(156, 163, 175, 0) 0%,
+    rgba(156, 163, 175, 0.24) 50%,
+    rgba(156, 163, 175, 0) 100%
+  );
+  animation: streak-skeleton-shimmer 1.25s ease-in-out infinite;
 }
 
 .streak-popover {
@@ -90,6 +173,7 @@
   margin: 0 0 0.75rem;
   font-size: 0.95rem;
   font-weight: 700;
+  color: #f9fafb;
 }
 
 .streak-popover-row {
@@ -103,7 +187,7 @@
 }
 
 .streak-popover-row strong {
-  color: #f9fafb;
+  color: #ffcf5a;
   font-size: 0.84rem;
   text-align: right;
 }

@@ -193,7 +193,15 @@ export default function Header() {
                 aria-haspopup="dialog"
                 onClick={() => setIsStreakPopoverOpen((open) => !open)}
               >
-                🔥 Streak: {streakLoading ? "..." : streak}
+                <span className="streak-pill-flame" aria-hidden="true">🔥</span>
+                <span className="streak-pill-copy">
+                  <span className="streak-pill-label">Streak</span>
+                  {streakLoading ? (
+                    <span className="streak-pill-loading" aria-hidden="true" />
+                  ) : (
+                    <span className="streak-pill-value">{streak}</span>
+                  )}
+                </span>
               </button>
               {isStreakPopoverOpen && (
                 <div className="streak-popover" role="dialog" aria-label="Streak details">
