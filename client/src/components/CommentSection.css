@@ -317,7 +317,6 @@
 }
 
 .comment-card-badge-chip:hover::after {
-  transform: translate(1px, 1px);
   border-color: rgba(74, 222, 128, 0.85);
 }
 
