@@ -364,6 +364,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Add reply creation support to comments API
+
+**Prompt:** Update Backend to Support Creating Reply Comments now.
+
+**Changes:** Updated `POST /api/comments` to accept an optional `parent_id` and validate it before insert. The route now rejects invalid non-positive or empty `parent_id` values, returns `400` if the parent comment does not exist, and rejects cross-lesson replies so a reply must use the same `lessonId` as its parent. Valid replies now persist `parent_id` in the inserted row and return it in the response. Expanded the backend comments tests to cover valid reply creation, invalid `parent_id`, missing parent comments, and cross-lesson rejection. Ran the `Comments API` test group and it passed.
+
+**Files Modified:** server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Update comments API for threaded fetch ordering
 
 **Prompt:** Update Backend to Support Threaded Comment Fetching.

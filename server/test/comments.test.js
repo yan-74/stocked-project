@@ -181,4 +181,141 @@ describe('Comments API', () => {
       user_id: 'user-1'
     });
   });
+
+  it('POST /comments -> inserts reply comment with parent_id', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // First call: parent comment lookup
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { id: 7, lesson_id: '1-2' }, error: null })
+        })
+      })
+    });
+
+    // Second call: profiles (fetch username by authenticated user id)
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { username: 'Riad' }, error: null })
+        })
+      })
+    });
+
+    // Third call: comments (insert)
+    const insertSpy = sinon.stub().callsFake((row) => {
+      expect(row).to.deep.equal({
+        username: 'Riad',
+        comment: 'Reply body',
+        lesson_id: '1-2',
+        user_id: 'user-1',
+        parent_id: 7
+      });
+
+      return {
+        select: () => ({
+          single: async () => ({
+            data: { id: 100, ...row, created_at: '2026-02-21T12:45:00.000Z' },
+            error: null
+          })
+        })
+      };
+    });
+
+    fromStub.onThirdCall().returns({
+      insert: insertSpy
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: ' Reply body ',
+        lessonId: '1-2',
+        parent_id: 7
+      });
+
+    expect(res.status).to.equal(201);
+    expect(res.body).to.include({
+      id: 100,
+      username: 'Riad',
+      comment: 'Reply body',
+      lesson_id: '1-2',
+      user_id: 'user-1',
+      parent_id: 7
+    });
+  });
+
+  it('POST /comments -> 400 when parent_id is invalid', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: 'Reply body',
+        lessonId: '1-2',
+        parent_id: ''
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'parent_id must be a positive integer when provided' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /comments -> 400 when parent comment does not exist', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: null, error: null })
+        })
+      })
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: 'Reply body',
+        lessonId: '1-2',
+        parent_id: 999
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Parent comment not found' });
+    expect(fromStub.calledOnce).to.equal(true);
+  });
+
+  it('POST /comments -> 400 when parent comment belongs to another lesson', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { id: 7, lesson_id: '2-1' }, error: null })
+        })
+      })
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({
+        comment: 'Reply body',
+        lessonId: '1-2',
+        parent_id: 7
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Reply must use the same lessonId as the parent comment' });
+    expect(fromStub.calledOnce).to.equal(true);
+  });
 });

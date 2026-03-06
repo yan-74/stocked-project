@@ -9,6 +9,18 @@ function normalizeLessonId(input) {
   return typeof input === 'string' ? input.trim() : '';
 }
 
+function normalizeParentId(input) {
+  if (input == null) return null;
+  if (typeof input === 'string' && input.trim() === '') return Number.NaN;
+
+  const parsed = Number(input);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    return Number.NaN;
+  }
+
+  return parsed;
+}
+
 // GET /api/comments?lessonId=... - fetch comments for a single lesson, oldest first
 router.get('/', async (req, res) => {
   try {
@@ -59,8 +71,9 @@ router.get('/', async (req, res) => {
 // Username is fetched from the DB using the verified JWT — cannot be spoofed.
 router.post('/', ensureAuth, async (req, res) => {
   try {
-    const { comment, lessonId } = req.body;
+    const { comment, lessonId, parent_id: rawParentId } = req.body;
     const normalizedLessonId = normalizeLessonId(lessonId);
+    const normalizedParentId = normalizeParentId(rawParentId);
 
     // Validate required fields
     if (!normalizedLessonId) {
@@ -68,6 +81,25 @@ router.post('/', ensureAuth, async (req, res) => {
     }
     if (!comment || !comment.trim()) {
       return res.status(400).json({ error: 'Comment is required' });
+    }
+    if (Number.isNaN(normalizedParentId)) {
+      return res.status(400).json({ error: 'parent_id must be a positive integer when provided' });
+    }
+
+    if (normalizedParentId !== null) {
+      const { data: parentComment, error: parentError } = await supabase
+        .from('comments')
+        .select('id, lesson_id')
+        .eq('id', normalizedParentId)
+        .maybeSingle();
+
+      if (parentError) throw parentError;
+      if (!parentComment) {
+        return res.status(400).json({ error: 'Parent comment not found' });
+      }
+      if (parentComment.lesson_id !== normalizedLessonId) {
+        return res.status(400).json({ error: 'Reply must use the same lessonId as the parent comment' });
+      }
     }
 
     // Fetch username from the DB rather than trusting supplied input.
@@ -88,6 +120,9 @@ router.post('/', ensureAuth, async (req, res) => {
       lesson_id: normalizedLessonId,
       user_id: req.user.id,
     };
+    if (normalizedParentId !== null) {
+      row.parent_id = normalizedParentId;
+    }
 
     const { data, error } = await supabase
       .from('comments')
