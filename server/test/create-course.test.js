@@ -211,7 +211,7 @@ describe('Course authoring routes', () => {
     const eqIdStub = sinon.stub().withArgs('id', 999).returns({ eq: eqCreatedStub });
 
     sinon.stub(supabase, 'from').withArgs('courses').returns({
-      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source, status, is_public').returns({
+      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({
         eq: eqIdStub
       })
     });
@@ -234,9 +234,7 @@ describe('Course authoring routes', () => {
         title: 'Course A',
         lesson_count: 2,
         created_by: 'user-1',
-        source: 'community',
-        status: 'draft',
-        is_public: false
+        source: 'community'
       },
       error: null
     });
@@ -276,7 +274,7 @@ describe('Course authoring routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.withArgs('courses').returns({
-      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source, status, is_public').returns({ eq: eqIdGetStub }),
+      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: eqIdGetStub }),
       update: updateStub
     });
     fromStub.withArgs('lessons').returns({ insert: insertLessonStub });
@@ -323,9 +321,7 @@ describe('Course authoring routes', () => {
         title: 'Course A',
         lesson_count: 1,
         created_by: 'user-1',
-        source: 'community',
-        status: 'draft',
-        is_public: false
+        source: 'community'
       },
       error: null
     });
@@ -359,7 +355,7 @@ describe('Course authoring routes', () => {
       select: sinon.stub().withArgs('id, course_id, exercise_count').returns({ eq: lessonEqIdStub })
     });
     fromStub.withArgs('courses').returns({
-      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source, status, is_public').returns({ eq: courseEqIdStub })
+      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: courseEqIdStub })
     });
     fromStub.withArgs('sections').returns({ insert: insertSectionStub });
 
@@ -471,9 +467,7 @@ describe('Course authoring routes', () => {
         title: 'Course A',
         lesson_count: 1,
         created_by: 'user-1',
-        source: 'community',
-        status: 'draft',
-        is_public: false
+        source: 'community'
       },
       error: null
     });
@@ -526,7 +520,7 @@ describe('Course authoring routes', () => {
       update: updateLessonStub
     });
     fromStub.withArgs('courses').returns({
-      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source, status, is_public').returns({ eq: courseEqIdStub })
+      select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: courseEqIdStub })
     });
     fromStub.withArgs('exercises').returns({ insert: insertExerciseStub });
     fromStub.withArgs('exercise_options').returns({ insert: insertOptionsStub });

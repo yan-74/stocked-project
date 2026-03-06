@@ -35,7 +35,7 @@ function normalizeArrayOfStrings(input) {
 async function getOwnedCommunityCourse(courseId, userId) {
   const { data, error } = await supabase
     .from('courses')
-    .select('id, title, lesson_count, created_by, source, status, is_public')
+    .select('id, title, lesson_count, created_by, source')
     .eq('id', courseId)
     .eq('created_by', userId)
     .eq('source', 'community')
@@ -163,10 +163,10 @@ router.post('/courses/:courseId/lessons', async(req, res) => {
       .single();
     if (lessonError) throw lessonError;
 
-    //update corresponding course's lesson count and updated_at
+    //update corresponding course's lesson count
     const { error: updateError } = await supabase
       .from('courses')
-      .update({ lesson_count: (course.lesson_count ?? 0) + 1, updated_at: new Date().toISOString() })
+      .update({ lesson_count: (course.lesson_count ?? 0) + 1 })
       .eq('id', courseId)
       .eq('created_by', req.user.id)
       .eq('source', 'community');
