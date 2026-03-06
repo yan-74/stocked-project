@@ -595,7 +595,7 @@ function CreateCourse() {
 					<p className="create-course-eyebrow">Course Authoring</p>
 					<h1 className="create-course-title">Create a New Course</h1>
 					<p className="create-course-subtitle">
-						Create the course details and add its first lessons here. Sections and exercises can come next.
+						Add course details, lesson details, sections, and exercises.
 					</p>
 				</header>
 
