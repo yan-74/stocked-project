@@ -364,6 +364,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Add comments parent_id migration for threaded replies
+
+**Prompt:** Add `parent_id` Column to Comments Table.
+
+**Changes:** Added a new Supabase migration to extend `public.comments` with a nullable `parent_id` column, a self-referencing foreign key, and an index for reply lookups. Chose `ON DELETE SET NULL` so deleting a parent comment preserves child replies instead of cascading thread deletion. Included rollback SQL in the migration comments so the schema change is reversible.
+
+**Files Modified:** supabase/migrations/015_comments_parent_id.sql, .gitlab/prompt-history.md
+---
+
 ### 28/2/2026 - Skeleton rollout step 4 for Sandbox page
 
 **Prompt:** Proceed
