@@ -6,8 +6,6 @@ import { validateUsername } from "../../auth/usernameValidator";
 import Skeleton from "../common/Skeleton";
 import GlareHover from "../common/GlareHover";
 import "./Profile.css";
-import BadgeNotification from "../BadgeNotification";
-import { useBadges } from "../../context/BadgeContext";
 
 import defaultAvatar from "../../assets/react.svg";
 import lockIcon from "../../assets/Icons/unlock.png";
@@ -67,13 +65,11 @@ function ProfileLoadingSkeleton() {
 
 export default function Profile() {
   const { user, initializing } = useAuth();
-  const { pendingNotifications, setPendingNotifications } = useBadges();
 
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
 
   const [status, setStatus] = useState({ type: "", text: "" });
-  const [showStartUnlocked, setShowStartUnlocked] = useState(false);
 
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -87,8 +83,6 @@ export default function Profile() {
 
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
-
-  const [badgeNotifications, setBadgeNotifications] = useState([]);
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -191,31 +185,10 @@ export default function Profile() {
 
       setProfile(data);
       setLoadingProfile(false);
-
-      // One-time "Start badge unlocked" notification (per browser)
-      // we track this with browser's localStorage
-      // [Note - green badge unlocked on registration, other badges need to be earned]
-      const hasStart = (data.badges ?? []).includes("start");
-      const alreadyShown = localStorage.getItem("shown_start_badge") === "1";
-      if (hasStart && !alreadyShown) {
-        const startBadge = BADGES.find(b => b.key === "start");
-        if (startBadge) {
-          setBadgeNotifications(prev => [...prev, startBadge]);
-        }
-        localStorage.setItem("shown_start_badge", "1");
-      }
     };
 
     load();
   }, [initializing, user]);
-
-  // Show pending badge notifications from context
-  useEffect(() => {
-    if (pendingNotifications.length > 0) {
-      setBadgeNotifications(prev => [...prev, ...pendingNotifications]);
-      setPendingNotifications([]);
-    }
-  }, [pendingNotifications, setPendingNotifications]);
 
   // Auto-dismiss success messages after 4 seconds
   useEffect(() => {
@@ -762,17 +735,6 @@ export default function Profile() {
             </div>
           </div>
         )}
-
-        {/* Badge Notifications */}
-        {badgeNotifications.map((badge, index) => (
-          <BadgeNotification
-            key={`${badge.key}-${index}`}
-            badge={badge}
-            onClose={() => {
-              setBadgeNotifications(prev => prev.filter((_, i) => i !== index));
-            }}
-          />
-        ))}
       </div>
     </div>
   );
