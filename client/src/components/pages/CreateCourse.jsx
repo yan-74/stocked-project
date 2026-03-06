@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import './CreateCourse.css';
 
+// Build the default shape for a lesson section row.
 function createEmptySection() {
 	return {
 		heading: '',
@@ -12,6 +13,7 @@ function createEmptySection() {
 	};
 }
 
+// Build the default shape for an exercise row.
 function createEmptyExercise() {
 	return {
 		title: '',
@@ -23,6 +25,8 @@ function createEmptyExercise() {
 	};
 }
 
+// Build the default shape for a lesson, including one blank section
+// and one blank exercise so the author has a visible starting point.
 function createEmptyLesson() {
 	return {
 		title: '',
@@ -32,6 +36,7 @@ function createEmptyLesson() {
 	};
 }
 
+// Build the initial course form state used on first render and after reset.
 function createInitialForm() {
 	return {
 		title: '',
@@ -41,6 +46,7 @@ function createInitialForm() {
 	};
 }
 
+// Detect whether a section contains any author-entered content.
 function hasSectionContent(section) {
 	return Boolean(
 		section.heading.trim() ||
@@ -50,6 +56,7 @@ function hasSectionContent(section) {
 	);
 }
 
+// Detect whether an exercise contains any author-entered content.
 function hasExerciseContent(exercise) {
 	return Boolean(
 		exercise.title.trim() ||
@@ -60,6 +67,7 @@ function hasExerciseContent(exercise) {
 	);
 }
 
+// Detect whether a lesson contains its own content or nested section/exercise content.
 function hasLessonContent(lesson) {
 	return Boolean(
 		lesson.title.trim() ||
@@ -69,6 +77,7 @@ function hasLessonContent(lesson) {
 	);
 }
 
+// Validate optional image URLs before they are submitted to the backend.
 function isValidHttpUrl(value) {
 	try {
 		const url = new URL(value);
@@ -78,8 +87,11 @@ function isValidHttpUrl(value) {
 	}
 }
 
+// Parse the multiline options textarea into the array format expected by the API.
 function parseOptionLines(rawOptions) {
 	const invalidLineNumbers = [];
+	// Each non-empty line becomes one option. `value | label` is supported,
+	// but a single token is also valid and is reused as the label.
 	const options = rawOptions
 		.split('\n')
 		.map((line, index) => ({ line: line.trim(), lineNumber: index + 1 }))
@@ -101,8 +113,11 @@ function parseOptionLines(rawOptions) {
 	return { options, invalidLineNumbers };
 }
 
+// Parse the multiline candle textarea into validated OHLC rows for the API.
 function parseDataLines(rawData) {
 	const invalidLineNumbers = [];
+	// Candlestick rows must match the backend shape exactly:
+	// time, open, high, low, close
 	const data = rawData
 		.split('\n')
 		.map((line, index) => ({ line: line.trim(), lineNumber: index + 1 }))
@@ -141,6 +156,8 @@ function parseDataLines(rawData) {
 	return { data, invalidLineNumbers };
 }
 
+// Perform full client-side validation and return both error messages and
+// normalized nested data ready for the chained create requests.
 function validateCreateCourseForm(formData) {
 	const errors = {};
 
@@ -154,6 +171,8 @@ function validateCreateCourseForm(formData) {
 
 	const normalizedLessons = formData.lessons
 		.map((lesson, lessonIndex) => {
+			// A lesson can stay blank in the UI, but once any nested content is added
+			// it becomes a real lesson and must meet the required fields.
 			const lessonHasContent = hasLessonContent(lesson);
 			const title = lesson.title.trim();
 			const description = lesson.description.trim();
@@ -191,6 +210,8 @@ function validateCreateCourseForm(formData) {
 
 			const exercises = lesson.exercises
 				.map((exercise, exerciseIndex) => {
+					// Parse textarea-driven authoring into the array/object payloads that
+					// the backend exercise route already expects.
 					const exerciseHasContent = hasExerciseContent(exercise);
 					const title = exercise.title.trim();
 					const type = exercise.type.trim();
@@ -250,14 +271,23 @@ function validateCreateCourseForm(formData) {
 	};
 }
 
+// CreateCourse manages the authoring UI for a course and its nested lessons,
+// sections, and exercises before sending everything to the backend.
 function CreateCourse() {
+	// Router navigation is used after a successful save.
 	const navigate = useNavigate();
+	// Auth session provides the bearer token required by protected authoring routes.
 	const { session } = useAuth();
+	// Main nested form state for the entire course authoring flow.
 	const [formData, setFormData] = useState(createInitialForm);
+	// Prevent duplicate submissions while the request chain is running.
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	// Display request-level or validation summary errors near the submit button.
 	const [submitError, setSubmitError] = useState('');
+	// Store field-specific validation messages using path-like keys.
 	const [validationErrors, setValidationErrors] = useState({});
 
+	// Remove one field error as soon as the user edits that specific field again.
 	function clearValidationError(path) {
 		setValidationErrors((current) => {
 			if (!current[path]) {
@@ -270,10 +300,12 @@ function CreateCourse() {
 		});
 	}
 
+	// Read a field-specific error message from the validation map.
 	function getFieldError(path) {
 		return validationErrors[path] || '';
 	}
 
+	// Update top-level course fields like title, description, and difficulty.
 	function handleChange(event) {
 		const { name, value } = event.target;
 		setSubmitError('');
@@ -284,6 +316,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Update a single lesson field without affecting other lessons.
 	function handleLessonChange(index, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
@@ -303,6 +336,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Append a new blank lesson card to the course.
 	function handleAddLesson() {
 		setSubmitError('');
 		setValidationErrors({});
@@ -312,6 +346,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Update one nested exercise field inside a specific lesson.
 	function handleExerciseChange(lessonIndex, exerciseIndex, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
@@ -340,6 +375,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Append a new blank exercise to a specific lesson.
 	function handleAddExercise(lessonIndex) {
 		setSubmitError('');
 		setValidationErrors({});
@@ -358,6 +394,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Remove one exercise from a lesson while always leaving at least one visible row.
 	function handleRemoveExercise(lessonIndex, exerciseIndex) {
 		setSubmitError('');
 		setValidationErrors({});
@@ -383,6 +420,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Update one nested section field inside a specific lesson.
 	function handleSectionChange(lessonIndex, sectionIndex, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
@@ -411,6 +449,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Append a new blank section to a specific lesson.
 	function handleAddSection(lessonIndex) {
 		setSubmitError('');
 		setValidationErrors({});
@@ -429,6 +468,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Remove one section from a lesson while always leaving at least one visible row.
 	function handleRemoveSection(lessonIndex, sectionIndex) {
 		setSubmitError('');
 		setValidationErrors({});
@@ -454,6 +494,7 @@ function CreateCourse() {
 		}));
 	}
 
+	// Remove one lesson while always leaving at least one visible lesson card.
 	function handleRemoveLesson(index) {
 		setSubmitError('');
 		setValidationErrors({});
@@ -472,6 +513,8 @@ function CreateCourse() {
 		});
 	}
 
+	// Validate the form, then save the course and all nested entities in order:
+	// course -> lessons -> sections -> exercises.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		if (isSubmitting) return;
@@ -514,6 +557,8 @@ function CreateCourse() {
 			}
 
 			for (const [index, lesson] of normalizedLessons.entries()) {
+				// Authoring is saved in dependency order so nested entities always have
+				// the ids they need from the previous successful request.
 				const lessonResponse = await fetch(`/api/create-course/courses/${payload.course.id}/lessons`, {
 					method: 'POST',
 					headers: {
@@ -591,6 +636,7 @@ function CreateCourse() {
 	return (
 		<section className="create-course-page" aria-label="Create course page">
 			<div className="create-course-shell">
+				{/* Page heading and short explanation for the authoring screen. */}
 				<header className="create-course-header">
 					<p className="create-course-eyebrow">Course Authoring</p>
 					<h1 className="create-course-title">Create a New Course</h1>
@@ -600,6 +646,7 @@ function CreateCourse() {
 				</header>
 
 				<form className="create-course-form" onSubmit={handleSubmit}>
+					{/* Top-level course metadata fields. */}
 					<div className="create-course-field-group">
 						<label className="create-course-label" htmlFor="course-title">
 							Course Title
@@ -631,6 +678,7 @@ function CreateCourse() {
 							onChange={handleChange}
 							placeholder="Write a short overview for this course"
 						/>
+						<p className="create-course-helper-text">Keep it short and clear so students know what they will learn.</p>
 					</div>
 
 					<div className="create-course-form-row">
@@ -660,6 +708,7 @@ function CreateCourse() {
 						</div>
 					</div>
 
+					{/* Lesson authoring area. Each lesson can contain nested sections and exercises. */}
 					<section className="create-course-lessons" aria-label="Course lessons">
 						<div className="create-course-section-heading">
 							<div>
@@ -720,6 +769,7 @@ function CreateCourse() {
 										onChange={(event) => handleLessonChange(index, event)}
 										placeholder="Write a short summary for this lesson"
 									/>
+									<p className="create-course-helper-text">Use 1 to 2 sentences to explain the lesson focus.</p>
 								</div>
 
 								<section className="create-course-sections" aria-label={`Sections for lesson ${index + 1}`}>
@@ -779,6 +829,7 @@ function CreateCourse() {
 													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
 													placeholder="Optional image URL"
 												/>
+												<p className="create-course-helper-text">Optional. Paste a full image URL starting with `http://` or `https://`.</p>
 												{getFieldError(`section.${index}.${sectionIndex}.image`) ? (
 													<p className="create-course-field-error">{getFieldError(`section.${index}.${sectionIndex}.image`)}</p>
 												) : null}
@@ -797,6 +848,7 @@ function CreateCourse() {
 													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
 													placeholder="One paragraph per line"
 												/>
+												<p className="create-course-helper-text">Write one paragraph per line. Empty lines are ignored.</p>
 											</div>
 
 											<div className="create-course-field-group">
@@ -812,6 +864,7 @@ function CreateCourse() {
 													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
 													placeholder="One bullet item per line"
 												/>
+												<p className="create-course-helper-text">Enter one bullet item per line. No dashes needed.</p>
 											</div>
 										</div>
 									))}
@@ -917,6 +970,7 @@ function CreateCourse() {
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder="Question text or chart instructions"
 												/>
+												<p className="create-course-helper-text">This is the prompt students will read before answering.</p>
 											</div>
 
 											<div className="create-course-field-group">
@@ -933,6 +987,7 @@ function CreateCourse() {
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder={'One option per line. Use value | label, or just value.'}
 												/>
+												<p className="create-course-helper-text">Example: `A | Bullish breakout` or just `A` on its own line.</p>
 												{getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? (
 													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.options`)}</p>
 												) : null}
@@ -952,6 +1007,7 @@ function CreateCourse() {
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder={'One row per line: time, open, high, low, close'}
 												/>
+												<p className="create-course-helper-text">Example: `2024-01-01, 100, 105, 98, 104`.</p>
 												{getFieldError(`exercise.${index}.${exerciseIndex}.data`) ? (
 													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.data`)}</p>
 												) : null}
@@ -963,12 +1019,14 @@ function CreateCourse() {
 						))}
 					</section>
 
+					{/* Form-level error summary shown when validation or submission fails. */}
 					{submitError ? (
 						<p className="create-course-error" role="alert">
 							{submitError}
 						</p>
 					) : null}
 
+					{/* Final submit action for the entire authoring flow. */}
 					<div className="create-course-actions">
 						<button type="submit" className="create-course-primary-btn" disabled={isSubmitting}>
 							{isSubmitting ? 'Creating Course...' : 'Create Course'}

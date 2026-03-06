@@ -66,6 +66,13 @@
 	font-weight: 600;
 }
 
+.create-course-helper-text {
+	margin: -0.1rem 0 0;
+	color: #9ca3af;
+	font-size: 0.8rem;
+	line-height: 1.45;
+}
+
 .create-course-input,
 .create-course-textarea,
 .create-course-select {
