@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap');
 
 :root {
   --color-bg: #121212;
@@ -23,9 +23,9 @@
   --motion-quick: 150ms ease;
   --motion-soft: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: 800;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -58,7 +58,7 @@ a {
 
 h1 {
   margin: 0;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
   font-size: clamp(1.9rem, 3.2vw, 2.85rem);
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -68,7 +68,7 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
   letter-spacing: 0.01em;
 }
 

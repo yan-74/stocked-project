@@ -27,8 +27,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  width: min(1280px, 100%);
-  margin: 0 auto;
+  width: 100%;
 }
 
 .app-logo {
@@ -44,7 +43,7 @@
 }
 
 .app-logo strong {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Lora', Georgia, serif;
   letter-spacing: 0.02em;
   font-weight: 700;
 }

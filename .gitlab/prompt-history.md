@@ -58,6 +58,21 @@ I like your plan. Proceed
 **Changes:** Implemented the first UI personality pass while preserving the existing layout and color palette. Updated `client/src/index.css` with global design tokens, refined typography pairing (`Fraunces` for display + `IBM Plex Sans` for body), motion tokens, and stronger base button/focus behavior. Refreshed `client/src/Header.css` to introduce a more distinctive navbar treatment (subtle accent glow, branded logo typography, pill-like nav links, improved button states, and richer streak/avatar styling) without changing header structure or route behavior.
 **Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Adjust navbar spacing and font tone
+
+**Prompt:** Before moving on to step 3,
+
+1. Can you keep the nav bar spaced out and not centered
+2.  We dont like the fonts, can you give it a wall street vibe but most importantly, more beginner friendly
+**Changes:** Updated `client/src/Header.css` so the navbar uses full-width spacing again (removed centered width constraint). Swapped typography in `client/src/index.css` to a friendlier wall-street-inspired pairing (`Lora` for display headings and `Nunito Sans` for body text), and aligned the navbar logo wordmark to `Lora` for consistency.
+**Files Modified:** client/src/Header.css, client/src/index.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Increase body UI font weight
+
+**Prompt:** The body/ui text font is too slim, can you make it bolder
+**Changes:** Increased the global base font weight in `client/src/index.css` from `400` to `500` so body/UI text renders bolder and more readable across the app while preserving current typefaces and sizing.
+**Files Modified:** client/src/index.css, .gitlab/prompt-history.md
+---
 
 ### 3/6/2026 - Make avatar open profile
 
