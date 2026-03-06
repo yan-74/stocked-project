@@ -49,6 +49,8 @@ async function computeCourseProgressByLessonVisits(userId, courseId) {
             lesson_id: lesson.id,
             title: lesson.title,
             visited: isVisited,
+            exercise_count: 0, // visit-based, no exercises
+            completed_exercises: 0,
             progress_pct: isVisited ? 100 : 0,
         };
     });
@@ -231,8 +233,8 @@ async function computeHybridCourseProgress(userId, courseId) {
     const lessonProgress = lessons.map((lesson) => {
         const lessonExerciseCount = exercisesByLesson[lesson.id] || 0;
 
-        // Lesson 1-3 (Equilibrium): visit-based
-        if (lesson.id === '1-3') {
+        // Equilibrium lesson: visit-based (check by title since DB uses UUID IDs)
+        if (lesson.title === 'Equilibrium') {
             totalItems += 1;
             const isVisited = visitedLessonIds.has(lesson.id);
             if (isVisited) completedItems += 1;
@@ -241,11 +243,13 @@ async function computeHybridCourseProgress(userId, courseId) {
                 lesson_id: lesson.id,
                 title: lesson.title,
                 visited: isVisited,
+                exercise_count: 0, // visit-based, no exercises
+                completed_exercises: 0,
                 progress_pct: isVisited ? 100 : 0,
             };
         }
 
-        // Lessons 1-1, 1-2: exercise-based
+        // Break of Structure & Liquidity lessons: exercise-based
         totalItems += lessonExerciseCount;
         const completedInLesson = (exercises || [])
             .filter((e) => e.lesson_id === lesson.id && completedExerciseSet.has(e.id)).length;

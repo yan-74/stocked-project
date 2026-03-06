@@ -64,12 +64,12 @@ function Lesson() {
   // Mark lesson as visited when successfully loaded (for course progress)
   // Only for specific lessons that use visit-based tracking:
   // - Course 1: all lessons
-  // - Course 2: only lesson 1-3 (Equilibrium)
+  // - Course 2: only "Equilibrium" lesson
   useEffect(() => {
     if (!lessonLoading && lesson && lessonId && markLessonVisited) {
       const shouldTrackVisit = 
         (courseId === '1') || // Course 1: all lessons tracked by visit
-        (courseId === '2' && lessonId === '1-3'); // Course 2: only Equilibrium
+        (courseId === '2' && lesson.title === 'Equilibrium'); // Course 2: only Equilibrium
       
       if (shouldTrackVisit) {
         markLessonVisited(lessonId);
