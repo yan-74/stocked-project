@@ -41,15 +41,243 @@ function createInitialForm() {
 	};
 }
 
+function hasSectionContent(section) {
+	return Boolean(
+		section.heading.trim() ||
+		section.image.trim() ||
+		section.paragraphs.trim() ||
+		section.list.trim()
+	);
+}
+
+function hasExerciseContent(exercise) {
+	return Boolean(
+		exercise.title.trim() ||
+		exercise.legend.trim() ||
+		exercise.correctAnswer.trim() ||
+		exercise.options.trim() ||
+		exercise.data.trim()
+	);
+}
+
+function hasLessonContent(lesson) {
+	return Boolean(
+		lesson.title.trim() ||
+		lesson.description.trim() ||
+		lesson.sections.some(hasSectionContent) ||
+		lesson.exercises.some(hasExerciseContent)
+	);
+}
+
+function isValidHttpUrl(value) {
+	try {
+		const url = new URL(value);
+		return url.protocol === 'http:' || url.protocol === 'https:';
+	} catch {
+		return false;
+	}
+}
+
+function parseOptionLines(rawOptions) {
+	const invalidLineNumbers = [];
+	const options = rawOptions
+		.split('\n')
+		.map((line, index) => ({ line: line.trim(), lineNumber: index + 1 }))
+		.filter(({ line }) => Boolean(line))
+		.map(({ line, lineNumber }) => {
+			const [rawValue, ...rawLabelParts] = line.split('|');
+			const value = rawValue?.trim() ?? '';
+			const label = rawLabelParts.join('|').trim() || value;
+
+			if (!value) {
+				invalidLineNumbers.push(lineNumber);
+				return null;
+			}
+
+			return { value, label };
+		})
+		.filter(Boolean);
+
+	return { options, invalidLineNumbers };
+}
+
+function parseDataLines(rawData) {
+	const invalidLineNumbers = [];
+	const data = rawData
+		.split('\n')
+		.map((line, index) => ({ line: line.trim(), lineNumber: index + 1 }))
+		.filter(({ line }) => Boolean(line))
+		.map(({ line, lineNumber }) => {
+			const parts = line.split(',').map((part) => part.trim());
+			if (parts.length !== 5) {
+				invalidLineNumbers.push(lineNumber);
+				return null;
+			}
+
+			const [time, open, high, low, close] = parts;
+			const row = {
+				time,
+				open: Number(open),
+				high: Number(high),
+				low: Number(low),
+				close: Number(close),
+			};
+
+			if (
+				!row.time ||
+				!Number.isFinite(row.open) ||
+				!Number.isFinite(row.high) ||
+				!Number.isFinite(row.low) ||
+				!Number.isFinite(row.close)
+			) {
+				invalidLineNumbers.push(lineNumber);
+				return null;
+			}
+
+			return row;
+		})
+		.filter(Boolean);
+
+	return { data, invalidLineNumbers };
+}
+
+function validateCreateCourseForm(formData) {
+	const errors = {};
+
+	if (!formData.title.trim()) {
+		errors['course.title'] = 'Course title is required.';
+	}
+
+	if (!formData.difficulty.trim()) {
+		errors['course.difficulty'] = 'Select a difficulty.';
+	}
+
+	const normalizedLessons = formData.lessons
+		.map((lesson, lessonIndex) => {
+			const lessonHasContent = hasLessonContent(lesson);
+			const title = lesson.title.trim();
+			const description = lesson.description.trim();
+
+			if (lessonHasContent && !title) {
+				errors[`lesson.${lessonIndex}.title`] = 'Lesson title is required when the lesson has content.';
+			}
+
+			const sections = lesson.sections
+				.map((section, sectionIndex) => {
+					const heading = section.heading.trim();
+					const image = section.image.trim();
+					const paragraphs = section.paragraphs
+						.split('\n')
+						.map((paragraph) => paragraph.trim())
+						.filter(Boolean);
+					const list = section.list
+						.split('\n')
+						.map((item) => item.trim())
+						.filter(Boolean);
+
+					if (image && !isValidHttpUrl(image)) {
+						errors[`section.${lessonIndex}.${sectionIndex}.image`] = 'Use a valid http:// or https:// image URL.';
+					}
+
+					return { heading, image, paragraphs, list };
+				})
+				.filter(
+					(section) =>
+						section.heading ||
+						section.image ||
+						section.paragraphs.length > 0 ||
+						section.list.length > 0
+				);
+
+			const exercises = lesson.exercises
+				.map((exercise, exerciseIndex) => {
+					const exerciseHasContent = hasExerciseContent(exercise);
+					const title = exercise.title.trim();
+					const type = exercise.type.trim();
+					const legend = exercise.legend.trim();
+					const correctAnswer = exercise.correctAnswer.trim();
+					const { options, invalidLineNumbers: invalidOptionLines } = parseOptionLines(exercise.options);
+					const { data, invalidLineNumbers: invalidDataLines } = parseDataLines(exercise.data);
+
+					if (exerciseHasContent && !title) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.title`] = 'Exercise title is required.';
+					}
+
+					if (exerciseHasContent && !type) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.type`] = 'Exercise type is required.';
+					}
+
+					if (exerciseHasContent && !correctAnswer) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer is required.';
+					}
+
+					if (invalidOptionLines.length > 0) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = `Invalid option format on line(s): ${invalidOptionLines.join(', ')}.`;
+					}
+
+					if (invalidDataLines.length > 0) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.data`] = `Invalid candle data on line(s): ${invalidDataLines.join(', ')}. Use time, open, high, low, close.`;
+					}
+
+					if (exerciseHasContent && type.toLowerCase() === 'multiple-choice') {
+						if (options.length < 2) {
+							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Multiple-choice exercises need at least 2 valid options.';
+						}
+
+						if (correctAnswer && !options.some((option) => option.value === correctAnswer)) {
+							errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer must match one option value exactly.';
+						}
+					}
+
+					return { title, type, legend, correctAnswer, options, data };
+				})
+				.filter(
+					(exercise) =>
+						exercise.title ||
+						exercise.legend ||
+						exercise.correctAnswer ||
+						exercise.options.length > 0 ||
+						exercise.data.length > 0
+				);
+
+			return { title, description, sections, exercises };
+		})
+		.filter((lesson) => lesson.title || lesson.description || lesson.sections.length > 0 || lesson.exercises.length > 0);
+
+	return {
+		errors,
+		normalizedLessons,
+	};
+}
+
 function CreateCourse() {
 	const navigate = useNavigate();
 	const { session } = useAuth();
 	const [formData, setFormData] = useState(createInitialForm);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState('');
+	const [validationErrors, setValidationErrors] = useState({});
+
+	function clearValidationError(path) {
+		setValidationErrors((current) => {
+			if (!current[path]) {
+				return current;
+			}
+
+			const next = { ...current };
+			delete next[path];
+			return next;
+		});
+	}
+
+	function getFieldError(path) {
+		return validationErrors[path] || '';
+	}
 
 	function handleChange(event) {
 		const { name, value } = event.target;
+		setSubmitError('');
+		clearValidationError(`course.${name}`);
 		setFormData((current) => ({
 			...current,
 			[name]: value,
@@ -58,6 +286,8 @@ function CreateCourse() {
 
 	function handleLessonChange(index, event) {
 		const { name, value } = event.target;
+		setSubmitError('');
+		clearValidationError(`lesson.${index}.${name}`);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, lessonIndex) => {
@@ -74,6 +304,8 @@ function CreateCourse() {
 	}
 
 	function handleAddLesson() {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => ({
 			...current,
 			lessons: [...current.lessons, createEmptyLesson()],
@@ -82,6 +314,8 @@ function CreateCourse() {
 
 	function handleExerciseChange(lessonIndex, exerciseIndex, event) {
 		const { name, value } = event.target;
+		setSubmitError('');
+		clearValidationError(`exercise.${lessonIndex}.${exerciseIndex}.${name}`);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -107,6 +341,8 @@ function CreateCourse() {
 	}
 
 	function handleAddExercise(lessonIndex) {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -123,6 +359,8 @@ function CreateCourse() {
 	}
 
 	function handleRemoveExercise(lessonIndex, exerciseIndex) {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -147,6 +385,8 @@ function CreateCourse() {
 
 	function handleSectionChange(lessonIndex, sectionIndex, event) {
 		const { name, value } = event.target;
+		setSubmitError('');
+		clearValidationError(`section.${lessonIndex}.${sectionIndex}.${name}`);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -172,6 +412,8 @@ function CreateCourse() {
 	}
 
 	function handleAddSection(lessonIndex) {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -188,6 +430,8 @@ function CreateCourse() {
 	}
 
 	function handleRemoveSection(lessonIndex, sectionIndex) {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -211,6 +455,8 @@ function CreateCourse() {
 	}
 
 	function handleRemoveLesson(index) {
+		setSubmitError('');
+		setValidationErrors({});
 		setFormData((current) => {
 			if (current.lessons.length === 1) {
 				return {
@@ -239,103 +485,14 @@ function CreateCourse() {
 		setSubmitError('');
 
 		try {
-			const normalizedLessons = formData.lessons
-				.map((lesson) => ({
-					title: lesson.title.trim(),
-					description: lesson.description.trim(),
-					sections: lesson.sections
-						.map((section) => ({
-							heading: section.heading.trim(),
-							image: section.image.trim(),
-							paragraphs: section.paragraphs
-								.split('\n')
-								.map((paragraph) => paragraph.trim())
-								.filter(Boolean),
-							list: section.list
-								.split('\n')
-								.map((item) => item.trim())
-								.filter(Boolean),
-						}))
-						.filter(
-							(section) =>
-								section.heading ||
-								section.image ||
-								section.paragraphs.length > 0 ||
-								section.list.length > 0
-						),
-					exercises: lesson.exercises
-						.map((exercise) => {
-							const optionRows = exercise.options
-								.split('\n')
-								.map((line) => line.trim())
-								.filter(Boolean)
-								.map((line) => {
-									const [rawValue, ...rawLabelParts] = line.split('|');
-									const value = rawValue?.trim() ?? '';
-									const joinedLabel = rawLabelParts.join('|').trim();
-									return {
-										value,
-										label: joinedLabel || value,
-									};
-								});
-
-							const dataRows = exercise.data
-								.split('\n')
-								.map((line) => line.trim())
-								.filter(Boolean)
-								.map((line) => {
-									const [time = '', open = '', high = '', low = '', close = ''] = line
-										.split(',')
-										.map((part) => part.trim());
-
-									return {
-										time,
-										open: Number(open),
-										high: Number(high),
-										low: Number(low),
-										close: Number(close),
-									};
-								})
-								.filter(
-									(row) =>
-										row.time &&
-										Number.isFinite(row.open) &&
-										Number.isFinite(row.high) &&
-										Number.isFinite(row.low) &&
-										Number.isFinite(row.close)
-								);
-
-							return {
-								title: exercise.title.trim(),
-								type: exercise.type.trim(),
-								legend: exercise.legend.trim(),
-								correctAnswer: exercise.correctAnswer.trim(),
-								options: optionRows,
-								data: dataRows,
-							};
-						})
-						.filter(
-							(exercise) =>
-								exercise.title ||
-								exercise.legend ||
-								exercise.correctAnswer ||
-								exercise.options.length > 0 ||
-								exercise.data.length > 0
-						),
-				}))
-				.filter((lesson) => lesson.title || lesson.description);
-
-			const invalidLesson = normalizedLessons.find((lesson) => !lesson.title);
-			if (invalidLesson) {
-				throw new Error('Each lesson must have a title before you submit the course.');
+			const { errors, normalizedLessons } = validateCreateCourseForm(formData);
+			if (Object.keys(errors).length > 0) {
+				setValidationErrors(errors);
+				setSubmitError('Please fix the highlighted fields and try again.');
+				return;
 			}
 
-			const invalidExercise = normalizedLessons
-				.flatMap((lesson) => lesson.exercises)
-				.find((exercise) => !exercise.title || !exercise.type || !exercise.correctAnswer);
-			if (invalidExercise) {
-				throw new Error('Each exercise must include a title, type, and correct answer before you submit the course.');
-			}
+			setValidationErrors({});
 
 			const response = await fetch('/api/create-course/courses', {
 				method: 'POST',
@@ -451,12 +608,14 @@ function CreateCourse() {
 							id="course-title"
 							name="title"
 							type="text"
-							className="create-course-input"
+							className={`create-course-input${getFieldError('course.title') ? ' create-course-input-error' : ''}`}
+							aria-invalid={Boolean(getFieldError('course.title'))}
 							value={formData.title}
 							onChange={handleChange}
 							placeholder="Enter a course title"
 							required
 						/>
+						{getFieldError('course.title') ? <p className="create-course-field-error">{getFieldError('course.title')}</p> : null}
 					</div>
 
 					<div className="create-course-field-group">
@@ -482,7 +641,8 @@ function CreateCourse() {
 							<select
 								id="course-difficulty"
 								name="difficulty"
-								className="create-course-select"
+								className={`create-course-select${getFieldError('course.difficulty') ? ' create-course-input-error' : ''}`}
+								aria-invalid={Boolean(getFieldError('course.difficulty'))}
 								value={formData.difficulty}
 								onChange={handleChange}
 								required
@@ -494,6 +654,9 @@ function CreateCourse() {
 								<option value="intermediate">Intermediate</option>
 								<option value="advanced">Advanced</option>
 							</select>
+							{getFieldError('course.difficulty') ? (
+								<p className="create-course-field-error">{getFieldError('course.difficulty')}</p>
+							) : null}
 						</div>
 					</div>
 
@@ -533,11 +696,15 @@ function CreateCourse() {
 										id={`lesson-title-${index}`}
 										name="title"
 										type="text"
-										className="create-course-input"
+										className={`create-course-input${getFieldError(`lesson.${index}.title`) ? ' create-course-input-error' : ''}`}
+										aria-invalid={Boolean(getFieldError(`lesson.${index}.title`))}
 										value={lesson.title}
 										onChange={(event) => handleLessonChange(index, event)}
 										placeholder="Enter a lesson title"
 									/>
+									{getFieldError(`lesson.${index}.title`) ? (
+										<p className="create-course-field-error">{getFieldError(`lesson.${index}.title`)}</p>
+									) : null}
 								</div>
 
 								<div className="create-course-field-group">
@@ -606,11 +773,15 @@ function CreateCourse() {
 													id={`section-image-${index}-${sectionIndex}`}
 													name="image"
 													type="text"
-													className="create-course-input"
+													className={`create-course-input${getFieldError(`section.${index}.${sectionIndex}.image`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`section.${index}.${sectionIndex}.image`))}
 													value={section.image}
 													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
 													placeholder="Optional image URL"
 												/>
+												{getFieldError(`section.${index}.${sectionIndex}.image`) ? (
+													<p className="create-course-field-error">{getFieldError(`section.${index}.${sectionIndex}.image`)}</p>
+												) : null}
 											</div>
 
 											<div className="create-course-field-group">
@@ -682,11 +853,15 @@ function CreateCourse() {
 													id={`exercise-title-${index}-${exerciseIndex}`}
 													name="title"
 													type="text"
-													className="create-course-input"
+													className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.title`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.title`))}
 													value={exercise.title}
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder="Enter an exercise title"
 												/>
+												{getFieldError(`exercise.${index}.${exerciseIndex}.title`) ? (
+													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.title`)}</p>
+												) : null}
 											</div>
 
 											<div className="create-course-form-row">
@@ -697,12 +872,16 @@ function CreateCourse() {
 													<select
 														id={`exercise-type-${index}-${exerciseIndex}`}
 														name="type"
-														className="create-course-select"
+														className={`create-course-select${getFieldError(`exercise.${index}.${exerciseIndex}.type`) ? ' create-course-input-error' : ''}`}
+														aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.type`))}
 														value={exercise.type}
 														onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													>
 														<option value="multiple-choice">Multiple Choice</option>
 													</select>
+													{getFieldError(`exercise.${index}.${exerciseIndex}.type`) ? (
+														<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.type`)}</p>
+													) : null}
 												</div>
 
 												<div className="create-course-field-group">
@@ -713,11 +892,15 @@ function CreateCourse() {
 														id={`exercise-answer-${index}-${exerciseIndex}`}
 														name="correctAnswer"
 														type="text"
-														className="create-course-input"
+														className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+														aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
 														value={exercise.correctAnswer}
 														onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 														placeholder="Must match one option value"
 													/>
+													{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
+														<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+													) : null}
 												</div>
 											</div>
 
@@ -743,12 +926,16 @@ function CreateCourse() {
 												<textarea
 													id={`exercise-options-${index}-${exerciseIndex}`}
 													name="options"
-													className="create-course-textarea"
+													className={`create-course-textarea${getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.options`))}
 													rows="4"
 													value={exercise.options}
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder={'One option per line. Use value | label, or just value.'}
 												/>
+												{getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? (
+													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.options`)}</p>
+												) : null}
 											</div>
 
 											<div className="create-course-field-group">
@@ -758,12 +945,16 @@ function CreateCourse() {
 												<textarea
 													id={`exercise-data-${index}-${exerciseIndex}`}
 													name="data"
-													className="create-course-textarea"
+													className={`create-course-textarea${getFieldError(`exercise.${index}.${exerciseIndex}.data`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.data`))}
 													rows="5"
 													value={exercise.data}
 													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													placeholder={'One row per line: time, open, high, low, close'}
 												/>
+												{getFieldError(`exercise.${index}.${exerciseIndex}.data`) ? (
+													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.data`)}</p>
+												) : null}
 											</div>
 										</div>
 									))}
