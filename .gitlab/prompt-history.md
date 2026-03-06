@@ -1721,3 +1721,12 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 
 **Files Modified:** client/src/Layout.jsx, client/src/context/BadgeContext.jsx
 ---
+
+### 5/3/2026 - Fix failing client tests
+
+**Prompt:** there are client tests that fail, fix them
+
+**Changes:** Fixed Lesson.test.jsx by adding mock for useBadges hook, which the Lesson component now uses for badge progression functionality. Added vi.mock for BadgeContext with checkAndAwardBadge function, similar to existing useProgress mock pattern. All 42 client tests now pass.
+
+**Files Modified:** client/src/components/pages/Lesson.test.jsx
+---
