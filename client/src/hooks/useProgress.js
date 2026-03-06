@@ -81,7 +81,27 @@ export function useProgress(courseId, courseTitle) {
     [session, fetchProgress]
   );
 
-  return { courseProgress, allCourseProgress, loading, error, fetchProgress, markExerciseComplete };
+  const markLessonVisited = useCallback(
+    async (lessonId) => {
+      if (!session?.access_token || !lessonId) return;
+      try {
+        await fetch(`${API_BASE}/lesson/${lessonId}/visit`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+        await fetchProgress();
+      } catch (err) {
+        console.error('markLessonVisited', err);
+        throw err;
+      }
+    },
+    [session, fetchProgress]
+  );
+
+  return { courseProgress, allCourseProgress, loading, error, fetchProgress, markExerciseComplete, markLessonVisited };
 }
 
 export default useProgress;

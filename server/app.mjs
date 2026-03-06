@@ -13,6 +13,7 @@ import watchlistRouter from './routes/watchlist.mjs'
 import coursesRouter from './routes/courses.mjs'
 import "./config/env.mjs";
 import authRouter from "./routes/auth.mjs";
+import badgeAwardsRouter from './routes/badge-awards.mjs';
 
 
 const app = express();
@@ -44,6 +45,7 @@ app.use("/api/auth", authRouter);
 app.use('/api/progress', progressRouter);
 app.use('/api/watchlist', watchlistRouter);
 app.use('/api/courses', coursesRouter);
+app.use('/api/badges', badgeAwardsRouter);
 
 if (hasClientBuild) {
   app.get(/.*/, (req, res, next) => {

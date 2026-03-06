@@ -5,6 +5,7 @@ import parse from 'html-react-parser';
 import BTViz from '../Visualizers/BT-Visualizer.jsx'
 import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
+import { useBadges } from '../../context/BadgeContext';
 
 
 function Lesson() {
@@ -14,6 +15,13 @@ function Lesson() {
   const [lesson, setLesson] = useState(null);
   const [courseTitle, setCourseTitle] = useState('Course');
   const [lessonLoading, setLessonLoading] = useState(true);
+
+  //list useState that represents list of answers
+  const [answers, setAnswers] = useState({})
+  const [results, setResults] = useState({}); 
+
+  const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
+  const { checkAndAwardBadges } = useBadges();
 
   //fetch lesson data when courseId and lessonId change
   useEffect(() => {
@@ -53,14 +61,36 @@ function Lesson() {
     };
   }, [courseId, lessonId]);
 
-  
-  //list useState that represents list of answers
-  const [answers, setAnswers] = useState({})
-  const [results, setResults] = useState({}); 
-
-  const { markExerciseComplete } = useProgress(courseId);
+  // Mark lesson as visited when successfully loaded (for course progress)
+  // Only for specific lessons that use visit-based tracking:
+  // - Course 1: all lessons
+  // - Course 2: only "Equilibrium" lesson
+  useEffect(() => {
+    if (!lessonLoading && lesson && lessonId && markLessonVisited) {
+      const shouldTrackVisit = 
+        (courseId === '1') || // Course 1: all lessons tracked by visit
+        (courseId === '2' && lesson.title === 'Equilibrium'); // Course 2: only Equilibrium
+      
+      if (shouldTrackVisit) {
+        markLessonVisited(lessonId).then(() => {
+          // Check for newly earned badges after visiting lesson
+          if (checkAndAwardBadges) {
+            checkAndAwardBadges().catch(err => {
+              console.warn('Failed to check badges after visit', err);
+            });
+          }
+        }).catch(err => {
+          console.warn('Failed to mark lesson as visited', err);
+        });
+      }
+    }
+  }, [lessonLoading, lesson, lessonId, courseId, markLessonVisited, checkAndAwardBadges]);
 
   if (lessonLoading) {
+    return <h2>Loading lesson...</h2>;
+  }
+
+  if (!lesson) {
     return <h2>Lesson not found</h2>;
   }
 
@@ -92,6 +122,8 @@ function Lesson() {
     try {
       if (data.message === 'correct!') {
         await markExerciseComplete(exerciseId);
+        // Check for newly earned badges after completing exercise
+        await checkAndAwardBadges();
       }
     } catch (err) {
       // non-fatal: show a console warning and keep the result shown

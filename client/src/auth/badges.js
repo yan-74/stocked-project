@@ -9,11 +9,53 @@ import diamondBadge from "../assets/Images/Badges/Stocked-Badge-Diamond.png";
 import rubyBadge from "../assets/Images/Badges/Stocked-Badge-Ruby.png";
 
 export const BADGES = [
-  { key: "start", label: "Start", img: startBadge, color: "#22c55e" },
-  { key: "bronze", label: "Bronze", img: bronzeBadge, color: "#cd7f32" },
-  { key: "silver", label: "Silver", img: silverBadge, color: "#c0c0c0" },
-  { key: "gold", label: "Gold", img: goldBadge, color: "#ffd700" },
-  { key: "plat", label: "Platinum", img: platBadge, color: "#e5e4e2" },
-  { key: "diamond", label: "Diamond", img: diamondBadge, color: "#b9f2ff" },
-  { key: "ruby", label: "Ruby", img: rubyBadge, color: "#ff1744" },
+  { 
+    key: "start", 
+    label: "Start", 
+    img: startBadge, 
+    color: "#22c55e",
+    description: "Welcome to Stocked! Earned by creating an account."
+  },
+  { 
+    key: "bronze", 
+    label: "Bronze", 
+    img: bronzeBadge, 
+    color: "#cd7f32",
+    description: "Complete your first course: Stock Market Fundamentals."
+  },
+  { 
+    key: "silver", 
+    label: "Silver", 
+    img: silverBadge, 
+    color: "#c0c0c0",
+    description: "Complete your second course: Liquidity Foundations."
+  },
+  { 
+    key: "gold", 
+    label: "Gold", 
+    img: goldBadge, 
+    color: "#ffd700",
+    description: "Coming soon!"
+  },
+  { 
+    key: "plat", 
+    label: "Platinum", 
+    img: platBadge, 
+    color: "#e5e4e2",
+    description: "Coming soon!"
+  },
+  { 
+    key: "diamond", 
+    label: "Diamond", 
+    img: diamondBadge, 
+    color: "#b9f2ff",
+    description: "Coming soon!"
+  },
+  { 
+    key: "ruby", 
+    label: "Ruby", 
+    img: rubyBadge, 
+    color: "#ff1744",
+    description: "Coming soon!"
+  },
 ];

@@ -16,6 +16,12 @@ vi.mock('../../hooks/useProgress', () => ({
   })
 }));
 
+vi.mock('../../context/BadgeContext', () => ({
+  useBadges: () => ({
+    checkAndAwardBadge: vi.fn()
+  })
+}));
+
 vi.mock('../CommentSection.jsx', () => ({
   default: function MockCommentSection({ lessonId }) {
     return <div data-testid="lesson-comment-section">{lessonId}</div>;

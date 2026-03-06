@@ -70,7 +70,6 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
 
   const [status, setStatus] = useState({ type: "", text: "" });
-  const [showStartUnlocked, setShowStartUnlocked] = useState(false);
 
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -81,6 +80,9 @@ export default function Profile() {
   
   const [showResetModal, setShowResetModal] = useState(false);
   const [resettingBalance, setResettingBalance] = useState(false);
+
+  const [showResetLearningModal, setShowResetLearningModal] = useState(false);
+  const [resettingLearning, setResettingLearning] = useState(false);
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -183,16 +185,6 @@ export default function Profile() {
 
       setProfile(data);
       setLoadingProfile(false);
-
-      // One-time "Start badge unlocked" notification (per browser)
-      // we track this with browser's localStorage
-      // [Note - green badge unlocked on registration, other badges need to be earned]
-      const hasStart = (data.badges ?? []).includes("start");
-      const alreadyShown = localStorage.getItem("shown_start_badge") === "1";
-      if (hasStart && !alreadyShown) {
-        setShowStartUnlocked(true);
-        localStorage.setItem("shown_start_badge", "1");
-      }
     };
 
     load();
@@ -292,6 +284,58 @@ export default function Profile() {
     }
   };
 
+  const onResetLearning = async () => {
+    if (!user) return;
+    
+    setResettingLearning(true);
+    setStatus({ type: "", text: "" });
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (!accessToken) {
+        setStatus({ type: "error", text: "Authentication required" });
+        setResettingLearning(false);
+        return;
+      }
+
+      const response = await fetch(`/api/progress/reset`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setStatus({ type: "error", text: result.error || "Failed to reset learning progress" });
+        setResettingLearning(false);
+        return;
+      }
+
+      // Reload profile to reflect badge changes
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("id, username, avatar_url, created_at, badges")
+        .eq("id", user.id)
+        .single();
+
+      if (profileData) {
+        setProfile(profileData);
+      }
+
+      setStatus({ type: "success", text: "Learning progress reset! All course progress and earned badges removed." });
+      setShowResetLearningModal(false);
+      setResettingLearning(false);
+    } catch (error) {
+      setStatus({ type: "error", text: error.message });
+      setResettingLearning(false);
+    }
+  };
+
   if (initializing) return <AuthLoadingSkeleton />;
   if (!user) {
     return (
@@ -307,12 +351,6 @@ export default function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-shell">
-        {showStartUnlocked && (
-          <div className="profile-status unlock">
-            🎉 Unlocked: <strong>Start</strong> badge — thanks for registering!
-          </div>
-        )}
-
         {status.text && (
           <div className={`profile-status ${status.type}`}>
             {status.text}
@@ -381,6 +419,15 @@ export default function Profile() {
                 >
                   Reset Balance
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowResetLearningModal(true)}
+                  className="profile-btn profile-btn-danger"
+                  style={{ width: '100%', marginTop: '0.75rem' }}
+                >
+                  Reset Learning
+                </button>
               </div>
             </div>
             </div>
@@ -407,7 +454,7 @@ export default function Profile() {
                     >
                       <div
                         className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
-                        title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                        title={b.description}
                       >
                         <div className="profile-badge-img-wrapper">
                           <img
@@ -424,6 +471,7 @@ export default function Profile() {
                           />
                         )}
                         <p className="profile-badge-label">{b.label}</p>
+                        <p className="profile-badge-description">{b.description}</p>
                       </div>
                     </GlareHover>
                   );
@@ -621,6 +669,60 @@ export default function Profile() {
                     className="profile-btn profile-btn-danger"
                   >
                     {resettingBalance ? "Resetting…" : "Yes, Reset Balance"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reset Learning Confirmation Modal */}
+        {showResetLearningModal && (
+          <div className="profile-modal-overlay" onClick={() => !resettingLearning && setShowResetLearningModal(false)}>
+            <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
+              <div className="profile-modal-header">
+                <h3 className="profile-modal-title">⚠️ Reset Learning Progress</h3>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowResetLearningModal(false)}
+                  aria-label="Close"
+                  disabled={resettingLearning}
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-modal-body">
+                <div className="profile-modal-warning">
+                  <p className="profile-modal-warning-text">
+                    This action will permanently:
+                  </p>
+                  <ul className="profile-modal-warning-list">
+                    <li>Reset all course progress to <strong>0%</strong></li>
+                    <li>Remove all lesson completion records</li>
+                    <li>Remove all earned badges (except Start badge)</li>
+                  </ul>
+                  <p className="profile-modal-warning-footer">
+                    This cannot be undone. Are you sure you want to continue?
+                  </p>
+                </div>
+
+                <div className="profile-modal-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetLearningModal(false)}
+                    className="profile-btn profile-btn-secondary"
+                    disabled={resettingLearning}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResetLearning}
+                    disabled={resettingLearning}
+                    className="profile-btn profile-btn-danger"
+                  >
+                    {resettingLearning ? "Resetting…" : "Yes, Reset Learning"}
                   </button>
                 </div>
               </div>

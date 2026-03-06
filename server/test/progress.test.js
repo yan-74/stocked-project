@@ -210,6 +210,24 @@ describe('Progress routes', () => {
       }),
     });
 
+    // Stub users_lessons (for visit-based tracking)
+    fromStub.withArgs('users_lessons').returns({
+      select: () => ({
+        eq: () => ({
+          in: async (column, values) => {
+            // Return visited lesson for course 1
+            if (column === 'lesson_id' && values.includes(10)) {
+              return {
+                data: [{ lesson_id: 10 }],
+                error: null,
+              };
+            }
+            return { data: [], error: null };
+          },
+        }),
+      }),
+    });
+
     const res = await request(app)
       .get('/progress/courses')
       .set('Authorization', 'Bearer test-token');
@@ -219,13 +237,14 @@ describe('Progress routes', () => {
     const progress = res.body.progress;
     expect(progress).to.be.an('array').that.has.length(2);
 
-    // Check progress for the first course
+    // Check progress for the first course (visit-based tracking)
+    // Course 1 tracks by lesson visits, so 1 lesson visited = 100%
     expect(progress[0]).to.have.property('course_id', 1);
-    expect(progress[0]).to.have.property('total_exercises', 2);
+    expect(progress[0]).to.have.property('total_exercises', 1);
     expect(progress[0]).to.have.property('completed_exercises', 1);
-    expect(progress[0]).to.have.property('progress_pct', 50);
+    expect(progress[0]).to.have.property('progress_pct', 100);
 
-    // Check progress for the second course
+    // Check progress for the second course (hybrid or exercise-based tracking)
     expect(progress[1]).to.have.property('course_id', 2);
     expect(progress[1]).to.have.property('total_exercises', 1);
     expect(progress[1]).to.have.property('completed_exercises', 1);

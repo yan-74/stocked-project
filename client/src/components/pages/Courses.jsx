@@ -71,11 +71,39 @@ function Courses() {
   );
 
   /**
-   * Placeholder continue-learning source.
-   * Uses the first available course and lesson until real progress is wired.
+   * Find the furthest uncompleted course and its first uncompleted lesson.
+   * If all courses are completed, returns the last course for display.
    */
-  const continueCourse = courses[0]
-  const continueLesson = continueCourse?.lessons?.[0]
+  const getContinueLearning = () => {
+    if (courses.length === 0) return { course: null, lesson: null, allComplete: false };
+
+    // Find the first course that is not 100% complete
+    for (const course of courses) {
+      const progress = progressByCourseId.get(Number(course.id));
+      if (!progress || progress.progress_pct < 100) {
+        // Find first uncompleted lesson in this course
+        const firstIncompleteLesson = course.lessons.find(lesson => {
+          const lessonProgress = progress?.lessons?.find(l => l.lesson_id === lesson.id);
+          return !lessonProgress || lessonProgress.progress_pct < 100;
+        });
+        return {
+          course,
+          lesson: firstIncompleteLesson || course.lessons[0],
+          allComplete: false
+        };
+      }
+    }
+
+    // All courses are complete - show the last course
+    const lastCourse = courses[courses.length - 1];
+    return {
+      course: lastCourse,
+      lesson: lastCourse.lessons[lastCourse.lessons.length - 1],
+      allComplete: true
+    };
+  };
+
+  const { course: continueCourse, lesson: continueLesson, allComplete } = getContinueLearning();
 
   return (
     <section className="courses-page" aria-label="Courses page">
@@ -88,18 +116,37 @@ function Courses() {
           </header>
 
           <section className="courses-panel courses-continue" aria-label="Continue learning">
-            <p className="courses-panel-label">Continue Learning (Placeholder)</p>
-            <p className="courses-status">● IN PROGRESS</p>
-            <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
-            <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
-            <div className="courses-continue-actions">
-              <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
-                ▶ Resume
-              </Link>
-              <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
-                View Course
-              </Link>
-            </div>
+            <p className="courses-panel-label">Continue Learning</p>
+            {allComplete ? (
+              <>
+                <p className="courses-status" style={{ color: '#4ade80' }}>● COMPLETED</p>
+                <h3 className="courses-continue-title" style={{ fontSize: '1.5rem', marginTop: '1rem' }}>
+                  All courses are completed! 🎉
+                </h3>
+                <p className="courses-small-copy" style={{ marginTop: '0.5rem' }}>
+                  Stay tuned for more or feel free to revisit older ones.
+                </p>
+                <div className="courses-continue-actions">
+                  <Link to="/courses" className="courses-secondary-btn">
+                    Browse Courses
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="courses-status" style={{ color: '#fbbf24' }}>● IN PROGRESS</p>
+                <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
+                <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
+                <div className="courses-continue-actions">
+                  <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
+                    ▶ Resume
+                  </Link>
+                  <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
+                    View Course
+                  </Link>
+                </div>
+              </>
+            )}
           </section>
 
           <section aria-label="All courses">
@@ -163,55 +210,29 @@ function Courses() {
               </>
             ) : (
               <>
-                <p className="courses-progress-number">0% (Placeholder)</p>
-                <p className="courses-small-copy">0 of 0 lessons (Placeholder)</p>
-              </>
-            )}
-          </section>
+                {(() => {
+                  // Calculate total lessons and completed lessons across all courses
+                  let totalLessons = 0;
+                  let completedLessons = 0;
 
-          <section className="courses-panel">
-            <p className="courses-panel-label">Achievements (Placeholder)</p>
-            {loading ? (
-              <div className="courses-achievements-row" aria-hidden="true">
-                {Array.from({ length: 5 }, (_, iconIndex) => (
-                  <span key={`courses-achievement-skeleton-${iconIndex}`}>
-                    <Skeleton className="courses-achievement-skeleton" height={20} width="1.2rem" />
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <div className="courses-achievements-row" aria-label="Achievements placeholders">
-                <span>🎉</span>
-                <span>🔥</span>
-                <span>📊</span>
-                <span>🛡️</span>
-                <span>⚡</span>
-              </div>
-            )}
-          </section>
+                  (allCourseProgress ?? []).forEach(courseProgress => {
+                    (courseProgress.lessons ?? []).forEach(lesson => {
+                      totalLessons++;
+                      if (lesson.progress_pct === 100) {
+                        completedLessons++;
+                      }
+                    });
+                  });
 
-          <section className="courses-panel">
-            <p className="courses-panel-label">Practice Stats (Placeholder)</p>
-            {loading ? (
-              <>
-                <p className="courses-stat-line">
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="42%" />
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="18%" />
-                </p>
-                <p className="courses-stat-line">
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="40%" />
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="20%" />
-                </p>
-                <p className="courses-stat-line">
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="32%" />
-                  <Skeleton className="courses-sidebar-skeleton-line" height={12} width="26%" />
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="courses-stat-line"><span>Trades</span><strong>0</strong></p>
-                <p className="courses-stat-line"><span>Win Rate</span><strong>0%</strong></p>
-                <p className="courses-stat-line"><span>Time</span><strong>0h 0m</strong></p>
+                  const overallProgress = totalLessons === 0 ? 0 : Math.round((completedLessons / totalLessons) * 100);
+
+                  return (
+                    <>
+                      <p className="courses-progress-number">{overallProgress}%</p>
+                      <p className="courses-small-copy">{completedLessons} of {totalLessons} lessons</p>
+                    </>
+                  );
+                })()}
               </>
             )}
           </section>

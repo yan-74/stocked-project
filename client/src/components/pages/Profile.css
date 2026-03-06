@@ -654,3 +654,16 @@
     height: 100px;
   }
 }
+
+.profile-badge-description {
+  font-size: 11px;
+  color: #6b7280;
+  text-align: center;
+  line-height: 1.3;
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+.profile-badge-card.unlocked .profile-badge-description {
+  color: #9ca3af;
+}

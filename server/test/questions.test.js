@@ -2,6 +2,7 @@ import * as chai from 'chai';
 import sinon from 'sinon';
 import chaiAsPromised from 'chai-as-promised';
 import questionRouter from '../routes/questions.mjs';
+import supabase from '../config/supabase.mjs';
 import request from 'supertest';
 import express from 'express';
 
@@ -25,7 +26,6 @@ const MISSING_JSON = {
 
 describe('GET /question/check-answer', () => {
   let app;
-  let fetchStub;
 
   before(() => {
     app = express();
@@ -33,20 +33,21 @@ describe('GET /question/check-answer', () => {
     app.use('/question', questionRouter);
   });
 
-  beforeEach(() => {
-    fetchStub = sinon.stub(globalThis, 'fetch')
-  })
-
   afterEach(() => {
     sinon.restore();
   });
 
   it('should verify correct answer for a questionId', async () => {
-    fetchStub.resolves({
-        ok: true,
-        json: async () => {
-            return CORRECT_JSON;
-        }
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        eq: () => ({
+          single: async () => ({
+            data: { correct_answer: '2024-01-07' },
+            error: null,
+          }),
+        }),
+      }),
     });
     
     const res = await request(app)
@@ -58,12 +59,17 @@ describe('GET /question/check-answer', () => {
   });
   
   it('should return incorrect for incorrect answer', async () => {
-    fetchStub.resolves({
-        ok: false,
-        json: async () => {
-            return INCORRECT_JSON;
-        }
-    })
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        eq: () => ({
+          single: async () => ({
+            data: { correct_answer: '2024-01-07' },
+            error: null,
+          }),
+        }),
+      }),
+    });
 
     const res = await request(app)
       .post('/question/check-answer')
@@ -74,12 +80,17 @@ describe('GET /question/check-answer', () => {
   });
 
   it('should return 400 if unable to find question', async () => {
-    fetchStub.resolves({
-        ok: false,
-        json: async () => {
-            return MISSING_JSON;
-        }
-    })
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        eq: () => ({
+          single: async () => ({
+            data: null,
+            error: { message: 'Not found' },
+          }),
+        }),
+      }),
+    });
 
     const res = await request(app)
       .post('/question/check-answer')
@@ -90,13 +101,6 @@ describe('GET /question/check-answer', () => {
   });
 
   it('should return 400 if missing data', async () => {
-    fetchStub.resolves({
-        ok: false,
-        json: async () => {
-            return ({'questionId' : 'bos-1'});
-        }
-    })
-
     const res = await request(app)
       .post('/question/check-answer')
       .send({'questionId' : 'bos-1'});
