@@ -4,6 +4,8 @@ import { supabase } from "../supabaseClient";
 
 const BadgeContext = createContext();
 
+/* eslint-disable react-refresh/only-export-components */
+
 export function BadgeProvider({ children }) {
   const [pendingNotifications, setPendingNotifications] = useState([]);
 

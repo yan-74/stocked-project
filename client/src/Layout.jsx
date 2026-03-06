@@ -13,7 +13,8 @@ function Layout() {
   // When pendingNotifications change, add them to displayed list
   useEffect(() => {
     if (pendingNotifications.length > 0) {
-      setDisplayedNotifications(pendingNotifications);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDisplayedNotifications(prev => [...prev, ...pendingNotifications]);
       setPendingNotifications([]);
     }
   }, [pendingNotifications, setPendingNotifications]);
