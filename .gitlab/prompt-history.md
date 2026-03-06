@@ -73,6 +73,23 @@ I like your plan. Proceed
 **Changes:** Increased the global base font weight in `client/src/index.css` from `400` to `500` so body/UI text renders bolder and more readable across the app while preserving current typefaces and sizing.
 **Files Modified:** client/src/index.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Switch headings and logo to Figtree
+
+**Prompt:** Can you change headings/logo font to be Figtree SemiBold 600?
+
+https://fonts.google.com/specimen/Figtree?specimen.preview.text=Whereas+recognition+of+the+inherent+dignity
+**Changes:** Updated font imports in `client/src/index.css` to include `Figtree` and applied `Figtree` at weight `600` for headings (`h1`-`h4`). Updated the navbar logo wordmark in `client/src/Header.css` to use `Figtree` with `font-weight: 600` for consistency.
+**Files Modified:** client/src/index.css, client/src/Header.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Vertically align navbar elements to logo wordmark
+
+**Prompt:** Can you align vertically every element on the nav bar to DOM Path: div#root > div.app-.hell > header.app-header > nav.app-nav > a.app-logo active > strong
+Position: top=10px, left=60px, width=94px, height=36px
+React Component: LinkWithRef
+HTML Element: <strong data-cursor-element-id="cursor-el-1">Stocked</strong> ?
+**Changes:** Adjusted navbar vertical alignment in `client/src/Header.css` by tightening line-height and centering behavior across nav groups. Added `line-height: 1` to the logo wordmark, nav links, streak pill, and auth buttons; ensured nav link/actions groups align to center; and set a stable navbar minimum height to keep all controls vertically aligned to the `Stocked` wordmark.
+**Files Modified:** client/src/Header.css, .gitlab/prompt-history.md
+---
 
 ### 3/6/2026 - Make avatar open profile
 

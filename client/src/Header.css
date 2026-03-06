@@ -28,6 +28,7 @@
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
+  min-height: 2.35rem;
 }
 
 .app-logo {
@@ -43,9 +44,12 @@
 }
 
 .app-logo strong {
-  font-family: 'Lora', Georgia, serif;
+  font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
   letter-spacing: 0.02em;
-  font-weight: 700;
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: block;
 }
 
 .app-logo:hover {
@@ -59,6 +63,7 @@
   gap: 0.9rem;
   flex: 1;
   min-width: 0;
+  align-self: center;
 }
 
 .app-nav-link {
@@ -67,6 +72,7 @@
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
+  line-height: 1;
   padding: 0.36rem 0.58rem;
   border-radius: 0.3rem;
   border: 1px solid transparent;
@@ -91,6 +97,7 @@
   display: flex;
   align-items: center;
   gap: 0.62rem;
+  align-self: center;
 }
 
 @keyframes streak-skeleton-shimmer {
@@ -107,6 +114,7 @@
   align-items: center;
   gap: 0.48rem;
   min-height: 2rem;
+  line-height: 1;
   padding: 0.34rem 0.62rem 0.34rem 0.4rem;
   border-radius: 999px;
   border: 1px solid #2a2a3e;
@@ -321,6 +329,7 @@
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  line-height: 1;
   padding: 0.46rem 0.82rem;
   text-decoration: none;
   border: 1px solid transparent;
