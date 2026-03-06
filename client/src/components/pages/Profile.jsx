@@ -6,6 +6,7 @@ import { validateUsername } from "../../auth/usernameValidator";
 import Skeleton from "../common/Skeleton";
 import GlareHover from "../common/GlareHover";
 import "./Profile.css";
+import BadgeNotification from "../BadgeNotification";
 
 import defaultAvatar from "../../assets/react.svg";
 import lockIcon from "../../assets/Icons/unlock.png";
@@ -81,6 +82,8 @@ export default function Profile() {
   
   const [showResetModal, setShowResetModal] = useState(false);
   const [resettingBalance, setResettingBalance] = useState(false);
+
+  const [badgeNotifications, setBadgeNotifications] = useState([]);
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -407,7 +410,7 @@ export default function Profile() {
                     >
                       <div
                         className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
-                        title={unlocked ? "Unlocked" : "Locked — complete more courses to unlock"}
+                        title={b.description}
                       >
                         <div className="profile-badge-img-wrapper">
                           <img
@@ -424,6 +427,7 @@ export default function Profile() {
                           />
                         )}
                         <p className="profile-badge-label">{b.label}</p>
+                        <p className="profile-badge-description">{b.description}</p>
                       </div>
                     </GlareHover>
                   );
@@ -623,6 +627,17 @@ export default function Profile() {
                     {resettingBalance ? "Resetting…" : "Yes, Reset Balance"}
                   </button>
                 </div>
+
+                {/* Badge Notifications */}
+                  {badgeNotifications.map((badge, index) => (
+                    <BadgeNotification
+                      key={`${badge.key}-${index}`}
+                      badge={badge}
+                      onClose={() => {
+                        setBadgeNotifications(prev => prev.filter((_, i) => i !== index));
+                      }}
+                    />
+                  ))}
               </div>
             </div>
           </div>
