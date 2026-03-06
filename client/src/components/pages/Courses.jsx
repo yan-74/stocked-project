@@ -71,11 +71,39 @@ function Courses() {
   );
 
   /**
-   * Placeholder continue-learning source.
-   * Uses the first available course and lesson until real progress is wired.
+   * Find the furthest uncompleted course and its first uncompleted lesson.
+   * If all courses are completed, returns the last course for display.
    */
-  const continueCourse = courses[0]
-  const continueLesson = continueCourse?.lessons?.[0]
+  const getContinueLearning = () => {
+    if (courses.length === 0) return { course: null, lesson: null, allComplete: false };
+
+    // Find the first course that is not 100% complete
+    for (const course of courses) {
+      const progress = progressByCourseId.get(Number(course.id));
+      if (!progress || progress.progress_pct < 100) {
+        // Find first uncompleted lesson in this course
+        const firstIncompleteLesson = course.lessons.find(lesson => {
+          const lessonProgress = progress?.lessons?.find(l => l.lesson_id === lesson.id);
+          return !lessonProgress || lessonProgress.progress_pct < 100;
+        });
+        return {
+          course,
+          lesson: firstIncompleteLesson || course.lessons[0],
+          allComplete: false
+        };
+      }
+    }
+
+    // All courses are complete - show the last course
+    const lastCourse = courses[courses.length - 1];
+    return {
+      course: lastCourse,
+      lesson: lastCourse.lessons[lastCourse.lessons.length - 1],
+      allComplete: true
+    };
+  };
+
+  const { course: continueCourse, lesson: continueLesson, allComplete } = getContinueLearning();
 
   return (
     <section className="courses-page" aria-label="Courses page">
@@ -88,14 +116,16 @@ function Courses() {
           </header>
 
           <section className="courses-panel courses-continue" aria-label="Continue learning">
-            <p className="courses-panel-label">Continue Learning (Placeholder)</p>
-            <p className="courses-status">● IN PROGRESS</p>
+            <p className="courses-panel-label">Continue Learning</p>
+            <p className="courses-status">● {allComplete ? 'COMPLETED' : 'IN PROGRESS'}</p>
             <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
             <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
             <div className="courses-continue-actions">
-              <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
-                ▶ Resume
-              </Link>
+              {!allComplete && (
+                <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
+                  ▶ Resume
+                </Link>
+              )}
               <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
                 View Course
               </Link>
