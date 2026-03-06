@@ -44,6 +44,12 @@ Both with the shimmer animation we have for other loading states
 **Changes:** Replaced the plain text loading states in `client/src/components/pages/Course.jsx` and `client/src/components/pages/Lesson.jsx` with full-page skeleton layouts that match the app's existing shimmer style. Added shared shimmer styles to `client/src/components/common/Skeleton.css` and imported it from `client/src/components/common/Skeleton.jsx` so skeleton animation works consistently outside the dashboard route. Added page-specific skeleton sizing classes in `client/src/components/pages/Course.css` and `client/src/components/pages/Lesson.css`.
 **Files Modified:** client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/Lesson.jsx, client/src/components/pages/Lesson.css, client/src/components/common/Skeleton.jsx, client/src/components/common/Skeleton.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Add README dev deployment link
+
+**Prompt:** Can you update the @README.md ? also add our dev deployment link which is https://stocked-dev-ducsbjbqf9h7d7hw.eastus-01.azurewebsites.net/
+**Changes:** Added a new `Development Deployment` section near the top of `README.md` and included the live dev environment URL as a clickable markdown link.
+**Files Modified:** README.md, .gitlab/prompt-history.md
+---
 
 ### 3/6/2026 - Make avatar open profile
 
