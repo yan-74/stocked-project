@@ -364,6 +364,15 @@ Implement batch stocks quotes endpoints
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
 
+### 5/3/2026 - Update comments API for threaded fetch ordering
+
+**Prompt:** Update Backend to Support Threaded Comment Fetching.
+
+**Changes:** Updated the comments fetch route to return lesson comments in chronological order (`created_at` ascending) so threaded conversations can be rendered top-to-bottom on the frontend. Left `.select('*')` in place so the new `parent_id` column flows through automatically once the migration is applied. Expanded the backend comments route test to assert the ascending sort request and verify that `parent_id` is preserved in the response payload. Ran the `Comments API` backend test group and it passed.
+
+**Files Modified:** server/routes/comments.mjs, server/test/comments.test.js, .gitlab/prompt-history.md
+---
+
 ### 5/3/2026 - Add comments parent_id migration for threaded replies
 
 **Prompt:** Add `parent_id` Column to Comments Table.

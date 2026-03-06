@@ -31,33 +31,41 @@ describe('Comments API', () => {
     expect(fromStub.called).to.equal(false);
   });
 
-  it('GET /comments -> returns only lesson-scoped comments with profiles', async () => {
+  it('GET /comments -> returns lesson comments oldest-first and preserves parent_id', async () => {
     const commentsRows = [
-      {
-        id: 2,
-        username: 'Riad',
-        comment: 'Nice lesson',
-        user_id: 'user-1',
-        lesson_id: '1-2',
-        created_at: '2026-02-21T12:00:00.000Z'
-      },
       {
         id: 1,
         username: 'Guest',
         comment: 'Helpful!',
         user_id: null,
         lesson_id: '1-2',
+        parent_id: null,
         created_at: '2026-02-21T11:00:00.000Z'
+      },
+      {
+        id: 2,
+        username: 'Riad',
+        comment: 'Nice lesson',
+        user_id: 'user-1',
+        lesson_id: '1-2',
+        parent_id: 1,
+        created_at: '2026-02-21T12:00:00.000Z'
       }
     ];
 
     const fromStub = sinon.stub(supabase, 'from');
 
+    const commentsOrder = sinon.stub().callsFake(async (field, options) => {
+      expect(field).to.equal('created_at');
+      expect(options).to.deep.equal({ ascending: true });
+      return { data: commentsRows, error: null };
+    });
+
     const commentsEq = sinon.stub().callsFake((field, value) => {
       expect(field).to.equal('lesson_id');
       expect(value).to.equal('1-2');
       return {
-        order: async () => ({ data: commentsRows, error: null })
+        order: commentsOrder
       };
     });
 
@@ -88,10 +96,10 @@ describe('Comments API', () => {
 
     expect(res.status).to.equal(200);
     expect(res.body).to.have.length(2);
-    expect(res.body[0]).to.include({ lesson_id: '1-2', username: 'Riad' });
-    expect(res.body[0].profile).to.deep.include({ id: 'user-1', username: 'Riad' });
-    expect(res.body[1]).to.include({ lesson_id: '1-2', username: 'Guest' });
-    expect(res.body[1].profile).to.equal(null);
+    expect(res.body[0]).to.include({ id: 1, lesson_id: '1-2', username: 'Guest', parent_id: null });
+    expect(res.body[0].profile).to.equal(null);
+    expect(res.body[1]).to.include({ id: 2, lesson_id: '1-2', username: 'Riad', parent_id: 1 });
+    expect(res.body[1].profile).to.deep.include({ id: 'user-1', username: 'Riad' });
   });
 
   it('POST /comments -> 401 without Authorization header', async () => {

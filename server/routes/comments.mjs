@@ -9,7 +9,7 @@ function normalizeLessonId(input) {
   return typeof input === 'string' ? input.trim() : '';
 }
 
-// GET /api/comments?lessonId=... - fetch comments for a single lesson, newest first
+// GET /api/comments?lessonId=... - fetch comments for a single lesson, oldest first
 router.get('/', async (req, res) => {
   try {
     const lessonId = normalizeLessonId(req.query.lessonId);
@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
       .from('comments')
       .select('*')
       .eq('lesson_id', lessonId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: true });
 
     if (error) throw error;
 
