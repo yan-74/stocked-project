@@ -9,6 +9,7 @@ import Portfolio from "./components/pages/Portfolio";
 import Sandbox from "./components/pages/Sandbox";
 import About from "./components/pages/About";
 import Profile from "./components/pages/Profile";
+import CreateCourse from "./components/pages/CreateCourse";
 import ResetPasswordRequest from "./components/pages/ResetPasswordRequest";
 import ResetPassword from "./components/pages/ResetPassword";
 
@@ -56,6 +57,7 @@ export default function App() {
 
           {/* Protected routes */}
           <Route element={<ProtectedRoute />}>
+            <Route path="courses/create" element={<CreateCourse />} />
             <Route path="profile" element={<Profile />} />
           </Route>
         </Route>

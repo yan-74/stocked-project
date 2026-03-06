@@ -111,8 +111,15 @@ function Courses() {
       <div className="courses-layout">
         <main className="courses-main" aria-label="Course content">
           <header className="courses-header">
-            <h2 className="courses-title">Learn</h2>
-            <p className="courses-subtitle">Continue your path or jump into any course.</p>
+            <div>
+              <h2 className="courses-title">Learn</h2>
+              <p className="courses-subtitle">Continue your path or jump into any course.</p>
+            </div>
+            {isLoggedIn ? (
+              <Link to="/courses/create" className="courses-primary-btn courses-author-btn">
+                Create Course
+              </Link>
+            ) : null}
           </header>
 
           <section className="courses-panel courses-continue" aria-label="Continue learning">
@@ -168,9 +175,9 @@ function Courses() {
                   ))}
                 </>
               ) : (
-                courses.map((course, index) => (
+                courses.map((course) => (
                   <article key={course.id} className="courses-panel courses-card">
-                    <p className="courses-panel-label">{DIFFICULTY[index % DIFFICULTY.length]}</p>
+                    <p className="courses-panel-label">{course.difficulty}</p>
                     <Link className="courses-course-link" to={`/courses/${course.id}`}>
                       {course.title}
                     </Link>
