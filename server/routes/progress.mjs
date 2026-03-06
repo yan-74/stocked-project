@@ -430,4 +430,42 @@ router.post('/lesson/:lessonId/visit', async (req, res) => {
     }
 });
 
+// Reset all progress (delete all user progress data)
+router.post('/reset', async (req, res) => {
+    const userId = req.user.id;
+
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    try {
+        // Delete all exercise progress
+        const { error: exerciseError } = await supabase
+            .from('users_exercises')
+            .delete()
+            .eq('user_id', userId);
+
+        if (exerciseError) throw exerciseError;
+
+        // Delete all lesson visits
+        const { error: lessonError } = await supabase
+            .from('users_lessons')
+            .delete()
+            .eq('user_id', userId);
+
+        if (lessonError) throw lessonError;
+
+        // Reset badges to only 'start' badge (keep registration badge)
+        const { error: badgeError } = await supabase
+            .from('profiles')
+            .update({ badges: ['start'] })
+            .eq('id', userId);
+
+        if (badgeError) throw badgeError;
+
+        res.status(200).json({ message: 'All progress reset successfully' });
+    } catch (err) {
+        console.error('Failed to reset progress', err);
+        res.status(500).json({ error: 'Failed to reset progress' });
+    }
+});
+
 export default router;
