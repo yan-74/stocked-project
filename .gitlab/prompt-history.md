@@ -1860,3 +1860,16 @@ HTML Element: <canvas width="1206" height="438" style="width: 804px; height: 292
 **Changes:** Reduced the footprint of the dashboard daily stats section in `client/src/components/pages/Dashboard.css` by tightening the helper copy size, stat card gap, padding, minimum height, and value/skeleton widths. This frees up more vertical space for the chart fieldset while keeping the same OHLC content and overall layout.
 **Files Modified:** client/src/components/pages/Dashboard.css, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Prevent chart axis overlap
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel da.hboard-chart-wrap > div.da.hboard-chart-.urface > div > div.tv-lightweight-chart > table > tr[1] > td[1] > div > canvas[1]
+Position: top=625px, left=268px, width=780px, height=28px
+HTML Element: <canvas width="1170" height="42" style="width: 780px; height: 28px; position: absolute; z-index: 2; left: 0px; top: 0px;" data-cursor-element-id="cursor-el-410"></canvas> and DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > fieldset.da.hboard-panel da.hboard-chart-wrap > div.da.hboard-chart-.urface > div > div.tv-lightweight-chart > table > tr[1] > td[2] > div > canvas
+Position: top=625px, left=1048px, width=58px, height=28px
+HTML Element: <canvas width="87" height="42" style="width: 58px; height: 28px;" data-cursor-element-id="cursor-el-413"></canvas> still overflow from the fieldset. And they hide DOM Path: div#root > div.app-.hell > main.app-main > section.da.hboard-page > main.da.hboard-main > p.da.hboard-.tat.-note
+Position: top=635px, left=256px, width=862px, height=15px
+React Component: Dashboard
+HTML Element: <p class="dashboard-stats-note" data-cursor-element-id="cursor-el-363">Open, high, and low values reflect the latest daily quote snapshot.</p> entirely. I want you to take your time and fix this stuff!
+**Changes:** Updated dashboard and chart sizing to stop axis overflow into the stats note. In `client/src/components/pages/Dashboard.css`, reduced the chart surface fixed height and added clipping on the chart fieldset wrapper. In `client/src/components/Visualizers/Irt-Visualizer.jsx`, replaced the hardcoded 320px minimum chart height with a smaller shared constant so the lightweight-charts canvas can honor tighter dashboard layouts without spilling past its container.
+**Files Modified:** client/src/components/pages/Dashboard.css, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
