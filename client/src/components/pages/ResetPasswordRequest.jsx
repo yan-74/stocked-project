@@ -94,7 +94,7 @@ export default function ResetPasswordRequest() {
             {(msg || isRateLimited) && (
               <div className={`reset-password-request-message ${
                 isRateLimited ? "error" : 
-                (msg.includes("Failed") || msg.includes("valid") ? "error" : "success")
+                (msg.includes("sent") || msg.includes("Check your inbox") ? "success" : "error")
               }`}>
                 {isRateLimited ? (
                   <>
