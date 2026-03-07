@@ -111,6 +111,11 @@ button:focus-visible {
 }
 
 /* Typography Utility Classes */
+.heading-serif {
+  font-family: var(--font-heading);
+  font-weight: 500;
+}
+
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

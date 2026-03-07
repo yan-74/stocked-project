@@ -213,6 +213,22 @@ export default function Header() {
 
   return (
     <header className="app-header">
+      {/* Ticker Tape */}
+      <div className="ticker-tape">
+        <div className="ticker-track" aria-hidden="true">
+          {/* We render the track twice for an infinite scroll loop */}
+          {[1, 2].map((trackIdx) => (
+            <div key={trackIdx} style={{ display: 'flex', gap: '2rem' }}>
+              <div className="ticker-item"><span className="ticker-symbol">AAPL</span><span className="ticker-price glow-green">178.42 ▲ 1.2%</span></div>
+              <div className="ticker-item"><span className="ticker-symbol">MSFT</span><span className="ticker-price glow-red">402.10 ▼ 0.5%</span></div>
+              <div className="ticker-item"><span className="ticker-symbol">NVDA</span><span className="ticker-price glow-green">942.30 ▲ 4.1%</span></div>
+              <div className="ticker-item"><span className="ticker-symbol">GOOGL</span><span className="ticker-price glow-green">142.15 ▲ 0.8%</span></div>
+              <div className="ticker-item"><span className="ticker-symbol">SPY</span><span className="ticker-price glow-red">510.12 ▼ 0.2%</span></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <nav className="app-nav" aria-label="Primary">
         <NavLink to="/" className="app-logo" end>
           <img src={candlestickLogo} alt="" style={{ width: 28, height: 28 }} />
