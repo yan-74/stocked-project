@@ -1910,3 +1910,34 @@ HTML Element: <p class="dashboard-stats-note" data-cursor-element-id="cursor-el-
 **Changes:** Updated dashboard and chart sizing to stop axis overflow into the stats note. In `client/src/components/pages/Dashboard.css`, reduced the chart surface fixed height and added clipping on the chart fieldset wrapper. In `client/src/components/Visualizers/Irt-Visualizer.jsx`, replaced the hardcoded 320px minimum chart height with a smaller shared constant so the lightweight-charts canvas can honor tighter dashboard layouts without spilling past its container.
 **Files Modified:** client/src/components/pages/Dashboard.css, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
 ---
+### 3/6/2026 - Implement Google OAuth for email rate limit workaround
+
+**Prompt:** So there's a problem with registration that we need to address. Basically, supabase has a rate limit of 2 emails per hour. Can we:
+1. Detect when a user hits the rate limit
+2. Show a professional error message in red
+3. Describe how would I go on about implementing Google OAuth as an instant alternative
+
+Also improve error messages on password reset page and promote Google OAuth signup.
+**Changes:** Added full Google OAuth integration to handle Supabase's 2 emails/hour rate limit. Updated `Register.jsx`, `Login.jsx`, and `ResetPasswordRequest.jsx` to include Google OAuth buttons with proper styling. Enhanced error messages to detect rate limits and display professional red error messages with highlighted green boxes promoting Google OAuth as an instant alternative. Removed countdown timer in favor of "approximately 1 hour" messaging since client-side timers reset on refresh.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Login.jsx, client/src/components/pages/ResetPasswordRequest.jsx, client/src/components/pages/Register.css, client/src/components/pages/Login.css, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Fix security throttle error styling
+
+**Prompt:** Can you edit this error message to be in red as well? (security throttle message on password reset)
+**Changes:** Fixed the error message styling logic in `ResetPasswordRequest.jsx` so Supabase's security throttle error ("For security purposes...") now displays in red instead of green. The component now checks for both the rate limit error and the throttle error when determining error color.
+**Files Modified:** client/src/components/pages/ResetPasswordRequest.jsx, .gitlab/prompt-history.md
+---
+### 3/6/2026 - Add Stocked logo to email templates
+
+**Prompt:** How do I add our logo to email? Specifically assets/Icons/candlestick-logo.png
+
+Want both confirmation and password reset emails to have our logo at the top.
+**Changes:** Uploaded candlestick-logo.png to Supabase Storage public bucket "images" and provided complete HTML email templates for both registration confirmation and password reset emails. Templates use inline CSS for email client compatibility, dark theme (#0f0f0f background, #1a1a1a card), and display the Stocked logo at 80px width at the top of each email.
+**Files Modified:** Supabase Storage (images/candlestick-logo.png), Supabase Email Templates (configured via dashboard), .gitlab/prompt-history.md
+---
+### 3/6/2026 - Verify lint and test suite
+
+**Prompt:** Finally can you run lint in client, client tests and server tests and make sure everything passes?
+**Changes:** Ran full test and lint suite to verify all changes. Client lint passed with no errors, client tests passed (42 tests across 7 files), and server tests passed (145 tests covering all API routes, services, and utilities).
+**Files Modified:** No files modified - verification only
+---

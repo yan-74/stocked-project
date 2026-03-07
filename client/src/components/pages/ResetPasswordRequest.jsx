@@ -14,6 +14,7 @@ export default function ResetPasswordRequest() {
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isRateLimited, setIsRateLimited] = useState(false);
 
   useEffect(() => {
     const prefill = location.state?.prefillEmail;
@@ -43,8 +44,18 @@ export default function ResetPasswordRequest() {
       if (error) throw error;
 
       setMsg("If that email exists, we sent a password reset link. Check your inbox.");
+      setIsRateLimited(false);
     } catch (err) {
-      setMsg(err?.message || "Failed to send reset email.");
+      const errorMessage = err?.message || "Failed to send reset email.";
+      
+      // Check if it's a rate limit error
+      if (errorMessage.toLowerCase().includes("rate limit") || 
+          (errorMessage.toLowerCase().includes("email") && errorMessage.toLowerCase().includes("limit"))) {
+        setIsRateLimited(true);
+      } else {
+        setMsg(errorMessage);
+        setIsRateLimited(false);
+      }
     } finally {
       setLoading(false);
     }
@@ -80,9 +91,37 @@ export default function ResetPasswordRequest() {
               )}
             </button>
 
-            {msg && (
-              <div className={`reset-password-request-message ${msg.includes("Failed") || msg.includes("valid") ? "error" : "success"}`}>
-                {msg}
+            {(msg || isRateLimited) && (
+              <div className={`reset-password-request-message ${
+                isRateLimited ? "error" : 
+                (msg.includes("sent") || msg.includes("Check your inbox") ? "success" : "error")
+              }`}>
+                {isRateLimited ? (
+                  <>
+                    <strong>⚠️ Email service rate limit exceeded.</strong>
+                    <br />
+                    Our authentication service has reached its hourly email limit. 
+                    Please check back in approximately 1 hour.
+                    <br />
+                    <div style={{ 
+                      marginTop: '0.75rem', 
+                      padding: '0.5rem', 
+                      backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                      borderRadius: '0.25rem',
+                      border: '1px solid rgba(74, 222, 128, 0.2)'
+                    }}>
+                      <strong style={{ color: '#4ade80' }}>💡 Instant alternatives:</strong>
+                      <br />
+                      <span style={{ fontSize: '0.875em' }}>
+                        • <Link to="/login" style={{ color: '#4ade80', textDecoration: 'underline' }}>Try logging in</Link> if you remember your password
+                        <br />
+                        • <Link to="/register" style={{ color: '#4ade80', textDecoration: 'underline' }}>Sign up with Google</Link> (no email limit!)
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  msg
+                )}
               </div>
             )}
           </form>
