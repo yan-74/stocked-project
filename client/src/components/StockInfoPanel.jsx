@@ -95,7 +95,9 @@ export default function StockInfoPanel() {
             </>
           ) : (
             <>
-              <p className="stock-info-price">{formatPrice(quote?.c)}</p>
+              <p className={`stock-info-price ${getChangeClass(quote) === 'positive' ? 'glow-green' : getChangeClass(quote) === 'negative' ? 'glow-red' : ''}`}>
+                {formatPrice(quote?.c)}
+              </p>
               <p className={`stock-info-change dashboard-change ${getChangeClass(quote)}`}>
                 {formatChange(quote)}
               </p>

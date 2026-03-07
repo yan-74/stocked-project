@@ -90,8 +90,9 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
             width: Math.max(Math.floor(width), 320),
             height: Math.max(Math.floor(height), MIN_CHART_SIZE_PX),
             layout: {
-                background: { color: '#0b1020' },
-                textColor: '#d1d4dc',
+                background: { color: '#121212' },
+                textColor: '#f3f4f6',
+                fontFamily: "'JetBrains Mono', monospace",
             },
             grid: {
                 vertLines: { color: 'rgba(255,255,255,0.05)' },
