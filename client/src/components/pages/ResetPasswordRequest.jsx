@@ -104,7 +104,7 @@ export default function ResetPasswordRequest() {
                     Please check back in approximately 1 hour.
                     <br />
                     <small style={{ opacity: 0.8, fontSize: '0.8em' }}>
-                      Alternatively, you can try logging in if you remember your password.
+                      Alternatively, try <Link to="/login" style={{ color: '#4ade80', textDecoration: 'underline' }}>logging in</Link> or <Link to="/register" style={{ color: '#4ade80', textDecoration: 'underline' }}>sign up with Google</Link> instead.
                     </small>
                   </>
                 ) : (
