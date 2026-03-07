@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Header from './Header'
 import Footer from './Footer'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useBadges } from './context/BadgeContext';
 import BadgeNotification from './components/BadgeNotification';
 import './Layout.css'
@@ -9,6 +9,7 @@ import './Layout.css'
 function Layout() {
   const { pendingNotifications, setPendingNotifications } = useBadges();
   const [displayedNotifications, setDisplayedNotifications] = useState([]);
+  const location = useLocation();
 
   // When pendingNotifications change, add them to displayed list
   useEffect(() => {
@@ -19,13 +20,15 @@ function Layout() {
     }
   }, [pendingNotifications, setPendingNotifications]);
 
+  const isDashboard = location.pathname === '/';
+
   return (
     <div className="app-shell">
       <Header/>
       <main className="app-main">
         <Outlet/>
       </main>
-      <Footer/>
+      {!isDashboard && <Footer/>}
 
       {/* Badge Notifications - show on any page */}
       {displayedNotifications.map((badge, index) => (

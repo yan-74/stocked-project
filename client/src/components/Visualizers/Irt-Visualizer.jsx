@@ -156,7 +156,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
     return (
         <div
         ref={containerRef}
-        style={{ width: '100%', height: '100%', minHeight: `${MIN_CHART_SIZE_PX}px` }}
+        style={{ position: 'absolute', inset: 0 }}
         />
     );
 }

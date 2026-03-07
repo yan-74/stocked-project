@@ -65,12 +65,12 @@ function Dashboard() {
         <DashboardChartPanel symbol={selectedStock} />
 
         {isLoggedIn ? (
-          <>
+          <div>
             <p className="dashboard-stats-note">
               Open, high, and low values reflect the latest daily quote snapshot.
             </p>
             <StockStatsBar />
-          </>
+          </div>
         ) : (
           <CtaBanner />
         )}

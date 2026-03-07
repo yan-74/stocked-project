@@ -8,8 +8,8 @@
 
   display: grid;
   grid-template-columns: minmax(280px, 25%) minmax(0, 75%);
-  gap: 1px;
-  height: 100%;
+  gap: 1.25rem; /* Set consistent gap between sidebar and main */
+  height: calc(100vh - var(--header-height, 60px)); /* Take up full remaining viewport height */
   min-height: 0;
   padding: 1.25rem;
   background-color: var(--dashboard-bg);
@@ -34,9 +34,9 @@
 }
 
 .dashboard-main {
-  display: grid;
-  grid-template-rows: auto auto auto;
-  gap: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem; /* Ensure vertical gap matches horizontal gap */
   min-height: 0;
   overflow: hidden;
 }
@@ -349,10 +349,8 @@
 }
 
 .price-chart-canvas-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
+  position: absolute;
+  inset: 0;
   border: 1px solid var(--dashboard-border);
   background-color: var(--dashboard-bg);
 }
@@ -650,11 +648,13 @@
 }
 
 .dashboard-chart-wrap {
-  display: grid;
-  gap: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   min-height: 0;
   padding: 1rem;
   overflow: hidden;
+  flex: 1; /* allow it to grow in the flex container */
 }
 
 .dashboard-chart-wrap > legend {
@@ -662,21 +662,22 @@
 }
 
 .dashboard-chart-surface {
-  min-height: 0;
-  height: 300px;
-  min-height: 300px;
+  flex: 1;
+  min-height: 260px;
+  position: relative;
   border: 1px solid var(--dashboard-border);
-  overflow: hidden;
   background: var(--dashboard-bg);
 }
 
 .dashboard-stats-note {
   margin: 0;
-  color: #b7c0cf;
-  font-size: 0.74rem;
+  color: var(--dashboard-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   line-height: 1.35;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  margin-bottom: 0.25rem;
 }
 
 .dashboard-refresh-controls {
