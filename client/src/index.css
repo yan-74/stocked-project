@@ -1,31 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@600&family=Nunito+Sans:wght@400;500;600;700&display=swap');
-
 :root {
+  /* Terminal Grid Base Colors */
   --color-bg: #121212;
-  --color-panel: #1e1e2f;
-  --color-border: #374151;
-  --color-border-strong: #2a2a3e;
+  --color-panel: #1a1a1a;
+  --color-border: #2a2a2a;
+  --color-border-strong: #333333;
   --color-text: #f3f4f6;
   --color-text-muted: #9ca3af;
+  
+  /* Brand accents, slight neon adjustment */
   --color-accent: #4ade80;
   --color-danger: #ef4444;
-  --color-shadow: rgba(0, 0, 0, 0.35);
+  --color-shadow: rgba(0, 0, 0, 0.5);
 
-  --radius-sm: 0.4rem;
-  --radius-md: 0.55rem;
+  /* Terminal specific variables */
+  --terminal-border: 1px solid var(--color-border);
+  --terminal-glow-green: 0 0 8px rgba(74, 222, 128, 0.4);
+  --terminal-glow-red: 0 0 8px rgba(239, 68, 68, 0.4);
+
+  /* Bento box edges */
+  --radius-sm: 0px;
+  --radius-md: 2px;
   --radius-pill: 999px;
 
-  --space-1: 0.35rem;
-  --space-2: 0.55rem;
-  --space-3: 0.85rem;
-  --space-4: 1.15rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
 
   --motion-quick: 150ms ease;
   --motion-soft: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+  /* Typography */
+  --font-heading: 'Newsreader', serif;
+  --font-body: 'Satoshi', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  font-family: var(--font-body);
   line-height: 1.5;
-  font-weight: 800;
+  font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -38,12 +50,18 @@
   box-sizing: border-box;
 }
 
+/* Subtle charting grid background (Trader's blueprint) */
 html,
 body {
   width: 100%;
   min-height: 100%;
   margin: 0;
   background-color: var(--color-bg);
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
   color: var(--color-text);
 }
 
@@ -56,46 +74,57 @@ a {
   color: inherit;
 }
 
-h1 {
+h1, h2, h3, h4, h5, h6 {
   margin: 0;
-  font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
-  font-weight: 600;
-  font-size: clamp(1.9rem, 3.2vw, 2.85rem);
-  line-height: 1.1;
-  letter-spacing: 0.01em;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-family: 'Figtree', 'Nunito Sans', 'Segoe UI', sans-serif;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
 }
 
 button {
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
   padding: 0.55em 1.05em;
-  font-size: 1em;
-  font-weight: 600;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  font-size: 0.9em;
+  font-weight: 500;
+  font-family: var(--font-body);
+  background-color: var(--color-panel);
   color: var(--color-text);
   cursor: pointer;
-  transition: transform var(--motion-quick), border-color var(--motion-quick), filter var(--motion-soft);
+  transition: all var(--motion-quick);
 }
 
 button:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
+  border-color: var(--color-text-muted);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 button:focus,
 button:focus-visible {
-  outline: 2px solid rgba(74, 222, 128, 0.65);
+  outline: 1px solid var(--color-text);
   outline-offset: 2px;
+}
+
+/* Typography Utility Classes */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.glow-green {
+  color: var(--color-accent);
+  text-shadow: var(--terminal-glow-green);
+}
+
+.glow-red {
+  color: var(--color-danger);
+  text-shadow: var(--terminal-glow-red);
 }
 
 @media (prefers-reduced-motion: reduce) {
