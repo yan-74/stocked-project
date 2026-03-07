@@ -22,6 +22,7 @@ export default function Register() {
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isRateLimited, setIsRateLimited] = useState(false);
 
   const pwError = useMemo(() => validatePassword(pw), [pw]);
   const usernameError = useMemo(() => {
@@ -96,7 +97,16 @@ export default function Register() {
 
       setMsg("Registered. Check your email to confirm, then log in.");
     } catch (err) {
-      setMsg(err?.message || "Registration failed.");
+      const errorMessage = err?.message || "Registration failed.";
+      
+      // Check if it's a rate limit error
+      if (errorMessage.toLowerCase().includes("rate limit") || 
+          (errorMessage.toLowerCase().includes("email") && errorMessage.toLowerCase().includes("limit"))) {
+        setIsRateLimited(true);
+      } else {
+        setMsg(errorMessage);
+        setIsRateLimited(false);
+      }
     } finally {
       setLoading(false);
     }
@@ -176,9 +186,25 @@ export default function Register() {
               )}
             </button>
 
-            {msg && (
-              <div className={`register-message ${msg.includes("failed") || msg.includes("required") ? "error" : "success"}`}>
-                {msg}
+            {(msg || isRateLimited) && (
+              <div className={`register-message ${
+                isRateLimited ? "error" : 
+                (msg.includes("failed") || msg.includes("required") ? "error" : "success")
+              }`}>
+                {isRateLimited ? (
+                  <>
+                    <strong>⚠️ Email service rate limit exceeded.</strong>
+                    <br />
+                    Our authentication service has reached its hourly email limit. 
+                    Please check back in approximately 1 hour.
+                    <br />
+                    <small style={{ opacity: 0.8, fontSize: '0.8em' }}>
+                      Alternatively, you can try logging in if you already have an account.
+                    </small>
+                  </>
+                ) : (
+                  msg
+                )}
               </div>
             )}
 
