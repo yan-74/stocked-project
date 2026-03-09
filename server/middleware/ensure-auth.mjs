@@ -5,6 +5,37 @@
 // can safely read req.user.id without trusting client-supplied input.
 
 import supabase from '../config/supabase.mjs';
+import { createClient } from '@supabase/supabase-js';
+import process from 'node:process';
+
+/**
+ * Creates an authenticated Supabase client with a user's JWT token.
+ * This client will respect RLS (Row Level Security) policies.
+ * 
+ * @param {string} jwtToken - The user's authentication JWT token
+ * @returns {object} Authenticated Supabase client instance
+ */
+export function createAuthenticatedClient(jwtToken) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      'Missing Supabase environment variables. Ensure SUPABASE_URL and SUPABASE_ANON_KEY are set.'
+    );
+  }
+
+  // Create client with anon key + JWT for RLS enforcement
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${jwtToken}`,
+      },
+    },
+  });
+
+  return client;
+}
 
 export async function ensureAuth(req, res, next) {
     const authHeader = req.headers.authorization;
