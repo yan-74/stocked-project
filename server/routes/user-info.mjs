@@ -1,7 +1,12 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { getLiveQuotePrice } from '../services/quote-price.mjs';
 
 const router = express.Router();
+
+// All user-info routes require a valid JWT so users can only access their own data.
+router.use(ensureAuth);
 
 /**
  * Validates stock ticker symbol format.
@@ -13,28 +18,104 @@ function isValidSymbol(symbol) {
 }
 
 /**
- * Fetches the latest market price for a stock symbol through the existing stock route.
- * @param {import('express').Request} req - Express request object.
+ * Fetches the latest market price for a stock symbol via shared quote service.
  * @param {string} symbol - Stock ticker symbol.
  * @returns {Promise<number>} Current stock price.
  * @throws {Error} When upstream fetch fails or returns invalid price data.
  */
-async function fetchCurrentPrice(req, symbol) {
-	const stockResponse = await fetch(`${req.protocol}://${req.get('host')}/api/stock/${encodeURIComponent(symbol)}`);
-
-	if (!stockResponse.ok) {
-		throw new Error(`Unable to fetch price for ${symbol}`);
-	}
-
-	const stockJson = await stockResponse.json();
-	const currentPrice = Number(stockJson?.c);
-
-	if (!Number.isFinite(currentPrice)) {
-		throw new Error(`Invalid stock price for ${symbol}`);
-	}
-
-	return currentPrice;
+async function fetchCurrentPrice(symbol) {
+	return getLiveQuotePrice(symbol);
 }
+
+/**
+ * Builds detailed holdings with live prices and per-symbol valuation.
+ * @param {import('express').Request} req - Express request object.
+ * @param {string} userId - Auth user id.
+ * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number, last_valuation: number, gain_loss: number, gain_loss_percent: number}>>}
+ */
+async function getDetailedHoldings(req, userId) {
+	const { data: portfolioData, error: portfolioError } = await supabase
+		.from('portfolios')
+		.select('stock_symbol, quantity, last_valuation')
+		.eq('user_id', userId);
+
+	if (portfolioError) throw portfolioError;
+
+	const holdings = (portfolioData || []).map((row) => ({
+		symbol: row.stock_symbol,
+		shares: Number(row.quantity) || 0,
+		lastValuation: Number(row.last_valuation) || 0
+	}));
+
+	const symbols = [...new Set(holdings.map((row) => row.symbol))];
+
+	if (symbols.length === 0) {
+		return [];
+	}
+
+	const symbolPrices = await Promise.all(
+		symbols.map(async (symbol) => [symbol, await fetchCurrentPrice(symbol)])
+	);
+
+	const priceMap = new Map(symbolPrices);
+
+	return holdings
+		.map((holding) => {
+			const currentPrice = Number(priceMap.get(holding.symbol)) || 0;
+			const totalValuation = currentPrice * holding.shares;
+			const gainLoss = totalValuation - holding.lastValuation;
+			const gainLossPercent = holding.lastValuation > 0 ? (gainLoss / holding.lastValuation) * 100 : 0;
+
+			return {
+				symbol: holding.symbol,
+				shares: holding.shares,
+				current_price: currentPrice,
+				total_valuation: totalValuation,
+				last_valuation: holding.lastValuation,
+				gain_loss: gainLoss,
+				gain_loss_percent: gainLossPercent
+			};
+		})
+		.sort((a, b) => a.symbol.localeCompare(b.symbol));
+}
+
+/**
+ * GET /:userId/streak
+ * Returns the authenticated user's current streak snapshot.
+ */
+router.get('/:userId/streak', async (req, res) => {
+	try {
+		const { userId } = req.params;
+		const authUserId = req.user?.id;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		if (!authUserId || authUserId !== userId) {
+			return res.status(403).json({ Error: 'Forbidden' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.select('current_streak, last_active_date')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			current_streak: Number(data.current_streak) || 0,
+			last_active_date: data.last_active_date ?? null
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
 
 /**
  * GET /:userId/balance
@@ -83,7 +164,7 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 
 		const { data, error } = await supabase
 			.from('portfolios')
-			.select('quantity')
+			.select('quantity, last_valuation')
 			.eq('user_id', userId)
 			.eq('stock_symbol', normalizedSymbol)
 			.maybeSingle();
@@ -93,7 +174,8 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 		return res.status(200).json({
 			user_id: userId,
 			symbol: normalizedSymbol,
-			shares: data ? Number(data.quantity) : 0
+			shares: data ? Number(data.quantity) : 0,
+			last_valuation: data ? Number(data.last_valuation) || 0 : 0
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });
@@ -130,7 +212,7 @@ router.get('/:userId/networth', async (req, res) => {
 
 		const uniqueSymbols = [...new Set(holdings.map((row) => row.symbol))];
 		const symbolPrices = await Promise.all(
-			uniqueSymbols.map(async (symbol) => [symbol, await fetchCurrentPrice(req, symbol)])
+			uniqueSymbols.map(async (symbol) => [symbol, await fetchCurrentPrice(symbol)])
 		);
 		const priceMap = new Map(symbolPrices);
 
@@ -142,6 +224,220 @@ router.get('/:userId/networth', async (req, res) => {
 			balance,
 			holdings_value: holdingsValue,
 			net_worth: balance + holdingsValue
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * GET /:userId/holdings
+ * Returns a user's holdings with shares and current market valuation.
+ */
+router.get('/:userId/holdings', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const detailedHoldings = await getDetailedHoldings(req, userId);
+
+		return res.status(200).json({
+			user_id: userId,
+			holdings: detailedHoldings
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation/refresh
+ * Recalculates holdings valuation and persists it as last_valuation.
+ */
+router.post('/:userId/last-valuation/refresh', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		const detailedHoldings = await getDetailedHoldings(req, userId);
+		const refreshedValuation = detailedHoldings.reduce(
+			(sum, holding) => sum + (Number(holding.total_valuation) || 0),
+			0
+		);
+
+		const { data: updateData, error: updateError } = await supabase
+			.from('profiles')
+			.update({ last_valuation: refreshedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (updateError) throw updateError;
+		if (!updateData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(updateData.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * GET /:userId/last-valuation
+ * Returns a user's latest saved portfolio valuation.
+ */
+router.get('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.select('last_valuation')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: data.last_valuation == null ? null : Number(data.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/last-valuation
+ * Updates a user's latest saved portfolio valuation.
+ */
+router.post('/:userId/last-valuation', async (req, res) => {
+	try {
+		const { userId } = req.params;
+		const parsedValuation = Number(req.body?.last_valuation);
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		if (!Number.isFinite(parsedValuation)) {
+			return res.status(400).json({ Error: 'Invalid last_valuation value' });
+		}
+
+		const { data, error } = await supabase
+			.from('profiles')
+			.update({ last_valuation: parsedValuation })
+			.eq('id', userId)
+			.select('last_valuation')
+			.maybeSingle();
+
+		if (error) throw error;
+		if (!data) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			last_valuation: Number(data.last_valuation)
+		});
+	} catch (error) {
+		return res.status(500).json({ Error: error.message });
+	}
+});
+
+/**
+ * POST /:userId/reset-balance
+ * Resets user's balance to 100000 and removes all portfolio holdings.
+ * This is a destructive operation typically used to restart sandbox trading.
+ */
+router.post('/:userId/reset-balance', async (req, res) => {
+	try {
+		const { userId } = req.params;
+
+		if (!userId) {
+			return res.status(400).json({ Error: 'Missing userId parameter' });
+		}
+
+		// Verify user exists
+		const { data: profileData, error: profileError } = await supabase
+			.from('profiles')
+			.select('id')
+			.eq('id', userId)
+			.maybeSingle();
+
+		if (profileError) throw profileError;
+		if (!profileData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		// Delete all portfolio holdings for this user
+		const { error: deletePortfolioError } = await supabase
+			.from('portfolios')
+			.delete()
+			.eq('user_id', userId);
+
+		if (deletePortfolioError) throw deletePortfolioError;
+
+		// Reset balance to 100000 and clear last_valuation
+		const { data: updateData, error: updateError } = await supabase
+			.from('profiles')
+			.update({ 
+				balance: 100000,
+				last_valuation: 0
+			})
+			.eq('id', userId)
+			.select('balance, last_valuation')
+			.maybeSingle();
+
+		if (updateError) throw updateError;
+		if (!updateData) {
+			return res.status(404).json({ Error: 'User not found' });
+		}
+
+		return res.status(200).json({
+			user_id: userId,
+			balance: Number(updateData.balance),
+			last_valuation: Number(updateData.last_valuation),
+			message: 'Balance reset successfully'
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });

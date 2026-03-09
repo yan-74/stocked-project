@@ -1,11 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { BaselineSeries, createChart } from 'lightweight-charts';
 import { useStockData } from '../context/useStockData';
+import Skeleton from './common/Skeleton';
 
-// Sprint-1 period buttons are intentionally UI-only placeholders.
-const PERIOD_OPTIONS = ['1D', '1W', '1M', '3M', '1Y'];
-const ACTIVE_PERIOD = null;
-const PERIOD_PLACEHOLDER_TOOLTIP = 'Placeholder, feature is coming.';
 const INITIAL_VISIBLE_BARS = 64;
 const MIN_CHART_HEIGHT = 260;
 const CHART_FONT_SIZE = 11;
@@ -122,19 +119,11 @@ function toChartLocalTimestamp(epochSeconds) {
   return epochSeconds - date.getTimezoneOffset() * 60;
 }
 
-// Prefer upstream source timestamp from Finnhub quote payload when present.
-function getQuoteSourceTimestamp(quote) {
-  if (typeof quote?.t === 'number' && Number.isFinite(quote.t)) {
-    return quote.t;
-  }
-  return Math.floor(Date.now() / 1000);
-}
-
 // Buckets points to 1-minute granularity so repeated refreshes don't create noisy duplicates.
-function getLivePointTimestamp(receivedAtSec, quote) {
+function getLivePointTimestamp(receivedAtSec) {
   const baseSeconds = Number.isFinite(receivedAtSec)
     ? receivedAtSec
-    : getQuoteSourceTimestamp(quote);
+    : Math.floor(Date.now() / 1000);
   const minuteBucketSeconds = Math.floor(baseSeconds / 60) * 60;
   return toChartLocalTimestamp(minuteBucketSeconds);
 }
@@ -156,7 +145,7 @@ function inspectQuoteUpdate(history, quote, receivedAtSec) {
     };
   }
 
-  const timestampSec = getLivePointTimestamp(receivedAtSec, quote);
+  const timestampSec = getLivePointTimestamp(receivedAtSec);
   const nextPoint = { time: timestampSec, value: quote.c };
 
   if (history.length === 0) {
@@ -396,23 +385,19 @@ export default function PriceChartSection() {
     <fieldset className="dashboard-panel price-chart-panel" aria-label="Price Chart Section">
       <legend>Price Chart</legend>
 
-      <div className="price-chart-periods" aria-label="Price chart periods">
-        {PERIOD_OPTIONS.map((period) => (
-          <button
-            key={period}
-            type="button"
-            className={`price-chart-period-button ${ACTIVE_PERIOD === period ? 'active' : ''}`}
-            aria-pressed={false}
-            title={PERIOD_PLACEHOLDER_TOOLTIP}
-          >
-            {period}
-          </button>
-        ))}
-      </div>
-
       <div className="price-chart-content">
         <div className="price-chart-canvas-wrap" role="img" aria-label={`${selectedStock} price chart`}>
           <div ref={chartContainerRef} className="price-chart-canvas" />
+          {loading && (
+            <div className="price-chart-loading-overlay" aria-hidden="true">
+              <div className="price-chart-loading-stack">
+                <span className="price-chart-loading-spinner" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="46%" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="62%" />
+                <Skeleton className="price-chart-skeleton-line" height={14} width="38%" />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

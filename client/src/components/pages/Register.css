@@ -31,6 +31,52 @@
   gap: 1rem;
 }
 
+.register-field-wrapper {
+  position: relative;
+}
+
+.register-char-counter {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: #6b7280;
+  pointer-events: none;
+  background-color: #2d2d2d;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+.register-field-error {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  animation: slideDownFade 0.3s ease-out;
+  transform-origin: top;
+}
+
+@keyframes slideDownFade {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 100px;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-top: 0.5rem;
+  }
+}
 .register-form input {
   width: 100%;
   padding: 0.75rem;
@@ -83,6 +129,28 @@
 .register-submit-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.register-submit-skeleton-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.register-submit-skeleton {
+  max-width: 7rem;
+}
+
+.register-submit-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 .register-password-match {
@@ -157,4 +225,59 @@
   margin: 1rem 0;
   border: none;
   border-top: 1px solid #374151;
+}
+
+.register-divider-with-text {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem 0;
+}
+
+.register-divider-with-text .register-divider {
+  flex: 1;
+  margin: 0;
+}
+
+.register-divider-text {
+  color: #9ca3af;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.register-google-btn {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  background-color: #ffffff;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.register-google-btn:hover:not(:disabled) {
+  background-color: #f9fafb;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.register-google-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.register-google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-google-icon {
+  width: 20px;
+  height: 20px;
 }

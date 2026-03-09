@@ -5,7 +5,11 @@
  */
 
 import express from 'express';
-import { getOrRefreshQuotesCache, isValidSymbol } from '../services/stocks-cache.mjs';
+import {
+  getOrHydrateQuoteHistoryForSymbol,
+  getOrRefreshQuotesCache,
+  isValidSymbol
+} from '../services/stocks-cache.mjs';
 
 const router = express.Router();
 
@@ -15,6 +19,7 @@ const router = express.Router();
  */
 router.get('/quotes', async (_req, res) => {
   try {
+    console.info('[stocks-route] GET /quotes');
     // Service handles TTL checks + in-flight dedupe + stale fallback behavior.
     const result = await getOrRefreshQuotesCache();
     if (result.status !== 'ok') {
@@ -49,6 +54,7 @@ router.get('/quotes', async (_req, res) => {
  */
 router.get('/quote/:symbol', async (req, res) => {
   try {
+    console.info(`[stocks-route] GET /quote/${req.params.symbol}`);
     const symbol = req.params.symbol?.toUpperCase();
     if (!isValidSymbol(symbol)) {
       return res.status(400).json({
@@ -87,6 +93,51 @@ router.get('/quote/:symbol', async (req, res) => {
       isStale: Boolean(result.isStale),
       cachedAt: result.cachedAt,
       expiresAt: result.expiresAt
+    });
+  } catch (error) {
+    return res.status(500).json({
+      Error: error.message
+    });
+  }
+});
+
+/**
+ * GET /history/:symbol?tf=1m|15m|30m|1h|1d
+ * Returns a small rolling history window for one symbol and timeframe.
+ */
+router.get('/history/:symbol', async (req, res) => {
+  try {
+    const symbol = req.params.symbol?.toUpperCase();
+    const timeframe = String(req.query.tf || '1m').toLowerCase();
+    console.info(`[stocks-route] GET /history/${symbol}?tf=${timeframe}`);
+
+    const historyResult = await getOrHydrateQuoteHistoryForSymbol(symbol, timeframe);
+    if (historyResult.status === 'invalid-symbol') {
+      return res.status(400).json({
+        Error: historyResult.error
+      });
+    }
+
+    if (historyResult.status === 'invalid-timeframe') {
+      return res.status(400).json({
+        Error: historyResult.error,
+        supported: historyResult.supported
+      });
+    }
+
+    if (historyResult.status === 'fatal') {
+      return res.status(500).json({
+        Error: historyResult.error
+      });
+    }
+
+    return res.status(200).json({
+      symbol: historyResult.symbol,
+      timeframe: historyResult.timeframe,
+      points: historyResult.points,
+      isStale: historyResult.isStale,
+      cachedAt: historyResult.cachedAt,
+      expiresAt: historyResult.expiresAt
     });
   } catch (error) {
     return res.status(500).json({

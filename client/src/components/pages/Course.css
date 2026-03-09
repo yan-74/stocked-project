@@ -16,6 +16,10 @@
     gap: 0.65rem;
 }
 
+.course-header-loading {
+    align-items: stretch;
+}
+
 .course-back-link {
     color: #9ca3af;
     text-decoration: none;
@@ -25,6 +29,32 @@
 .course-title {
     margin: 0;
     font-size: 1.8rem;
+}
+
+.course-loading-back-link {
+    max-width: 9rem;
+}
+
+.course-loading-title {
+    max-width: min(28rem, 100%);
+}
+
+.course-loading-section-title {
+    max-width: 7rem;
+    margin-bottom: 0.75rem;
+}
+
+.course-loading-lesson-index {
+    width: 34px;
+}
+
+.course-loading-lesson-title {
+    max-width: min(16rem, 100%);
+    margin-bottom: 0.35rem;
+}
+
+.course-loading-lesson-link {
+    max-width: 7.5rem;
 }
 
 .course-progress {
@@ -55,6 +85,43 @@
     height: 100%;
     border-radius: inherit;
     background-color: #4ade80;
+}
+
+.course-progress-loading {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.course-progress-skeleton-label {
+    max-width: 7rem;
+}
+
+.course-progress-skeleton-track {
+    width: 100%;
+}
+
+.course-lesson-progress-loading {
+    display: grid;
+    gap: 0.38rem;
+}
+
+.course-lesson-progress-skeleton-label {
+    max-width: 5rem;
+}
+
+.course-lesson-progress-skeleton-track {
+    width: 100%;
+}
+
+.course-loading-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
 }
 
 .course-lessons {

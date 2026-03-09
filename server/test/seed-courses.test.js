@@ -3,6 +3,8 @@ import {
   getDifficultyByIndex,
   buildCourseRows,
   buildLessonRows,
+  getLessonId,
+  getExerciseId,
   buildSectionRows,
   buildExerciseRows,
   buildExerciseDataRows,
@@ -75,6 +77,7 @@ describe('seed-courses helpers', () => {
 
     expect(rows).to.have.lengthOf(3);
     expect(rows[0]).to.deep.equal({
+      id: 1,
       title: 'Course A',
       description: null,
       difficulty: 'beginner',
@@ -171,5 +174,46 @@ describe('seed-courses helpers', () => {
       { exercise_id: 'ex-a1', value: 'A', label: 'Option A' },
       { exercise_id: 'ex-a1', value: 'B', label: 'Option B' },
     ]);
+  });
+
+  it('should generate deterministic lesson/exercise ids when source ids are missing', () => {
+    const course = { title: 'Course Z' };
+    const lesson = { title: 'Lesson Z1' };
+    const exercise = { title: 'Exercise Z1' };
+
+    const lessonId = getLessonId(course, lesson, 0);
+    const sameLessonId = getLessonId(course, lesson, 0);
+    const exerciseId = getExerciseId(course, lesson, exercise, 0);
+    const sameExerciseId = getExerciseId(course, lesson, exercise, 0);
+
+    expect(lessonId).to.match(/^lsn_[a-f0-9]{16}$/);
+    expect(exerciseId).to.match(/^ex_[a-f0-9]{16}$/);
+    expect(sameLessonId).to.equal(lessonId);
+    expect(sameExerciseId).to.equal(exerciseId);
+  });
+
+  it('should skip data/options rows for exercises missing correctAnswer', () => {
+    const noAnswerFixture = [
+      {
+        title: 'Course NA',
+        lessons: [
+          {
+            title: 'Lesson NA1',
+            exercises: [
+              {
+                title: 'Invalid Exercise',
+                type: 'multiple-choice',
+                options: [{ value: 'A', label: 'A' }],
+                data: [{ time: '2024-01-01', open: 1, high: 1, low: 1, close: 1 }],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    expect(buildExerciseRows(noAnswerFixture)).to.deep.equal([]);
+    expect(buildExerciseDataRows(noAnswerFixture)).to.deep.equal([]);
+    expect(buildExerciseOptionRows(noAnswerFixture)).to.deep.equal([]);
   });
 });

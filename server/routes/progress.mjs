@@ -1,39 +1,79 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { streakService } from '../services/streak.mjs';
 
 const router = express.Router();
 
-// Simple auth middleware for progress routes
-async function ensureAuth(req, res, next) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'Missing or invalid Authorization header' });
-    }
-
-    const token = authHeader.split(' ')[1];
-    try {
-        // Prefer using Supabase auth helper when available (production). In test or
-        // legacy environments `supabase.auth` may be undefined, so fall back to
-        // treating the Bearer token as the user id (tests pass 'test-token').
-        if (supabase && supabase.auth && typeof supabase.auth.getUser === 'function') {
-            const { data, error } = await supabase.auth.getUser(token);
-            if (error || !data?.user) {
-                return res.status(401).json({ error: 'Invalid auth token' });
-            }
-            req.user = data.user;
-        } else {
-            // Fallback for test/legacy: treat token as user id
-            req.user = { id: token };
-        }
-        next();
-    } catch (err) {
-        console.error('ensureAuth error', err);
-        return res.status(500).json({ error: 'Auth verification failed' });
-    }
-}
-
 // apply to all progress routes
 router.use(ensureAuth);
+
+function recordLessonActivity(userId) {
+    void streakService.recordUserActivity(userId, 'lesson').catch((error) => {
+        console.error(`[progress] Failed to record lesson activity for user=${userId}: ${error.message}`);
+    });
+}
+
+// Helper: compute course progress based on lesson visits (for course 1)
+async function computeCourseProgressByLessonVisits(userId, courseId) {
+    const courseIdInt = Number(courseId);
+
+    // 1) fetch lessons for course
+    const { data: lessons, error: lessonsErr } = await supabase
+        .from('lessons')
+        .select('id, title')
+        .eq('course_id', courseIdInt);
+
+    if (lessonsErr) throw lessonsErr;
+
+    const lessonIds = (lessons || []).map((l) => l.id);
+
+    if (lessonIds.length === 0) {
+        return {
+            course_id: courseIdInt,
+            total_exercises: 0,
+            completed_exercises: 0,
+            progress_pct: 0,
+            lessons: [],
+        };
+    }
+
+    // 2) fetch user's visited lessons
+    const { data: visitedLessons, error: visitErr } = await supabase
+        .from('users_lessons')
+        .select('lesson_id')
+        .eq('user_id', userId)
+        .in('lesson_id', lessonIds);
+
+    if (visitErr) throw visitErr;
+
+    const visitedLessonIds = new Set((visitedLessons || []).map(v => v.lesson_id));
+
+    // per-lesson visited status
+    const lessonProgress = lessons.map((lesson) => {
+        const isVisited = visitedLessonIds.has(lesson.id);
+        return {
+            lesson_id: lesson.id,
+            title: lesson.title,
+            visited: isVisited,
+            exercise_count: 0, // visit-based, no exercises
+            completed_exercises: 0,
+            progress_pct: isVisited ? 100 : 0,
+        };
+    });
+
+    const totalLessons = lessons.length;
+    const visitedCount = visitedLessonIds.size;
+    const progressPct = totalLessons === 0 ? 0 : Math.round((visitedCount / totalLessons) * 100);
+
+    return {
+        course_id: courseIdInt,
+        total_exercises: totalLessons,
+        completed_exercises: visitedCount,
+        progress_pct: progressPct,
+        lessons: lessonProgress,
+    };
+}
 
 // Helper: compute course progress for a user
 // Uses: lessons -> exercises -> users_exercises
@@ -124,6 +164,126 @@ async function computeCourseProgress(userId, courseId) {
     };
 }
 
+// Helper: compute hybrid progress for course 2 (Liquidity Foundations)
+// - Lesson "1-3" (Equilibrium): tracked by visit
+// - Lessons "1-1", "1-2": tracked by exercise completion
+async function computeHybridCourseProgress(userId, courseId) {
+    const courseIdInt = Number(courseId);
+
+    // 1) fetch lessons for course
+    const { data: lessons, error: lessonsErr } = await supabase
+        .from('lessons')
+        .select('id, title')
+        .eq('course_id', courseIdInt);
+
+    if (lessonsErr) throw lessonsErr;
+
+    if (!lessons || lessons.length === 0) {
+        return {
+            course_id: courseIdInt,
+            total_exercises: 0,
+            completed_exercises: 0,
+            progress_pct: 0,
+            lessons: [],
+        };
+    }
+
+    const lessonIds = lessons.map((l) => l.id);
+
+    // 2) fetch exercises for lessons with exercises
+    const { data: exercises, error: exercisesErr } = await supabase
+        .from('exercises')
+        .select('id, lesson_id')
+        .in('lesson_id', lessonIds);
+
+    if (exercisesErr) throw exercisesErr;
+
+    const exercisesByLesson = {};
+    const allExerciseIds = [];
+    for (const ex of (exercises || [])) {
+        allExerciseIds.push(ex.id);
+        exercisesByLesson[ex.lesson_id] = (exercisesByLesson[ex.lesson_id] || 0) + 1;
+    }
+
+    // 3) fetch user progress for exercises
+    let userProgressRows = [];
+    if (allExerciseIds.length > 0) {
+        const { data: upr, error: uprErr } = await supabase
+            .from('users_exercises')
+            .select('exercise_id, progress')
+            .eq('user_id', userId)
+            .in('exercise_id', allExerciseIds);
+
+        if (uprErr) throw uprErr;
+        userProgressRows = upr || [];
+    }
+
+    const completedExerciseSet = new Set(
+        userProgressRows.filter((r) => Number(r.progress) > 0).map((r) => r.exercise_id)
+    );
+
+    // 4) fetch visited lessons
+    const { data: visitedLessons, error: visitErr } = await supabase
+        .from('users_lessons')
+        .select('lesson_id')
+        .eq('user_id', userId)
+        .in('lesson_id', lessonIds);
+
+    if (visitErr) throw visitErr;
+
+    const visitedLessonIds = new Set((visitedLessons || []).map(v => v.lesson_id));
+
+    // 5) compute progress for each lesson
+    let totalItems = 0;
+    let completedItems = 0;
+
+    const lessonProgress = lessons.map((lesson) => {
+        const lessonExerciseCount = exercisesByLesson[lesson.id] || 0;
+
+        // Equilibrium lesson: visit-based (check by title since DB uses UUID IDs)
+        if (lesson.title === 'Equilibrium') {
+            totalItems += 1;
+            const isVisited = visitedLessonIds.has(lesson.id);
+            if (isVisited) completedItems += 1;
+
+            return {
+                lesson_id: lesson.id,
+                title: lesson.title,
+                visited: isVisited,
+                exercise_count: 0, // visit-based, no exercises
+                completed_exercises: 0,
+                progress_pct: isVisited ? 100 : 0,
+            };
+        }
+
+        // Break of Structure & Liquidity lessons: exercise-based
+        totalItems += lessonExerciseCount;
+        const completedInLesson = (exercises || [])
+            .filter((e) => e.lesson_id === lesson.id && completedExerciseSet.has(e.id)).length;
+        completedItems += completedInLesson;
+
+        const progress_pct = lessonExerciseCount === 0 ? 0 : Math.round((completedInLesson / lessonExerciseCount) * 100);
+
+        return {
+            lesson_id: lesson.id,
+            title: lesson.title,
+            exercise_count: lessonExerciseCount,
+            completed_exercises: completedInLesson,
+            progress_pct,
+        };
+    });
+
+    const progressPct = totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100);
+
+    return {
+        course_id: courseIdInt,
+        total_exercises: totalItems,
+        completed_exercises: completedItems,
+        progress_pct: progressPct,
+        lessons: lessonProgress,
+    };
+}
+
 // Fetch progress for a course
 router.get('/course/:courseId', async (req, res) => {
     const { courseId } = req.params;
@@ -132,7 +292,18 @@ router.get('/course/:courseId', async (req, res) => {
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        const progress = await computeCourseProgress(userId, courseId);
+        // Use different tracking methods based on course:
+        // Course 1: all lessons tracked by visits
+        // Course 2: hybrid (lesson 1-3 by visit, others by exercises)
+        // Other courses: exercise-based tracking
+        let progress;
+        if (Number(courseId) === 1) {
+            progress = await computeCourseProgressByLessonVisits(userId, courseId);
+        } else if (Number(courseId) === 2) {
+            progress = await computeHybridCourseProgress(userId, courseId);
+        } else {
+            progress = await computeCourseProgress(userId, courseId);
+        }
         res.status(200).json({ progress });
     } catch (err) {
         console.error('Failed to compute course progress', err.message || err);
@@ -153,8 +324,17 @@ router.get('/courses', async (req, res) => {
 
         if (error) throw error;
 
-        // Compute progress for each course
-        const progressPromises = courses.map((course) => computeCourseProgress(userId, course.id));
+        // Compute progress for each course with appropriate tracking method
+        const progressPromises = courses.map((course) => {
+            const courseId = Number(course.id);
+            if (courseId === 1) {
+                return computeCourseProgressByLessonVisits(userId, course.id);
+            } else if (courseId === 2) {
+                return computeHybridCourseProgress(userId, course.id);
+            } else {
+                return computeCourseProgress(userId, course.id);
+            }
+        });
         const progress = await Promise.all(progressPromises);
 
         res.status(200).json({ progress });
@@ -202,6 +382,7 @@ router.post('/exercise/:exerciseId', async (req, res) => {
 
         if (error) return res.status(400).json({ error: error.message });
 
+        recordLessonActivity(userId);
         res.status(200).json({ message: 'Exercise progress updated', data });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update exercise progress' });
@@ -228,6 +409,71 @@ router.post('/course/:courseId', async (req, res) => {
         res.status(200).json({ message: 'Course progress updated', data });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update course progress' });
+    }
+});
+
+// Mark a lesson as visited
+router.post('/lesson/:lessonId/visit', async (req, res) => {
+    const { lessonId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const { data, error } = await supabase
+            .from('users_lessons')
+            .upsert({
+                user_id: userId,
+                lesson_id: lessonId,
+                visited: true,
+                visited_at: new Date().toISOString(),
+            }, {
+                onConflict: 'user_id,lesson_id'
+            });
+
+        if (error) return res.status(400).json({ error: error.message });
+
+        recordLessonActivity(userId);
+        res.status(200).json({ message: 'Lesson marked as visited', data });
+    } catch (err) {
+        console.error('Failed to mark lesson as visited', err);
+        res.status(500).json({ error: 'Failed to mark lesson as visited' });
+    }
+});
+
+// Reset all progress (delete all user progress data)
+router.post('/reset', async (req, res) => {
+    const userId = req.user.id;
+
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    try {
+        // Delete all exercise progress
+        const { error: exerciseError } = await supabase
+            .from('users_exercises')
+            .delete()
+            .eq('user_id', userId);
+
+        if (exerciseError) throw exerciseError;
+
+        // Delete all lesson visits
+        const { error: lessonError } = await supabase
+            .from('users_lessons')
+            .delete()
+            .eq('user_id', userId);
+
+        if (lessonError) throw lessonError;
+
+        // Reset badges to only 'start' badge (keep registration badge)
+        const { error: badgeError } = await supabase
+            .from('profiles')
+            .update({ badges: ['start'] })
+            .eq('id', userId);
+
+        if (badgeError) throw badgeError;
+
+        res.status(200).json({ message: 'All progress reset successfully' });
+    } catch (err) {
+        console.error('Failed to reset progress', err);
+        res.status(500).json({ error: 'Failed to reset progress' });
     }
 });
 

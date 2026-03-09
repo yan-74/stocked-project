@@ -22,9 +22,61 @@
 	font-size: 0.88rem;
 }
 
+.lesson-loading-back-link {
+	max-width: 12rem;
+}
+
 .lesson-title {
 	margin: 0;
 	font-size: 1.85rem;
+}
+
+.lesson-loading-title {
+	max-width: min(34rem, 100%);
+}
+
+.lesson-loading-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+}
+
+.lesson-loading-section-heading {
+	max-width: min(16rem, 100%);
+}
+
+.lesson-loading-section-line {
+	width: 100%;
+}
+
+.lesson-loading-exercise-title {
+	max-width: min(18rem, 100%);
+}
+
+.lesson-loading-chart {
+	width: 100%;
+}
+
+.lesson-loading-option {
+	max-width: min(20rem, 100%);
+}
+
+.lesson-loading-answer-button {
+	max-width: 6rem;
+}
+
+.lesson-loading-comments-title {
+	max-width: 9rem;
+	margin-bottom: 0.5rem;
+}
+
+.lesson-loading-comments-line {
+	width: 100%;
 }
 
 .lesson-content {

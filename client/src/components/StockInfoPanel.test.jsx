@@ -24,6 +24,10 @@ const BASE_STOCK_DATA = {
     AAPL: { c: 190.25, d: 1.2, dp: 0.63, h: 191, l: 188, o: 189, pc: 189.05, t: 1700000000 }
   },
   setSelectedStock: vi.fn(),
+  watchlistLoading: false,
+  watchlistError: '',
+  isWatchlisted: vi.fn(() => false),
+  toggleWatchlistSymbol: vi.fn().mockResolvedValue({ ok: true, bookmarked: true }),
   loading: false,
   error: ''
 };
@@ -89,7 +93,7 @@ describe('StockInfoPanel', () => {
     renderPanel();
 
     expect(screen.getByText('Stock Info + Actions')).toBeInTheDocument();
-    expect(screen.getByText('☆ Bookmark')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bookmark/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Practice Trade' })).toBeEnabled();
   });
 
@@ -97,7 +101,7 @@ describe('StockInfoPanel', () => {
     renderPanel({ authOverrides: { isLoggedIn: false } });
 
     expect(screen.getByText('Stock Info')).toBeInTheDocument();
-    expect(screen.queryByText('☆ Bookmark')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Bookmark/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Practice Trade' })).not.toBeInTheDocument();
   });
 
@@ -134,6 +138,9 @@ describe('StockInfoPanel', () => {
     });
 
     expect(screen.queryByText('Data unavailable. Values shown as --.')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.stock-info-skeleton-ticker')).toHaveLength(1);
+    expect(document.querySelectorAll('.stock-info-skeleton-price')).toHaveLength(1);
+    expect(document.querySelectorAll('.stock-info-skeleton-bookmark')).toHaveLength(1);
   });
 
   it('shows quote error message and suppresses generic helper when quote fails', () => {
@@ -164,5 +171,39 @@ describe('StockInfoPanel', () => {
 
     const downChange = screen.getByText('-3.80 (-0.46%)');
     expect(downChange).toHaveClass('negative');
+  });
+
+  it('shows active bookmark state when selected stock is watchlisted', () => {
+    renderPanel({
+      stockOverrides: {
+        isWatchlisted: vi.fn(() => true)
+      }
+    });
+
+    const bookmarkButton = screen.getByRole('button', { name: /Bookmarked/i });
+    expect(bookmarkButton).toHaveAttribute('aria-pressed', 'true');
+    expect(bookmarkButton).toHaveClass('active');
+  });
+
+  it('calls toggleWatchlistSymbol when bookmark button is clicked', () => {
+    const toggleWatchlistSymbol = vi.fn().mockResolvedValue({ ok: true, bookmarked: true });
+    renderPanel({
+      stockOverrides: {
+        toggleWatchlistSymbol
+      }
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Bookmark/i }));
+    expect(toggleWatchlistSymbol).toHaveBeenCalledWith('AAPL');
+  });
+
+  it('shows watchlist error feedback for logged-in users', () => {
+    renderPanel({
+      stockOverrides: {
+        watchlistError: 'Failed to update watchlist'
+      }
+    });
+
+    expect(screen.getByText('Failed to update watchlist')).toBeInTheDocument();
   });
 });

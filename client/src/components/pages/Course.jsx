@@ -1,18 +1,99 @@
 import './Course.css'
 import { useParams, Link } from "react-router-dom";
-import courses from "../../data/course-data.js";
+import { useEffect, useState } from 'react';
 import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
+import Skeleton from '../common/Skeleton';
 
+
+function CourseLoadingSkeleton() {
+  return (
+    <section className="course-page" aria-label="Course page">
+      <header className="course-header course-header-loading" role="status" aria-live="polite">
+        <span className="course-loading-sr-only">Loading course...</span>
+        <Skeleton className="course-loading-back-link" height={14} width="9rem" />
+        <Skeleton className="course-loading-title" height={34} width="45%" />
+        <div className="course-progress-loading">
+          <Skeleton className="course-progress-skeleton-label" height={12} width="7rem" />
+          <Skeleton className="course-progress-skeleton-track" height={8} width="100%" rounded="999px" />
+        </div>
+        <section className="course-lessons" aria-label="Loading lessons">
+          <Skeleton className="course-loading-section-title" height={24} width="7rem" />
+          <ol className="course-lesson-list">
+            {Array.from({ length: 3 }, (_, index) => (
+              <li key={`course-loading-lesson-${index}`} className="course-lesson-item">
+                <Skeleton className="course-loading-lesson-index" height={34} width={34} rounded="999px" />
+                <div className="course-lesson-content">
+                  <Skeleton className="course-loading-lesson-title" height={18} width="42%" />
+                  <Skeleton className="course-loading-lesson-link" height={14} width="7.5rem" />
+                  <div className="course-lesson-progress-loading">
+                    <Skeleton className="course-lesson-progress-skeleton-label" height={12} width="5rem" />
+                    <Skeleton
+                      className="course-lesson-progress-skeleton-track"
+                      height={8}
+                      width="100%"
+                      rounded="999px"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </header>
+    </section>
+  );
+}
 
 function Course() {
 
   // get courseId from route (eg. courses/2)
   const { courseId } = useParams();
-  const course = courses[courseId];
+  const [course, setCourse] = useState(null);
+  const [courseLoading, setCourseLoading] = useState(true);
+
+  //fetch courses data when courseId changes
+  useEffect(() => {
+    //isMounted used as a guard if component unmounts (user navigates away) before fetch finishes
+    let isMounted = true;
+    async function fetchCourse(){
+      setCourseLoading(true);
+      try{
+        const res = await fetch(`/api/courses/${courseId}`);
+        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+
+        const json = await res.json();
+        //only setCourse if component is currently mounted
+        if(isMounted){
+          setCourse(json.course ?? null);
+        }
+      }
+      catch(error){
+        console.error('Failed to fetch course', error);
+        if (isMounted) {
+          setCourse(null);
+        }
+      }
+      finally {
+        if (isMounted) {
+          setCourseLoading(false);
+        }
+      }
+    }
+
+    fetchCourse();
+    //cleanup function that sets isMounted to false
+    return () => {
+      isMounted = false;
+    };
+  }, [courseId]);
 
   //progress functions for this course
   const { courseProgress, loading } = useProgress(courseId);
+
+  if (courseLoading) {
+    return <CourseLoadingSkeleton />;
+  }
 
   if (!course) {
     return <h2>Course not found</h2>;
@@ -26,7 +107,11 @@ function Course() {
 
         <div style={{ margin: '1rem 0' }}>
           {loading ? (
-            <ProgressBar percent={0} label="Loading..." />
+            <div className="course-progress-loading" role="status" aria-live="polite">
+              <span className="course-loading-sr-only">Loading course progress...</span>
+              <Skeleton className="course-progress-skeleton-label" height={12} width="7rem" />
+              <Skeleton className="course-progress-skeleton-track" height={8} width="100%" rounded="999px" />
+            </div>
           ) : (
             <ProgressBar percent={courseProgress?.progress_pct ?? 0} label="Course Progress" />
           )}
@@ -46,10 +131,25 @@ function Course() {
                       Open lesson →
                     </Link>
                     <div style={{ margin: '0.5rem 0' }}>
-                      <ProgressBar
-                        percent={lessonInfo?.progress_pct ?? 0}
-                        label={`${lessonInfo?.completed_exercises ?? 0}/${lessonInfo?.exercise_count ?? 0}`}
-                      />
+                      {loading ? (
+                        <div className="course-lesson-progress-loading" role="status" aria-live="polite">
+                          <span className="course-loading-sr-only">
+                            Loading lesson progress for {lesson.title}...
+                          </span>
+                          <Skeleton className="course-lesson-progress-skeleton-label" height={12} width="5rem" />
+                          <Skeleton
+                            className="course-lesson-progress-skeleton-track"
+                            height={8}
+                            width="100%"
+                            rounded="999px"
+                          />
+                        </div>
+                      ) : (
+                        <ProgressBar
+                          percent={lessonInfo?.progress_pct ?? 0}
+                          label={`${lessonInfo?.completed_exercises ?? 0}/${lessonInfo?.exercise_count ?? 0}`}
+                        />
+                      )}
                     </div>
                   </div>
                 </li>

@@ -65,4 +65,5 @@ describe('GET /stock/:symbol', () => {
     expect(res.status).to.equal(500);
     expect(res.body).to.have.property('Error', 'Network failure');
   });
+
 });

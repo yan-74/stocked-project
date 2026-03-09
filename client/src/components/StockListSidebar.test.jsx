@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthContext } from '../auth/authContext';
 import { StockDataProvider } from '../context/StockDataContext';
 import { useStockData } from '../context/useStockData';
 import StockListSidebar from './StockListSidebar';
@@ -17,17 +18,41 @@ const SUCCESS_PAYLOAD = {
   expiresAt: 1700000300000
 };
 
+const AUTH_LOGGED_OUT = {
+  session: null,
+  user: null,
+  initializing: false,
+  isLoggedIn: false,
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  refreshSession: vi.fn()
+};
+
+const AUTH_LOGGED_IN = {
+  session: { access_token: 'token-1' },
+  user: { id: 'user-1' },
+  initializing: false,
+  isLoggedIn: true,
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  refreshSession: vi.fn()
+};
+
 function SelectedTickerProbe() {
   const { selectedStock } = useStockData();
   return <p data-testid="selected-probe">{selectedStock}</p>;
 }
 
-function renderSidebarWithProvider() {
+function renderSidebarWithProvider(authValue = AUTH_LOGGED_OUT) {
   render(
-    <StockDataProvider>
-      <StockListSidebar />
-      <SelectedTickerProbe />
-    </StockDataProvider>
+    <AuthContext.Provider value={authValue}>
+      <StockDataProvider>
+        <StockListSidebar />
+        <SelectedTickerProbe />
+      </StockDataProvider>
+    </AuthContext.Provider>
   );
 }
 
@@ -56,6 +81,27 @@ describe('StockListSidebar', () => {
     );
 
     expect(stockButtons).toHaveLength(5);
+  });
+
+  it('renders skeleton rows while stock data is loading', () => {
+    let resolveFetch;
+    globalThis.fetch = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        })
+    );
+
+    renderSidebarWithProvider();
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getAllByText('Loading stock list...')).toHaveLength(1);
+    expect(document.querySelectorAll('.dashboard-list-item-skeleton')).toHaveLength(5);
+
+    resolveFetch({
+      ok: true,
+      json: async () => SUCCESS_PAYLOAD
+    });
   });
 
   it('clicking a stock updates selected state', async () => {
@@ -157,6 +203,54 @@ describe('StockListSidebar', () => {
       screen.getAllByRole('button', { pressed: false })
     );
     expect(stockButtons).toHaveLength(5);
+  });
+
+  it('watchlist tab filters to bookmarked stocks for logged-in users', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ watchlist: [{ symbol: 'NVDA' }, { symbol: 'SPY' }] })
+      });
+
+    renderSidebarWithProvider(AUTH_LOGGED_IN);
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Watchlist' }));
+
+    expect(screen.getByRole('button', { name: /NVDA/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /SPY/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /AAPL/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /MSFT/i })).not.toBeInTheDocument();
+  });
+
+  it('watchlist tab shows empty-state message when no bookmarks exist', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => SUCCESS_PAYLOAD
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ watchlist: [] })
+      });
+
+    renderSidebarWithProvider(AUTH_LOGGED_IN);
+
+    await waitFor(() => {
+      expect(screen.queryByText('Loading stock list...')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Watchlist' }));
+    expect(screen.getByText('No bookmarked stocks yet.')).toBeInTheDocument();
   });
 });
 
