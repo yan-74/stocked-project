@@ -37,6 +37,20 @@ export function createAuthenticatedClient(jwtToken) {
   return client;
 }
 
+/**
+ * Extracts JWT token from Authorization header.
+ * @param {import('express').Request} req - Express request object
+ * @returns {string} JWT token
+ * @throws {Error} If header is missing or malformed
+ */
+export function getJwtToken(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw new Error('Missing or invalid Authorization header');
+  }
+  return authHeader.split(' ')[1];
+}
+
 export async function ensureAuth(req, res, next) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

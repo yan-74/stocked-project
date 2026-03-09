@@ -6,7 +6,7 @@
 
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth, createAuthenticatedClient } from '../middleware/ensure-auth.mjs';
+import { ensureAuth, createAuthenticatedClient, getJwtToken } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
 import { streakService } from '../services/streak.mjs';
 
@@ -14,14 +14,6 @@ const router = express.Router();
 
 // All transaction routes require a verified JWT.
 router.use(ensureAuth);
-
-function getJwtToken(req) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    throw new Error('Missing or invalid Authorization header');
-  }
-  return authHeader.split(' ')[1];
-}
 
 
 function logInfo(message) {

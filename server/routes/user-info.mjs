@@ -1,26 +1,12 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth, createAuthenticatedClient } from '../middleware/ensure-auth.mjs';
+import { ensureAuth, createAuthenticatedClient, getJwtToken } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
 
 const router = express.Router();
 
 // All user-info routes require a valid JWT so users can only access their own data.
 router.use(ensureAuth);
-
-/**
- * Extracts JWT token from Authorization header.
- * @param {import('express').Request} req - Express request object
- * @returns {string} JWT token
- * @throws {Error} If header is missing or malformed
- */
-function getJwtToken(req) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    throw new Error('Missing or invalid Authorization header');
-  }
-  return authHeader.split(' ')[1];
-}
 
 /**
  * Validates stock ticker symbol format.
