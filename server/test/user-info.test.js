@@ -51,6 +51,10 @@ describe('User Info API', () => {
   let fetchStub;
 
   before(() => {
+    process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+    process.env.SUPABASE_ANON_KEY ||= 'test-anon-key';
+    process.env.FINNHUB_API_KEY ||= 'test-finnhub-key';
+
     app = express();
     app.use(express.json());
     app.use('/user-info', userInfoRouter);
