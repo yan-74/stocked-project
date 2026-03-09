@@ -1,12 +1,26 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { ensureAuth, createAuthenticatedClient } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
 
 const router = express.Router();
 
 // All user-info routes require a valid JWT so users can only access their own data.
 router.use(ensureAuth);
+
+/**
+ * Extracts JWT token from Authorization header.
+ * @param {import('express').Request} req - Express request object
+ * @returns {string} JWT token
+ * @throws {Error} If header is missing or malformed
+ */
+function getJwtToken(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw new Error('Missing or invalid Authorization header');
+  }
+  return authHeader.split(' ')[1];
+}
 
 /**
  * Validates stock ticker symbol format.
@@ -31,10 +45,11 @@ async function fetchCurrentPrice(symbol) {
  * Builds detailed holdings with live prices and per-symbol valuation.
  * @param {import('express').Request} req - Express request object.
  * @param {string} userId - Auth user id.
+ * @param {object} authClient - Authenticated Supabase client with JWT.
  * @returns {Promise<Array<{symbol: string, shares: number, current_price: number, total_valuation: number, last_valuation: number, gain_loss: number, gain_loss_percent: number}>>}
  */
-async function getDetailedHoldings(req, userId) {
-	const { data: portfolioData, error: portfolioError } = await supabase
+async function getDetailedHoldings(req, userId, authClient) {
+	const { data: portfolioData, error: portfolioError } = await authClient
 		.from('portfolios')
 		.select('stock_symbol, quantity, last_valuation')
 		.eq('user_id', userId);
@@ -96,7 +111,10 @@ router.get('/:userId/streak', async (req, res) => {
 			return res.status(403).json({ Error: 'Forbidden' });
 		}
 
-		const { data, error } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data, error } = await authClient
 			.from('profiles')
 			.select('current_streak, last_active_date')
 			.eq('id', userId)
@@ -129,7 +147,10 @@ router.get('/:userId/balance', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
-		const { data, error } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data, error } = await authClient
 			.from('profiles')
 			.select('balance')
 			.eq('id', userId)
@@ -162,7 +183,10 @@ router.get('/:userId/shares/:symbol', async (req, res) => {
 			return res.status(400).json({ Error: 'Invalid userId or stock symbol' });
 		}
 
-		const { data, error } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data, error } = await authClient
 			.from('portfolios')
 			.select('quantity, last_valuation')
 			.eq('user_id', userId)
@@ -194,9 +218,12 @@ router.get('/:userId/networth', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
 		const [{ data: profileData, error: profileError }, { data: portfolioData, error: portfolioError }] = await Promise.all([
-			supabase.from('profiles').select('balance').eq('id', userId).maybeSingle(),
-			supabase.from('portfolios').select('stock_symbol, quantity').eq('user_id', userId)
+			authClient.from('profiles').select('balance').eq('id', userId).maybeSingle(),
+			authClient.from('portfolios').select('stock_symbol, quantity').eq('user_id', userId)
 		]);
 
 		if (profileError) throw profileError;
@@ -242,7 +269,10 @@ router.get('/:userId/holdings', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
-		const { data: profileData, error: profileError } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data: profileData, error: profileError } = await authClient
 			.from('profiles')
 			.select('id')
 			.eq('id', userId)
@@ -253,7 +283,7 @@ router.get('/:userId/holdings', async (req, res) => {
 			return res.status(404).json({ Error: 'User not found' });
 		}
 
-		const detailedHoldings = await getDetailedHoldings(req, userId);
+		const detailedHoldings = await getDetailedHoldings(req, userId, authClient);
 
 		return res.status(200).json({
 			user_id: userId,
@@ -276,7 +306,10 @@ router.post('/:userId/last-valuation/refresh', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
-		const { data: profileData, error: profileError } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data: profileData, error: profileError } = await authClient
 			.from('profiles')
 			.select('id')
 			.eq('id', userId)
@@ -287,13 +320,13 @@ router.post('/:userId/last-valuation/refresh', async (req, res) => {
 			return res.status(404).json({ Error: 'User not found' });
 		}
 
-		const detailedHoldings = await getDetailedHoldings(req, userId);
+		const detailedHoldings = await getDetailedHoldings(req, userId, authClient);
 		const refreshedValuation = detailedHoldings.reduce(
 			(sum, holding) => sum + (Number(holding.total_valuation) || 0),
 			0
 		);
 
-		const { data: updateData, error: updateError } = await supabase
+		const { data: updateData, error: updateError } = await authClient
 			.from('profiles')
 			.update({ last_valuation: refreshedValuation })
 			.eq('id', userId)
@@ -326,7 +359,10 @@ router.get('/:userId/last-valuation', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
-		const { data, error } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data, error } = await authClient
 			.from('profiles')
 			.select('last_valuation')
 			.eq('id', userId)
@@ -363,7 +399,10 @@ router.post('/:userId/last-valuation', async (req, res) => {
 			return res.status(400).json({ Error: 'Invalid last_valuation value' });
 		}
 
-		const { data, error } = await supabase
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
+		const { data, error } = await authClient
 			.from('profiles')
 			.update({ last_valuation: parsedValuation })
 			.eq('id', userId)
@@ -397,8 +436,11 @@ router.post('/:userId/reset-balance', async (req, res) => {
 			return res.status(400).json({ Error: 'Missing userId parameter' });
 		}
 
+		const jwt = getJwtToken(req);
+		const authClient = createAuthenticatedClient(jwt);
+
 		// Verify user exists
-		const { data: profileData, error: profileError } = await supabase
+		const { data: profileData, error: profileError } = await authClient
 			.from('profiles')
 			.select('id')
 			.eq('id', userId)
@@ -410,7 +452,7 @@ router.post('/:userId/reset-balance', async (req, res) => {
 		}
 
 		// Delete all portfolio holdings for this user
-		const { error: deletePortfolioError } = await supabase
+		const { error: deletePortfolioError } = await authClient
 			.from('portfolios')
 			.delete()
 			.eq('user_id', userId);
@@ -418,7 +460,7 @@ router.post('/:userId/reset-balance', async (req, res) => {
 		if (deletePortfolioError) throw deletePortfolioError;
 
 		// Reset balance to 100000 and clear last_valuation
-		const { data: updateData, error: updateError } = await supabase
+		const { data: updateData, error: updateError } = await authClient
 			.from('profiles')
 			.update({ 
 				balance: 100000,
