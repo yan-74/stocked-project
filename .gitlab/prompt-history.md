@@ -959,11 +959,12 @@ make sure to use green as that is our website's main contrast colour
 **Files Modified:** server/routes/auth.mjs, client/vite.config.js, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
 ---
 
-### 2/19/2026 - Fix ESLint no-unused-vars errors in authentication pages
+### 3/9/2026 - Separate official and community courses
 
-**Prompt:** Can you fix 2 linting issues? Afterwards append this prompt and actions you took similar to other entries in our prompt-history.md  
-**Changes:** Fixed unused variable lint errors by changing `catch (_)` to `catch (err)` in Login.jsx (since `err` was referenced in the catch block) and removed unused `data` from destructuring in ResetPassword.jsx updateUser call (only `error` is checked).  
-**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/ResetPassword.jsx, .gitlab/prompt-history.md  
+**Prompt:** I want to separate official courses from community courses
+**Changes:** Added `source` handling everywhere courses are fetched. Backend `GET /courses` now includes `source` field and sorts by source (official first); single-course endpoint also returns source. Updated tests to expect the new property and support source-based ordering. Frontend `Courses.jsx` groups courses into "Official Courses" and "Community Courses" sections with labels, sorts fetched courses accordingly, and shows source badges on cards and continue-learning panel. Course detail pages now display a source label. Added corresponding CSS styles. Improved stub logic in tests to handle chained `.order()` calls.
+**Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
 ---
 
 ### 2/19/2026 - Fix CI test job failing due to missing Supabase env vars
@@ -1940,4 +1941,11 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Prompt:** Finally can you run lint in client, client tests and server tests and make sure everything passes?
 **Changes:** Ran full test and lint suite to verify all changes. Client lint passed with no errors, client tests passed (42 tests across 7 files), and server tests passed (145 tests covering all API routes, services, and utilities).
 **Files Modified:** No files modified - verification only
+---
+
+### 3/9/2026 - Enhance separation between official and community courses
+
+**Prompt:** add more separation between community and official courses, make it look nice
+**Changes:** Refined the Learn page course grouping UI in `Courses.jsx` and `Courses.css`. Official and community courses now render inside distinct themed section containers with stronger spacing, descriptive headers, course counts, and separate visual treatments. Added source-specific badge pills, card accents, and community-specific lesson-link highlights so the two collections feel clearly separated while still matching the dark Stocked theme.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---

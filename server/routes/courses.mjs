@@ -14,7 +14,9 @@ router.get('/', async(req, res) => {
     //fetch all courses
     const { data: courseRows, error: coursesError } = await supabase
         .from('courses')
-        .select('id, title, description, difficulty, lesson_count')
+        .select('id, title, description, difficulty, lesson_count, source')
+        // source is either 'official' or 'community'; descending puts official up front
+        .order('source', { ascending: false })
         .order('id', { ascending: true });
     if (coursesError) return res.status(400).json({ error: coursesError.message });
 
@@ -43,6 +45,7 @@ router.get('/', async(req, res) => {
     }
 
     //map each course to a list of lessons taken from lessonsByCourseId
+    //`course` objects already include `source` from the select above
     const courses = (courseRows ?? []).map((course) => ({
       ...course,
       lessons: lessonsByCourseId.get(course.id) ?? []
@@ -65,7 +68,7 @@ router.get('/:courseId', async(req, res) => {
   try {
     const { data: courseRow, error: courseError } = await supabase
       .from('courses')
-      .select('id, title, description, difficulty, lesson_count')
+      .select('id, title, description, difficulty, lesson_count, source')
       .eq('id', courseId)
       .single();
     if (courseError || !courseRow) return res.status(400).json({ error: 'Course not found' });

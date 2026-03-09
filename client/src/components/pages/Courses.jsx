@@ -8,13 +8,6 @@ import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
 
 /**
- * Display labels used to tag course cards by level in the Learn grid.
- * The index cycles through these values as cards are rendered.
- * @type {string[]}
- */
-const DIFFICULTY = ['Beginner', 'Intermediate', 'Advanced']
-
-/**
  * Learn page component.
  * Renders continue-learning content, course cards with lesson shortcuts,
  * and right-side placeholder progress panels matching the mockup layout.
@@ -42,7 +35,15 @@ function Courses() {
         const json = await res.json();
         //only setCourses if component is currently mounted
         if(isMounted){
-          setCourses(json.courses ?? []);
+          const all = json.courses ?? [];
+          //official courses should appear before community ones for continue-learning logic
+          all.sort((a, b) => {
+            if (a.source === b.source) return Number(a.id) - Number(b.id);
+            if (a.source === 'official') return -1;
+            if (b.source === 'official') return 1;
+            return 0;
+          });
+          setCourses(all);
         }
       }
       catch(error){
@@ -104,6 +105,77 @@ function Courses() {
   };
 
   const { course: continueCourse, lesson: continueLesson, allComplete } = getContinueLearning();
+  const officialCourses = courses.filter((course) => course.source === 'official');
+  const communityCourses = courses.filter((course) => course.source === 'community');
+
+  const renderCourseGroup = ({
+    source,
+    title,
+    description,
+    coursesToRender,
+  }) => {
+    if (coursesToRender.length === 0) {
+      return null;
+    }
+
+    const groupClassName = `courses-group courses-group--${source}`;
+    const gridClassName = `courses-group-grid courses-group-grid--${source}`;
+
+    return (
+      <section className={groupClassName} aria-label={title}>
+        <div className="courses-group-header">
+          <div>
+            <div className="courses-group-title-row">
+              <h4 className="courses-section-subtitle">{title}</h4>
+              <span className="courses-group-count">
+                {coursesToRender.length} {coursesToRender.length === 1 ? 'course' : 'courses'}
+              </span>
+            </div>
+            <p className="courses-group-copy">{description}</p>
+          </div>
+        </div>
+
+        <div className={gridClassName}>
+          {coursesToRender.map((course) => (
+            <article
+              key={course.id}
+              className={`courses-panel courses-card courses-card--${source}`}
+            >
+              <div className="courses-card-meta">
+                <p className="courses-panel-label">{course.difficulty}</p>
+                <p className={`courses-source-label courses-source-label--${source}`}>
+                  {source === 'community' ? 'Community' : 'Official'}
+                </p>
+              </div>
+
+              <Link className="courses-course-link" to={`/courses/${course.id}`}>
+                {course.title}
+              </Link>
+
+              <div style={{ margin: '1rem 0' }}>
+                <ProgressBar
+                  percent={progressByCourseId.get(Number(course.id))?.progress_pct ?? 0}
+                  label="Course Progress"
+                />
+              </div>
+
+              <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
+                {course.lessons.map((lesson) => (
+                  <Link
+                    key={lesson.id}
+                    className="courses-lesson-link"
+                    to={`/courses/${course.id}/${lesson.id}`}
+                  >
+                    {lesson.title}
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  };
 
   return (
     <section className="courses-page" aria-label="Courses page">
@@ -142,6 +214,11 @@ function Courses() {
             ) : (
               <>
                 <p className="courses-status" style={{ color: '#fbbf24' }}>● IN PROGRESS</p>
+                {continueCourse?.source && (
+                  <p className="courses-source-label">
+                    {continueCourse.source === 'community' ? 'Community Course' : 'Official Course'}
+                  </p>
+                )}
                 <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
                 <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
                 <div className="courses-continue-actions">
@@ -158,52 +235,38 @@ function Courses() {
 
           <section aria-label="All courses">
             <h3 className="courses-section-title">All Courses</h3>
-            <div className="courses-grid">
-              {catalogLoading || isLoggedIn && loading ? (
-                <>
-                  {courseSkeletonCards.map((index) => (
-                    <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
-                      <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
-                      <Skeleton className="courses-skeleton-title" height={28} width="58%" />
-                      <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
-                      <div className="courses-lesson-shortcuts" aria-hidden="true">
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                        <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
-                      </div>
-                    </article>
-                  ))}
-                </>
-              ) : (
-                courses.map((course) => (
-                  <article key={course.id} className="courses-panel courses-card">
-                    <p className="courses-panel-label">{course.difficulty}</p>
-                    <Link className="courses-course-link" to={`/courses/${course.id}`}>
-                      {course.title}
-                    </Link>
-
-                    <div style={{ margin: '1rem 0' }}>
-                      <ProgressBar
-                        percent={progressByCourseId.get(Number(course.id))?.progress_pct ?? 0}
-                        label="Course Progress"
-                      />
-                    </div>
-
-                    <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
-                      {course.lessons.map((lesson) => (
-                        <Link
-                          key={lesson.id}
-                          className="courses-lesson-link"
-                          to={`/courses/${course.id}/${lesson.id}`}
-                        >
-                          {lesson.title}
-                        </Link>
-                      ))}
+            {catalogLoading || isLoggedIn && loading ? (
+              <div className="courses-grid">
+                {courseSkeletonCards.map((index) => (
+                  <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
+                    <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
+                    <Skeleton className="courses-skeleton-title" height={28} width="58%" />
+                    <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
+                    <div className="courses-lesson-shortcuts" aria-hidden="true">
+                      <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                      <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
+                      <Skeleton className="courses-skeleton-lesson" height={36} width="100%" />
                     </div>
                   </article>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="courses-groups">
+                {renderCourseGroup({
+                  source: 'official',
+                  title: 'Official Courses',
+                  description: 'Structured lessons curated by Stocked to guide your learning path from fundamentals to advanced setups.',
+                  coursesToRender: officialCourses,
+                })}
+                {renderCourseGroup({
+                  source: 'community',
+                  title: 'Community Courses',
+                  description: 'Explore user-made lessons, fresh perspectives, and experimental topics shared by the community.',
+                  coursesToRender: communityCourses,
+                })}
+              </div>
+            )}
+
           </section>
         </main>
 

@@ -104,6 +104,11 @@ function Course() {
       <header className="course-header">
         <Link className="course-back-link" to="/courses">← Back to Courses</Link>
         <h1 className="course-title">{course.title}</h1>
+        {course.source && (
+          <p className="course-source-label">
+            {course.source === 'community' ? 'Community Course' : 'Official Course'}
+          </p>
+        )}
 
         <div style={{ margin: '1rem 0' }}>
           {loading ? (
