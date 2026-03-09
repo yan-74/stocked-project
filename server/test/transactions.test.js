@@ -10,17 +10,40 @@ import { streakService } from "../services/streak.mjs";
 
 const expect = chai.expect;
 
-function makeEqChain(terminals = {}) {
-  const chain = {
-    eq: sinon.stub().callsFake(() => chain),
-    ...terminals,
-  };
-  return chain;
+function makeJsonResponse(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      ...headers,
+    },
+  });
+}
+
+function configureFetchQueue(fetchStub, queue) {
+  fetchStub.callsFake(async (url) => {
+    const requestUrl = String(url);
+
+    if (requestUrl.includes("finnhub.io/api/v1/quote")) {
+      return makeJsonResponse({ c: 100 });
+    }
+
+    const next = queue.shift();
+    expect(next, `Unexpected REST call URL: ${requestUrl}`).to.exist;
+    expect(requestUrl).to.include(`/rest/v1/${next.table}`);
+
+    if (next.status === 204) {
+      return new Response(null, { status: 204 });
+    }
+
+    return makeJsonResponse(next.body ?? {}, next.status ?? 200, next.headers ?? {});
+  });
 }
 
 describe("Transactions API", () => {
   let app;
   let recordUserActivityStub;
+  let fetchStub;
 
   before(() => {
     app = express();
@@ -30,8 +53,8 @@ describe("Transactions API", () => {
 
   beforeEach(() => {
     cache60.flushAll();
-    sinon.stub(globalThis, "fetch").resolves({
-      json: async () => ({ c: 100 }),
+    fetchStub = sinon.stub(globalThis, "fetch").callsFake(async () => {
+      throw new Error("Unexpected fetch call");
     });
     recordUserActivityStub = sinon.stub(streakService, "recordUserActivity").resolves();
     sinon.stub(supabase.auth, "getUser").callsFake(async (token) => {
@@ -47,19 +70,15 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/buy/:symbol -> 401 without Authorization header", async () => {
-    const fromStub = sinon.stub(supabase, "from");
-
     const res = await request(app)
       .post("/transactions/buy/AAPL")
       .send({ quant: 1 });
 
     expect(res.status).to.equal(401);
-    expect(fromStub.called).to.equal(false);
+    expect(fetchStub.called).to.equal(false);
   });
 
   it("POST /transactions/buy/:symbol -> 404 for invalid parameters", async () => {
-    const fromStub = sinon.stub(supabase, "from");
-
     const res = await request(app)
       .post("/transactions/buy/AAPL")
       .set("Authorization", "Bearer test-token")
@@ -67,12 +86,10 @@ describe("Transactions API", () => {
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: "Error in Parameters" });
-    expect(fromStub.called).to.equal(false);
+    expect(fetchStub.called).to.equal(false);
   });
 
   it("POST /transactions/sell/:symbol -> 404 for invalid parameters", async () => {
-    const fromStub = sinon.stub(supabase, "from");
-
     const res = await request(app)
       .post("/transactions/sell/AAPL")
       .set("Authorization", "Bearer test-token")
@@ -80,63 +97,19 @@ describe("Transactions API", () => {
 
     expect(res.status).to.equal(404);
     expect(res.body).to.deep.equal({ Error: "Error in Parameters" });
-    expect(fromStub.called).to.equal(false);
+    expect(fetchStub.called).to.equal(false);
   });
 
   it("POST /transactions/buy/:symbol -> 200 when portfolio row exists (updates quantity)", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 1000 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              maybeSingle: async () => ({ data: { quantity: 2, last_valuation: 200 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () => ({
-            eq: async () => ({ data: [{ last_valuation: 500 }], error: null }),
-          }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
+      { table: "profiles", body: { balance: 1000 } },
+      { table: "portfolios", body: { quantity: 2, last_valuation: 200 } },
+      { table: "portfolios", status: 204 },
+      { table: "profiles", status: 204 },
+      { table: "portfolios", body: [{ last_valuation: 500 }] },
+      { table: "profiles", status: 204 },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
@@ -150,59 +123,15 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/buy/:symbol -> 200 when portfolio row does not exist (inserts row)", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 1000 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              maybeSingle: async () => ({ data: null, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          insert: async () => ({ data: null, error: null }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () => ({
-            eq: async () => ({ data: [{ last_valuation: 100 }], error: null }),
-          }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
+      { table: "profiles", body: { balance: 1000 } },
+      { table: "portfolios", body: [] },
+      { table: "portfolios", status: 201 },
+      { table: "profiles", status: 204 },
+      { table: "portfolios", body: [{ last_valuation: 100 }] },
+      { table: "profiles", status: 204 },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/buy/TSLA")
@@ -215,16 +144,7 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/buy/:symbol -> 500 when balance is insufficient", async () => {
-    const fromStub = sinon.stub(supabase, "from");
-    fromStub.callsFake((table) => {
-      expect(table).to.equal("profiles");
-      return {
-        select: () =>
-          makeEqChain({
-            single: async () => ({ data: { balance: 50 }, error: null }),
-          }),
-      };
-    });
+    configureFetchQueue(fetchStub, [{ table: "profiles", body: { balance: 50 } }]);
 
     const res = await request(app)
       .post("/transactions/buy/NVDA")
@@ -236,59 +156,15 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/buy/:symbol -> 200 when balance exactly matches cost", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 100 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              maybeSingle: async () => ({ data: null, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          insert: async () => ({ data: null, error: null }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () => ({
-            eq: async () => ({ data: [{ last_valuation: 100 }], error: null }),
-          }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
+      { table: "profiles", body: { balance: 100 } },
+      { table: "portfolios", body: [] },
+      { table: "portfolios", status: 201 },
+      { table: "profiles", status: 204 },
+      { table: "portfolios", body: [{ last_valuation: 100 }] },
+      { table: "profiles", status: 204 },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/buy/AAPL")
@@ -301,61 +177,17 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/sell/:symbol -> 200 when user has enough shares (update remaining)", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     recordUserActivityStub.rejects(new Error("streak write failed"));
     const warnStub = sinon.stub(console, "warn");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 500 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { quantity: 10, last_valuation: 1000 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () => ({
-            eq: async () => ({ data: [{ last_valuation: 600 }], error: null }),
-          }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
+      { table: "profiles", body: { balance: 500 } },
+      { table: "portfolios", body: { quantity: 10, last_valuation: 1000 } },
+      { table: "portfolios", status: 204 },
+      { table: "profiles", status: 204 },
+      { table: "portfolios", body: [{ last_valuation: 600 }] },
+      { table: "profiles", status: 204 },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/sell/MSFT")
@@ -372,59 +204,15 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/sell/:symbol -> 200 and delete portfolio row when remaining = 0", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 500 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { quantity: 5, last_valuation: 500 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          delete: () => makeEqChain(),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () => ({
-            eq: async () => ({ data: [], error: null }),
-          }),
-        },
-      },
-      {
-        table: "profiles",
-        builder: {
-          update: () => makeEqChain(),
-        },
-      },
+      { table: "profiles", body: { balance: 500 } },
+      { table: "portfolios", body: { quantity: 5, last_valuation: 500 } },
+      { table: "portfolios", status: 204 },
+      { table: "profiles", status: 204 },
+      { table: "portfolios", body: [] },
+      { table: "profiles", status: 204 },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/sell/GOOG")
@@ -437,33 +225,11 @@ describe("Transactions API", () => {
   });
 
   it("POST /transactions/sell/:symbol -> 400 when user tries to sell too many shares", async () => {
-    const fromStub = sinon.stub(supabase, "from");
     const queue = [
-      {
-        table: "profiles",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { balance: 500 }, error: null }),
-            }),
-        },
-      },
-      {
-        table: "portfolios",
-        builder: {
-          select: () =>
-            makeEqChain({
-              single: async () => ({ data: { quantity: 2 }, error: null }),
-            }),
-        },
-      },
+      { table: "profiles", body: { balance: 500 } },
+      { table: "portfolios", body: { quantity: 2 } },
     ];
-
-    fromStub.callsFake((table) => {
-      const next = queue.shift();
-      expect(next.table).to.equal(table);
-      return next.builder;
-    });
+    configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
       .post("/transactions/sell/AMZN")
