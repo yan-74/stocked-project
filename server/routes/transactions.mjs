@@ -6,7 +6,7 @@
 
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { ensureAuth, createAuthenticatedClient, getJwtToken } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
 import { streakService } from '../services/streak.mjs';
 
@@ -14,6 +14,7 @@ const router = express.Router();
 
 // All transaction routes require a verified JWT.
 router.use(ensureAuth);
+
 
 function logInfo(message) {
   console.info(`[transactions] ${message}`);
@@ -41,9 +42,10 @@ async function fetchLivePrice(symbol) {
   return price;
 }
 
-async function syncProfileLastValuation(userId) {
+async function syncProfileLastValuation(userId, jwt) {
   logInfo(`profile baseline sync start user=${userId}`);
-  const { data: portfolioRows, error: portfolioError } = await supabase
+  const authClient = createAuthenticatedClient(jwt);
+  const { data: portfolioRows, error: portfolioError } = await authClient
     .from('portfolios')
     .select('last_valuation')
     .eq('user_id', userId);
@@ -55,7 +57,7 @@ async function syncProfileLastValuation(userId) {
     0
   );
 
-  const { error: profileError } = await supabase
+  const { error: profileError } = await authClient
     .from('profiles')
     .update({ last_valuation: totalBaseline })
     .eq('id', userId);
@@ -79,10 +81,10 @@ async function syncProfileLastValuation(userId) {
 router.post('/buy/:symbol', async (req, res) => {
   try {
     const symbol = String(req.params.symbol || '').toUpperCase();
-    
-
     const quant = Number(req.body.quant);
     const user_id = req.user.id;
+    const jwt = getJwtToken(req);
+    const authClient = createAuthenticatedClient(jwt);
 
     logInfo(`buy start user=${user_id} symbol=${symbol} quant=${quant}`);
 
@@ -93,7 +95,7 @@ router.post('/buy/:symbol', async (req, res) => {
       });
     } else {
       const price = await fetchLivePrice(symbol);
-      const {data, error} = await supabase.from('profiles')
+      const {data, error} = await authClient.from('profiles')
         .select('balance')
         .eq('id', user_id)
         .single();
@@ -103,7 +105,7 @@ router.post('/buy/:symbol', async (req, res) => {
       logInfo(`buy priced user=${user_id} symbol=${symbol} price=${price} cost=${transaction_costs} balance=${user_balance}`);
       const hasSufficientBalance = Number.isFinite(user_balance) && user_balance + Number.EPSILON >= transaction_costs;
       if (hasSufficientBalance) {
-        const { data: portfolioRow, error: portfolioError } = await supabase
+        const { data: portfolioRow, error: portfolioError } = await authClient
           .from('portfolios')
           .select('quantity, last_valuation')
           .eq('user_id', user_id)
@@ -115,7 +117,7 @@ router.post('/buy/:symbol', async (req, res) => {
           const currentBaseline = Number(portfolioRow.last_valuation) || 0;
           logInfo(`buy update holding user=${user_id} symbol=${symbol} prevQty=${portfolioRow.quantity} addQty=${quant} prevBaseline=${currentBaseline}`);
 
-          await supabase
+          await authClient
             .from('portfolios')
             .update({
               quantity: portfolioRow.quantity + quant,
@@ -125,7 +127,7 @@ router.post('/buy/:symbol', async (req, res) => {
             .eq('stock_symbol', symbol);
         } else {
           logInfo(`buy create holding user=${user_id} symbol=${symbol} qty=${quant} baseline=${transaction_costs}`);
-          await supabase
+          await authClient
             .from('portfolios')
             .insert({
               user_id,
@@ -135,7 +137,7 @@ router.post('/buy/:symbol', async (req, res) => {
             });
         }
         
-        await supabase.from('profiles')
+        await authClient.from('profiles')
           .update({
             balance: user_balance - transaction_costs
           })
@@ -143,7 +145,7 @@ router.post('/buy/:symbol', async (req, res) => {
 
         logInfo(`buy balance updated user=${user_id} previous=${user_balance} next=${user_balance - transaction_costs}`);
 
-        await syncProfileLastValuation(user_id);
+        await syncProfileLastValuation(user_id, jwt);
         recordTradeActivity(user_id);
 
         logInfo(`buy success user=${user_id} symbol=${symbol} quant=${quant}`);
@@ -179,10 +181,10 @@ router.post('/buy/:symbol', async (req, res) => {
 router.post('/sell/:symbol', async (req, res) => {
   try {
     const symbol = String(req.params.symbol || '').toUpperCase();
-
-    //TODO Validate these paramters
     const quant = Number(req.body.quant);
     const user_id = req.user.id;
+    const jwt = getJwtToken(req);
+    const authClient = createAuthenticatedClient(jwt);
 
     logInfo(`sell start user=${user_id} symbol=${symbol} quant=${quant}`);
 
@@ -193,7 +195,7 @@ router.post('/sell/:symbol', async (req, res) => {
       });
     } else {
       const price = await fetchLivePrice(symbol);
-      const {data: bal_data, error: bal_error } = await supabase.from('profiles')
+      const {data: bal_data, error: bal_error } = await authClient.from('profiles')
         .select('balance')
         .eq('id', user_id)
         .single();
@@ -201,7 +203,7 @@ router.post('/sell/:symbol', async (req, res) => {
       const user_balance = bal_data.balance;
       logInfo(`sell priced user=${user_id} symbol=${symbol} price=${price} balance=${user_balance}`);
 
-      const {data: quant_data, error: quant_error} = await supabase.from('portfolios')
+      const {data: quant_data, error: quant_error} = await authClient.from('portfolios')
         .select('quantity, last_valuation')
         .eq('stock_symbol', symbol)
         .eq('user_id', user_id)
@@ -221,13 +223,13 @@ router.post('/sell/:symbol', async (req, res) => {
 
         if (remainingQuantity === 0) {
           logInfo(`sell delete holding user=${user_id} symbol=${symbol}`);
-          await supabase.from('portfolios')
+          await authClient.from('portfolios')
             .delete()
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
         } else {
           logInfo(`sell update holding user=${user_id} symbol=${symbol} remainingQty=${remainingQuantity}`);
-          await supabase.from('portfolios')
+          await authClient.from('portfolios')
             .update({
               stock_symbol: symbol,
               quantity: remainingQuantity,
@@ -236,7 +238,7 @@ router.post('/sell/:symbol', async (req, res) => {
             .eq('user_id', user_id)
             .eq('stock_symbol', symbol);
         }
-        await supabase.from('profiles')
+        await authClient.from('profiles')
           .update({
             balance: user_balance + price * quant
           })
@@ -244,7 +246,7 @@ router.post('/sell/:symbol', async (req, res) => {
 
         logInfo(`sell balance updated user=${user_id} previous=${user_balance} next=${user_balance + price * quant}`);
 
-        await syncProfileLastValuation(user_id);
+        await syncProfileLastValuation(user_id, jwt);
         recordTradeActivity(user_id);
 
         logInfo(`sell success user=${user_id} symbol=${symbol} quant=${quant}`);
