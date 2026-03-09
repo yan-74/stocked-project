@@ -1949,3 +1949,10 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Changes:** Refined the Learn page course grouping UI in `Courses.jsx` and `Courses.css`. Official and community courses now render inside distinct themed section containers with stronger spacing, descriptive headers, course counts, and separate visual treatments. Added source-specific badge pills, card accents, and community-specific lesson-link highlights so the two collections feel clearly separated while still matching the dark Stocked theme.
 **Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
 ---
+
+### 3/9/2026 - Capitalize displayed difficulty labels
+
+**Prompt:** make difficulty capitalized like Beginner Intermediate Advanced instead of lowercase
+**Changes:** Updated `Courses.jsx` to format difficulty labels for display so backend values can remain lowercase while the Learn page now shows `Beginner`, `Intermediate`, and `Advanced` in the course cards.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---

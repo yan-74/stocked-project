@@ -7,6 +7,14 @@ import Skeleton from '../common/Skeleton'
 import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
 
+function formatDifficultyLabel(value) {
+  if (typeof value !== 'string' || !value.trim()) {
+    return 'Beginner';
+  }
+
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 /**
  * Learn page component.
  * Renders continue-learning content, course cards with lesson shortcuts,
@@ -142,7 +150,7 @@ function Courses() {
               className={`courses-panel courses-card courses-card--${source}`}
             >
               <div className="courses-card-meta">
-                <p className="courses-panel-label">{course.difficulty}</p>
+                <p className="courses-panel-label">{formatDifficultyLabel(course.difficulty)}</p>
                 <p className={`courses-source-label courses-source-label--${source}`}>
                   {source === 'community' ? 'Community' : 'Official'}
                 </p>
