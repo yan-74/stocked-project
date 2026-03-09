@@ -31,8 +31,8 @@ describe('Courses API', () => {
 
   it('GET /courses -> returns courses with lesson lists grouped by course_id', async () => {
     const courseRows = [
-      { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2 },
-      { id: 2, title: 'Course 2', description: 'Next', difficulty: 'Intermediate', lesson_count: 1 }
+      { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2, source: 'official' },
+      { id: 2, title: 'Course 2', description: 'Next', difficulty: 'Intermediate', lesson_count: 1, source: 'community' }
     ];
 
     const lessonRows = [
@@ -42,12 +42,16 @@ describe('Courses API', () => {
     ];
 
     const fromStub = sinon.stub(supabase, 'from');
+    // builder for course query: object exposing an `order` method that can chain twice
+    const courseOrderObj = { order: sinon.stub() };
+    courseOrderObj.order.onFirstCall().returns(courseOrderObj); // first call returns same object
+    courseOrderObj.order.onSecondCall().resolves({ data: courseRows, error: null });
+
     fromStub.onFirstCall().returns({
-      select: sinon.stub().returns({
-        order: async () => ({ data: courseRows, error: null })
-      })
+      select: sinon.stub().returns(courseOrderObj)
     });
 
+    // lessons query only needs a simple one-call order
     fromStub.onSecondCall().returns({
       select: sinon.stub().returns({
         order: async () => ({ data: lessonRows, error: null })
@@ -58,25 +62,37 @@ describe('Courses API', () => {
 
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('courses').that.is.an('array').with.length(2);
-    expect(res.body.courses[0]).to.include({ id: 1, title: 'Course 1' });
+    expect(res.body.courses[0]).to.include({ id: 1, title: 'Course 1', source: 'official' });
     expect(res.body.courses[0].lessons).to.deep.equal([
       { id: '1-1', title: 'Lesson 1' },
       { id: '1-2', title: 'Lesson 2' }
     ]);
+    expect(res.body.courses[1]).to.include({ source: 'community' });
     expect(res.body.courses[1].lessons).to.deep.equal([{ id: '2-1', title: 'Lesson A' }]);
+
+    // ensure the query ordered by source then id
+    expect(courseOrderObj.order.calledTwice).to.be.true;
+    expect(courseOrderObj.order.firstCall.args).to.deep.equal(['source', { ascending: false }]);
+    expect(courseOrderObj.order.secondCall.args).to.deep.equal(['id', { ascending: true }]);
   });
 
   it('GET /courses -> returns 400 when courses table query fails', async () => {
+    // create stubbed builder object with `order` method that chains twice and returns an error
+    const orderErrorObj = { order: sinon.stub() };
+    orderErrorObj.order.onFirstCall().returns(orderErrorObj);
+    orderErrorObj.order.onSecondCall().resolves({ data: null, error: { message: 'db fail' } });
+
     sinon.stub(supabase, 'from').returns({
-      select: sinon.stub().returns({
-        order: async () => ({ data: null, error: { message: 'db fail' } })
-      })
+      select: sinon.stub().returns(orderErrorObj)
     });
 
     const res = await request(app).get('/courses');
 
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'db fail' });
+
+    // ordering chain should still be invoked even when db error
+    expect(orderErrorObj.order.calledTwice).to.be.true;
   });
 
   it('GET /courses/:courseId -> returns 400 for invalid courseId', async () => {
@@ -90,7 +106,7 @@ describe('Courses API', () => {
   });
 
   it('GET /courses/:courseId -> returns one course with lessons', async () => {
-    const courseRow = { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2 };
+    const courseRow = { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2, source: 'official' };
     const lessonRows = [
       { id: '1-1', title: 'Lesson 1' },
       { id: '1-2', title: 'Lesson 2' }
@@ -99,14 +115,18 @@ describe('Courses API', () => {
     const fromStub = sinon.stub(supabase, 'from');
 
     fromStub.onFirstCall().returns({
-      select: sinon.stub().returns({
-        eq: sinon.stub().callsFake((field, value) => {
-          expect(field).to.equal('id');
-          expect(value).to.equal(1);
-          return {
-            single: async () => ({ data: courseRow, error: null })
-          };
-        })
+      select: sinon.stub().callsFake((fields) => {
+        // ensure source column is included
+        expect(fields).to.include('source');
+        return {
+          eq: sinon.stub().callsFake((field, value) => {
+            expect(field).to.equal('id');
+            expect(value).to.equal(1);
+            return {
+              single: async () => ({ data: courseRow, error: null })
+            };
+          })
+        };
       })
     });
 
@@ -125,7 +145,7 @@ describe('Courses API', () => {
     const res = await request(app).get('/courses/1');
 
     expect(res.status).to.equal(200);
-    expect(res.body.course).to.include({ id: 1, title: 'Course 1' });
+    expect(res.body.course).to.include({ id: 1, title: 'Course 1', source: 'official' });
     expect(res.body.course.lessons).to.deep.equal(lessonRows);
   });
 
