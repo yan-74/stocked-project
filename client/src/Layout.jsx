@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Header from './Header'
 import Footer from './Footer'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useBadges } from './context/BadgeContext';
 import BadgeNotification from './components/BadgeNotification';
 import './Layout.css'
@@ -9,6 +9,8 @@ import './Layout.css'
 function Layout() {
   const { pendingNotifications, setPendingNotifications } = useBadges();
   const [displayedNotifications, setDisplayedNotifications] = useState([]);
+  const location = useLocation();
+  const isLandingRoute = location.pathname === '/';
 
   // When pendingNotifications change, add them to displayed list
   useEffect(() => {
@@ -20,9 +22,9 @@ function Layout() {
   }, [pendingNotifications, setPendingNotifications]);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${isLandingRoute ? ' app-shell-landing' : ''}`}>
       <Header/>
-      <main className="app-main">
+      <main className={`app-main${isLandingRoute ? ' app-main-landing' : ''}`}>
         <Outlet/>
       </main>
       <Footer/>

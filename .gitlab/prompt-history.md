@@ -33,6 +33,97 @@ Each entry should follow this structure:
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
 **Files Modified:** Course.jsx
 ---
+
+### 3/11/2026 - Polish landing mobile responsiveness
+
+**Prompt:** Perfect, lets work on Landing Page Mobile Responsiveness issue now.
+
+Use your best judgment, it still has to look and feel nice on mobile
+**Changes:** Applied a focused mobile responsiveness polish pass in `LandingPage.css` for 768px/640px/430px breakpoints. Tightened typography scale and spacing for hero, feature cards, and final CTA to improve readability at 375px/390px; ensured CTA controls remain full-width and comfortably tappable with >=44px height; added `overflow-x: clip` protection to prevent horizontal scrolling; and reduced visual effect cost on mobile by lowering glow blur intensity and shortening feature card transition durations while preserving the polished animated feel.
+**Files Modified:** client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Replace landing CTA arrow text with SVG icon
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=297px, left=339px, width=151px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/register" data-discover="true" data-cursor-element-id="cursor-el-27">Sign Up Free -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=396px, width=208px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/register" data-discover="true" data-cursor-element-id="cursor-el-72">Create Free Account -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=408px, width=184px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-73">Go to Dashboard -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=408px, left=324px, width=180px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-93">Go to Dashboard -></a>  Before moving on to the next issue, The -> doesn't look nice for these buttons, implement an SVG icon for these
+**Changes:** Replaced `->` text suffixes on landing primary CTAs with a reusable inline SVG arrow icon in `LandingPage.jsx` so the hero and final CTA buttons look cleaner. Updated labels to plain text (`Sign Up Free`, `Go to Dashboard`, `Create Free Account`) and appended the SVG icon in the button content. Updated `LandingPage.css` to add icon sizing, button content spacing, and a subtle arrow slide on hover.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Add landing final CTA section
+
+**Prompt:** Perfect, lets work on the "Landing Page Final CTA Section" issue now.
+
+1. Use your best judgment.
+
+Approved
+**Changes:** Added a dedicated final CTA section at the bottom of `LandingPage` with a strong closing headline, supporting sentence, and a single auth-conditional primary button (`Create Free Account ->` for logged-out users or `Go to Dashboard ->` for logged-in users). Styled the section in `LandingPage.css` with a visually distinct background treatment from the feature cards and ensured mobile responsiveness by making the CTA button full-width on small screens.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Replace landing feature abbreviations with SVG icons
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[0] > span.landing-feature-icon
+Position: top=432px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-1">CR</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[1] > span.landing-feature-icon
+Position: top=332px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-38">SB</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[2] > span.landing-feature-icon
+Position: top=546px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-42">PF</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[3] > span.landing-feature-icon
+Position: top=546px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-46">RT</span> Before we move to the next issue, can you use real SVG icons for these?
+**Changes:** Replaced the feature card abbreviation tokens (`CR`, `SB`, `PF`, `RT`) with real inline SVG icons in `LandingPage.jsx`. Added a small `FeatureIcon` helper switch for courses/sandbox/portfolio/realtime glyphs so no external icon library is required. Updated `LandingPage.css` with a dedicated `.landing-feature-svg` rule to standardize icon sizing in the existing circular icon container.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Add landing feature highlights section
+
+**Prompt:** Is issue "Landing Page Hero Section" done? If so, yes, lets work on issue "Landing Page Feature Highlights Section"
+
+Proceed
+**Changes:** Implemented a new Feature Highlights section below the landing hero in `LandingPage.jsx` and `LandingPage.css`. Added four cards covering courses, sandbox trading, portfolio tracking, and real-time market data with responsive behavior (1 column mobile, 2 columns tablet, 4 columns desktop). Added lightweight scroll-triggered reveal animation using `IntersectionObserver` and included reduced-motion handling so cards appear immediately when users prefer less motion.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Build landing hero section
+
+**Prompt:** Perfect, lets work on issue "Landing Page Hero Section" do you remember how I want you to work?
+
+Editorial/classroom premium, more of an educational vibe
+
+use https://fonts.google.com/specimen/Newsreader Newsreader instead of Fraunces
+
+Approved. Proceed
+**Changes:** Implemented the landing hero section using the approved editorial/classroom direction. Updated `LandingPage.jsx` with final hero copy, auth-conditional primary CTA labels (`Sign Up Free ->` or `Go to Dashboard ->`), and secondary `Explore Courses` CTA. Reworked `LandingPage.css` with a premium educational dark aesthetic (gradient mesh background, ambient glow layers, refined typography hierarchy), staggered load-in animation with delays, and mobile/responsive + reduced-motion behavior. Added Google Fonts loading in `client/index.html` for `Newsreader` and `Source Sans 3`.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, client/index.html, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Create landing page route and shell
+
+**Prompt:** I want to work on issue : Create Landing Page Route and Component Shell. Do you understand how I want you to work?
+
+1. use your best judgment
+2. use your best judgment
+3. yes
+**Changes:** Implemented the initial landing route shell for Sprint 3. Added a new `LandingPage` component with auth-conditional primary CTA (`/dashboard` for logged-in, `/register` for logged-out) and a secondary `Start Learning` CTA to `/courses`. Updated routing so `/` renders the new landing shell while the existing dashboard now renders at `/dashboard`. Updated the navbar Dashboard link to point to `/dashboard`.
+**Files Modified:** client/src/App.jsx, client/src/Header.jsx, client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
 ### 3/6/2026 - Add course and lesson loading skeletons
 
 **Prompt:** Can you :
