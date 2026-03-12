@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { LineSeries, LineStyle, createChart } from "lightweight-charts";
 import Skeleton from "../common/Skeleton";
 import "./PortfolioValuationChart.css";
@@ -40,21 +40,20 @@ export default function PortfolioValuationChart({ points, loading, error }) {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
-  const [chartError, setChartError] = useState("");
 
   const chartPoints = useMemo(() => normalizePoints(points), [points]);
   const firstPoint = chartPoints[0] || null;
   const lastPoint = chartPoints[chartPoints.length - 1] || null;
 
+  const shouldShowChart = !loading && !error && chartPoints.length > 0;
+
   useEffect(() => {
-    if (!chartContainerRef.current) return;
+    if (!shouldShowChart || !chartContainerRef.current || chartRef.current) return;
 
     let resizeObserver = null;
     let disposed = false;
 
     try {
-      setChartError("");
-
       const viewport = getViewport(chartContainerRef.current);
       const chart = createChart(chartContainerRef.current, {
         width: viewport.width,
@@ -112,7 +111,7 @@ export default function PortfolioValuationChart({ points, loading, error }) {
         resizeObserver.observe(chartContainerRef.current);
       }
     } catch (initError) {
-      setChartError(initError?.message || "Chart failed to initialize");
+      console.error("[PortfolioValuationChart] Chart initialization failed:", initError);
     }
 
     return () => {
@@ -126,7 +125,7 @@ export default function PortfolioValuationChart({ points, loading, error }) {
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, []);
+  }, [shouldShowChart]);
 
   useEffect(() => {
     if (!seriesRef.current || !chartRef.current) return;
@@ -155,17 +154,13 @@ export default function PortfolioValuationChart({ points, loading, error }) {
         <p className="portfolio-history-message portfolio-history-error">{error}</p>
       ) : null}
 
-      {!loading && !error && chartError ? (
-        <p className="portfolio-history-message portfolio-history-error">{chartError}</p>
-      ) : null}
-
-      {!loading && !error && !chartError && chartPoints.length === 0 ? (
+      {!loading && !error && chartPoints.length === 0 ? (
         <p className="portfolio-history-message">
           No valuation history yet. Make a trade or wait for the daily snapshot.
         </p>
       ) : null}
 
-      {!loading && !error && !chartError && chartPoints.length > 0 ? (
+      {shouldShowChart ? (
         <>
           <div className="portfolio-history-chart" ref={chartContainerRef} />
           <p className="portfolio-history-range">

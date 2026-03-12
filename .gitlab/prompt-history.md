@@ -2072,3 +2072,17 @@ portfolio page chart component wired to it
 **Changes:** Investigated the portfolio page and hardened `PortfolioValuationChart` to avoid runtime crashes that can blank the route. Added guarded chart initialization, safe handling when `ResizeObserver` is unavailable, robust cleanup, and chart error fallback messaging so the page shell still renders even if chart setup fails. Switched the reference line style to `LineStyle.Dashed` enum for compatibility and retained the blue `100K` baseline.
 **Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Match portfolio chart border to sandbox style
+
+**Prompt:** can you add a border just like the one in the sandbox page
+**Changes:** Updated the portfolio valuation chart container style to match the sandbox chart frame by adding the same subtle border treatment (`1px solid rgba(156, 163, 175, 0.22)`), plus matching corner radius and overflow clipping.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Restore portfolio chart rendering and lint frontend
+
+**Prompt:** The chart went back to not being displayed, also don't forget to lint the frontend for potential errors
+**Changes:** Fixed chart lifecycle timing so initialization runs when the chart container is actually mounted after data load (`shouldShowChart`-driven effect dependency). Removed effect-time React state updates that violated lint rules and could cause cascading renders, while keeping defensive chart setup/cleanup logic. Ran frontend lint (`npm run lint`) and confirmed it passes with no errors.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---
