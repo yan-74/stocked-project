@@ -33,6 +33,17 @@ Each entry should follow this structure:
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
 **Files Modified:** Course.jsx
 ---
+
+### 3/11/2026 - Create landing page route and shell
+
+**Prompt:** I want to work on issue : Create Landing Page Route and Component Shell. Do you understand how I want you to work?
+
+1. use your best judgment
+2. use your best judgment
+3. yes
+**Changes:** Implemented the initial landing route shell for Sprint 3. Added a new `LandingPage` component with auth-conditional primary CTA (`/dashboard` for logged-in, `/register` for logged-out) and a secondary `Start Learning` CTA to `/courses`. Updated routing so `/` renders the new landing shell while the existing dashboard now renders at `/dashboard`. Updated the navbar Dashboard link to point to `/dashboard`.
+**Files Modified:** client/src/App.jsx, client/src/Header.jsx, client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
 ### 3/6/2026 - Add course and lesson loading skeletons
 
 **Prompt:** Can you :

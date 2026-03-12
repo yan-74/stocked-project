@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./Layout";
 
 import Dashboard from "./components/pages/Dashboard";
+import LandingPage from "./components/pages/LandingPage";
 import Courses from "./components/pages/Courses";
 import Course from "./components/pages/Course";
 import Lesson from "./components/pages/Lesson";
@@ -27,8 +28,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Public routes */}
+          {/* Render the marketing landing shell at the root route. */}
+          <Route index element={<LandingPage />} />
+          {/* Keep the existing dashboard experience under /dashboard. */}
           <Route
-            index
+            path="dashboard"
             element={(
               <StockDataProvider>
                 <Dashboard />

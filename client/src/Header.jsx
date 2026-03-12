@@ -7,7 +7,8 @@ import { STREAK_REFRESH_EVENT } from "./utils/streakRefresh";
 import "./Header.css";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", end: true },
+  // Dashboard now lives on its own route; root is the landing page.
+  { to: "/dashboard", label: "Dashboard", end: true },
   { to: "/courses", label: "Learn" },
   { to: "/portfolio", label: "Portfolio" },
   { to: "/sandbox", label: "Sandbox" },
