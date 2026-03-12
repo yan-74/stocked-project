@@ -88,6 +88,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   border-radius: 9999px;
   padding: 0.8rem 1.4rem;
   border: 1px solid transparent;
@@ -111,6 +112,18 @@
   background: rgba(255, 255, 255, 0.04);
   color: #ecf1f7;
   border-color: rgba(183, 205, 226, 0.38);
+}
+
+.landing-cta-arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  transition: transform 220ms ease;
+}
+
+.landing-btn:hover .landing-cta-arrow,
+.landing-final-cta-button:hover .landing-cta-arrow {
+  transform: translateX(2px);
 }
 
 .landing-glow {
@@ -283,6 +296,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   margin-top: 1.45rem;
   min-height: 44px;
   padding: 0.82rem 1.45rem;

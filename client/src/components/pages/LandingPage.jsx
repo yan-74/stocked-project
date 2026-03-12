@@ -84,18 +84,37 @@ function FeatureIcon({ type }) {
   }
 }
 
+function CtaArrowIcon() {
+  return (
+    <svg
+      className="landing-cta-arrow"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 10h11" />
+      <path d="m11 6 4 4-4 4" />
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   const { isLoggedIn } = useAuth();
   const featureSectionRef = useRef(null);
 
   // Keep CTA behavior auth-aware so logged-in users continue directly to the app.
   const primaryCta = isLoggedIn
-    ? { to: "/dashboard", label: "Go to Dashboard ->" }
-    : { to: "/register", label: "Sign Up Free ->" };
+    ? { to: "/dashboard", label: "Go to Dashboard" }
+    : { to: "/register", label: "Sign Up Free" };
   // Final CTA keeps a stronger conversion-focused copy while preserving route behavior.
   const finalCta = isLoggedIn
-    ? { to: "/dashboard", label: "Go to Dashboard ->" }
-    : { to: "/register", label: "Create Free Account ->" };
+    ? { to: "/dashboard", label: "Go to Dashboard" }
+    : { to: "/register", label: "Create Free Account" };
 
   useEffect(() => {
     const section = featureSectionRef.current;
@@ -147,7 +166,8 @@ export default function LandingPage() {
 
         <div className="landing-actions">
           <Link className="landing-btn landing-btn-primary" to={primaryCta.to}>
-            {primaryCta.label}
+            <span>{primaryCta.label}</span>
+            <CtaArrowIcon />
           </Link>
           <Link className="landing-btn landing-btn-secondary" to="/courses">
             Explore Courses
@@ -190,7 +210,8 @@ export default function LandingPage() {
           real money.
         </p>
         <Link className="landing-final-cta-button" to={finalCta.to}>
-          {finalCta.label}
+          <span>{finalCta.label}</span>
+          <CtaArrowIcon />
         </Link>
       </section>
     </section>

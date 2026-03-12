@@ -34,6 +34,25 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/11/2026 - Replace landing CTA arrow text with SVG icon
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=297px, left=339px, width=151px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/register" data-discover="true" data-cursor-element-id="cursor-el-27">Sign Up Free -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=396px, width=208px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/register" data-discover="true" data-cursor-element-id="cursor-el-72">Create Free Account -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=408px, width=184px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-73">Go to Dashboard -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=408px, left=324px, width=180px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-93">Go to Dashboard -></a>  Before moving on to the next issue, The -> doesn't look nice for these buttons, implement an SVG icon for these
+**Changes:** Replaced `->` text suffixes on landing primary CTAs with a reusable inline SVG arrow icon in `LandingPage.jsx` so the hero and final CTA buttons look cleaner. Updated labels to plain text (`Sign Up Free`, `Go to Dashboard`, `Create Free Account`) and appended the SVG icon in the button content. Updated `LandingPage.css` to add icon sizing, button content spacing, and a subtle arrow slide on hover.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
 ### 3/11/2026 - Add landing final CTA section
 
 **Prompt:** Perfect, lets work on the "Landing Page Final CTA Section" issue now.
