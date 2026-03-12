@@ -1,2 +1,2 @@
 ALTER TABLE profiles
-ADD COLUMN starting_capital NUMERIC;
+ADD COLUMN starting_capital NUMERIC DEFAULT 100000;
