@@ -34,6 +34,15 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/11/2026 - Polish landing mobile responsiveness
+
+**Prompt:** Perfect, lets work on Landing Page Mobile Responsiveness issue now.
+
+Use your best judgment, it still has to look and feel nice on mobile
+**Changes:** Applied a focused mobile responsiveness polish pass in `LandingPage.css` for 768px/640px/430px breakpoints. Tightened typography scale and spacing for hero, feature cards, and final CTA to improve readability at 375px/390px; ensured CTA controls remain full-width and comfortably tappable with >=44px height; added `overflow-x: clip` protection to prevent horizontal scrolling; and reduced visual effect cost on mobile by lowering glow blur intensity and shortening feature card transition durations while preserving the polished animated feel.
+**Files Modified:** client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
 ### 3/11/2026 - Replace landing CTA arrow text with SVG icon
 
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary

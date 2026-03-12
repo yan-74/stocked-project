@@ -2,6 +2,7 @@
   /* Warm editorial backdrop that still keeps the project's dark foundation. */
   position: relative;
   overflow: hidden;
+  overflow-x: clip;
   min-height: calc(100vh - 170px);
   display: grid;
   place-items: center;
@@ -328,6 +329,61 @@
   }
 }
 
+@media (max-width: 768px) {
+  .landing-page {
+    padding: 1.75rem 1rem 2rem;
+  }
+
+  .landing-shell,
+  .landing-features,
+  .landing-final-cta {
+    width: 100%;
+  }
+
+  .landing-shell {
+    padding: 1.7rem 1.1rem 1.8rem;
+  }
+
+  .landing-title {
+    max-width: 12ch;
+    font-size: clamp(2rem, 7vw, 2.7rem);
+    line-height: 1.08;
+  }
+
+  .landing-subtitle {
+    margin-top: 0.95rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .landing-features-title {
+    font-size: clamp(1.55rem, 5.6vw, 2.05rem);
+  }
+
+  .landing-feature-title {
+    font-size: 1.24rem;
+  }
+
+  .landing-final-cta-title {
+    font-size: clamp(1.65rem, 6vw, 2.15rem);
+  }
+
+  .landing-final-cta-description {
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  /* Reduce heavy blur/paint work on mobile while keeping the mood. */
+  .landing-glow {
+    filter: blur(44px);
+    opacity: 0.8;
+  }
+
+  .landing-feature-card {
+    transition: opacity 320ms ease, transform 320ms ease, border-color 220ms ease;
+  }
+}
+
 @media (max-width: 640px) {
   .landing-page {
     min-height: auto;
@@ -347,6 +403,7 @@
   .landing-btn {
     width: 100%;
     min-height: 44px;
+    padding: 0.78rem 1rem;
   }
 
   .landing-glow-left {
@@ -372,6 +429,11 @@
     padding: 1rem 0.95rem;
   }
 
+  .landing-feature-description {
+    font-size: 0.96rem;
+    line-height: 1.48;
+  }
+
   .landing-final-cta {
     margin-top: 1.75rem;
     padding: 1.45rem 1rem 1.35rem;
@@ -379,6 +441,39 @@
 
   .landing-final-cta-button {
     width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .landing-page {
+    padding: 1.35rem 0.85rem 1.8rem;
+  }
+
+  .landing-shell {
+    padding: 1.35rem 0.9rem 1.5rem;
+  }
+
+  .landing-title {
+    max-width: 11ch;
+    font-size: clamp(1.85rem, 9vw, 2.2rem);
+  }
+
+  .landing-actions {
+    margin-top: 1.5rem;
+  }
+
+  .landing-btn,
+  .landing-final-cta-button {
+    min-height: 46px;
+  }
+
+  .landing-features {
+    margin-top: 1.7rem;
+  }
+
+  .landing-final-cta {
+    margin-top: 1.4rem;
+    padding: 1.25rem 0.85rem 1.2rem;
   }
 }
 
