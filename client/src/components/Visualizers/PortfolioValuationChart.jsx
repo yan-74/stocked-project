@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { LineSeries, createChart } from "lightweight-charts";
+import { LineSeries, LineStyle, createChart } from "lightweight-charts";
 import Skeleton from "../common/Skeleton";
 import "./PortfolioValuationChart.css";
 
@@ -35,7 +35,7 @@ function getViewport(container) {
   };
 }
 
-export default function PortfolioValuationChart({ points, loading, error }) {
+export default function PortfolioValuationChart({ points, loading, error, startingCapital = 100000 }) {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
@@ -87,6 +87,18 @@ export default function PortfolioValuationChart({ points, loading, error }) {
         crosshairMarkerVisible: true,
       });
 
+      const baselineValue = Number(startingCapital);
+      if (Number.isFinite(baselineValue) && baselineValue >= 0) {
+        series.createPriceLine({
+          price: baselineValue,
+          color: "#3b82f6",
+          lineWidth: 2,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: "Start",
+        });
+      }
+
       chartRef.current = chart;
       seriesRef.current = series;
 
@@ -114,16 +126,32 @@ export default function PortfolioValuationChart({ points, loading, error }) {
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [shouldShowChart]);
+  }, [shouldShowChart, startingCapital]);
 
   useEffect(() => {
     if (!seriesRef.current || !chartRef.current) return;
     seriesRef.current.setData(chartPoints);
 
+    const baselineValue = Number(startingCapital);
+    if (chartPoints.length > 0 && Number.isFinite(baselineValue)) {
+      const values = chartPoints.map((point) => Number(point.value)).filter(Number.isFinite);
+      values.push(baselineValue);
+
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
+      const spread = Math.max(maxValue - minValue, 1);
+      const padding = spread * 0.12;
+
+      chartRef.current.priceScale("right").setVisibleRange({
+        from: minValue - padding,
+        to: maxValue + padding,
+      });
+    }
+
     if (chartPoints.length > 1) {
       chartRef.current.timeScale().fitContent();
     }
-  }, [chartPoints]);
+  }, [chartPoints, startingCapital]);
 
   return (
     <section className="portfolio-history-card" aria-label="Portfolio value history">

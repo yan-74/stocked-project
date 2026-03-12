@@ -224,7 +224,7 @@ router.get('/:userId/balance', async (req, res) => {
 
 		const { data, error } = await authClient
 			.from('profiles')
-			.select('balance')
+			.select('balance, starting_capital')
 			.eq('id', userId)
 			.maybeSingle();
 
@@ -235,7 +235,8 @@ router.get('/:userId/balance', async (req, res) => {
 
 		return res.status(200).json({
 			user_id: userId,
-			balance: Number(data.balance) || 0
+			balance: Number(data.balance) || 0,
+			starting_capital: Number(data.starting_capital) || 100000
 		});
 	} catch (error) {
 		return res.status(500).json({ Error: error.message });

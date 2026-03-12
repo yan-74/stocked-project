@@ -2100,3 +2100,10 @@ portfolio page chart component wired to it
 **Changes:** Removed the blue `100K` reference line from `PortfolioValuationChart` by deleting the `createPriceLine` call and associated constant/imports. Also removed the now-unused note text in the chart card and its CSS rule.
 **Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add starting capital baseline to portfolio chart
+
+**Prompt:** Let's add a baseline value to this chart, a blue line representing users' starting capital
+**Changes:** Wired per-user `starting_capital` into the chart flow: updated `GET /api/user-info/:userId/balance` to return `starting_capital`, threaded it through `Portfolio.jsx`, and added a blue dashed `createPriceLine` baseline in `PortfolioValuationChart.jsx`. Also adjusted y-axis visible range calculation to include both history values and the baseline so the line is always visible, updated user-info tests for the new response field, and re-ran server tests + frontend lint.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---

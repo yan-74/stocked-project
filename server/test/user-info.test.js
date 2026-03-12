@@ -195,7 +195,7 @@ describe('User Info API', () => {
   });
 
   it('GET /user-info/:userId/balance -> 200 with user balance', async () => {
-    const queue = [{ table: 'profiles', body: { balance: 1250.5 } }];
+    const queue = [{ table: 'profiles', body: { balance: 1250.5, starting_capital: 100000 } }];
     configureFetchQueue(fetchStub, queue);
 
     const res = await request(app).get('/user-info/user-1/balance').set('Authorization', 'Bearer test-token');
@@ -204,6 +204,7 @@ describe('User Info API', () => {
     expect(res.body).to.deep.equal({
       user_id: 'user-1',
       balance: 1250.5,
+      starting_capital: 100000,
     });
     expect(queue.length).to.equal(0);
   });

@@ -39,7 +39,7 @@ function Portfolio() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [historyError, setHistoryError] = useState("");
-  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null });
+  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null, startingCapital: 100000 });
   const [holdings, setHoldings] = useState([]);
   const [valuationHistory, setValuationHistory] = useState([]);
 
@@ -84,6 +84,7 @@ function Portfolio() {
         setSummary({
           totalValue: Number(networthData?.net_worth) || 0,
           cashBalance: Number(balanceData?.balance) || 0,
+          startingCapital: Number(balanceData?.starting_capital) || 100000,
           lastValuation:
             lastValuationData?.last_valuation == null
               ? null
@@ -182,6 +183,7 @@ function Portfolio() {
               points={valuationHistory}
               loading={loading}
               error={historyError}
+              startingCapital={summary.startingCapital}
             />
 
             <section className="portfolio-holdings-card">
