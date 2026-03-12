@@ -2326,3 +2326,14 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
 **Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
 ---
+### 3/12/2026 - Set up Gemini service foundation
+
+**Prompt:** Feature B in @INSTRUCTIONS-sprint3.md is not started yet. Lets start working on issue "Gemini API Integration Setup" Do you understand how I want you to work?
+
+1. Yes
+2. Thats correct
+3. Yes include it
+4. Plan for future extensibility
+**Changes:** Installed `@google/generative-ai` in the server package, created a new `server/services/gemini.mjs` service with `gemini-2.0-flash` setup, extensible `chat()` response shape, connection test helper, and structured error mapping for validation/auth/rate-limit/upstream failures. Added `server/test/gemini.test.js` to validate structured responses, validation behavior, missing key handling, rate-limit error mapping, and connection helper delegation. Added `GEMINI_API_KEY` placeholders to `server/.env.example` and `server/.env.local.example`.
+**Files Modified:** server/package.json, server/package-lock.json, server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
