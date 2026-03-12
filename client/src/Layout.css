@@ -19,3 +19,18 @@
   flex: 1 0 auto;
   min-height: 100%;
 }
+
+/* On the landing route, use document scrolling so the footer sits below the fold. */
+.app-shell-landing {
+  height: auto;
+  min-height: 100dvh;
+}
+
+.app-main-landing {
+  overflow: visible;
+  min-height: auto;
+}
+
+.app-main-landing > * {
+  min-height: auto;
+}
