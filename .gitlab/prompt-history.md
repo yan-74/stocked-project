@@ -2086,3 +2086,17 @@ portfolio page chart component wired to it
 **Changes:** Fixed chart lifecycle timing so initialization runs when the chart container is actually mounted after data load (`shouldShowChart`-driven effect dependency). Removed effect-time React state updates that violated lint rules and could cause cascading renders, while keeping defensive chart setup/cleanup logic. Ran frontend lint (`npm run lint`) and confirmed it passes with no errors.
 **Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Increase portfolio chart height for 100K reference visibility
+
+**Prompt:** can you increase the height of the chart so the blue line indicating balance is visible
+**Changes:** Increased the portfolio valuation chart height from `260` to `360` in both the Lightweight Charts viewport constant (`MIN_HEIGHT`) and the CSS container (`.portfolio-history-chart`) so the blue `100K` reference line is easier to see.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Remove portfolio blue balance reference line
+
+**Prompt:** Looks good, can we remove the  blue line from the codebase? It won't be used
+**Changes:** Removed the blue `100K` reference line from `PortfolioValuationChart` by deleting the `createPriceLine` call and associated constant/imports. Also removed the now-unused note text in the chart card and its CSS rule.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---

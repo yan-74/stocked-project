@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
-import { LineSeries, LineStyle, createChart } from "lightweight-charts";
+import { LineSeries, createChart } from "lightweight-charts";
 import Skeleton from "../common/Skeleton";
 import "./PortfolioValuationChart.css";
 
 const MIN_HEIGHT = 260;
-const STARTING_BALANCE_REFERENCE = 100000;
 
 function normalizePoints(points) {
   if (!Array.isArray(points)) return [];
@@ -88,16 +87,6 @@ export default function PortfolioValuationChart({ points, loading, error }) {
         crosshairMarkerVisible: true,
       });
 
-      // Reference line for the initial sandbox balance to contextualize performance.
-      series.createPriceLine({
-        price: STARTING_BALANCE_REFERENCE,
-        color: "#3b82f6",
-        lineWidth: 2,
-        lineStyle: LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: "100K",
-      });
-
       chartRef.current = chart;
       seriesRef.current = series;
 
@@ -144,7 +133,6 @@ export default function PortfolioValuationChart({ points, loading, error }) {
           <p className="portfolio-history-latest">Latest: {formatCurrency(lastPoint.value)}</p>
         ) : null}
       </div>
-      <p className="portfolio-history-note">Blue line marks starting balance: {formatCurrency(STARTING_BALANCE_REFERENCE)}</p>
 
       {loading ? (
         <Skeleton className="portfolio-history-skeleton" height={MIN_HEIGHT} width="100%" />
