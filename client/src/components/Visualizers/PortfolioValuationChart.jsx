@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LineSeries, LineStyle, createChart } from "lightweight-charts";
 import Skeleton from "../common/Skeleton";
 import "./PortfolioValuationChart.css";
@@ -46,6 +46,7 @@ export default function PortfolioValuationChart({
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
+  const [isFreeScrollEnabled, setIsFreeScrollEnabled] = useState(false);
 
   const chartPoints = useMemo(() => normalizePoints(points), [points]);
   const firstPoint = chartPoints[0] || null;
@@ -83,6 +84,12 @@ export default function PortfolioValuationChart({
         crosshair: {
           vertLine: { color: "rgba(74, 222, 128, 0.35)" },
           horzLine: { color: "rgba(74, 222, 128, 0.2)" },
+        },
+        handleScroll: isFreeScrollEnabled,
+        handleScale: isFreeScrollEnabled,
+        kineticScroll: {
+          mouse: isFreeScrollEnabled,
+          touch: isFreeScrollEnabled,
         },
       });
 
@@ -133,7 +140,27 @@ export default function PortfolioValuationChart({
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [shouldShowChart, startingCapital]);
+  }, [shouldShowChart, startingCapital, isFreeScrollEnabled]);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+
+    chartRef.current.applyOptions({
+      handleScroll: isFreeScrollEnabled,
+      handleScale: isFreeScrollEnabled,
+      kineticScroll: {
+        mouse: isFreeScrollEnabled,
+        touch: isFreeScrollEnabled,
+      },
+      timeScale: {
+        rightOffset: isFreeScrollEnabled ? 8 : 1,
+      },
+    });
+
+    if (!isFreeScrollEnabled && chartPoints.length > 1) {
+      chartRef.current.timeScale().fitContent();
+    }
+  }, [isFreeScrollEnabled, chartPoints]);
 
   useEffect(() => {
     if (!seriesRef.current || !chartRef.current) return;
@@ -155,10 +182,10 @@ export default function PortfolioValuationChart({
       });
     }
 
-    if (chartPoints.length > 1) {
+    if (!isFreeScrollEnabled && chartPoints.length > 1) {
       chartRef.current.timeScale().fitContent();
     }
-  }, [chartPoints, startingCapital]);
+  }, [chartPoints, startingCapital, isFreeScrollEnabled]);
 
   return (
     <section className="portfolio-history-card" aria-label="Portfolio value history">
@@ -169,18 +196,30 @@ export default function PortfolioValuationChart({
             <p className="portfolio-history-latest">Latest: {formatCurrency(lastPoint.value)}</p>
           ) : null}
         </div>
-        <label className="portfolio-history-bucket-wrap" htmlFor="portfolio-history-bucket">
-          <span className="portfolio-history-bucket-label">View</span>
-          <select
-            id="portfolio-history-bucket"
-            className="portfolio-history-bucket"
-            value={bucket}
-            onChange={(event) => onBucketChange?.(event.target.value)}
-          >
-            <option value="day">Daily</option>
-            <option value="month">Monthly</option>
-          </select>
-        </label>
+        <div className="portfolio-history-controls">
+          <label className="portfolio-history-bucket-wrap" htmlFor="portfolio-history-bucket">
+            <span className="portfolio-history-bucket-label">View</span>
+            <select
+              id="portfolio-history-bucket"
+              className="portfolio-history-bucket"
+              value={bucket}
+              onChange={(event) => onBucketChange?.(event.target.value)}
+            >
+              <option value="day">Daily</option>
+              <option value="month">Monthly</option>
+            </select>
+          </label>
+
+          <label className="portfolio-history-scroll-wrap" htmlFor="portfolio-history-scroll">
+            <input
+              id="portfolio-history-scroll"
+              type="checkbox"
+              checked={isFreeScrollEnabled}
+              onChange={(event) => setIsFreeScrollEnabled(event.target.checked)}
+            />
+            <span>Free Scroll</span>
+          </label>
+        </div>
       </div>
 
       {loading ? (

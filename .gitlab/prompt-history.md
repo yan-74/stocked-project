@@ -2114,3 +2114,10 @@ portfolio page chart component wired to it
 **Changes:** Added a day/month selector to `PortfolioValuationChart` and wired it to `bucket` query support in `valuation-history`. Refactored `Portfolio.jsx` to split history loading from main portfolio loading, so changing the selector only refreshes history data (`bucket=day|month`) without reloading all summary/holdings metrics. Added matching selector styles in chart CSS and verified frontend lint passes.
 **Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add free-scroll toggle for portfolio chart
+
+**Prompt:** Can we make this chart scrollable (freescroll), we could toggle it on/off in a checkbox
+**Changes:** Added a `Free Scroll` checkbox control to `PortfolioValuationChart` header. Wired the toggle to Lightweight Charts interaction options (`handleScroll`, `handleScale`, and `kineticScroll`) and adjusted `timeScale.rightOffset` when enabled for easier panning. Updated auto-fit behavior so `fitContent()` runs only when free-scroll is off, preserving manual viewport position while users explore chart history.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
