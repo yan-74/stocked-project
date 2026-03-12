@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import Skeleton from "../common/Skeleton";
-import PortfolioValuationChart from "../PortfolioValuationChart";
+import PortfolioValuationChart from "../Visualizers/PortfolioValuationChart";
 import "./Portfolio.css";
 
 function formatCurrency(value) {

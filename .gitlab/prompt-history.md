@@ -2058,3 +2058,17 @@ portfolio page chart component wired to it
 **Changes:** Added a Supabase migration to create `portfolio_valuation_history` with RLS and user/date uniqueness. Implemented server-side daily snapshot upserts in valuation refresh and buy/sell flows, added `GET /api/user-info/:userId/valuation-history` with `months` and `bucket=day|month` support, and persisted snapshots on valuation refresh/reset actions. Wired a new `PortfolioValuationChart` component into the Portfolio page to fetch and render 6-month monthly history via Lightweight Charts. Updated server tests for new snapshot upsert calls and added valuation-history endpoint tests.
 **Files Modified:** supabase/migrations/019_portfolio_valuation_history.sql, server/services/portfolio-valuations.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/user-info.test.js, server/test/transactions.test.js, client/src/components/PortfolioValuationChart.jsx, client/src/components/PortfolioValuationChart.css, client/src/components/pages/Portfolio.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Align portfolio chart styling with page theme
+
+**Prompt:** Can you update this file to make it match the styling of the page? You can use lightweight charts here
+**Changes:** Updated `Portfolio.jsx` imports to align with the current component structure and kept the valuation chart integrated in the portfolio flow. Updated `client/src/components/Visualizers/PortfolioValuationChart.jsx` to include a blue `100K` reference line using Lightweight Charts (`createPriceLine`) and added a contextual subtitle note. Added matching note typography in `client/src/components/Visualizers/PortfolioValuationChart.css` so the chart section stays visually consistent with existing portfolio cards.
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Patch blank portfolio page rendering
+
+**Prompt:** The portfolio component isn't displayed on the portfolio page, it's void at the moment, can you patch that?
+**Changes:** Investigated the portfolio page and hardened `PortfolioValuationChart` to avoid runtime crashes that can blank the route. Added guarded chart initialization, safe handling when `ResizeObserver` is unavailable, robust cleanup, and chart error fallback messaging so the page shell still renders even if chart setup fails. Switched the reference line style to `LineStyle.Dashed` enum for compatibility and retained the blue `100K` baseline.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---

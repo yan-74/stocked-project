@@ -32,6 +32,12 @@
   font-weight: 600;
 }
 
+.portfolio-history-note {
+  margin: 0 0 0.7rem;
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+
 .portfolio-history-skeleton {
   border-radius: 0.35rem;
 }
