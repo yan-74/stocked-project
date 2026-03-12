@@ -2107,3 +2107,10 @@ portfolio page chart component wired to it
 **Changes:** Wired per-user `starting_capital` into the chart flow: updated `GET /api/user-info/:userId/balance` to return `starting_capital`, threaded it through `Portfolio.jsx`, and added a blue dashed `createPriceLine` baseline in `PortfolioValuationChart.jsx`. Also adjusted y-axis visible range calculation to include both history values and the baseline so the line is always visible, updated user-info tests for the new response field, and re-ran server tests + frontend lint.
 **Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add day/month valuation selector on portfolio chart
+
+**Prompt:** Can we add a selector option that'll let users see their valuations either by day or monthly?
+**Changes:** Added a day/month selector to `PortfolioValuationChart` and wired it to `bucket` query support in `valuation-history`. Refactored `Portfolio.jsx` to split history loading from main portfolio loading, so changing the selector only refreshes history data (`bucket=day|month`) without reloading all summary/holdings metrics. Added matching selector styles in chart CSS and verified frontend lint passes.
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---

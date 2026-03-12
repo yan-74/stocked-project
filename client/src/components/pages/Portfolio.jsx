@@ -37,8 +37,10 @@ async function fetchJson(url, extraHeaders = {}) {
 function Portfolio() {
   const { user, isLoggedIn, session } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState("");
   const [historyError, setHistoryError] = useState("");
+  const [historyBucket, setHistoryBucket] = useState("month");
   const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null, startingCapital: 100000 });
   const [holdings, setHoldings] = useState([]);
   const [valuationHistory, setValuationHistory] = useState([]);
@@ -46,6 +48,7 @@ function Portfolio() {
   useEffect(() => {
     if (!isLoggedIn || !user?.id) {
       setLoading(false);
+      setHistoryLoading(false);
       setError("");
       setHistoryError("");
       setHoldings([]);
@@ -65,18 +68,11 @@ function Portfolio() {
           ? { Authorization: `Bearer ${session.access_token}` }
           : {};
 
-        const [balanceData, networthData, holdingsData, lastValuationData, valuationHistoryData] = await Promise.all([
+        const [balanceData, networthData, holdingsData, lastValuationData] = await Promise.all([
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/balance`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/networth`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/holdings`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/last-valuation`, authHeaders),
-          fetchJson(
-            `/api/user-info/${encodeURIComponent(user.id)}/valuation-history?months=6&bucket=month`,
-            authHeaders,
-          ).catch((historyLoadError) => ({
-            points: [],
-            Error: historyLoadError?.message || "Unable to load valuation history",
-          })),
         ]);
 
         if (!isActive) return;
@@ -91,8 +87,6 @@ function Portfolio() {
               : Number(lastValuationData.last_valuation),
         });
         setHoldings(Array.isArray(holdingsData?.holdings) ? holdingsData.holdings : []);
-        setValuationHistory(Array.isArray(valuationHistoryData?.points) ? valuationHistoryData.points : []);
-        setHistoryError(valuationHistoryData?.Error || "");
       } catch (loadError) {
         if (!isActive) return;
         setError(loadError?.message || "Unable to load portfolio");
@@ -109,6 +103,50 @@ function Portfolio() {
       isActive = false;
     };
   }, [isLoggedIn, user?.id, session?.access_token]);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id) {
+      setHistoryLoading(false);
+      setHistoryError("");
+      setValuationHistory([]);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadHistory = async () => {
+      try {
+        setHistoryLoading(true);
+        setHistoryError("");
+
+        const authHeaders = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {};
+
+        const historyData = await fetchJson(
+          `/api/user-info/${encodeURIComponent(user.id)}/valuation-history?months=6&bucket=${encodeURIComponent(historyBucket)}`,
+          authHeaders,
+        );
+
+        if (!isActive) return;
+        setValuationHistory(Array.isArray(historyData?.points) ? historyData.points : []);
+      } catch (historyLoadError) {
+        if (!isActive) return;
+        setValuationHistory([]);
+        setHistoryError(historyLoadError?.message || "Unable to load valuation history");
+      } finally {
+        if (isActive) {
+          setHistoryLoading(false);
+        }
+      }
+    };
+
+    loadHistory();
+
+    return () => {
+      isActive = false;
+    };
+  }, [isLoggedIn, user?.id, session?.access_token, historyBucket]);
 
   const currentHoldingsValuation = holdings.reduce(
     (sum, holding) => sum + (Number(holding.total_valuation) || 0),
@@ -181,9 +219,11 @@ function Portfolio() {
 
             <PortfolioValuationChart
               points={valuationHistory}
-              loading={loading}
+              loading={historyLoading}
               error={historyError}
               startingCapital={summary.startingCapital}
+              bucket={historyBucket}
+              onBucketChange={setHistoryBucket}
             />
 
             <section className="portfolio-holdings-card">

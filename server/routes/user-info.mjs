@@ -415,6 +415,7 @@ router.post('/:userId/last-valuation/refresh', async (req, res) => {
 			userId,
 			holdingsValue: refreshedValuation,
 			cashBalance: Number(updateData.balance) || 0,
+			client: authClient,
 		});
 
 		return res.status(200).json({
@@ -497,6 +498,7 @@ router.post('/:userId/last-valuation', async (req, res) => {
 			userId,
 			holdingsValue: Number(data.last_valuation) || 0,
 			cashBalance: Number(data.balance) || 0,
+			client: authClient,
 		});
 
 		return res.status(200).json({
@@ -564,6 +566,7 @@ router.post('/:userId/reset-balance', async (req, res) => {
 			userId,
 			holdingsValue: Number(updateData.last_valuation) || 0,
 			cashBalance: Number(updateData.balance) || 0,
+			client: authClient,
 		});
 
 		return res.status(200).json({

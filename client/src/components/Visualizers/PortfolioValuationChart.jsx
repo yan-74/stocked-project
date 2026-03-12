@@ -35,7 +35,14 @@ function getViewport(container) {
   };
 }
 
-export default function PortfolioValuationChart({ points, loading, error, startingCapital = 100000 }) {
+export default function PortfolioValuationChart({
+  points,
+  loading,
+  error,
+  startingCapital = 100000,
+  bucket = "month",
+  onBucketChange,
+}) {
   const chartContainerRef = useRef(null);
   const chartRef = useRef(null);
   const seriesRef = useRef(null);
@@ -156,15 +163,30 @@ export default function PortfolioValuationChart({ points, loading, error, starti
   return (
     <section className="portfolio-history-card" aria-label="Portfolio value history">
       <div className="portfolio-history-head">
-        <h2 className="portfolio-history-title">Portfolio Value History</h2>
-        {lastPoint ? (
-          <p className="portfolio-history-latest">Latest: {formatCurrency(lastPoint.value)}</p>
-        ) : null}
+        <div>
+          <h2 className="portfolio-history-title">Portfolio Value History</h2>
+          {lastPoint ? (
+            <p className="portfolio-history-latest">Latest: {formatCurrency(lastPoint.value)}</p>
+          ) : null}
+        </div>
+        <label className="portfolio-history-bucket-wrap" htmlFor="portfolio-history-bucket">
+          <span className="portfolio-history-bucket-label">View</span>
+          <select
+            id="portfolio-history-bucket"
+            className="portfolio-history-bucket"
+            value={bucket}
+            onChange={(event) => onBucketChange?.(event.target.value)}
+          >
+            <option value="day">Daily</option>
+            <option value="month">Monthly</option>
+          </select>
+        </label>
       </div>
 
       {loading ? (
         <Skeleton className="portfolio-history-skeleton" height={MIN_HEIGHT} width="100%" />
       ) : null}
+      
 
       {!loading && error ? (
         <p className="portfolio-history-message portfolio-history-error">{error}</p>

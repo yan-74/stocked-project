@@ -69,6 +69,7 @@ async function syncProfileLastValuation(userId, jwt, cashBalance) {
     userId,
     holdingsValue: totalBaseline,
     cashBalance: Number(cashBalance) || 0,
+    client: authClient,
   });
 
   logInfo(`profile baseline sync complete user=${userId} totalBaseline=${totalBaseline}`);

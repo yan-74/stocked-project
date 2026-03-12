@@ -22,7 +22,7 @@ export class PortfolioValuationError extends Error {
 
 /**
  * Persists one per-day valuation snapshot for a user (upsert by user/date).
- * @param {{userId: string, holdingsValue: number, cashBalance: number, snapshotDate?: string}} params
+ * @param {{userId: string, holdingsValue: number, cashBalance: number, snapshotDate?: string, client?: any}} params
  * Snapshot write parameters.
  * @returns {Promise<{user_id: string, snapshot_date: string, total_value: number, holdings_value: number, cash_balance: number}>}
  * Saved snapshot payload.
@@ -32,6 +32,7 @@ export async function upsertPortfolioValuationSnapshot(params) {
   const holdingsValue = Number(params?.holdingsValue) || 0;
   const cashBalance = Number(params?.cashBalance) || 0;
   const snapshotDate = params?.snapshotDate || getUtcDateString();
+  const dbClient = params?.client || supabase;
 
   if (!userId) {
     throw new PortfolioValuationError('Missing userId parameter', 400);
@@ -39,7 +40,7 @@ export async function upsertPortfolioValuationSnapshot(params) {
 
   const totalValue = holdingsValue + cashBalance;
 
-  const { data, error } = await supabase
+  const { data, error } = await dbClient
     .from('portfolio_valuation_history')
     .upsert(
       {
