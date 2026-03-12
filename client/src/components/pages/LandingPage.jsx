@@ -5,18 +5,23 @@ import "./LandingPage.css";
 export default function LandingPage() {
   const { isLoggedIn } = useAuth();
 
-  // Keep shell copy intentionally simple so later landing issues can expand it.
+  // Keep CTA behavior auth-aware so logged-in users continue directly to the app.
   const primaryCta = isLoggedIn
-    ? { to: "/dashboard", label: "Go to Dashboard" }
-    : { to: "/register", label: "Sign Up Free" };
+    ? { to: "/dashboard", label: "Go to Dashboard ->" }
+    : { to: "/register", label: "Sign Up Free ->" };
 
   return (
-    <section className="landing-page" aria-label="Landing page">
+    <section className="landing-page" aria-label="Landing page hero">
+      {/* Decorative blur layers create the premium editorial atmosphere behind hero content. */}
+      <div className="landing-glow landing-glow-left" aria-hidden="true" />
+      <div className="landing-glow landing-glow-right" aria-hidden="true" />
+
       <div className="landing-shell">
-        <p className="landing-eyebrow">Welcome to Stocked</p>
-        <h1 className="landing-title">Learn trading without risking real money.</h1>
+        <p className="landing-eyebrow">Stocked Learning Platform</p>
+        <h1 className="landing-title">Learn Trading Without the Risk</h1>
         <p className="landing-subtitle">
-          Explore the platform, review courses, and practice in a safe environment.
+          Practice with real market data, build confidence through guided lessons, and grow your
+          skills before ever using real money.
         </p>
 
         <div className="landing-actions">
@@ -24,7 +29,7 @@ export default function LandingPage() {
             {primaryCta.label}
           </Link>
           <Link className="landing-btn landing-btn-secondary" to="/courses">
-            Start Learning
+            Explore Courses
           </Link>
         </div>
       </div>

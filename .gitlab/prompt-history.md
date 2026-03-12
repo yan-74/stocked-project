@@ -34,6 +34,19 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/11/2026 - Build landing hero section
+
+**Prompt:** Perfect, lets work on issue "Landing Page Hero Section" do you remember how I want you to work?
+
+Editorial/classroom premium, more of an educational vibe
+
+use https://fonts.google.com/specimen/Newsreader Newsreader instead of Fraunces
+
+Approved. Proceed
+**Changes:** Implemented the landing hero section using the approved editorial/classroom direction. Updated `LandingPage.jsx` with final hero copy, auth-conditional primary CTA labels (`Sign Up Free ->` or `Go to Dashboard ->`), and secondary `Explore Courses` CTA. Reworked `LandingPage.css` with a premium educational dark aesthetic (gradient mesh background, ambient glow layers, refined typography hierarchy), staggered load-in animation with delays, and mobile/responsive + reduced-motion behavior. Added Google Fonts loading in `client/index.html` for `Newsreader` and `Source Sans 3`.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, client/index.html, .gitlab/prompt-history.md
+---
+
 ### 3/11/2026 - Create landing page route and shell
 
 **Prompt:** I want to work on issue : Create Landing Page Route and Component Shell. Do you understand how I want you to work?
