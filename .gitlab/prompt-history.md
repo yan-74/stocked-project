@@ -34,6 +34,25 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/11/2026 - Replace landing feature abbreviations with SVG icons
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[0] > span.landing-feature-icon
+Position: top=432px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-1">CR</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[1] > span.landing-feature-icon
+Position: top=332px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-38">SB</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[2] > span.landing-feature-icon
+Position: top=546px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-42">PF</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[3] > span.landing-feature-icon
+Position: top=546px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-46">RT</span> Before we move to the next issue, can you use real SVG icons for these?
+**Changes:** Replaced the feature card abbreviation tokens (`CR`, `SB`, `PF`, `RT`) with real inline SVG icons in `LandingPage.jsx`. Added a small `FeatureIcon` helper switch for courses/sandbox/portfolio/realtime glyphs so no external icon library is required. Updated `LandingPage.css` with a dedicated `.landing-feature-svg` rule to standardize icon sizing in the existing circular icon container.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
 ### 3/11/2026 - Add landing feature highlights section
 
 **Prompt:** Is issue "Landing Page Hero Section" done? If so, yes, lets work on issue "Landing Page Feature Highlights Section"

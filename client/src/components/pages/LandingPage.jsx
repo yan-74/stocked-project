@@ -5,30 +5,84 @@ import "./LandingPage.css";
 
 const FEATURE_HIGHLIGHTS = [
   {
-    icon: "CR",
+    icon: "courses",
     title: "Guided Trading Courses",
     description:
       "Build your market foundation with structured lessons designed for beginner-to-advanced learners.",
   },
   {
-    icon: "SB",
+    icon: "sandbox",
     title: "Practice Trading Sandbox",
     description:
       "Apply concepts in a risk-free simulator and test ideas without exposing real capital.",
   },
   {
-    icon: "PF",
+    icon: "portfolio",
     title: "Portfolio Tracking",
     description:
       "Monitor your virtual positions, performance changes, and allocation habits as you improve.",
   },
   {
-    icon: "RT",
+    icon: "realtime",
     title: "Real-Time Market Data",
     description:
       "Learn with live quote context so your practice sessions stay connected to actual market movement.",
   },
 ];
+
+function FeatureIcon({ type }) {
+  const commonProps = {
+    className: "landing-feature-svg",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.8",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    focusable: "false",
+  };
+
+  // Keep the icon set lightweight and local by using inline SVG glyphs.
+  switch (type) {
+    case "courses":
+      return (
+        <svg {...commonProps}>
+          <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14.5a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 17.5z" />
+          <path d="M7 7h9" />
+          <path d="M7 11h9" />
+          <path d="M7 15h6" />
+        </svg>
+      );
+    case "sandbox":
+      return (
+        <svg {...commonProps}>
+          <path d="M4 8.5 12 4l8 4.5-8 4.5z" />
+          <path d="M4 8.5V15l8 5 8-5V8.5" />
+          <path d="M12 13v7" />
+        </svg>
+      );
+    case "portfolio":
+      return (
+        <svg {...commonProps}>
+          <path d="M4 7.5h16" />
+          <path d="M6 7.5V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1.5" />
+          <rect x="4" y="7.5" width="16" height="12.5" rx="2" />
+          <path d="M10 13h4" />
+        </svg>
+      );
+    case "realtime":
+      return (
+        <svg {...commonProps}>
+          <path d="M4 17.5h16" />
+          <path d="m6 15 4-4 3 3 5-6" />
+          <path d="m15.8 8 2.2.2-.2 2.2" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
 export default function LandingPage() {
   const { isLoggedIn } = useAuth();
@@ -115,7 +169,7 @@ export default function LandingPage() {
               style={{ transitionDelay: `${index * 80}ms` }}
             >
               <span className="landing-feature-icon" aria-hidden="true">
-                {feature.icon}
+                <FeatureIcon type={feature.icon} />
               </span>
               <h3 className="landing-feature-title">{feature.title}</h3>
               <p className="landing-feature-description">{feature.description}</p>
