@@ -34,6 +34,17 @@ Each entry should follow this structure:
 **Files Modified:** Course.jsx
 ---
 
+### 3/11/2026 - Add landing final CTA section
+
+**Prompt:** Perfect, lets work on the "Landing Page Final CTA Section" issue now.
+
+1. Use your best judgment.
+
+Approved
+**Changes:** Added a dedicated final CTA section at the bottom of `LandingPage` with a strong closing headline, supporting sentence, and a single auth-conditional primary button (`Create Free Account ->` for logged-out users or `Go to Dashboard ->` for logged-in users). Styled the section in `LandingPage.css` with a visually distinct background treatment from the feature cards and ensured mobile responsiveness by making the CTA button full-width on small screens.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
 ### 3/11/2026 - Replace landing feature abbreviations with SVG icons
 
 **Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[0] > span.landing-feature-icon

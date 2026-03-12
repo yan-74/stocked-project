@@ -92,6 +92,10 @@ export default function LandingPage() {
   const primaryCta = isLoggedIn
     ? { to: "/dashboard", label: "Go to Dashboard ->" }
     : { to: "/register", label: "Sign Up Free ->" };
+  // Final CTA keeps a stronger conversion-focused copy while preserving route behavior.
+  const finalCta = isLoggedIn
+    ? { to: "/dashboard", label: "Go to Dashboard ->" }
+    : { to: "/register", label: "Create Free Account ->" };
 
   useEffect(() => {
     const section = featureSectionRef.current;
@@ -176,6 +180,18 @@ export default function LandingPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="landing-final-cta" aria-label="Final call to action">
+        <p className="landing-final-cta-kicker">Ready to Begin?</p>
+        <h2 className="landing-final-cta-title">Ready to Start Your Trading Journey?</h2>
+        <p className="landing-final-cta-description">
+          Join Stocked to learn faster, practice with confidence, and build habits before risking
+          real money.
+        </p>
+        <Link className="landing-final-cta-button" to={finalCta.to}>
+          {finalCta.label}
+        </Link>
       </section>
     </section>
   );
