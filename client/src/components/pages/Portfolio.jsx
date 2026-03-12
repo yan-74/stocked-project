@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import Skeleton from "../common/Skeleton";
+import PortfolioValuationChart from "../PortfolioValuationChart";
 import "./Portfolio.css";
 
 function formatCurrency(value) {
@@ -37,14 +38,18 @@ function Portfolio() {
   const { user, isLoggedIn, session } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [historyError, setHistoryError] = useState("");
   const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null });
   const [holdings, setHoldings] = useState([]);
+  const [valuationHistory, setValuationHistory] = useState([]);
 
   useEffect(() => {
     if (!isLoggedIn || !user?.id) {
       setLoading(false);
       setError("");
+      setHistoryError("");
       setHoldings([]);
+      setValuationHistory([]);
       return;
     }
 
@@ -54,16 +59,24 @@ function Portfolio() {
       try {
         setLoading(true);
         setError("");
+        setHistoryError("");
 
         const authHeaders = session?.access_token
           ? { Authorization: `Bearer ${session.access_token}` }
           : {};
 
-        const [balanceData, networthData, holdingsData, lastValuationData] = await Promise.all([
+        const [balanceData, networthData, holdingsData, lastValuationData, valuationHistoryData] = await Promise.all([
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/balance`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/networth`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/holdings`, authHeaders),
           fetchJson(`/api/user-info/${encodeURIComponent(user.id)}/last-valuation`, authHeaders),
+          fetchJson(
+            `/api/user-info/${encodeURIComponent(user.id)}/valuation-history?months=6&bucket=month`,
+            authHeaders,
+          ).catch((historyLoadError) => ({
+            points: [],
+            Error: historyLoadError?.message || "Unable to load valuation history",
+          })),
         ]);
 
         if (!isActive) return;
@@ -77,6 +90,8 @@ function Portfolio() {
               : Number(lastValuationData.last_valuation),
         });
         setHoldings(Array.isArray(holdingsData?.holdings) ? holdingsData.holdings : []);
+        setValuationHistory(Array.isArray(valuationHistoryData?.points) ? valuationHistoryData.points : []);
+        setHistoryError(valuationHistoryData?.Error || "");
       } catch (loadError) {
         if (!isActive) return;
         setError(loadError?.message || "Unable to load portfolio");
@@ -162,6 +177,12 @@ function Portfolio() {
                 Compared to saved valuation {formatCurrency(baselineValuation)}
               </p>
             </section>
+
+            <PortfolioValuationChart
+              points={valuationHistory}
+              loading={loading}
+              error={historyError}
+            />
 
             <section className="portfolio-holdings-card">
               <h2 className="portfolio-holdings-title">Holdings</h2>

@@ -129,6 +129,71 @@ describe('User Info API', () => {
     expect(queue.length).to.equal(0);
   });
 
+  it('GET /user-info/:userId/valuation-history -> 403 when requesting another user', async () => {
+    const res = await request(app)
+      .get('/user-info/user-2/valuation-history?months=6&bucket=month')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ Error: 'Forbidden' });
+    expect(fetchStub.called).to.equal(false);
+  });
+
+  it('GET /user-info/:userId/valuation-history -> 200 with monthly points', async () => {
+    const queue = [
+      {
+        table: 'portfolio_valuation_history',
+        body: [
+          {
+            snapshot_date: '2026-01-10',
+            total_value: 100200,
+            holdings_value: 200,
+            cash_balance: 100000,
+          },
+          {
+            snapshot_date: '2026-01-31',
+            total_value: 100500,
+            holdings_value: 500,
+            cash_balance: 100000,
+          },
+          {
+            snapshot_date: '2026-02-20',
+            total_value: 100800,
+            holdings_value: 800,
+            cash_balance: 100000,
+          },
+        ],
+      },
+    ];
+    configureFetchQueue(fetchStub, queue);
+
+    const res = await request(app)
+      .get('/user-info/user-1/valuation-history?months=6&bucket=month')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      user_id: 'user-1',
+      months: 6,
+      bucket: 'month',
+      points: [
+        {
+          time: '2026-01-01',
+          value: 100500,
+          holdings_value: 500,
+          cash_balance: 100000,
+        },
+        {
+          time: '2026-02-01',
+          value: 100800,
+          holdings_value: 800,
+          cash_balance: 100000,
+        },
+      ],
+    });
+    expect(queue.length).to.equal(0);
+  });
+
   it('GET /user-info/:userId/balance -> 200 with user balance', async () => {
     const queue = [{ table: 'profiles', body: { balance: 1250.5 } }];
     configureFetchQueue(fetchStub, queue);
@@ -298,7 +363,17 @@ describe('User Info API', () => {
           { stock_symbol: 'MSFT', quantity: 1 },
         ],
       },
-      { table: 'profiles', body: { last_valuation: 400 } },
+      { table: 'profiles', body: { last_valuation: 400, balance: 100000 } },
+      {
+        table: 'portfolio_valuation_history',
+        body: {
+          user_id: 'user-1',
+          snapshot_date: '2026-03-12',
+          total_value: 100400,
+          holdings_value: 400,
+          cash_balance: 100000,
+        },
+      },
     ];
 
     configureFetchQueue(fetchStub, queue, { AAPL: 150, MSFT: 100 });
@@ -336,7 +411,19 @@ describe('User Info API', () => {
   });
 
   it('POST /user-info/:userId/last-valuation -> 200 after update', async () => {
-    const queue = [{ table: 'profiles', body: { last_valuation: 1900 } }];
+    const queue = [
+      { table: 'profiles', body: { last_valuation: 1900, balance: 98000 } },
+      {
+        table: 'portfolio_valuation_history',
+        body: {
+          user_id: 'user-1',
+          snapshot_date: '2026-03-12',
+          total_value: 99900,
+          holdings_value: 1900,
+          cash_balance: 98000,
+        },
+      },
+    ];
     configureFetchQueue(fetchStub, queue);
 
     const res = await request(app)
@@ -389,6 +476,16 @@ describe('User Info API', () => {
       { table: 'profiles', body: { id: 'user-1' } },
       { table: 'portfolios', status: 204 },
       { table: 'profiles', body: { balance: 100000, last_valuation: 0 } },
+      {
+        table: 'portfolio_valuation_history',
+        body: {
+          user_id: 'user-1',
+          snapshot_date: '2026-03-12',
+          total_value: 100000,
+          holdings_value: 0,
+          cash_balance: 100000,
+        },
+      },
     ];
     configureFetchQueue(fetchStub, queue);
 

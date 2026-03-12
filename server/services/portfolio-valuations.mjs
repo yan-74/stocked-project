@@ -1,6 +1,10 @@
 import supabase from '../config/supabase.mjs';
 import { getLiveQuotePrice } from './quote-price.mjs';
 
+function getUtcDateString(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
 /**
  * Error wrapper for portfolio valuation refresh operations.
  */
@@ -17,6 +21,59 @@ export class PortfolioValuationError extends Error {
 }
 
 /**
+ * Persists one per-day valuation snapshot for a user (upsert by user/date).
+ * @param {{userId: string, holdingsValue: number, cashBalance: number, snapshotDate?: string}} params
+ * Snapshot write parameters.
+ * @returns {Promise<{user_id: string, snapshot_date: string, total_value: number, holdings_value: number, cash_balance: number}>}
+ * Saved snapshot payload.
+ */
+export async function upsertPortfolioValuationSnapshot(params) {
+  const userId = params?.userId;
+  const holdingsValue = Number(params?.holdingsValue) || 0;
+  const cashBalance = Number(params?.cashBalance) || 0;
+  const snapshotDate = params?.snapshotDate || getUtcDateString();
+
+  if (!userId) {
+    throw new PortfolioValuationError('Missing userId parameter', 400);
+  }
+
+  const totalValue = holdingsValue + cashBalance;
+
+  const { data, error } = await supabase
+    .from('portfolio_valuation_history')
+    .upsert(
+      {
+        user_id: userId,
+        snapshot_date: snapshotDate,
+        total_value: totalValue,
+        holdings_value: holdingsValue,
+        cash_balance: cashBalance,
+      },
+      {
+        onConflict: 'user_id,snapshot_date',
+      }
+    )
+    .select('user_id, snapshot_date, total_value, holdings_value, cash_balance')
+    .maybeSingle();
+
+  if (error) {
+    throw new PortfolioValuationError(error.message, 500);
+  }
+
+  if (!data) {
+    throw new PortfolioValuationError('Snapshot write returned no data', 500);
+  }
+
+  return {
+    user_id: data.user_id,
+    snapshot_date: data.snapshot_date,
+    total_value: Number(data.total_value) || 0,
+    holdings_value: Number(data.holdings_value) || 0,
+    cash_balance: Number(data.cash_balance) || 0,
+  };
+}
+
+/**
  * Recomputes and persists per-holding and profile-level last valuation for one user.
  * @param {string} userId - Auth user id.
  * @returns {Promise<{user_id: string, holdings_updated: number, last_valuation: number}>}
@@ -30,7 +87,7 @@ export async function refreshUserPortfolioValuations(userId) {
 
   const { data: profileData, error: profileError } = await supabase
     .from('profiles')
-    .select('id')
+    .select('id, balance')
     .eq('id', userId)
     .maybeSingle();
 
@@ -77,6 +134,12 @@ export async function refreshUserPortfolioValuations(userId) {
   if (!updatedProfile) {
     throw new PortfolioValuationError('User not found', 404);
   }
+
+  await upsertPortfolioValuationSnapshot({
+    userId,
+    holdingsValue: totalValuation,
+    cashBalance: Number(profileData.balance) || 0,
+  });
 
   return {
     user_id: userId,

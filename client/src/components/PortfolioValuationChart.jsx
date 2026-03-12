@@ -1,0 +1,145 @@
+import { useEffect, useMemo, useRef } from "react";
+import { LineSeries, createChart } from "lightweight-charts";
+import Skeleton from "./common/Skeleton";
+import "./PortfolioValuationChart.css";
+
+const MIN_HEIGHT = 260;
+
+function normalizePoints(points) {
+  if (!Array.isArray(points)) return [];
+
+  return points
+    .map((point) => {
+      const time = typeof point?.time === "string" ? point.time : "";
+      const value = Number(point?.value);
+      if (!time || !Number.isFinite(value)) return null;
+      return { time, value };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+}
+
+function getViewport(container) {
+  return {
+    width: Math.max(container?.clientWidth || 0, 1),
+    height: Math.max(container?.clientHeight || 0, MIN_HEIGHT),
+  };
+}
+
+export default function PortfolioValuationChart({ points, loading, error }) {
+  const chartContainerRef = useRef(null);
+  const chartRef = useRef(null);
+  const seriesRef = useRef(null);
+
+  const chartPoints = useMemo(() => normalizePoints(points), [points]);
+  const firstPoint = chartPoints[0] || null;
+  const lastPoint = chartPoints[chartPoints.length - 1] || null;
+
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    const viewport = getViewport(chartContainerRef.current);
+    const chart = createChart(chartContainerRef.current, {
+      width: viewport.width,
+      height: viewport.height,
+      layout: {
+        background: { color: "#121212" },
+        textColor: "#9ca3af",
+      },
+      grid: {
+        vertLines: { color: "rgba(156, 163, 175, 0.08)" },
+        horzLines: { color: "rgba(156, 163, 175, 0.08)" },
+      },
+      rightPriceScale: {
+        borderColor: "rgba(156, 163, 175, 0.24)",
+      },
+      timeScale: {
+        borderColor: "rgba(156, 163, 175, 0.24)",
+        fixLeftEdge: true,
+        rightOffset: 1,
+      },
+      crosshair: {
+        vertLine: { color: "rgba(74, 222, 128, 0.35)" },
+        horzLine: { color: "rgba(74, 222, 128, 0.2)" },
+      },
+    });
+
+    const series = chart.addSeries(LineSeries, {
+      color: "#4ade80",
+      lineWidth: 2,
+      priceLineColor: "#4ade80",
+      lastValueVisible: true,
+      crosshairMarkerVisible: true,
+    });
+
+    chartRef.current = chart;
+    seriesRef.current = series;
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (!chartContainerRef.current || !chartRef.current) return;
+      const next = getViewport(chartContainerRef.current);
+      chartRef.current.resize(next.width, next.height);
+    });
+
+    resizeObserver.observe(chartContainerRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
+      chart.remove();
+      chartRef.current = null;
+      seriesRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!seriesRef.current || !chartRef.current) return;
+    seriesRef.current.setData(chartPoints);
+
+    if (chartPoints.length > 1) {
+      chartRef.current.timeScale().fitContent();
+    }
+  }, [chartPoints]);
+
+  return (
+    <section className="portfolio-history-card" aria-label="Portfolio value history">
+      <div className="portfolio-history-head">
+        <h2 className="portfolio-history-title">Portfolio Value History</h2>
+        {lastPoint ? (
+          <p className="portfolio-history-latest">Latest: {formatCurrency(lastPoint.value)}</p>
+        ) : null}
+      </div>
+
+      {loading ? (
+        <Skeleton className="portfolio-history-skeleton" height={MIN_HEIGHT} width="100%" />
+      ) : null}
+
+      {!loading && error ? (
+        <p className="portfolio-history-message portfolio-history-error">{error}</p>
+      ) : null}
+
+      {!loading && !error && chartPoints.length === 0 ? (
+        <p className="portfolio-history-message">
+          No valuation history yet. Make a trade or wait for the daily snapshot.
+        </p>
+      ) : null}
+
+      {!loading && !error && chartPoints.length > 0 ? (
+        <>
+          <div className="portfolio-history-chart" ref={chartContainerRef} />
+          <p className="portfolio-history-range">
+            {firstPoint ? firstPoint.time : "--"} to {lastPoint ? lastPoint.time : "--"}
+          </p>
+        </>
+      ) : null}
+    </section>
+  );
+}

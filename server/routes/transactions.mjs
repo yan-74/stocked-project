@@ -9,6 +9,7 @@ import supabase from '../config/supabase.mjs';
 import { ensureAuth, createAuthenticatedClient, getJwtToken } from '../middleware/ensure-auth.mjs';
 import { getLiveQuotePrice } from '../services/quote-price.mjs';
 import { streakService } from '../services/streak.mjs';
+import { upsertPortfolioValuationSnapshot } from '../services/portfolio-valuations.mjs';
 
 const router = express.Router();
 
@@ -42,7 +43,7 @@ async function fetchLivePrice(symbol) {
   return price;
 }
 
-async function syncProfileLastValuation(userId, jwt) {
+async function syncProfileLastValuation(userId, jwt, cashBalance) {
   logInfo(`profile baseline sync start user=${userId}`);
   const authClient = createAuthenticatedClient(jwt);
   const { data: portfolioRows, error: portfolioError } = await authClient
@@ -63,6 +64,12 @@ async function syncProfileLastValuation(userId, jwt) {
     .eq('id', userId);
 
   if (profileError) throw profileError;
+
+  await upsertPortfolioValuationSnapshot({
+    userId,
+    holdingsValue: totalBaseline,
+    cashBalance: Number(cashBalance) || 0,
+  });
 
   logInfo(`profile baseline sync complete user=${userId} totalBaseline=${totalBaseline}`);
 }
@@ -145,7 +152,7 @@ router.post('/buy/:symbol', async (req, res) => {
 
         logInfo(`buy balance updated user=${user_id} previous=${user_balance} next=${user_balance - transaction_costs}`);
 
-        await syncProfileLastValuation(user_id, jwt);
+        await syncProfileLastValuation(user_id, jwt, user_balance - transaction_costs);
         recordTradeActivity(user_id);
 
         logInfo(`buy success user=${user_id} symbol=${symbol} quant=${quant}`);
@@ -246,7 +253,7 @@ router.post('/sell/:symbol', async (req, res) => {
 
         logInfo(`sell balance updated user=${user_id} previous=${user_balance} next=${user_balance + price * quant}`);
 
-        await syncProfileLastValuation(user_id, jwt);
+        await syncProfileLastValuation(user_id, jwt, user_balance + price * quant);
         recordTradeActivity(user_id);
 
         logInfo(`sell success user=${user_id} symbol=${symbol} quant=${quant}`);

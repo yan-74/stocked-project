@@ -2047,3 +2047,14 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Changes:** Updated `Courses.jsx` to format difficulty labels for display so backend values can remain lowercase while the Learn page now shows `Beginner`, `Intermediate`, and `Advanced` in the course cards.
 **Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add end-to-end portfolio valuation history graphing
+
+**Prompt:** implement this end-to-end now:
+
+Supabase migration,
+server snapshot write + history endpoint,
+portfolio page chart component wired to it
+**Changes:** Added a Supabase migration to create `portfolio_valuation_history` with RLS and user/date uniqueness. Implemented server-side daily snapshot upserts in valuation refresh and buy/sell flows, added `GET /api/user-info/:userId/valuation-history` with `months` and `bucket=day|month` support, and persisted snapshots on valuation refresh/reset actions. Wired a new `PortfolioValuationChart` component into the Portfolio page to fetch and render 6-month monthly history via Lightweight Charts. Updated server tests for new snapshot upsert calls and added valuation-history endpoint tests.
+**Files Modified:** supabase/migrations/019_portfolio_valuation_history.sql, server/services/portfolio-valuations.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/user-info.test.js, server/test/transactions.test.js, client/src/components/PortfolioValuationChart.jsx, client/src/components/PortfolioValuationChart.css, client/src/components/pages/Portfolio.jsx, .gitlab/prompt-history.md
+---
