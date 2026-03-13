@@ -2380,3 +2380,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Extended `server/routes/ai-chat.mjs` with `getTradeHistoryContextSummary` to fetch up to 10 recent persisted rows from the `transactions` table and add a compact trade summary to the server-side AI context only when rows exist. Updated chat context composition to combine portfolio and optional trade history into one concise system context string. Added tests in `server/test/ai-chat.test.js` to verify optional trade context injection, compact trade summary formatting, and empty-string behavior when no persisted trades are available.
 **Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Build AI mentor modal overlay shell
+
+**Prompt:** Perfect, let's work on issue "Chat UI Modal/Popup Overlay" now. Do you remember how I want you to work?
+
+1. Hidden on non pertinent pages
+2. Use your best judgment
+3. Use your best judgment
+4. Inline SVG
+**Changes:** Added frontend AI mentor shell components in `client/src/components/AiMentor/` with a fixed FAB (`AiMentorFAB.jsx/.css`) and modal overlay chat container (`AiMentorChat.jsx/.css`) using inline SVG iconography. Wired both in `client/src/Layout.jsx` so the FAB/modal are shown only for logged-in users on pertinent in-app routes (hidden on landing and auth/reset pages). Implemented modal open/close interactions via FAB click, close button, Escape key, and backdrop click, plus a responsive near-full-screen mobile layout and in-memory session chat state with a temporary mock reply flow.
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
