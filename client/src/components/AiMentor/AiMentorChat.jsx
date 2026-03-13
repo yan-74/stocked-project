@@ -1,7 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '../../supabaseClient';
 
 const WELCOME_MESSAGE =
   "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals.";
+const EDUCATIONAL_DISCLAIMER = 'For educational purposes only. Not financial advice.';
+const MAX_HISTORY_MESSAGES = 20;
+
+function buildConversationHistoryForApi(messages) {
+  // Keep only user/model messages and trim history to protect token budget.
+  return messages
+    .filter((message) => (message.role === 'user' || message.role === 'model') && !message.isError)
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((message) => ({
+      role: message.role,
+      content: message.content
+    }));
+}
+
+function mapErrorToUserMessage(error) {
+  if (error?.status === 429) {
+    return "You're sending messages too fast. Please wait a moment and try again.";
+  }
+
+  if (error?.status === 401) {
+    return 'Your session expired. Please log in again to continue chatting with Stocky.';
+  }
+
+  if (String(error?.message || '').toLowerCase().includes('failed to fetch')) {
+    return "I can't reach the mentor service right now. Check your connection and try again.";
+  }
+
+  return "Sorry, I'm having trouble right now. Try again in a moment.";
+}
 
 function StockyAvatar() {
   return (
@@ -61,26 +91,74 @@ export default function AiMentorChat({ isOpen, onClose }) {
     scrollAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [isOpen, visibleMessages, isResponding]);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const trimmedDraft = draft.trim();
     if (!trimmedDraft || isResponding) return;
 
     setDraft('');
-    setMessages((previous) => [...previous, { role: 'user', content: trimmedDraft }]);
+    const userMessage = { role: 'user', content: trimmedDraft };
+    const nextMessages = [...messages, userMessage];
+    setMessages(nextMessages);
     setIsResponding(true);
 
-    // Temporary mock mentor response until API integration step is connected.
-    window.setTimeout(() => {
+    try {
+      // Pull the latest access token right before the request to avoid stale auth headers.
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        throw sessionError;
+      }
+
+      const accessToken = data?.session?.access_token;
+      if (!accessToken) {
+        const authError = new Error('Missing access token');
+        authError.status = 401;
+        throw authError;
+      }
+
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({
+          message: trimmedDraft,
+          conversationHistory: buildConversationHistoryForApi(nextMessages)
+        })
+      });
+
+      let payload = {};
+      try {
+        payload = await response.json();
+      } catch {
+        payload = {};
+      }
+
+      if (!response.ok) {
+        const requestError = new Error(payload?.error || 'Failed to generate mentor response.');
+        requestError.status = response.status;
+        throw requestError;
+      }
+
+      const reply = typeof payload?.reply === 'string' ? payload.reply.trim() : '';
+      if (!reply) {
+        throw new Error('Empty mentor response');
+      }
+
+      setMessages((previous) => [...previous, { role: 'model', content: reply }]);
+    } catch (error) {
       setMessages((previous) => [
         ...previous,
         {
           role: 'model',
-          content: 'Great question. In the next step, this chat will call the backend mentor endpoint in real time.'
+          content: mapErrorToUserMessage(error),
+          isError: true
         }
       ]);
+    } finally {
       setIsResponding(false);
-    }, 550);
+    }
   };
 
   const handleBackdropClick = (event) => {
@@ -130,7 +208,7 @@ export default function AiMentorChat({ isOpen, onClose }) {
                 className={`ai-mentor-message-row${isModelMessage ? ' is-model' : ' is-user'}`}
               >
                 {isModelMessage ? <StockyAvatar /> : null}
-                <div className={`ai-mentor-message ai-mentor-message-${message.role}`}>
+                <div className={`ai-mentor-message ai-mentor-message-${message.role}${message.isError ? ' ai-mentor-message-error' : ''}`}>
                   {message.content}
                 </div>
               </article>
@@ -167,6 +245,7 @@ export default function AiMentorChat({ isOpen, onClose }) {
             </button>
           </div>
         </form>
+        <p className="ai-mentor-disclaimer">{EDUCATIONAL_DISCLAIMER}</p>
       </section>
     </div>
   );

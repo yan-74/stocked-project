@@ -121,6 +121,12 @@
   color: #d9e7ff;
 }
 
+.ai-mentor-message-error {
+  border: 1px solid #a33f4f;
+  background: #3b1f2a;
+  color: #ffd8de;
+}
+
 .ai-mentor-avatar {
   width: 1.95rem;
   height: 1.95rem;
@@ -146,7 +152,7 @@
 
 .ai-mentor-form {
   border-top: 1px solid #27354b;
-  padding: 0.85rem;
+  padding: 0.85rem 0.85rem 0.6rem;
 }
 
 .ai-mentor-input-label {
@@ -184,6 +190,13 @@
 .ai-mentor-send:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.ai-mentor-disclaimer {
+  margin: 0;
+  padding: 0 0.85rem 0.7rem;
+  font-size: 0.72rem;
+  color: #8fa6cb;
 }
 
 @media (max-width: 768px) {

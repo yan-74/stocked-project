@@ -2403,3 +2403,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Polished mentor UI alignment and visuals by removing default button padding/line-height drift in `AiMentorFAB.css` so the FAB icon is perfectly centered, replacing the close glyph text with an inline SVG icon and centered button layout in `AiMentorChat.jsx/.css`, and introducing a small animated Stocky avatar for model messages in the chat message rows. The avatar now appears on mentor responses (including loading state) with a subtle floating animation and local SVG art.
 **Files Modified:** client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Wire mentor chat conversation flow
+
+**Prompt:** Perfect, let's work on issue "Chat Message Handling & Conversation Flow".
+
+1. Use your best judgment with the best practices
+2. Perfect.
+3. You can tweak it if you think it's not good enough
+4. Use your best judgment.
+**Changes:** Replaced the temporary mock response flow in `AiMentorChat.jsx` with real API integration to `POST /api/ai/chat`, including Supabase access-token auth headers, optimistic user message rendering, loading state, input disabling during requests, response append on success, and graceful inline chat error messages on failure. Added a bounded conversation-history serializer (last 20 user/model messages, excluding error messages) to protect token usage, plus a fixed educational disclaimer line in the modal footer. Updated `AiMentorChat.css` with error message styling and disclaimer styling.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
