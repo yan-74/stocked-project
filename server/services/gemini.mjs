@@ -2,7 +2,7 @@ import process from 'node:process';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { TRADING_MENTOR_SYSTEM_PROMPT } from '../config/trading-mentor-prompt.mjs';
 
-const DEFAULT_MODEL_NAME = 'gemini-2.0-flash';
+const DEFAULT_MODEL_NAME = 'gemini-2.5-flash';
 
 // Custom error type keeps API-friendly metadata for route handlers.
 export class GeminiServiceError extends Error {
@@ -93,7 +93,8 @@ function createModel({ apiKey, modelName, genAiFactory = (key) => new GoogleGene
 export function createGeminiService(options = {}) {
   // Use nullish coalescing so explicit empty strings do not silently fall back.
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
-  const modelName = options.modelName ?? DEFAULT_MODEL_NAME;
+  // Allow env-based model pinning for quick migrations without code edits.
+  const modelName = options.modelName ?? process.env.GEMINI_MODEL ?? DEFAULT_MODEL_NAME;
   // Model injection keeps unit tests fast and deterministic without live API calls.
   const model = options.model || createModel({
     apiKey,

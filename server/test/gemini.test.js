@@ -49,7 +49,7 @@ describe('gemini service', () => {
     });
 
     expect(result.reply).to.contain('How does diversification work?');
-    expect(result.model).to.equal('gemini-2.0-flash');
+    expect(result.model).to.equal('gemini-2.5-flash');
     expect(result.provider).to.equal('google-gemini');
     expect(result.usage).to.deep.equal({
       promptTokenCount: 12,
@@ -101,7 +101,7 @@ describe('gemini service', () => {
     expect(genAiFactory.calledOnceWith('test-key')).to.equal(true);
     expect(getGenerativeModelStub.calledOnce).to.equal(true);
     expect(getGenerativeModelStub.firstCall.args[0]).to.deep.equal({
-      model: 'gemini-2.0-flash',
+      model: 'gemini-2.5-flash',
       systemInstruction: TRADING_MENTOR_SYSTEM_PROMPT
     });
   });
@@ -137,7 +137,7 @@ describe('gemini service', () => {
   it('testGeminiConnection -> delegates to service chat', async () => {
     const chatStub = sinon.stub().resolves({
       reply: 'Connection verified',
-      model: 'gemini-2.0-flash',
+      model: 'gemini-2.5-flash',
       provider: 'google-gemini',
       usage: null,
       finishReason: 'STOP'

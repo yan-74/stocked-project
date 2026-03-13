@@ -2427,3 +2427,12 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Enhanced `AiMentorChat.jsx` error handling to provide explicit inline feedback by failure type: 429 rate-limit responses now show a dedicated message with a live cooldown countdown ("Try again in Xs"), 500 errors show a specific service issue message, and network failures show a connectivity message. Added retry support for server/network failures only, with a Retry button that resends the last user message without adding noisy extra chat lines. Input/send controls are disabled during active cooldown to prevent immediate re-failures. Updated `AiMentorChat.css` to style cooldown metadata and retry controls inside error bubbles.
 **Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Fix mentor 404 model deprecation
+
+**Prompt:** The ai mentor is not working, can you investigate? There is 7 404 api errors
+
+Proceed
+**Changes:** Investigated endpoint behavior and verified `/api/ai/chat` was reachable through both backend and Vite proxy. Root cause was Gemini model deprecation: `gemini-2.0-flash` returned upstream 404 ("model no longer available to new users"). Updated `server/services/gemini.mjs` default model to `gemini-2.5-flash` and added optional `GEMINI_MODEL` env override support. Updated `server/.env.example` and `server/.env.local.example` to document `GEMINI_MODEL`, and aligned `server/test/gemini.test.js` expectations to the new default.
+**Files Modified:** server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
