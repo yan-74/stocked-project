@@ -2079,3 +2079,14 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Files Modified:** server/jest.config.mjs, server/test/jest-mocha-compat.js, server/.npmrc, .gitlab/prompt-history.md
 
 ---
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
