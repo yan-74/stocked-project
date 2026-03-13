@@ -29,3 +29,6 @@ dist-ssr
 .env.localdev
 .env.test.local
 .env.production.local
+
+# Coverage
+/coverage
