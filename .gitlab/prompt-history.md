@@ -2392,3 +2392,14 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Added frontend AI mentor shell components in `client/src/components/AiMentor/` with a fixed FAB (`AiMentorFAB.jsx/.css`) and modal overlay chat container (`AiMentorChat.jsx/.css`) using inline SVG iconography. Wired both in `client/src/Layout.jsx` so the FAB/modal are shown only for logged-in users on pertinent in-app routes (hidden on landing and auth/reset pages). Implemented modal open/close interactions via FAB click, close button, Escape key, and backdrop click, plus a responsive near-full-screen mobile layout and in-memory session chat state with a temporary mock reply flow.
 **Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Align mentor controls and add Stocky avatar
+
+**Prompt:** Before we move on to the next issue, there are a few problems :
+
+1. The svg ... is not centered ... button
+2. The X is not centered ... close button
+3. Can you have a little animated avatar for Stocky instead of the avg?
+**Changes:** Polished mentor UI alignment and visuals by removing default button padding/line-height drift in `AiMentorFAB.css` so the FAB icon is perfectly centered, replacing the close glyph text with an inline SVG icon and centered button layout in `AiMentorChat.jsx/.css`, and introducing a small animated Stocky avatar for model messages in the chat message rows. The avatar now appears on mentor responses (including loading state) with a subtle floating animation and local SVG art.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---

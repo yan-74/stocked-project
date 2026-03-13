@@ -3,6 +3,31 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const WELCOME_MESSAGE =
   "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals.";
 
+function StockyAvatar() {
+  return (
+    <span className="ai-mentor-avatar" aria-hidden="true">
+      <svg
+        className="ai-mentor-avatar-svg"
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        focusable="false"
+      >
+        <circle cx="16" cy="16" r="14" fill="url(#stockyAvatarFill)" />
+        <circle cx="11.5" cy="13" r="1.4" fill="#DDEBFF" />
+        <circle cx="20.5" cy="13" r="1.4" fill="#DDEBFF" />
+        <path d="M10.5 18.5C11.8 20.2 13.8 21.2 16 21.2C18.2 21.2 20.2 20.2 21.5 18.5" stroke="#DDEBFF" strokeWidth="1.8" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="stockyAvatarFill" x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4F8BFF" />
+            <stop offset="1" stopColor="#335FCC" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </span>
+  );
+}
+
 export default function AiMentorChat({ isOpen, onClose }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
@@ -79,23 +104,45 @@ export default function AiMentorChat({ isOpen, onClose }) {
             onClick={onClose}
             aria-label="Close mentor chat"
           >
-            ×
+            <svg
+              className="ai-mentor-close-icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M5 5L15 15" />
+              <path d="M15 5L5 15" />
+            </svg>
           </button>
         </header>
 
         <div className="ai-mentor-messages" aria-live="polite">
-          {visibleMessages.map((message, index) => (
-            <article
-              key={`${message.role}-${index}`}
-              className={`ai-mentor-message ai-mentor-message-${message.role}`}
-            >
-              {message.content}
-            </article>
-          ))}
+          {visibleMessages.map((message, index) => {
+            const isModelMessage = message.role === 'model';
+
+            return (
+              <article
+                key={`${message.role}-${index}`}
+                className={`ai-mentor-message-row${isModelMessage ? ' is-model' : ' is-user'}`}
+              >
+                {isModelMessage ? <StockyAvatar /> : null}
+                <div className={`ai-mentor-message ai-mentor-message-${message.role}`}>
+                  {message.content}
+                </div>
+              </article>
+            );
+          })}
 
           {isResponding ? (
-            <article className="ai-mentor-message ai-mentor-message-model ai-mentor-message-loading">
-              Stocky is thinking...
+            <article className="ai-mentor-message-row is-model">
+              <StockyAvatar />
+              <div className="ai-mentor-message ai-mentor-message-model ai-mentor-message-loading">
+                Stocky is thinking...
+              </div>
             </article>
           ) : null}
           <div ref={scrollAnchorRef} />
