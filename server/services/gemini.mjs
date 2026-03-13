@@ -84,8 +84,9 @@ function createModel({ apiKey, modelName }) {
 }
 
 export function createGeminiService(options = {}) {
-  const apiKey = options.apiKey || process.env.GEMINI_API_KEY;
-  const modelName = options.modelName || DEFAULT_MODEL_NAME;
+  // Use nullish coalescing so explicit empty strings do not silently fall back.
+  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
+  const modelName = options.modelName ?? DEFAULT_MODEL_NAME;
   // Model injection keeps unit tests fast and deterministic without live API calls.
   const model = options.model || createModel({ apiKey, modelName });
 

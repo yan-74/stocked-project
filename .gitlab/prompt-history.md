@@ -2337,3 +2337,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Installed `@google/generative-ai` in the server package, created a new `server/services/gemini.mjs` service with `gemini-2.0-flash` setup, extensible `chat()` response shape, connection test helper, and structured error mapping for validation/auth/rate-limit/upstream failures. Added `server/test/gemini.test.js` to validate structured responses, validation behavior, missing key handling, rate-limit error mapping, and connection helper delegation. Added `GEMINI_API_KEY` placeholders to `server/.env.example` and `server/.env.local.example`.
 **Files Modified:** server/package.json, server/package-lock.json, server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add authenticated AI chat endpoint
+
+**Prompt:** Perfect, lets work on issue "Backend Chat Endpoint" Do you remember how I want you to work?
+
+1. Yes
+2. Lets do 5 messages/minute per user
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Added `POST /api/ai/chat` via a new `server/routes/ai-chat.mjs` route mounted in `server/app.mjs` as `/api/ai`. The endpoint requires `ensureAuth`, validates `message` and `conversationHistory`, applies per-user in-memory rate limiting at 5 messages per 60 seconds, calls the Gemini service, and returns `{ reply, disclaimer, meta }`. Added `server/test/ai-chat.test.js` covering auth guard (401), success response (200), validation failure (400), rate limit behavior (429), and upstream failure handling (500). Also fixed Gemini service option precedence in `server/services/gemini.mjs` so explicit empty `apiKey` values do not silently fall back to environment variables.
+**Files Modified:** server/routes/ai-chat.mjs, server/app.mjs, server/test/ai-chat.test.js, server/services/gemini.mjs, .gitlab/prompt-history.md
+---
