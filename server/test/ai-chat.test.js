@@ -4,7 +4,7 @@ import request from 'supertest';
 import express from 'express';
 
 import supabase from '../config/supabase.mjs';
-import { createAiChatRouter } from '../routes/ai-chat.mjs';
+import { createAiChatRouter, getPortfolioContextSummary } from '../routes/ai-chat.mjs';
 
 const expect = chai.expect;
 
@@ -16,7 +16,10 @@ describe('AI chat routes', () => {
   function makeApp(options = {}) {
     const app = express();
     app.use(express.json());
-    app.use('/ai', createAiChatRouter(options));
+    app.use('/ai', createAiChatRouter({
+      getPortfolioContext: async () => 'Holdings: AAPL (10 shares). Cash balance: $5,000.',
+      ...options
+    }));
     return app;
   }
 
@@ -65,6 +68,10 @@ describe('AI chat routes', () => {
       }
     });
     expect(chatStub.calledOnce).to.equal(true);
+    expect(chatStub.firstCall.args[0].conversationHistory[0]).to.deep.equal({
+      role: 'user',
+      content: 'Server portfolio context: Holdings: AAPL (10 shares). Cash balance: $5,000.'
+    });
   });
 
   it('returns 400 when message is empty', async () => {
@@ -145,5 +152,109 @@ describe('AI chat routes', () => {
     expect(res.body).to.deep.equal({
       error: 'Failed to generate mentor response.'
     });
+  });
+
+  it('falls back to default no-portfolio context when context loader fails', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'user-1' } },
+      error: null
+    });
+
+    const chatStub = sinon.stub().resolves({
+      reply: 'Start with paper trades and position sizing basics.',
+      model: 'gemini-2.0-flash',
+      provider: 'google-gemini'
+    });
+
+    const app = makeApp({
+      geminiService: { chat: chatStub },
+      getPortfolioContext: async () => {
+        throw new Error('profile query failed');
+      }
+    });
+
+    const res = await request(app)
+      .post('/ai/chat')
+      .set('Authorization', 'Bearer token-1')
+      .send({ message: 'Help me get started', conversationHistory: [] });
+
+    expect(res.status).to.equal(200);
+    expect(chatStub.firstCall.args[0].conversationHistory[0]).to.deep.equal({
+      role: 'user',
+      content: 'Server portfolio context: User has no holdings yet. Encourage starting with sandbox practice.'
+    });
+  });
+
+  it('getPortfolioContextSummary -> returns compact holdings + cash + valuation summary', async () => {
+    const fromStub = sinon.stub();
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().withArgs('balance, last_valuation').returns({
+        eq: sinon.stub().withArgs('id', 'user-1').returns({
+          maybeSingle: sinon.stub().resolves({
+            data: { balance: 45210.12, last_valuation: 51200.45 },
+            error: null
+          })
+        })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().withArgs('stock_symbol, quantity').returns({
+        eq: sinon.stub().withArgs('user_id', 'user-1').returns({
+          gt: sinon.stub().withArgs('quantity', 0).returns({
+            order: sinon.stub().withArgs('quantity', { ascending: false }).resolves({
+              data: [
+                { stock_symbol: 'AAPL', quantity: 12 },
+                { stock_symbol: 'MSFT', quantity: 5 }
+              ],
+              error: null
+            })
+          })
+        })
+      })
+    });
+
+    const summary = await getPortfolioContextSummary('user-1', {
+      supabaseClient: { from: fromStub }
+    });
+
+    expect(summary).to.equal(
+      'Holdings: AAPL (12 shares), MSFT (5 shares). Cash balance: $45,210. Last portfolio valuation: $51,200.'
+    );
+  });
+
+  it('getPortfolioContextSummary -> handles empty holdings gracefully', async () => {
+    const fromStub = sinon.stub();
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: sinon.stub().resolves({
+            data: { balance: 1000, last_valuation: 1000 },
+            error: null
+          })
+        })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          gt: sinon.stub().returns({
+            order: sinon.stub().resolves({
+              data: [],
+              error: null
+            })
+          })
+        })
+      })
+    });
+
+    const summary = await getPortfolioContextSummary('user-1', {
+      supabaseClient: { from: fromStub }
+    });
+
+    expect(summary).to.equal('User has no holdings yet. Encourage starting with sandbox practice.');
   });
 });

@@ -2361,3 +2361,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Created a dedicated prompt config file at `server/config/trading-mentor-prompt.mjs` and moved the mentor instructions there with the persona name "Stocky", educational tone, and financial-safety guardrails. Updated `server/services/gemini.mjs` to inject this prompt through Gemini `systemInstruction` on model creation, while keeping service behavior unchanged. Added tests in `server/test/gemini.test.js` to verify model configuration uses the Stocky system prompt and to assert the prompt includes key guardrail text.
 **Files Modified:** server/config/trading-mentor-prompt.mjs, server/services/gemini.mjs, server/test/gemini.test.js, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Inject portfolio-aware AI chat context
+
+**Prompt:** Perfect, lets work on Context-Aware Chat (Portfolio & Optional Trade History) now.
+
+1. Use your best judgment considering the model and the restriction of the free plan
+2. Yes
+3. Use your best judgment
+4. Confirmed
+**Changes:** Updated `server/routes/ai-chat.mjs` to fetch portfolio context server-side and prepend a compact summary message to each mentor request before calling Gemini. The summary is optimized for token budget (top holdings, cash balance, and optional last valuation) and falls back gracefully to "no holdings yet" guidance when context fetch fails or holdings are empty. Trade history remains intentionally omitted until transactions are persisted. Added tests in `server/test/ai-chat.test.js` to verify context injection, fallback behavior, and the summary formatter output for populated and empty portfolios.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---

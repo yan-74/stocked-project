@@ -1,4 +1,5 @@
 import express from 'express';
+import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
 import { createGeminiService, GeminiServiceError } from '../services/gemini.mjs';
 
@@ -8,6 +9,62 @@ const EDUCATIONAL_DISCLAIMER = 'This is for educational purposes only. Not finan
 
 // Shared service instance for runtime requests (tests can inject a mock service).
 const defaultGeminiService = createGeminiService();
+
+function formatCurrency(value) {
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return null;
+  }
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0
+  }).format(value);
+}
+
+export async function getPortfolioContextSummary(userId, options = {}) {
+  const supabaseClient = options.supabaseClient || supabase;
+  const maxHoldings = Number.isInteger(options.maxHoldings) ? options.maxHoldings : 5;
+
+  // Keep summary short to stay inside the free-tier token budget.
+  const { data: profile } = await supabaseClient
+    .from('profiles')
+    .select('balance, last_valuation')
+    .eq('id', userId)
+    .maybeSingle();
+
+  const { data: holdings } = await supabaseClient
+    .from('portfolios')
+    .select('stock_symbol, quantity')
+    .eq('user_id', userId)
+    .gt('quantity', 0)
+    .order('quantity', { ascending: false });
+
+  const activeHoldings = (holdings || []).slice(0, maxHoldings);
+  const holdingsSummary = activeHoldings
+    .map((holding) => `${holding.stock_symbol} (${Number(holding.quantity) || 0} shares)`)
+    .join(', ');
+  const cashBalance = formatCurrency(Number(profile?.balance));
+  const lastValuation = formatCurrency(Number(profile?.last_valuation));
+
+  if (!holdingsSummary) {
+    return 'User has no holdings yet. Encourage starting with sandbox practice.';
+  }
+
+  const sections = [
+    `Holdings: ${holdingsSummary}.`
+  ];
+
+  if (cashBalance) {
+    sections.push(`Cash balance: ${cashBalance}.`);
+  }
+
+  if (lastValuation) {
+    sections.push(`Last portfolio valuation: ${lastValuation}.`);
+  }
+
+  return sections.join(' ');
+}
 
 function normalizeConversationHistory(conversationHistory) {
   if (conversationHistory == null) {
@@ -64,6 +121,7 @@ function enforceRateLimit({
 export function createAiChatRouter(options = {}) {
   const router = express.Router();
   const geminiService = options.geminiService || defaultGeminiService;
+  const getPortfolioContext = options.getPortfolioContext || getPortfolioContextSummary;
   const rateLimitStore = options.rateLimitStore || new Map();
   const getNow = options.getNow || (() => Date.now());
   const maxMessages = options.maxMessages || DEFAULT_MAX_MESSAGES;
@@ -104,9 +162,24 @@ export function createAiChatRouter(options = {}) {
     }
 
     try {
+      let portfolioContext = 'User has no holdings yet. Encourage starting with sandbox practice.';
+      try {
+        portfolioContext = await getPortfolioContext(userId);
+      } catch {
+        // If context fetch fails, continue chat instead of failing the user request.
+      }
+
+      const contextualHistory = [
+        {
+          role: 'user',
+          content: `Server portfolio context: ${portfolioContext}`
+        },
+        ...normalizedHistory
+      ];
+
       const result = await geminiService.chat({
         message,
-        conversationHistory: normalizedHistory
+        conversationHistory: contextualHistory
       });
 
       return res.status(200).json({
