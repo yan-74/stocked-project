@@ -21,7 +21,7 @@ function makeQuoteResponse(price) {
 function makeProfileSelectBuilder({ userId, data, error }) {
   return {
     select: sinon.stub().callsFake((fields) => {
-      expect(fields).to.equal('id');
+      expect(fields).to.equal('id, balance');
       return {
         eq: sinon.stub().callsFake((field, value) => {
           expect(field).to.equal('id');
@@ -85,6 +85,37 @@ function makeProfileUpdateBuilder({ userId, expectedTotal, data, error }) {
               return {
                 maybeSingle: async () => ({ data, error }),
               };
+            }),
+          };
+        }),
+      };
+    }),
+  };
+}
+
+function makeSnapshotUpsertBuilder({ userId, expectedHoldingsValue, expectedCashBalance = 0 }) {
+  return {
+    upsert: sinon.stub().callsFake((payload, options) => {
+      expect(payload.user_id).to.equal(userId);
+      expect(payload.total_value).to.equal(expectedHoldingsValue + expectedCashBalance);
+      expect(payload.holdings_value).to.equal(expectedHoldingsValue);
+      expect(payload.cash_balance).to.equal(expectedCashBalance);
+      expect(payload.snapshot_date).to.be.a('string');
+      expect(options).to.deep.equal({ onConflict: 'user_id,snapshot_date' });
+
+      return {
+        select: sinon.stub().callsFake((fields) => {
+          expect(fields).to.equal('user_id, snapshot_date, total_value, holdings_value, cash_balance');
+          return {
+            maybeSingle: async () => ({
+              data: {
+                user_id: userId,
+                snapshot_date: '2026-03-13',
+                total_value: expectedHoldingsValue + expectedCashBalance,
+                holdings_value: expectedHoldingsValue,
+                cash_balance: expectedCashBalance,
+              },
+              error: null,
             }),
           };
         }),
@@ -191,7 +222,7 @@ describe('portfolio valuations service', () => {
     fromStub.onFirstCall().returns(
       makeProfileSelectBuilder({
         userId: 'user-1',
-        data: { id: 'user-1' },
+        data: { id: 'user-1', balance: 100 },
         error: null,
       }),
     );
@@ -343,6 +374,13 @@ describe('portfolio valuations service', () => {
         error: null,
       }),
     );
+    fromStub.onCall(5).returns(
+      makeSnapshotUpsertBuilder({
+        userId: 'user-1',
+        expectedHoldingsValue: 250,
+        expectedCashBalance: 0,
+      }),
+    );
 
     sinon.stub(supabase, 'from').callsFake(fromStub);
 
@@ -383,7 +421,7 @@ describe('portfolio valuations service', () => {
     fromStub.onSecondCall().returns(
       makeProfileSelectBuilder({
         userId: 'user-1',
-        data: { id: 'user-1' },
+        data: { id: 'user-1', balance: 50 },
         error: null,
       }),
     );
@@ -404,6 +442,14 @@ describe('portfolio valuations service', () => {
     );
 
     fromStub.onCall(4).returns(
+      makeSnapshotUpsertBuilder({
+        userId: 'user-1',
+        expectedHoldingsValue: 0,
+        expectedCashBalance: 50,
+      }),
+    );
+
+    fromStub.onCall(5).returns(
       makeProfileSelectBuilder({
         userId: 'user-404',
         data: null,

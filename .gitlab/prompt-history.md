@@ -218,6 +218,13 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 **Files Modified:** server/test/transactions.test.js (to be created)
 ---
 
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
 ### 2/14/2026 - Polish dashboard CSS to match mockup
 
 **Prompt:** Refine the CSS to match our mockups.
