@@ -127,6 +127,29 @@
   color: #ffd8de;
 }
 
+.ai-mentor-error-meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  color: #ffb9c5;
+}
+
+.ai-mentor-retry {
+  margin-top: 0.5rem;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d86b7d;
+  border-radius: 0.5rem;
+  background: rgba(216, 107, 125, 0.16);
+  color: #ffd8de;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ai-mentor-retry:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .ai-mentor-avatar {
   width: 1.95rem;
   height: 1.95rem;

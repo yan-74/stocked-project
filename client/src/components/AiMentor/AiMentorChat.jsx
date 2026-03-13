@@ -5,6 +5,7 @@ const WELCOME_MESSAGE =
   "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals.";
 const EDUCATIONAL_DISCLAIMER = 'For educational purposes only. Not financial advice.';
 const MAX_HISTORY_MESSAGES = 20;
+const DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS = 10;
 
 function buildConversationHistoryForApi(messages) {
   // Keep only user/model messages and trim history to protect token budget.
@@ -17,20 +18,44 @@ function buildConversationHistoryForApi(messages) {
     }));
 }
 
-function mapErrorToUserMessage(error) {
+function mapErrorToFeedback(error) {
   if (error?.status === 429) {
-    return "You're sending messages too fast. Please wait a moment and try again.";
+    return {
+      message: "You're sending messages too fast. Please wait a moment.",
+      type: 'rate_limit',
+      canRetry: false
+    };
   }
 
   if (error?.status === 401) {
-    return 'Your session expired. Please log in again to continue chatting with Stocky.';
+    return {
+      message: 'Your session expired. Please log in again to continue chatting with Stocky.',
+      type: 'auth',
+      canRetry: false
+    };
+  }
+
+  if (error?.status >= 500) {
+    return {
+      message: "I'm having trouble responding right now. Please try again.",
+      type: 'server',
+      canRetry: true
+    };
   }
 
   if (String(error?.message || '').toLowerCase().includes('failed to fetch')) {
-    return "I can't reach the mentor service right now. Check your connection and try again.";
+    return {
+      message: "Can't connect to the mentor. Check your connection.",
+      type: 'network',
+      canRetry: true
+    };
   }
 
-  return "Sorry, I'm having trouble right now. Try again in a moment.";
+  return {
+    message: "Sorry, I'm having trouble right now. Try again in a moment.",
+    type: 'generic',
+    canRetry: false
+  };
 }
 
 function StockyAvatar() {
@@ -62,6 +87,8 @@ export default function AiMentorChat({ isOpen, onClose }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [isResponding, setIsResponding] = useState(false);
+  const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
+  const [lastUserMessage, setLastUserMessage] = useState('');
   const scrollAnchorRef = useRef(null);
 
   const hasMessages = messages.length > 0;
@@ -91,17 +118,34 @@ export default function AiMentorChat({ isOpen, onClose }) {
     scrollAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [isOpen, visibleMessages, isResponding]);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const trimmedDraft = draft.trim();
-    if (!trimmedDraft || isResponding) return;
+  useEffect(() => {
+    if (!rateLimitCountdown) return undefined;
 
-    setDraft('');
-    const userMessage = { role: 'user', content: trimmedDraft };
-    const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
+    const timer = window.setInterval(() => {
+      setRateLimitCountdown((previous) => Math.max(0, previous - 1));
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [rateLimitCountdown]);
+
+  const sendMessage = async ({ messageText, isRetry = false }) => {
+    const trimmedMessage = messageText.trim();
+    if (!trimmedMessage || isResponding || rateLimitCountdown > 0) return;
+
+    if (!isRetry) {
+      setDraft('');
+      setLastUserMessage(trimmedMessage);
+      setMessages((previous) => [...previous, { role: 'user', content: trimmedMessage }]);
+    }
+
     setIsResponding(true);
 
+    // Keep a stable snapshot that includes the current user message.
+    const historySnapshot = isRetry
+      ? messages
+      : [...messages, { role: 'user', content: trimmedMessage }];
+
+    let parsedPayload = {};
     try {
       // Pull the latest access token right before the request to avoid stale auth headers.
       const { data, error: sessionError } = await supabase.auth.getSession();
@@ -123,42 +167,66 @@ export default function AiMentorChat({ isOpen, onClose }) {
           Authorization: `Bearer ${accessToken}`
         },
         body: JSON.stringify({
-          message: trimmedDraft,
-          conversationHistory: buildConversationHistoryForApi(nextMessages)
+          message: trimmedMessage,
+          conversationHistory: buildConversationHistoryForApi(historySnapshot)
         })
       });
 
-      let payload = {};
       try {
-        payload = await response.json();
+        parsedPayload = await response.json();
       } catch {
-        payload = {};
+        parsedPayload = {};
       }
 
       if (!response.ok) {
-        const requestError = new Error(payload?.error || 'Failed to generate mentor response.');
+        const requestError = new Error(parsedPayload?.error || 'Failed to generate mentor response.');
         requestError.status = response.status;
+        requestError.retryAfterSeconds = parsedPayload?.retryAfterSeconds;
         throw requestError;
       }
 
-      const reply = typeof payload?.reply === 'string' ? payload.reply.trim() : '';
+      const reply = typeof parsedPayload?.reply === 'string' ? parsedPayload.reply.trim() : '';
       if (!reply) {
         throw new Error('Empty mentor response');
       }
 
+      setRateLimitCountdown(0);
       setMessages((previous) => [...previous, { role: 'model', content: reply }]);
     } catch (error) {
+      const feedback = mapErrorToFeedback(error);
+      const retryAfterSeconds = Number(error?.retryAfterSeconds);
+
+      if (feedback.type === 'rate_limit') {
+        setRateLimitCountdown(
+          Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+            ? retryAfterSeconds
+            : DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS
+        );
+      }
+
       setMessages((previous) => [
         ...previous,
         {
           role: 'model',
-          content: mapErrorToUserMessage(error),
-          isError: true
+          content: feedback.message,
+          isError: true,
+          errorType: feedback.type,
+          canRetry: feedback.canRetry
         }
       ]);
     } finally {
       setIsResponding(false);
     }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    await sendMessage({ messageText: draft, isRetry: false });
+  };
+
+  const handleRetry = async () => {
+    if (!lastUserMessage || isResponding || rateLimitCountdown > 0) return;
+    await sendMessage({ messageText: lastUserMessage, isRetry: true });
   };
 
   const handleBackdropClick = (event) => {
@@ -210,6 +278,19 @@ export default function AiMentorChat({ isOpen, onClose }) {
                 {isModelMessage ? <StockyAvatar /> : null}
                 <div className={`ai-mentor-message ai-mentor-message-${message.role}${message.isError ? ' ai-mentor-message-error' : ''}`}>
                   {message.content}
+                  {message.errorType === 'rate_limit' && rateLimitCountdown > 0 ? (
+                    <p className="ai-mentor-error-meta">Try again in {rateLimitCountdown}s</p>
+                  ) : null}
+                  {message.canRetry ? (
+                    <button
+                      type="button"
+                      className="ai-mentor-retry"
+                      onClick={handleRetry}
+                      disabled={isResponding || rateLimitCountdown > 0}
+                    >
+                      Retry
+                    </button>
+                  ) : null}
                 </div>
               </article>
             );
@@ -238,9 +319,13 @@ export default function AiMentorChat({ isOpen, onClose }) {
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Ask about trading concepts..."
               className="ai-mentor-input"
-              disabled={isResponding}
+              disabled={isResponding || rateLimitCountdown > 0}
             />
-            <button type="submit" className="ai-mentor-send" disabled={!draft.trim() || isResponding}>
+            <button
+              type="submit"
+              className="ai-mentor-send"
+              disabled={!draft.trim() || isResponding || rateLimitCountdown > 0}
+            >
               Send
             </button>
           </div>

@@ -2415,3 +2415,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Replaced the temporary mock response flow in `AiMentorChat.jsx` with real API integration to `POST /api/ai/chat`, including Supabase access-token auth headers, optimistic user message rendering, loading state, input disabling during requests, response append on success, and graceful inline chat error messages on failure. Added a bounded conversation-history serializer (last 20 user/model messages, excluding error messages) to protect token usage, plus a fixed educational disclaimer line in the modal footer. Updated `AiMentorChat.css` with error message styling and disclaimer styling.
 **Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add AI mentor rate-limit UI feedback
+
+**Prompt:** Perfect, lets work on issue "AI Mentor Rate Limit UI Feedback" now. Do you remember how I want you to work?
+
+1. Yes
+2. Yes
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Enhanced `AiMentorChat.jsx` error handling to provide explicit inline feedback by failure type: 429 rate-limit responses now show a dedicated message with a live cooldown countdown ("Try again in Xs"), 500 errors show a specific service issue message, and network failures show a connectivity message. Added retry support for server/network failures only, with a Retry button that resends the last user message without adding noisy extra chat lines. Input/send controls are disabled during active cooldown to prevent immediate re-failures. Updated `AiMentorChat.css` to style cooldown metadata and retry controls inside error bubbles.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
