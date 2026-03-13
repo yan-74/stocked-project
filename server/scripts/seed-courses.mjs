@@ -1,7 +1,24 @@
-import coursesData from '../../client/src/data/course-data.js';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+async function loadCoursesData() {
+  // Try the normal relative import first (works during local runs)
+  try {
+    const rel = new URL('../../client/src/data/course-data.js', import.meta.url).href;
+    const mod = await import(rel);
+    return mod.default || mod;
+  } catch (err) {
+    // Fallback: resolve against the repository root on disk (works when Stryker sandbox omits client files)
+    const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+    const candidate = path.resolve(scriptDir, '../../client/src/data/course-data.js');
+    const fileUrl = pathToFileURL(candidate).href;
+    const mod = await import(fileUrl);
+    return mod.default || mod;
+  }
+}
+
+let coursesData;
 
 /**
  * Returns a deterministic difficulty label from the course array index.
@@ -217,6 +234,9 @@ export async function run() {
   const { default: supabase } = await import('../config/supabase.mjs');
 
   console.log('Seeding course tables...');
+
+  // Load course data (supports running inside Stryker sandbox without copying client files)
+  coursesData = await loadCoursesData();
 
   const { error: clearError } = await supabase
     .from('courses')
