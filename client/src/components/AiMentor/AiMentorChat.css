@@ -116,7 +116,7 @@
 }
 
 .ai-mentor-message-row.is-model .ai-mentor-message {
-  max-width: calc(88% - 2rem);
+  max-width: calc(88% - 2.7rem);
 }
 
 .ai-mentor-message-user {
@@ -224,20 +224,20 @@
 }
 
 .ai-mentor-avatar {
-  width: 1.95rem;
-  height: 1.95rem;
-  flex: 0 0 1.95rem;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 2.65rem;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 30% 25%, #53cf84 0%, #2f7e53 100%);
-  box-shadow: 0 0 0 1px #2f7e53;
+  background: radial-gradient(circle at 30% 25%, #1f2d35 0%, #141b22 100%);
+  box-shadow: 0 0 0 1px #355047;
   animation: stockyFloat 2.1s ease-in-out infinite;
 }
 
 .ai-mentor-avatar-svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.15rem;
+  height: 2.15rem;
   display: block;
 }
 
