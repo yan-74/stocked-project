@@ -33,6 +33,20 @@ Each entry should follow this structure:
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
 **Files Modified:** Course.jsx
 ---
+### 13/3/2026 - Increase test coverage for `courses.mjs`
+
+**Prompt:** I ran coverage tests on courses.mjs and these were the results:
+
+```
+	courses.mjs              |   94.49 |    63.63 |     100 |   94.49 | 33-34,56-58,82-83,92-94,137-138  
+```
+
+Help make coverage 100% (See attachments above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added multiple unit tests in `server/test/courses.test.js` to exercise previously-uncovered error and edge branches (lessons query error, lessons fetch error for a single course, sections/exercises Promise errors, and the no-exercises path). These tests mock `supabase.from(...)` call sequences with Sinon to trigger the different code paths.
+
+**Files Modified:** server/test/courses.test.js
+---
 
 ### 3/11/2026 - Polish landing mobile responsiveness
 
