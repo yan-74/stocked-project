@@ -269,7 +269,6 @@ dev and dev:local scripts in root/server/client
 Enabled clean environment separation without manual file editing.
 **Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
 
-
 ---
 
 ### 2/12/2026 - Configure Vite modes for local Supabase
@@ -2185,3 +2184,14 @@ this is what's happening, the update depth is overloading, can we fix that?
 **Changes:** Fixed a render loop in partner checkout by memoizing the `onReady` callback passed into `PartnerBillingForm`. Previously an inline callback changed identity on every render, causing the child `useEffect` to re-run and call parent state setters repeatedly. Replaced it with a stable `useCallback` (`handlePartnerBillingReady`) and passed that to `PartnerBillingForm`.
 **Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
 ---
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
