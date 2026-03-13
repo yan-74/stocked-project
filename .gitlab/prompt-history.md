@@ -2436,3 +2436,12 @@ Proceed
 **Changes:** Investigated endpoint behavior and verified `/api/ai/chat` was reachable through both backend and Vite proxy. Root cause was Gemini model deprecation: `gemini-2.0-flash` returned upstream 404 ("model no longer available to new users"). Updated `server/services/gemini.mjs` default model to `gemini-2.5-flash` and added optional `GEMINI_MODEL` env override support. Updated `server/.env.example` and `server/.env.local.example` to document `GEMINI_MODEL`, and aligned `server/test/gemini.test.js` expectations to the new default.
 **Files Modified:** server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Render mentor replies as markdown
+
+**Prompt:** Perfect, it works!
+
+Can you implement markdown formatting for when the bot answers? Look at the attached image it's hard to read.
+**Changes:** Added markdown rendering for AI mentor responses in `AiMentorChat.jsx` using `react-markdown` with `remark-gfm` so paragraphs, lists, emphasis, links, and code formatting render cleanly. Kept user messages as plain text while rendering model messages through a dedicated `MarkdownMessage` component with safe external-link behavior. Updated `AiMentorChat.css` with markdown typography styles for readable spacing, lists, inline/code blocks, blockquotes, and links inside chat bubbles.
+**Files Modified:** client/package.json, client/package-lock.json, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---

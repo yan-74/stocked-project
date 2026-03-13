@@ -121,6 +121,71 @@
   color: #d9e7ff;
 }
 
+.ai-mentor-markdown {
+  margin: 0;
+  color: inherit;
+}
+
+.ai-mentor-markdown > *:first-child {
+  margin-top: 0;
+}
+
+.ai-mentor-markdown > *:last-child {
+  margin-bottom: 0;
+}
+
+.ai-mentor-markdown p {
+  margin: 0.4rem 0;
+}
+
+.ai-mentor-markdown ul,
+.ai-mentor-markdown ol {
+  margin: 0.4rem 0;
+  padding-left: 1.05rem;
+}
+
+.ai-mentor-markdown li {
+  margin: 0.2rem 0;
+}
+
+.ai-mentor-markdown strong {
+  color: #f3f8ff;
+  font-weight: 700;
+}
+
+.ai-mentor-markdown code {
+  padding: 0.08rem 0.3rem;
+  border-radius: 0.35rem;
+  background: rgba(8, 14, 24, 0.58);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.82em;
+}
+
+.ai-mentor-markdown pre {
+  margin: 0.45rem 0;
+  padding: 0.55rem;
+  border-radius: 0.5rem;
+  background: rgba(7, 12, 20, 0.72);
+  overflow-x: auto;
+}
+
+.ai-mentor-markdown pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.ai-mentor-markdown blockquote {
+  margin: 0.45rem 0;
+  padding-left: 0.55rem;
+  border-left: 2px solid rgba(147, 197, 253, 0.65);
+  color: #c6d8f6;
+}
+
+.ai-mentor-markdown a {
+  color: #9bc2ff;
+  text-decoration: underline;
+}
+
 .ai-mentor-message-error {
   border: 1px solid #a33f4f;
   background: #3b1f2a;

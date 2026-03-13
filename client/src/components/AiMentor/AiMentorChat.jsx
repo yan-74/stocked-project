@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { supabase } from '../../supabaseClient';
 
 const WELCOME_MESSAGE =
@@ -80,6 +82,21 @@ function StockyAvatar() {
         </defs>
       </svg>
     </span>
+  );
+}
+
+function MarkdownMessage({ content }) {
+  return (
+    <ReactMarkdown
+      className="ai-mentor-markdown"
+      remarkPlugins={[remarkGfm]}
+      components={{
+        // Keep links safe and readable inside chat bubbles.
+        a: ({ ...props }) => <a {...props} target="_blank" rel="noreferrer noopener" />
+      }}
+    >
+      {content}
+    </ReactMarkdown>
   );
 }
 
@@ -277,7 +294,7 @@ export default function AiMentorChat({ isOpen, onClose }) {
               >
                 {isModelMessage ? <StockyAvatar /> : null}
                 <div className={`ai-mentor-message ai-mentor-message-${message.role}${message.isError ? ' ai-mentor-message-error' : ''}`}>
-                  {message.content}
+                  {isModelMessage ? <MarkdownMessage content={message.content} /> : message.content}
                   {message.errorType === 'rate_limit' && rateLimitCountdown > 0 ? (
                     <p className="ai-mentor-error-meta">Try again in {rateLimitCountdown}s</p>
                   ) : null}
