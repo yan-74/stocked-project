@@ -20,8 +20,10 @@ function Layout() {
   const isLandingRoute = location.pathname === '/';
   const hiddenMentorRoutes = new Set([
     '/',
+    '/about',
     '/login',
     '/register',
+    '/profile',
     '/reset-password-request',
     '/reset-password'
   ]);

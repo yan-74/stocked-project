@@ -2452,3 +2452,14 @@ Can you implement markdown formatting for when the bot answers? Look at the atta
 **Changes:** Fixed a runtime crash introduced by markdown rendering in `AiMentorChat.jsx`. `react-markdown` was receiving an unsupported `className` prop in this version, which triggered an assertion error and blanked route renders. Wrapped the markdown renderer in a `<div className="ai-mentor-markdown">` and removed the direct `className` prop from `ReactMarkdown`, preserving all markdown styling while restoring page rendering.
 **Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Hide Stocky on profile/about and retheme chat UI
+
+**Prompt:** Perfect, it works.
+
+1. Can you make it so that Stocky is not available on the About Us page, and Profile page?
+
+2. Can you change the color palette of the bot, so the actual FAB colors, and when you open it so that it matches the color palette of the site? It's currently mainly blue
+**Changes:** Updated `Layout.jsx` route gating so the AI mentor FAB/modal are now hidden on `/about` and `/profile` in addition to landing/auth routes. Rethemed mentor UI styles in `AiMentorFAB.css` and `AiMentorChat.css` from blue-dominant colors to a darker neutral + green accent palette aligned with the existing Stocked theme (FAB, modal surface, message bubbles, inputs, buttons, focus states, links, and avatar gradients).
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
