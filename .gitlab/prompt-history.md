@@ -2057,7 +2057,6 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
 ---
 
-<<<<<<< HEAD
 ### 3/12/2026 - Add end-to-end portfolio valuation history graphing
 
 **Prompt:** implement this end-to-end now:
@@ -2150,6 +2149,17 @@ so we hit at least 100% on the funcs
 **Changes:** Added a dedicated server Jest config (`jest.config.mjs`) with node test environment, explicit server test discovery, coverage collection targets, and v8 coverage output. Added a Jest setup compatibility file to alias Mocha-style `before`/`after` hooks to Jest equivalents so existing server tests can run under Jest without rewriting suites. Added `server/.npmrc` with Node VM module flag so `npx jest --coverage` in `server/` runs ESM tests.
 
 **Files Modified:** server/jest.config.mjs, server/test/jest-mocha-compat.js, server/.npmrc, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
 ---
 
 ### 3/17/2026 - Design partner account role system and database model
