@@ -1,0 +1,21 @@
+export default {
+  testEnvironment: 'node',
+  testMatch: ['<rootDir>/test/**/*.test.js'],
+  setupFilesAfterEnv: ['<rootDir>/test/jest-mocha-compat.js'],
+  moduleFileExtensions: ['js', 'mjs', 'json'],
+  transform: {},
+  coverageProvider: 'v8',
+  coverageDirectory: 'coverage',
+  collectCoverageFrom: [
+    'app.mjs',
+    'routes/**/*.mjs',
+    'services/**/*.mjs',
+    'middleware/**/*.mjs',
+    'utils/**/*.mjs',
+    '!bin/**',
+    '!config/**',
+    '!scripts/**',
+    '!test/**',
+    '!coverage/**',
+  ],
+};
