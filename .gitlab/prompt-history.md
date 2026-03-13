@@ -2481,3 +2481,12 @@ Can you implement markdown formatting for when the bot answers? Look at the atta
 **Changes:** Replaced the in-chat `StockyAvatar` SVG with a larger smiling robot design inspired by the provided reference, removed speech bubble elements, and used the project's dark/green palette only (no orange). Increased avatar container and SVG size in `AiMentorChat.css` so Stocky is clearly recognizable at a glance, and adjusted model message width calculations to account for the larger avatar footprint without clipping text.
 **Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Match FAB icon to Stocky avatar
+
+**Prompt:** I really like it!!
+
+Can you also replace this DOM Path: ... button.ai-mentor-fab > svg ... svg with the avatar you made?
+**Changes:** Replaced the FAB chat-bubble glyph in `AiMentorFAB.jsx` with the same smiling Stocky robot SVG style used in chat messages so iconography is consistent across mentor entry points. Increased `.ai-mentor-fab-icon` sizing in `AiMentorFAB.css` to keep the robot recognizable at button scale while preserving existing hover/focus behavior and layout.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, .gitlab/prompt-history.md
+---
