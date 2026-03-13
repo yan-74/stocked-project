@@ -2349,3 +2349,15 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Added `POST /api/ai/chat` via a new `server/routes/ai-chat.mjs` route mounted in `server/app.mjs` as `/api/ai`. The endpoint requires `ensureAuth`, validates `message` and `conversationHistory`, applies per-user in-memory rate limiting at 5 messages per 60 seconds, calls the Gemini service, and returns `{ reply, disclaimer, meta }`. Added `server/test/ai-chat.test.js` covering auth guard (401), success response (200), validation failure (400), rate limit behavior (429), and upstream failure handling (500). Also fixed Gemini service option precedence in `server/services/gemini.mjs` so explicit empty `apiKey` values do not silently fall back to environment variables.
 **Files Modified:** server/routes/ai-chat.mjs, server/app.mjs, server/test/ai-chat.test.js, server/services/gemini.mjs, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add Stocky system prompt config
+
+**Prompt:** Perfect, lets work on issue "Trading Mentor System Prompt". Do you remember how I want you to work?
+
+1. Name him "Stocky"
+2. Use your best judgment
+3. Use your best judgment
+4. Move it.
+**Changes:** Created a dedicated prompt config file at `server/config/trading-mentor-prompt.mjs` and moved the mentor instructions there with the persona name "Stocky", educational tone, and financial-safety guardrails. Updated `server/services/gemini.mjs` to inject this prompt through Gemini `systemInstruction` on model creation, while keeping service behavior unchanged. Added tests in `server/test/gemini.test.js` to verify model configuration uses the Stocky system prompt and to assert the prompt includes key guardrail text.
+**Files Modified:** server/config/trading-mentor-prompt.mjs, server/services/gemini.mjs, server/test/gemini.test.js, .gitlab/prompt-history.md
+---

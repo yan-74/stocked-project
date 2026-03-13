@@ -1,5 +1,6 @@
 import process from 'node:process';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { TRADING_MENTOR_SYSTEM_PROMPT } from '../config/trading-mentor-prompt.mjs';
 
 const DEFAULT_MODEL_NAME = 'gemini-2.0-flash';
 
@@ -71,7 +72,8 @@ function mapGeminiError(error) {
   });
 }
 
-function createModel({ apiKey, modelName }) {
+function createModel({ apiKey, modelName, genAiFactory = (key) => new GoogleGenerativeAI(key) }) {
+
   if (!apiKey) {
     throw new GeminiServiceError('GEMINI_API_KEY is required to call Gemini.', {
       code: 'GEMINI_CONFIG_ERROR',
@@ -79,8 +81,13 @@ function createModel({ apiKey, modelName }) {
     });
   }
 
-  const genAi = new GoogleGenerativeAI(apiKey);
-  return genAi.getGenerativeModel({ model: modelName });
+  // Injecting factory enables deterministic tests without the live SDK client.
+  const genAi = genAiFactory(apiKey);
+  return genAi.getGenerativeModel({
+    model: modelName,
+    // System instruction defines Stocky's behavior and safety guardrails per request.
+    systemInstruction: TRADING_MENTOR_SYSTEM_PROMPT
+  });
 }
 
 export function createGeminiService(options = {}) {
@@ -88,7 +95,11 @@ export function createGeminiService(options = {}) {
   const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY;
   const modelName = options.modelName ?? DEFAULT_MODEL_NAME;
   // Model injection keeps unit tests fast and deterministic without live API calls.
-  const model = options.model || createModel({ apiKey, modelName });
+  const model = options.model || createModel({
+    apiKey,
+    modelName,
+    genAiFactory: options.genAiFactory
+  });
 
   return {
     async chat({ message, conversationHistory = [] } = {}) {

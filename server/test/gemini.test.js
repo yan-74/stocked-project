@@ -6,6 +6,7 @@ import {
   GeminiServiceError,
   testGeminiConnection
 } from '../services/gemini.mjs';
+import { TRADING_MENTOR_SYSTEM_PROMPT } from '../config/trading-mentor-prompt.mjs';
 
 const expect = chai.expect;
 
@@ -84,6 +85,31 @@ describe('gemini service', () => {
       expect(error.code).to.equal('GEMINI_CONFIG_ERROR');
       expect(error.httpStatus).to.equal(500);
     }
+  });
+
+  it('createGeminiService -> configures Gemini model with Stocky system prompt', () => {
+    const getGenerativeModelStub = sinon.stub().returns(buildMockModel());
+    const genAiFactory = sinon.stub().returns({
+      getGenerativeModel: getGenerativeModelStub
+    });
+
+    createGeminiService({
+      apiKey: 'test-key',
+      genAiFactory
+    });
+
+    expect(genAiFactory.calledOnceWith('test-key')).to.equal(true);
+    expect(getGenerativeModelStub.calledOnce).to.equal(true);
+    expect(getGenerativeModelStub.firstCall.args[0]).to.deep.equal({
+      model: 'gemini-2.0-flash',
+      systemInstruction: TRADING_MENTOR_SYSTEM_PROMPT
+    });
+  });
+
+  it('trading mentor prompt -> includes Stocky persona and advice guardrails', () => {
+    expect(TRADING_MENTOR_SYSTEM_PROMPT).to.include('You are Stocky');
+    expect(TRADING_MENTOR_SYSTEM_PROMPT).to.include('Never provide specific buy/sell instructions');
+    expect(TRADING_MENTOR_SYSTEM_PROMPT).to.include('educational-only disclaimer');
   });
 
   it('chat -> maps rate limit failures to 429 error metadata', async () => {
