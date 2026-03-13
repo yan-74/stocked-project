@@ -87,16 +87,17 @@ function StockyAvatar() {
 
 function MarkdownMessage({ content }) {
   return (
-    <ReactMarkdown
-      className="ai-mentor-markdown"
-      remarkPlugins={[remarkGfm]}
-      components={{
-        // Keep links safe and readable inside chat bubbles.
-        a: ({ ...props }) => <a {...props} target="_blank" rel="noreferrer noopener" />
-      }}
-    >
-      {content}
-    </ReactMarkdown>
+    <div className="ai-mentor-markdown">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          // Keep links safe and readable inside chat bubbles.
+          a: ({ ...props }) => <a {...props} target="_blank" rel="noreferrer noopener" />
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }
 

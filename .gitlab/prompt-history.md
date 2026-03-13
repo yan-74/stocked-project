@@ -2445,3 +2445,10 @@ Can you implement markdown formatting for when the bot answers? Look at the atta
 **Changes:** Added markdown rendering for AI mentor responses in `AiMentorChat.jsx` using `react-markdown` with `remark-gfm` so paragraphs, lists, emphasis, links, and code formatting render cleanly. Kept user messages as plain text while rendering model messages through a dedicated `MarkdownMessage` component with safe external-link behavior. Updated `AiMentorChat.css` with markdown typography styles for readable spacing, lists, inline/code blocks, blockquotes, and links inside chat bubbles.
 **Files Modified:** client/package.json, client/package-lock.json, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Hotfix markdown crash on dashboard routes
+
+**Prompt:** The changes you just made broke the site. The only page that is accesible is the landing page. If you want to go any other, it just shows a blank page. The attached image show you the errors when trying to reach the Dashboard
+**Changes:** Fixed a runtime crash introduced by markdown rendering in `AiMentorChat.jsx`. `react-markdown` was receiving an unsupported `className` prop in this version, which triggered an assertion error and blanked route renders. Wrapped the markdown renderer in a `<div className="ai-mentor-markdown">` and removed the direct `className` prop from `ReactMarkdown`, preserving all markdown styling while restoring page rendering.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
