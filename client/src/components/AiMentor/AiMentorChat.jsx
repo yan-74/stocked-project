@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { supabase } from '../../supabaseClient';
 
 const WELCOME_MESSAGE =
-  "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals.";
+  "Hi! I'm Stocky, your personal finance mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals.";
 const EDUCATIONAL_DISCLAIMER = 'For educational purposes only. Not financial advice.';
 const MAX_HISTORY_MESSAGES = 20;
 const DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS = 10;
@@ -261,7 +261,7 @@ export default function AiMentorChat({ isOpen, onClose }) {
     >
       <section className="ai-mentor-modal" role="dialog" aria-modal="true" aria-label="Stocked Mentor chat">
         <header className="ai-mentor-header">
-          <h2 className="ai-mentor-title">Stocked Mentor</h2>
+          <h2 className="ai-mentor-title">Stocky</h2>
           <button
             type="button"
             className="ai-mentor-close"

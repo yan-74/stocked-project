@@ -2463,3 +2463,14 @@ Can you implement markdown formatting for when the bot answers? Look at the atta
 **Changes:** Updated `Layout.jsx` route gating so the AI mentor FAB/modal are now hidden on `/about` and `/profile` in addition to landing/auth routes. Rethemed mentor UI styles in `AiMentorFAB.css` and `AiMentorChat.css` from blue-dominant colors to a darker neutral + green accent palette aligned with the existing Stocked theme (FAB, modal surface, message bubbles, inputs, buttons, focus states, links, and avatar gradients).
 **Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Polish Stocky labels and green button hover outlines
+
+**Prompt:** Perfect.
+
+1. Can you change the hover outline for all the buttons for the AI bot to be green instead of blue? The FAB itself, and every single button on there
+2. Can you change the Ai Mentor Chat H2 from Stocked Mentor to Stocky
+3. Change the text that stocky says from "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals." to "Hi! I'm Stocky, your personal finance mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals."
+**Changes:** Updated mentor UI copy and interaction polish: changed chat title to `Stocky` and updated the welcome message copy to use "personal finance mentor" in `AiMentorChat.jsx`. Updated hover/focus outlines for all AI mentor buttons to use green accents, including FAB, close, send, and retry controls by refining button hover/focus selectors across `AiMentorFAB.css` and `AiMentorChat.css`.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
