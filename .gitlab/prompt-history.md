@@ -2047,3 +2047,77 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Changes:** Updated `Courses.jsx` to format difficulty labels for display so backend values can remain lowercase while the Learn page now shows `Beginner`, `Intermediate`, and `Advanced` in the course cards.
 **Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add end-to-end portfolio valuation history graphing
+
+**Prompt:** implement this end-to-end now:
+
+Supabase migration,
+server snapshot write + history endpoint,
+portfolio page chart component wired to it
+**Changes:** Added a Supabase migration to create `portfolio_valuation_history` with RLS and user/date uniqueness. Implemented server-side daily snapshot upserts in valuation refresh and buy/sell flows, added `GET /api/user-info/:userId/valuation-history` with `months` and `bucket=day|month` support, and persisted snapshots on valuation refresh/reset actions. Wired a new `PortfolioValuationChart` component into the Portfolio page to fetch and render 6-month monthly history via Lightweight Charts. Updated server tests for new snapshot upsert calls and added valuation-history endpoint tests.
+**Files Modified:** supabase/migrations/019_portfolio_valuation_history.sql, server/services/portfolio-valuations.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/user-info.test.js, server/test/transactions.test.js, client/src/components/PortfolioValuationChart.jsx, client/src/components/PortfolioValuationChart.css, client/src/components/pages/Portfolio.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Align portfolio chart styling with page theme
+
+**Prompt:** Can you update this file to make it match the styling of the page? You can use lightweight charts here
+**Changes:** Updated `Portfolio.jsx` imports to align with the current component structure and kept the valuation chart integrated in the portfolio flow. Updated `client/src/components/Visualizers/PortfolioValuationChart.jsx` to include a blue `100K` reference line using Lightweight Charts (`createPriceLine`) and added a contextual subtitle note. Added matching note typography in `client/src/components/Visualizers/PortfolioValuationChart.css` so the chart section stays visually consistent with existing portfolio cards.
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Patch blank portfolio page rendering
+
+**Prompt:** The portfolio component isn't displayed on the portfolio page, it's void at the moment, can you patch that?
+**Changes:** Investigated the portfolio page and hardened `PortfolioValuationChart` to avoid runtime crashes that can blank the route. Added guarded chart initialization, safe handling when `ResizeObserver` is unavailable, robust cleanup, and chart error fallback messaging so the page shell still renders even if chart setup fails. Switched the reference line style to `LineStyle.Dashed` enum for compatibility and retained the blue `100K` baseline.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Match portfolio chart border to sandbox style
+
+**Prompt:** can you add a border just like the one in the sandbox page
+**Changes:** Updated the portfolio valuation chart container style to match the sandbox chart frame by adding the same subtle border treatment (`1px solid rgba(156, 163, 175, 0.22)`), plus matching corner radius and overflow clipping.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Restore portfolio chart rendering and lint frontend
+
+**Prompt:** The chart went back to not being displayed, also don't forget to lint the frontend for potential errors
+**Changes:** Fixed chart lifecycle timing so initialization runs when the chart container is actually mounted after data load (`shouldShowChart`-driven effect dependency). Removed effect-time React state updates that violated lint rules and could cause cascading renders, while keeping defensive chart setup/cleanup logic. Ran frontend lint (`npm run lint`) and confirmed it passes with no errors.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Increase portfolio chart height for 100K reference visibility
+
+**Prompt:** can you increase the height of the chart so the blue line indicating balance is visible
+**Changes:** Increased the portfolio valuation chart height from `260` to `360` in both the Lightweight Charts viewport constant (`MIN_HEIGHT`) and the CSS container (`.portfolio-history-chart`) so the blue `100K` reference line is easier to see.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Remove portfolio blue balance reference line
+
+**Prompt:** Looks good, can we remove the  blue line from the codebase? It won't be used
+**Changes:** Removed the blue `100K` reference line from `PortfolioValuationChart` by deleting the `createPriceLine` call and associated constant/imports. Also removed the now-unused note text in the chart card and its CSS rule.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add starting capital baseline to portfolio chart
+
+**Prompt:** Let's add a baseline value to this chart, a blue line representing users' starting capital
+**Changes:** Wired per-user `starting_capital` into the chart flow: updated `GET /api/user-info/:userId/balance` to return `starting_capital`, threaded it through `Portfolio.jsx`, and added a blue dashed `createPriceLine` baseline in `PortfolioValuationChart.jsx`. Also adjusted y-axis visible range calculation to include both history values and the baseline so the line is always visible, updated user-info tests for the new response field, and re-ran server tests + frontend lint.
+**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add day/month valuation selector on portfolio chart
+
+**Prompt:** Can we add a selector option that'll let users see their valuations either by day or monthly?
+**Changes:** Added a day/month selector to `PortfolioValuationChart` and wired it to `bucket` query support in `valuation-history`. Refactored `Portfolio.jsx` to split history loading from main portfolio loading, so changing the selector only refreshes history data (`bucket=day|month`) without reloading all summary/holdings metrics. Added matching selector styles in chart CSS and verified frontend lint passes.
+**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add free-scroll toggle for portfolio chart
+
+**Prompt:** Can we make this chart scrollable (freescroll), we could toggle it on/off in a checkbox
+**Changes:** Added a `Free Scroll` checkbox control to `PortfolioValuationChart` header. Wired the toggle to Lightweight Charts interaction options (`handleScroll`, `handleScale`, and `kineticScroll`) and adjusted `timeScale.rightOffset` when enabled for easier panning. Updated auto-fit behavior so `fitContent()` runs only when free-scroll is off, preserving manual viewport position while users explore chart history.
+**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
+---

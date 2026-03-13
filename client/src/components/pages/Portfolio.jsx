@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import Skeleton from "../common/Skeleton";
+import PortfolioValuationChart from "../Visualizers/PortfolioValuationChart";
 import "./Portfolio.css";
 
 function formatCurrency(value) {
@@ -36,15 +37,22 @@ async function fetchJson(url, extraHeaders = {}) {
 function Portfolio() {
   const { user, isLoggedIn, session } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState("");
-  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null });
+  const [historyError, setHistoryError] = useState("");
+  const [historyBucket, setHistoryBucket] = useState("month");
+  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null, startingCapital: 100000 });
   const [holdings, setHoldings] = useState([]);
+  const [valuationHistory, setValuationHistory] = useState([]);
 
   useEffect(() => {
     if (!isLoggedIn || !user?.id) {
       setLoading(false);
+      setHistoryLoading(false);
       setError("");
+      setHistoryError("");
       setHoldings([]);
+      setValuationHistory([]);
       return;
     }
 
@@ -54,6 +62,7 @@ function Portfolio() {
       try {
         setLoading(true);
         setError("");
+        setHistoryError("");
 
         const authHeaders = session?.access_token
           ? { Authorization: `Bearer ${session.access_token}` }
@@ -71,6 +80,7 @@ function Portfolio() {
         setSummary({
           totalValue: Number(networthData?.net_worth) || 0,
           cashBalance: Number(balanceData?.balance) || 0,
+          startingCapital: Number(balanceData?.starting_capital) || 100000,
           lastValuation:
             lastValuationData?.last_valuation == null
               ? null
@@ -93,6 +103,50 @@ function Portfolio() {
       isActive = false;
     };
   }, [isLoggedIn, user?.id, session?.access_token]);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id) {
+      setHistoryLoading(false);
+      setHistoryError("");
+      setValuationHistory([]);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadHistory = async () => {
+      try {
+        setHistoryLoading(true);
+        setHistoryError("");
+
+        const authHeaders = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {};
+
+        const historyData = await fetchJson(
+          `/api/user-info/${encodeURIComponent(user.id)}/valuation-history?months=6&bucket=${encodeURIComponent(historyBucket)}`,
+          authHeaders,
+        );
+
+        if (!isActive) return;
+        setValuationHistory(Array.isArray(historyData?.points) ? historyData.points : []);
+      } catch (historyLoadError) {
+        if (!isActive) return;
+        setValuationHistory([]);
+        setHistoryError(historyLoadError?.message || "Unable to load valuation history");
+      } finally {
+        if (isActive) {
+          setHistoryLoading(false);
+        }
+      }
+    };
+
+    loadHistory();
+
+    return () => {
+      isActive = false;
+    };
+  }, [isLoggedIn, user?.id, session?.access_token, historyBucket]);
 
   const currentHoldingsValuation = holdings.reduce(
     (sum, holding) => sum + (Number(holding.total_valuation) || 0),
@@ -162,6 +216,15 @@ function Portfolio() {
                 Compared to saved valuation {formatCurrency(baselineValuation)}
               </p>
             </section>
+
+            <PortfolioValuationChart
+              points={valuationHistory}
+              loading={historyLoading}
+              error={historyError}
+              startingCapital={summary.startingCapital}
+              bucket={historyBucket}
+              onBucketChange={setHistoryBucket}
+            />
 
             <section className="portfolio-holdings-card">
               <h2 className="portfolio-holdings-title">Holdings</h2>

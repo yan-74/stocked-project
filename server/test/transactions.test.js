@@ -112,6 +112,7 @@ describe("Transactions API", () => {
       { table: "profiles", status: 204 },
       { table: "portfolios", body: [{ last_valuation: 500 }] },
       { table: "profiles", status: 204 },
+      { table: "portfolio_valuation_history", body: { user_id: "user-1", snapshot_date: "2026-03-12", total_value: 1200, holdings_value: 500, cash_balance: 700 } },
     ];
     configureFetchQueue(fetchStub, queue);
 
@@ -134,6 +135,7 @@ describe("Transactions API", () => {
       { table: "profiles", status: 204 },
       { table: "portfolios", body: [{ last_valuation: 100 }] },
       { table: "profiles", status: 204 },
+      { table: "portfolio_valuation_history", body: { user_id: "user-1", snapshot_date: "2026-03-12", total_value: 1000, holdings_value: 100, cash_balance: 900 } },
     ];
     configureFetchQueue(fetchStub, queue);
 
@@ -167,6 +169,7 @@ describe("Transactions API", () => {
       { table: "profiles", status: 204 },
       { table: "portfolios", body: [{ last_valuation: 100 }] },
       { table: "profiles", status: 204 },
+      { table: "portfolio_valuation_history", body: { user_id: "user-1", snapshot_date: "2026-03-12", total_value: 100, holdings_value: 100, cash_balance: 0 } },
     ];
     configureFetchQueue(fetchStub, queue);
 
@@ -190,6 +193,7 @@ describe("Transactions API", () => {
       { table: "profiles", status: 204 },
       { table: "portfolios", body: [{ last_valuation: 600 }] },
       { table: "profiles", status: 204 },
+      { table: "portfolio_valuation_history", body: { user_id: "user-1", snapshot_date: "2026-03-12", total_value: 1500, holdings_value: 600, cash_balance: 900 } },
     ];
     configureFetchQueue(fetchStub, queue);
 
@@ -215,6 +219,7 @@ describe("Transactions API", () => {
       { table: "profiles", status: 204 },
       { table: "portfolios", body: [] },
       { table: "profiles", status: 204 },
+      { table: "portfolio_valuation_history", body: { user_id: "user-1", snapshot_date: "2026-03-12", total_value: 1000, holdings_value: 0, cash_balance: 1000 } },
     ];
     configureFetchQueue(fetchStub, queue);
 
