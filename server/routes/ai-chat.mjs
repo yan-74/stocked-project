@@ -66,6 +66,37 @@ export async function getPortfolioContextSummary(userId, options = {}) {
   return sections.join(' ');
 }
 
+export async function getTradeHistoryContextSummary(userId, options = {}) {
+  const supabaseClient = options.supabaseClient || supabase;
+  const maxTrades = Number.isInteger(options.maxTrades) ? options.maxTrades : 10;
+
+  const { data: trades } = await supabaseClient
+    .from('transactions')
+    .select('stock_symbol, quantity, price, transaction_type, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(maxTrades);
+
+  if (!trades || trades.length === 0) {
+    // Keep this empty when no persisted transactions exist.
+    return '';
+  }
+
+  // Compact formatting keeps context useful while preserving token budget.
+  const compactTrades = trades.map((trade) => {
+    const type = trade.transaction_type === 'sell' ? 'Sold' : 'Bought';
+    const quantity = Number(trade.quantity) || 0;
+    const symbol = trade.stock_symbol || 'UNKNOWN';
+    const price = formatCurrency(Number(trade.price));
+    const date = typeof trade.created_at === 'string' ? trade.created_at.slice(0, 10) : null;
+    const pricePart = price ? ` @ ${price}` : '';
+    const datePart = date ? ` (${date})` : '';
+    return `${type} ${quantity} ${symbol}${pricePart}${datePart}`;
+  });
+
+  return `Recent persisted trades: ${compactTrades.join('; ')}.`;
+}
+
 function normalizeConversationHistory(conversationHistory) {
   if (conversationHistory == null) {
     return [];
@@ -122,6 +153,7 @@ export function createAiChatRouter(options = {}) {
   const router = express.Router();
   const geminiService = options.geminiService || defaultGeminiService;
   const getPortfolioContext = options.getPortfolioContext || getPortfolioContextSummary;
+  const getTradeContext = options.getTradeContext || getTradeHistoryContextSummary;
   const rateLimitStore = options.rateLimitStore || new Map();
   const getNow = options.getNow || (() => Date.now());
   const maxMessages = options.maxMessages || DEFAULT_MAX_MESSAGES;
@@ -163,16 +195,26 @@ export function createAiChatRouter(options = {}) {
 
     try {
       let portfolioContext = 'User has no holdings yet. Encourage starting with sandbox practice.';
+      let tradeHistoryContext = '';
       try {
         portfolioContext = await getPortfolioContext(userId);
       } catch {
         // If context fetch fails, continue chat instead of failing the user request.
       }
+      try {
+        tradeHistoryContext = await getTradeContext(userId);
+      } catch {
+        // If trade context fails, continue chat using only portfolio context.
+      }
+
+      const combinedContext = [portfolioContext, tradeHistoryContext]
+        .filter((section) => typeof section === 'string' && section.trim().length > 0)
+        .join(' ');
 
       const contextualHistory = [
         {
           role: 'user',
-          content: `Server portfolio context: ${portfolioContext}`
+          content: `Server user context: ${combinedContext}`
         },
         ...normalizedHistory
       ];

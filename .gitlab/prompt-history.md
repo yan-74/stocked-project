@@ -2373,3 +2373,10 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Updated `server/routes/ai-chat.mjs` to fetch portfolio context server-side and prepend a compact summary message to each mentor request before calling Gemini. The summary is optimized for token budget (top holdings, cash balance, and optional last valuation) and falls back gracefully to "no holdings yet" guidance when context fetch fails or holdings are empty. Trade history remains intentionally omitted until transactions are persisted. Added tests in `server/test/ai-chat.test.js` to verify context injection, fallback behavior, and the summary formatter output for populated and empty portfolios.
 **Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
 ---
+
+### 3/12/2026 - Add optional persisted trade chat context
+
+**Prompt:** Approved.
+**Changes:** Extended `server/routes/ai-chat.mjs` with `getTradeHistoryContextSummary` to fetch up to 10 recent persisted rows from the `transactions` table and add a compact trade summary to the server-side AI context only when rows exist. Updated chat context composition to combine portfolio and optional trade history into one concise system context string. Added tests in `server/test/ai-chat.test.js` to verify optional trade context injection, compact trade summary formatting, and empty-string behavior when no persisted trades are available.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---

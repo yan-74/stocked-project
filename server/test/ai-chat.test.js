@@ -4,7 +4,11 @@ import request from 'supertest';
 import express from 'express';
 
 import supabase from '../config/supabase.mjs';
-import { createAiChatRouter, getPortfolioContextSummary } from '../routes/ai-chat.mjs';
+import {
+  createAiChatRouter,
+  getPortfolioContextSummary,
+  getTradeHistoryContextSummary
+} from '../routes/ai-chat.mjs';
 
 const expect = chai.expect;
 
@@ -18,6 +22,7 @@ describe('AI chat routes', () => {
     app.use(express.json());
     app.use('/ai', createAiChatRouter({
       getPortfolioContext: async () => 'Holdings: AAPL (10 shares). Cash balance: $5,000.',
+      getTradeContext: async () => '',
       ...options
     }));
     return app;
@@ -70,7 +75,7 @@ describe('AI chat routes', () => {
     expect(chatStub.calledOnce).to.equal(true);
     expect(chatStub.firstCall.args[0].conversationHistory[0]).to.deep.equal({
       role: 'user',
-      content: 'Server portfolio context: Holdings: AAPL (10 shares). Cash balance: $5,000.'
+      content: 'Server user context: Holdings: AAPL (10 shares). Cash balance: $5,000.'
     });
   });
 
@@ -181,7 +186,36 @@ describe('AI chat routes', () => {
     expect(res.status).to.equal(200);
     expect(chatStub.firstCall.args[0].conversationHistory[0]).to.deep.equal({
       role: 'user',
-      content: 'Server portfolio context: User has no holdings yet. Encourage starting with sandbox practice.'
+      content: 'Server user context: User has no holdings yet. Encourage starting with sandbox practice.'
+    });
+  });
+
+  it('adds optional trade history context when persisted trades are available', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'user-1' } },
+      error: null
+    });
+
+    const chatStub = sinon.stub().resolves({
+      reply: 'Looks like you are actively practicing entries and exits.',
+      model: 'gemini-2.0-flash',
+      provider: 'google-gemini'
+    });
+
+    const app = makeApp({
+      geminiService: { chat: chatStub },
+      getTradeContext: async () => 'Recent persisted trades: Bought 5 AAPL @ $150 (2026-03-12).'
+    });
+
+    const res = await request(app)
+      .post('/ai/chat')
+      .set('Authorization', 'Bearer token-1')
+      .send({ message: 'Review my trading behavior', conversationHistory: [] });
+
+    expect(res.status).to.equal(200);
+    expect(chatStub.firstCall.args[0].conversationHistory[0]).to.deep.equal({
+      role: 'user',
+      content: 'Server user context: Holdings: AAPL (10 shares). Cash balance: $5,000. Recent persisted trades: Bought 5 AAPL @ $150 (2026-03-12).'
     });
   });
 
@@ -256,5 +290,68 @@ describe('AI chat routes', () => {
     });
 
     expect(summary).to.equal('User has no holdings yet. Encourage starting with sandbox practice.');
+  });
+
+  it('getTradeHistoryContextSummary -> returns compact recent trade summary', async () => {
+    const fromStub = sinon.stub();
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().withArgs('stock_symbol, quantity, price, transaction_type, created_at').returns({
+        eq: sinon.stub().withArgs('user_id', 'user-1').returns({
+          order: sinon.stub().withArgs('created_at', { ascending: false }).returns({
+            limit: sinon.stub().withArgs(10).resolves({
+              data: [
+                {
+                  stock_symbol: 'AAPL',
+                  quantity: 3,
+                  price: 151.2,
+                  transaction_type: 'buy',
+                  created_at: '2026-03-12T10:00:00.000Z'
+                },
+                {
+                  stock_symbol: 'MSFT',
+                  quantity: 1,
+                  price: 320.01,
+                  transaction_type: 'sell',
+                  created_at: '2026-03-11T10:00:00.000Z'
+                }
+              ],
+              error: null
+            })
+          })
+        })
+      })
+    });
+
+    const summary = await getTradeHistoryContextSummary('user-1', {
+      supabaseClient: { from: fromStub }
+    });
+
+    expect(summary).to.equal(
+      'Recent persisted trades: Bought 3 AAPL @ $151 (2026-03-12); Sold 1 MSFT @ $320 (2026-03-11).'
+    );
+  });
+
+  it('getTradeHistoryContextSummary -> returns empty string without persisted transactions', async () => {
+    const fromStub = sinon.stub();
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          order: sinon.stub().returns({
+            limit: sinon.stub().resolves({
+              data: [],
+              error: null
+            })
+          })
+        })
+      })
+    });
+
+    const summary = await getTradeHistoryContextSummary('user-1', {
+      supabaseClient: { from: fromStub }
+    });
+
+    expect(summary).to.equal('');
   });
 });
