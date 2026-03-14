@@ -4,6 +4,8 @@ import supabase from '../config/supabase.mjs';
 const router = express.Router();
 
 function toNumber(value) {
+  if (value === null || typeof value === 'undefined') return value;
+  if (typeof value === 'string' && value.trim() === '') return value;
   const num = Number(value);
   return Number.isFinite(num) ? num : value;
 }
@@ -103,22 +105,21 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
   }
 
   try {
-    const [{ data: courseRow, error: courseError }, { data: lessonRow, error: lessonError }] = await Promise.all([
-      //get course corresponding to courseId
-      supabase
-        .from('courses')
-        .select('id, title')
-        .eq('id', courseId)
-        .single(),
-      //get lessons corresponding to lessonId and courseId
-      supabase
-        .from('lessons')
-        .select('id, title, course_id')
-        .eq('id', lessonId)
-        .eq('course_id', courseId)
-        .single()
-    ]);
+    // Resolve course first so an invalid/missing course reliably returns 400
+    // without depending on lesson query behavior.
+    const { data: courseRow, error: courseError } = await supabase
+      .from('courses')
+      .select('id, title')
+      .eq('id', courseId)
+      .single();
     if (courseError || !courseRow) return res.status(400).json({ error: 'Course not found' });
+
+    const { data: lessonRow, error: lessonError } = await supabase
+      .from('lessons')
+      .select('id, title, course_id')
+      .eq('id', lessonId)
+      .eq('course_id', courseId)
+      .single();
     if (lessonError || !lessonRow) return res.status(400).json({ error: 'Lesson not found' });
 
     const [{ data: sectionRows, error: sectionsError }, { data: exerciseRows, error: exercisesError }] = await Promise.all([
