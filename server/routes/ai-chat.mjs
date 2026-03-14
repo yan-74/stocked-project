@@ -7,8 +7,7 @@ const DEFAULT_WINDOW_MS = 60 * 1000;
 const DEFAULT_MAX_MESSAGES = 5;
 const EDUCATIONAL_DISCLAIMER = 'This is for educational purposes only. Not financial advice.';
 
-// Shared service instance for runtime requests (tests can inject a mock service).
-const defaultGeminiService = createGeminiService();
+let defaultGeminiService = null;
 
 function formatCurrency(value) {
   if (typeof value !== 'number' || Number.isNaN(value)) {
@@ -151,7 +150,7 @@ function enforceRateLimit({
 
 export function createAiChatRouter(options = {}) {
   const router = express.Router();
-  const geminiService = options.geminiService || defaultGeminiService;
+  const geminiService = options.geminiService || null;
   const getPortfolioContext = options.getPortfolioContext || getPortfolioContextSummary;
   const getTradeContext = options.getTradeContext || getTradeHistoryContextSummary;
   const rateLimitStore = options.rateLimitStore || new Map();
@@ -219,7 +218,12 @@ export function createAiChatRouter(options = {}) {
         ...normalizedHistory
       ];
 
-      const result = await geminiService.chat({
+      if (!geminiService && !defaultGeminiService) {
+        defaultGeminiService = createGeminiService();
+      }
+      const activeGeminiService = geminiService || defaultGeminiService;
+
+      const result = await activeGeminiService.chat({
         message,
         conversationHistory: contextualHistory
       });
