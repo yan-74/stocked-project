@@ -263,8 +263,7 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 
 ### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
 
-**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
-**Changes:** Designed environment-based switching strategy using: 
+**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?**Changes:** Designed environment-based switching strategy using: 
 .env for cloud, 
 .env.local for local, 
 dotenv.config({ path: process.env.ENV_FILE || '.env' }),
@@ -2174,6 +2173,39 @@ portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
 so we hit at least 100% on the funcs
 **Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
 **Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/14/2026 - Fix two failing courses API tests
+
+**Prompt:** two tests failed
+**Changes:** Updated `server/routes/courses.mjs` so lesson detail lookup resolves the course first and returns `400 Course not found` before issuing the lesson query. Also made `toNumber` preserve `null`, `undefined`, and empty-string values instead of coercing them to `0`.
+**Files Modified:** server/routes/courses.mjs, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Harden CreateCourse client-side validation
+
+**Prompt:** fix all
+**Changes:** Tightened validation in `CreateCourse.jsx` by adding allowlist checks for difficulty and exercise type, max-length checks aligned to backend limits, duplicate option-value detection, candlestick OHLC consistency validation, and a minimum one-content-lesson requirement. Also normalized and submitted trimmed course values from validated output.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Mirror CreateCourse validation on backend
+
+**Prompt:** go ahead
+**Changes:** Hardened `server/routes/create-course.mjs` to mirror client-side rules: strict field type/length validation, difficulty and exercise-type allowlists, non-negative integer `sort_order` checks, section content presence + valid image URL checks, duplicate multiple-choice option rejection, strict candlestick OHLC shape validation, and rejection of malformed options/data rows instead of silently dropping invalid entries.
+**Files Modified:** server/routes/create-course.mjs, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Update create-course tests for strict validation
+
+**Prompt:** update tests as wel
+**Changes:** Updated `server/test/create-course.test.js` to match stricter route behavior: course creation now requires valid difficulty input, invalid difficulty now returns `400`, missing exercise field expectation updated to `Missing required field: type`, added a new test for duplicate option values, and adjusted the success-path exercise payload to include only valid options/data rows.
+**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
 ---
 
 ### 3/17/2026 - Design partner account role system and database model

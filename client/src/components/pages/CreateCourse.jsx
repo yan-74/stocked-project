@@ -3,6 +3,25 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import './CreateCourse.css';
 
+const ALLOWED_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
+const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice']);
+
+const MAX_LENGTH = {
+	courseTitle: 255,
+	courseDescription: 2000,
+	lessonTitle: 255,
+	lessonDescription: 2000,
+	sectionHeading: 255,
+	sectionImage: 1000,
+	exerciseTitle: 255,
+	exerciseType: 50,
+	exerciseLegend: 2000,
+	correctAnswer: 255,
+	optionValue: 255,
+	optionLabel: 255,
+	candleTime: 32,
+};
+
 // Build the default shape for a lesson section row.
 function createEmptySection() {
 	return {
@@ -87,6 +106,34 @@ function isValidHttpUrl(value) {
 	}
 }
 
+function addMaxLengthError(errors, path, value, maxLength, label) {
+	if (value.length > maxLength) {
+		errors[path] = `${label} must be at most ${maxLength} characters.`;
+	}
+}
+
+function findDuplicateOptionValues(options) {
+	const seen = new Set();
+	const duplicates = new Set();
+
+	for (const option of options) {
+		if (seen.has(option.value)) {
+			duplicates.add(option.value);
+			continue;
+		}
+		seen.add(option.value);
+	}
+
+	return [...duplicates];
+}
+
+function hasValidCandleShape(row) {
+	if (row.high < row.low) return false;
+	if (row.open < row.low || row.open > row.high) return false;
+	if (row.close < row.low || row.close > row.high) return false;
+	return true;
+}
+
 // Parse the multiline options textarea into the array format expected by the API.
 function parseOptionLines(rawOptions) {
 	const invalidLineNumbers = [];
@@ -102,6 +149,11 @@ function parseOptionLines(rawOptions) {
 			const label = rawLabelParts.join('|').trim() || value;
 
 			if (!value) {
+				invalidLineNumbers.push(lineNumber);
+				return null;
+			}
+
+			if (value.length > MAX_LENGTH.optionValue || label.length > MAX_LENGTH.optionLabel) {
 				invalidLineNumbers.push(lineNumber);
 				return null;
 			}
@@ -140,10 +192,12 @@ function parseDataLines(rawData) {
 
 			if (
 				!row.time ||
+				row.time.length > MAX_LENGTH.candleTime ||
 				!Number.isFinite(row.open) ||
 				!Number.isFinite(row.high) ||
 				!Number.isFinite(row.low) ||
-				!Number.isFinite(row.close)
+				!Number.isFinite(row.close) ||
+				!hasValidCandleShape(row)
 			) {
 				invalidLineNumbers.push(lineNumber);
 				return null;
@@ -160,13 +214,20 @@ function parseDataLines(rawData) {
 // normalized nested data ready for the chained create requests.
 function validateCreateCourseForm(formData) {
 	const errors = {};
+	const courseTitle = formData.title.trim();
+	const courseDescription = formData.description.trim();
+	const difficulty = formData.difficulty.trim().toLowerCase();
 
-	if (!formData.title.trim()) {
+	if (!courseTitle) {
 		errors['course.title'] = 'Course title is required.';
 	}
+	addMaxLengthError(errors, 'course.title', courseTitle, MAX_LENGTH.courseTitle, 'Course title');
+	addMaxLengthError(errors, 'course.description', courseDescription, MAX_LENGTH.courseDescription, 'Course description');
 
-	if (!formData.difficulty.trim()) {
+	if (!difficulty) {
 		errors['course.difficulty'] = 'Select a difficulty.';
+	} else if (!ALLOWED_DIFFICULTY.has(difficulty)) {
+		errors['course.difficulty'] = 'Select a valid difficulty.';
 	}
 
 	const normalizedLessons = formData.lessons
@@ -176,6 +237,8 @@ function validateCreateCourseForm(formData) {
 			const lessonHasContent = hasLessonContent(lesson);
 			const title = lesson.title.trim();
 			const description = lesson.description.trim();
+			addMaxLengthError(errors, `lesson.${lessonIndex}.title`, title, MAX_LENGTH.lessonTitle, 'Lesson title');
+			addMaxLengthError(errors, `lesson.${lessonIndex}.description`, description, MAX_LENGTH.lessonDescription, 'Lesson description');
 
 			if (lessonHasContent && !title) {
 				errors[`lesson.${lessonIndex}.title`] = 'Lesson title is required when the lesson has content.';
@@ -193,6 +256,21 @@ function validateCreateCourseForm(formData) {
 						.split('\n')
 						.map((item) => item.trim())
 						.filter(Boolean);
+
+					addMaxLengthError(
+						errors,
+						`section.${lessonIndex}.${sectionIndex}.heading`,
+						heading,
+						MAX_LENGTH.sectionHeading,
+						'Section heading'
+					);
+					addMaxLengthError(
+						errors,
+						`section.${lessonIndex}.${sectionIndex}.image`,
+						image,
+						MAX_LENGTH.sectionImage,
+						'Section image URL'
+					);
 
 					if (image && !isValidHttpUrl(image)) {
 						errors[`section.${lessonIndex}.${sectionIndex}.image`] = 'Use a valid http:// or https:// image URL.';
@@ -217,8 +295,38 @@ function validateCreateCourseForm(formData) {
 					const type = exercise.type.trim();
 					const legend = exercise.legend.trim();
 					const correctAnswer = exercise.correctAnswer.trim();
+					const normalizedType = type.toLowerCase();
 					const { options, invalidLineNumbers: invalidOptionLines } = parseOptionLines(exercise.options);
 					const { data, invalidLineNumbers: invalidDataLines } = parseDataLines(exercise.data);
+
+					addMaxLengthError(
+						errors,
+						`exercise.${lessonIndex}.${exerciseIndex}.title`,
+						title,
+						MAX_LENGTH.exerciseTitle,
+						'Exercise title'
+					);
+					addMaxLengthError(
+						errors,
+						`exercise.${lessonIndex}.${exerciseIndex}.type`,
+						type,
+						MAX_LENGTH.exerciseType,
+						'Exercise type'
+					);
+					addMaxLengthError(
+						errors,
+						`exercise.${lessonIndex}.${exerciseIndex}.legend`,
+						legend,
+						MAX_LENGTH.exerciseLegend,
+						'Exercise legend'
+					);
+					addMaxLengthError(
+						errors,
+						`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`,
+						correctAnswer,
+						MAX_LENGTH.correctAnswer,
+						'Correct answer'
+					);
 
 					if (exerciseHasContent && !title) {
 						errors[`exercise.${lessonIndex}.${exerciseIndex}.title`] = 'Exercise title is required.';
@@ -226,6 +334,8 @@ function validateCreateCourseForm(formData) {
 
 					if (exerciseHasContent && !type) {
 						errors[`exercise.${lessonIndex}.${exerciseIndex}.type`] = 'Exercise type is required.';
+					} else if (exerciseHasContent && !ALLOWED_EXERCISE_TYPES.has(normalizedType)) {
+						errors[`exercise.${lessonIndex}.${exerciseIndex}.type`] = 'Exercise type is invalid.';
 					}
 
 					if (exerciseHasContent && !correctAnswer) {
@@ -240,9 +350,14 @@ function validateCreateCourseForm(formData) {
 						errors[`exercise.${lessonIndex}.${exerciseIndex}.data`] = `Invalid candle data on line(s): ${invalidDataLines.join(', ')}. Use time, open, high, low, close.`;
 					}
 
-					if (exerciseHasContent && type.toLowerCase() === 'multiple-choice') {
+					if (exerciseHasContent && normalizedType === 'multiple-choice') {
 						if (options.length < 2) {
 							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Multiple-choice exercises need at least 2 valid options.';
+						}
+
+						const duplicateValues = findDuplicateOptionValues(options);
+						if (duplicateValues.length > 0) {
+							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Option values must be unique.';
 						}
 
 						if (correctAnswer && !options.some((option) => option.value === correctAnswer)) {
@@ -250,7 +365,7 @@ function validateCreateCourseForm(formData) {
 						}
 					}
 
-					return { title, type, legend, correctAnswer, options, data };
+					return { title, type: normalizedType, legend, correctAnswer, options, data };
 				})
 				.filter(
 					(exercise) =>
@@ -265,9 +380,18 @@ function validateCreateCourseForm(formData) {
 		})
 		.filter((lesson) => lesson.title || lesson.description || lesson.sections.length > 0 || lesson.exercises.length > 0);
 
+	if (normalizedLessons.length === 0) {
+		errors['course.lessons'] = 'Add at least one lesson with content before creating the course.';
+	}
+
 	return {
 		errors,
 		normalizedLessons,
+		normalizedCourse: {
+			title: courseTitle,
+			description: courseDescription,
+			difficulty,
+		},
 	};
 }
 
@@ -528,7 +652,7 @@ function CreateCourse() {
 		setSubmitError('');
 
 		try {
-			const { errors, normalizedLessons } = validateCreateCourseForm(formData);
+			const { errors, normalizedLessons, normalizedCourse } = validateCreateCourseForm(formData);
 			if (Object.keys(errors).length > 0) {
 				setValidationErrors(errors);
 				setSubmitError('Please fix the highlighted fields and try again.');
@@ -544,9 +668,9 @@ function CreateCourse() {
 					Authorization: `Bearer ${session.access_token}`,
 				},
 				body: JSON.stringify({
-					title: formData.title,
-					description: formData.description,
-					difficulty: formData.difficulty || 'beginner',
+					title: normalizedCourse.title,
+					description: normalizedCourse.description,
+					difficulty: normalizedCourse.difficulty,
 				}),
 			});
 
@@ -714,6 +838,9 @@ function CreateCourse() {
 							<div>
 								<p className="create-course-eyebrow">Lessons</p>
 								<h2 className="create-course-section-title">Add Lesson Details</h2>
+								{getFieldError('course.lessons') ? (
+									<p className="create-course-field-error">{getFieldError('course.lessons')}</p>
+								) : null}
 							</div>
 							<button
 								type="button"

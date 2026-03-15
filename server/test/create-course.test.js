@@ -142,36 +142,24 @@ describe('Course authoring routes', () => {
     const res = await request(app)
       .post('/course-authoring/courses')
       .set('Authorization', 'Bearer token-1')
-      .send({ title: 'My Course' });
+      .send({ title: 'My Course', difficulty: 'beginner' });
 
     expect(res.status).to.equal(201);
     expect(res.body.course).to.include({ id: 22, title: 'My Course', source: 'community' });
   });
 
-  it('POST /course-authoring/courses normalizes invalid difficulty to beginner', async () => {
+  it('POST /course-authoring/courses returns 400 for invalid difficulty', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
-
-    const insertStub = sinon.stub().callsFake((payload) => {
-      expect(payload.difficulty).to.equal('beginner');
-      return {
-        select: sinon.stub().withArgs('id, title, description, difficulty, lesson_count, source, created_by, created_at').returns({
-          single: sinon.stub().resolves({
-            data: { id: 23, title: 'Another Course', difficulty: 'beginner', source: 'community' },
-            error: null
-          })
-        })
-      };
-    });
-
-    sinon.stub(supabase, 'from').withArgs('courses').returns({ insert: insertStub });
+    const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
       .post('/course-authoring/courses')
       .set('Authorization', 'Bearer token-1')
       .send({ title: 'Another Course', difficulty: 'expert' });
 
-    expect(res.status).to.equal(201);
-    expect(res.body.course).to.include({ id: 23, difficulty: 'beginner' });
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Select a valid difficulty' });
+    expect(fromStub.called).to.equal(false);
   });
 
   it('POST /course-authoring/courses/:courseId/lessons returns 400 for invalid course id', async () => {
@@ -382,7 +370,7 @@ describe('Course authoring routes', () => {
       .send({ title: 'Only title' });
 
     expect(res.status).to.equal(400);
-    expect(res.body).to.deep.equal({ error: 'Missing required fields: title, type, or correct_answer' });
+    expect(res.body).to.deep.equal({ error: 'Missing required field: type' });
     expect(fromStub.called).to.equal(false);
   });
 
@@ -424,6 +412,28 @@ describe('Course authoring routes', () => {
 
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'Correct answer must match one option value' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /course-authoring/lessons/:lessonId/exercises rejects duplicate option values', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({
+        title: 'MCQ',
+        type: 'multiple-choice',
+        correct_answer: 'A',
+        options: [
+          { value: 'A', label: 'Option A1' },
+          { value: 'A', label: 'Option A2' }
+        ]
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Option values must be unique' });
     expect(fromStub.called).to.equal(false);
   });
 
@@ -535,12 +545,10 @@ describe('Course authoring routes', () => {
         sort_order: 7,
         options: [
           { value: 'A', label: 'Option A' },
-          { value: 'B', label: 'Option B' },
-          { value: '', label: 'Invalid' }
+          { value: 'B', label: 'Option B' }
         ],
         data: [
-          { time: '2024-01-01', open: 10, close: 12, high: 13, low: 9 },
-          { time: 'bad-row', open: 'x', close: 4, high: 5, low: 2 }
+          { time: '2024-01-01', open: 10, close: 12, high: 13, low: 9 }
         ]
       });
 
