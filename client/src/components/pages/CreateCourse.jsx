@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/useAuth';
 import './CreateCourse.css';
 
 const ALLOWED_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
-const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice']);
+const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice', 'true-false']);
 
 const MAX_LENGTH = {
 	courseTitle: 255,
@@ -362,6 +362,17 @@ function validateCreateCourseForm(formData) {
 
 						if (correctAnswer && !options.some((option) => option.value === correctAnswer)) {
 							errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer must match one option value exactly.';
+						}
+					}
+
+					if (exerciseHasContent && normalizedType === 'true-false') {
+						if (options.length > 0) {
+							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'True/false exercises must not include options.';
+						}
+
+						const ca = correctAnswer.toLowerCase();
+						if (correctAnswer && ca !== 'true' && ca !== 'false') {
+							errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer must be "true" or "false".';
 						}
 					}
 
@@ -1058,6 +1069,7 @@ function CreateCourse() {
 														onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
 													>
 														<option value="multiple-choice">Multiple Choice</option>
+														<option value="true-false">True / False</option>
 													</select>
 													{getFieldError(`exercise.${index}.${exerciseIndex}.type`) ? (
 														<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.type`)}</p>
@@ -1068,19 +1080,41 @@ function CreateCourse() {
 													<label className="create-course-label" htmlFor={`exercise-answer-${index}-${exerciseIndex}`}>
 														Correct Answer
 													</label>
-													<input
-														id={`exercise-answer-${index}-${exerciseIndex}`}
-														name="correctAnswer"
-														type="text"
-														className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
-														aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
-														value={exercise.correctAnswer}
-														onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
-														placeholder="Must match one option value"
-													/>
-													{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
-														<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
-													) : null}
+													{exercise.type === 'true-false' ? (
+														<>
+															<select
+																id={`exercise-answer-${index}-${exerciseIndex}`}
+																name="correctAnswer"
+																className={`create-course-select${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+																aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
+																value={exercise.correctAnswer}
+																onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+															>
+																<option value="" disabled>Select correct answer</option>
+																<option value="true">True</option>
+																<option value="false">False</option>
+															</select>
+															{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
+																<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+															) : null}
+														</>
+													) : (
+														<>
+															<input
+																id={`exercise-answer-${index}-${exerciseIndex}`}
+																name="correctAnswer"
+																type="text"
+																className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+																aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
+																value={exercise.correctAnswer}
+																onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+																placeholder="Must match one option value"
+															/>
+															{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
+																<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+															) : null}
+														</>
+													)}
 												</div>
 											</div>
 
@@ -1100,7 +1134,8 @@ function CreateCourse() {
 												<p className="create-course-helper-text">This is the prompt students will read before answering.</p>
 											</div>
 
-											<div className="create-course-field-group">
+											{exercise.type !== 'true-false' && (
+												<div className="create-course-field-group">
 												<label className="create-course-label" htmlFor={`exercise-options-${index}-${exerciseIndex}`}>
 													Options
 												</label>
@@ -1118,7 +1153,8 @@ function CreateCourse() {
 												{getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? (
 													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.options`)}</p>
 												) : null}
-											</div>
+												</div>
+											)}
 
 											<div className="create-course-field-group">
 												<label className="create-course-label" htmlFor={`exercise-data-${index}-${exerciseIndex}`}>

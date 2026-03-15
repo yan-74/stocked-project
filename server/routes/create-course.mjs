@@ -6,7 +6,7 @@ import { ensureAuth } from '../middleware/ensure-auth.mjs';
 const router = express.Router();
 
 const ALLOWED_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
-const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice']);
+const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice', 'true-false', 'short-answer']);
 
 function normalizeText(input, maxLength = 255) {
   if (typeof input !== 'string') return null;
@@ -339,7 +339,7 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
   const type = normalizeText(req.body?.type, 50);
   const normalizedType = type?.toLowerCase();
   const legend = normalizeText(req.body?.legend, 2000);
-  const correctAnswer = normalizeText(req.body?.correct_answer);
+  let correctAnswer = normalizeText(req.body?.correct_answer);
   const options = Array.isArray(req.body?.options) ? req.body.options: [];
   const dataRows = Array.isArray(req.body?.data) ? req.body.data : [];
 
@@ -397,6 +397,22 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     if (!hasCorrectAnswer) {
       return res.status(400).json({ error: 'Correct answer must match one option value' });
     }
+  }
+
+  //validate true/false exercises
+  if (normalizedType === 'true-false') {
+    // true/false exercises should not include arbitrary options
+    if (options.length > 0) {
+      return res.status(400).json({ error: 'True/false exercises must not include options' });
+    }
+
+    const ca = (correctAnswer || '').toLowerCase();
+    if (ca !== 'true' && ca !== 'false') {
+      return res.status(400).json({ error: 'Correct answer for true-false exercises must be "true" or "false"' });
+    }
+
+    // store normalized boolean-string
+    correctAnswer = ca;
   }
 
   try{

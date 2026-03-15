@@ -234,8 +234,27 @@ function Lesson() {
                         name={`exercise-${exercise.id}`}
                         value={option.value}
                         onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                        checked={answers[exercise.id] === option.value}
                       />
                       <label>{option.label}</label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {/* TRUE / FALSE QUESTION */}
+              {exercise.type === 'true-false' && (
+                <ul className="lesson-options-list">
+                  {['true', 'false'].map((val) => (
+                    <li key={val} className="lesson-option-item">
+                      <input
+                        type="radio"
+                        name={`exercise-${exercise.id}`}
+                        value={val}
+                        onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                        checked={answers[exercise.id] === val}
+                        aria-checked={answers[exercise.id] === val}
+                      />
+                      <label>{val === 'true' ? 'True' : 'False'}</label>
                     </li>
                   ))}
                 </ul>
