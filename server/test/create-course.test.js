@@ -437,6 +437,146 @@ describe('Course authoring routes', () => {
     expect(fromStub.called).to.equal(false);
   });
 
+  it('POST /course-authoring/lessons/:lessonId/exercises rejects options for true-false exercises', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({
+        title: 'TFQ',
+        type: 'true-false',
+        correct_answer: 'true',
+        options: [ { value: 'A', label: 'Option A' } ]
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'True/false exercises must not include options' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /course-authoring/lessons/:lessonId/exercises validates true-false correct answer', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({
+        title: 'TFQ',
+        type: 'true-false',
+        correct_answer: 'yes'
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Correct answer for true-false exercises must be "true" or "false"' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /course-authoring/lessons/:lessonId/exercises creates true-false exercise without options', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 3 }, error: null });
+    const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
+
+    const courseMaybeSingleStub = sinon.stub().resolves({
+      data: { id: 1, title: 'Course A', lesson_count: 1, created_by: 'user-1', source: 'community' },
+      error: null
+    });
+    const courseEqSourceStub = sinon.stub().withArgs('source', 'community').returns({ maybeSingle: courseMaybeSingleStub });
+    const courseEqCreatedStub = sinon.stub().withArgs('created_by', 'user-1').returns({ eq: courseEqSourceStub });
+    const courseEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: courseEqCreatedStub });
+
+    const insertExerciseStub = sinon.stub().callsFake((payload) => {
+      expect(payload.lesson_id).to.equal('lesson-1');
+      expect(payload.correct_answer).to.equal('true');
+      expect(payload.type).to.equal('true-false');
+      return {
+        select: sinon.stub().withArgs('id, lesson_id, title, type, legend, sort_order').returns({
+          single: sinon.stub().resolves({ data: { id: 'exercise-tf-1', lesson_id: 'lesson-1', title: 'TFQ', type: 'true-false', sort_order: 5 }, error: null })
+        })
+      };
+    });
+
+    const updateLessonStub = sinon.stub().callsFake((payload) => ({ eq: sinon.stub().withArgs('id', 'lesson-1').resolves({ error: null }) }));
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('lessons').returns({ select: sinon.stub().withArgs('id, course_id, exercise_count').returns({ eq: lessonEqIdStub }), update: updateLessonStub });
+    fromStub.withArgs('courses').returns({ select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: courseEqIdStub }) });
+    fromStub.withArgs('exercises').returns({ insert: insertExerciseStub });
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({ title: 'TFQ', type: 'true-false', correct_answer: 'true', sort_order: 5 });
+
+    expect(res.status).to.equal(201);
+    expect(res.body.exercise).to.include({ lesson_id: 'lesson-1', title: 'TFQ', type: 'true-false' });
+    expect(fromStub.calledWith('exercises_options')).to.equal(false);
+  });
+
+  it('POST /course-authoring/lessons/:lessonId/exercises rejects options for short-answer exercises', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({
+        title: 'Short Q',
+        type: 'short-answer',
+        correct_answer: 'foobar',
+        options: [ { value: 'A', label: 'Option A' } ]
+      });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Short-answer exercises must not include options' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /course-authoring/lessons/:lessonId/exercises creates short-answer exercise without options', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 3 }, error: null });
+    const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
+
+    const courseMaybeSingleStub = sinon.stub().resolves({
+      data: { id: 1, title: 'Course A', lesson_count: 1, created_by: 'user-1', source: 'community' },
+      error: null
+    });
+    const courseEqSourceStub = sinon.stub().withArgs('source', 'community').returns({ maybeSingle: courseMaybeSingleStub });
+    const courseEqCreatedStub = sinon.stub().withArgs('created_by', 'user-1').returns({ eq: courseEqSourceStub });
+    const courseEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: courseEqCreatedStub });
+
+    const insertExerciseStub = sinon.stub().callsFake((payload) => {
+      expect(payload.lesson_id).to.equal('lesson-1');
+      expect(payload.correct_answer).to.equal('foobar');
+      expect(payload.type).to.equal('short-answer');
+      return {
+        select: sinon.stub().withArgs('id, lesson_id, title, type, legend, sort_order').returns({
+          single: sinon.stub().resolves({ data: { id: 'exercise-sa-1', lesson_id: 'lesson-1', title: 'Short Q', type: 'short-answer', sort_order: 6 }, error: null })
+        })
+      };
+    });
+
+    const updateLessonStub = sinon.stub().callsFake((payload) => ({ eq: sinon.stub().withArgs('id', 'lesson-1').resolves({ error: null }) }));
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('lessons').returns({ select: sinon.stub().withArgs('id, course_id, exercise_count').returns({ eq: lessonEqIdStub }), update: updateLessonStub });
+    fromStub.withArgs('courses').returns({ select: sinon.stub().withArgs('id, title, lesson_count, created_by, source').returns({ eq: courseEqIdStub }) });
+    fromStub.withArgs('exercises').returns({ insert: insertExerciseStub });
+
+    const res = await request(app)
+      .post('/course-authoring/lessons/lesson-1/exercises')
+      .set('Authorization', 'Bearer token-1')
+      .send({ title: 'Short Q', type: 'short-answer', correct_answer: 'foobar', sort_order: 6 });
+
+    expect(res.status).to.equal(201);
+    expect(res.body.exercise).to.include({ lesson_id: 'lesson-1', title: 'Short Q', type: 'short-answer' });
+    expect(fromStub.calledWith('exercises_options')).to.equal(false);
+  });
+
   it('POST /course-authoring/lessons/:lessonId/exercises returns 404 when lesson is not owned', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
 

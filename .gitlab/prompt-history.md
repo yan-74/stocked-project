@@ -31,8 +31,7 @@ Each entry should follow this structure:
 ### 2/4/2026 - Generate example data for course 1
 **Prompt:** here is the structure of data we are using for our candlestick chart: const data = [ { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 }, { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 }, ]; give me data for an exercise relating to break of structure that has one candle that is the clear break of structure
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
-**Files Modified:** Course.jsx
----
+**Files Modified:** Course.jsx---
 ### 13/3/2026 - Increase test coverage for `courses.mjs`
 
 **Prompt:** I ran coverage tests on courses.mjs and these were the results:
@@ -2215,6 +2214,14 @@ so we hit at least 100% on the funcs
 - Backend: extended `server/routes/create-course.mjs` to accept `true-false` and `short-answer` exercise types, reject `options` for types that don't support them, normalize `correct_answer` for `true-false` to a lowercase "true"/"false" string, and keep existing candlestick/options validations. Added logic in `server/routes/questions.mjs` to fetch the exercise `type` and perform a trimmed, case-insensitive comparison for `short-answer` answers while leaving strict equality for `multiple-choice` and `true-false` checks.
 - Client: updated `client/src/components/pages/CreateCourse.jsx` to include `true-false` and `short-answer` in the exercise-type allowlist, render the new select options, validate that `short-answer` exercises do not include options, and add a dedicated short-answer text input + helper text when authoring. Updated `client/src/components/pages/Lesson.jsx` to render True/False radio buttons (with checked state) and a short-answer text input for student answers.
 **Files Modified:** server/routes/create-course.mjs, server/routes/questions.mjs, client/src/components/pages/CreateCourse.jsx, client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add unit tests for true/false and short-answer exercises
+
+**Prompt:** add tests covering new exercise types and validations
+**Changes:**
+- Tests: Extended `server/test/create-course.test.js` with unit tests that cover validation and creation flows for the newly added `true-false` and `short-answer` exercise types. New tests assert rejection when `options` are provided for unsupported types, validate allowed `true`/`false` values for `true-false`, and verify successful creation of both exercise types without inserting option rows.
+**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
 ---
 
 ### 3/17/2026 - Design partner account role system and database model
