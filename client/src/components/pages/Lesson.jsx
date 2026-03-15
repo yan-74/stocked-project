@@ -259,6 +259,20 @@ function Lesson() {
                   ))}
                 </ul>
               )}
+              {/* SHORT ANSWER QUESTION */}
+              {exercise.type === 'short-answer' && (
+                <div className="lesson-short-answer">
+                  <label htmlFor={`exercise-${exercise.id}-short`} className="sr-only">Answer</label>
+                  <input
+                    id={`exercise-${exercise.id}-short`}
+                    type="text"
+                    value={answers[exercise.id] || ''}
+                    onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                    className="create-course-input"
+                    placeholder="Type your answer here"
+                  />
+                </div>
+              )}
               <button className="lesson-submit-btn" type="submit">Answer</button>
             </fieldset>
           </form>

@@ -2208,6 +2208,15 @@ so we hit at least 100% on the funcs
 **Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/16/2026 - Add new exercise types -> short answer and true/false
+
+**Prompt:** add new types of exercises, short answer + true/false
+**Changes:**
+- Backend: extended `server/routes/create-course.mjs` to accept `true-false` and `short-answer` exercise types, reject `options` for types that don't support them, normalize `correct_answer` for `true-false` to a lowercase "true"/"false" string, and keep existing candlestick/options validations. Added logic in `server/routes/questions.mjs` to fetch the exercise `type` and perform a trimmed, case-insensitive comparison for `short-answer` answers while leaving strict equality for `multiple-choice` and `true-false` checks.
+- Client: updated `client/src/components/pages/CreateCourse.jsx` to include `true-false` and `short-answer` in the exercise-type allowlist, render the new select options, validate that `short-answer` exercises do not include options, and add a dedicated short-answer text input + helper text when authoring. Updated `client/src/components/pages/Lesson.jsx` to render True/False radio buttons (with checked state) and a short-answer text input for student answers.
+**Files Modified:** server/routes/create-course.mjs, server/routes/questions.mjs, client/src/components/pages/CreateCourse.jsx, client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
 ### 3/17/2026 - Design partner account role system and database model
 
 **Prompt:** How should we design a partner account type system to allow new users to register as either regular learners or partners? Discuss database schema and authentication approach.

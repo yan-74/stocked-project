@@ -415,6 +415,17 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     correctAnswer = ca;
   }
 
+  //validate short-answer exercises
+  if (normalizedType === 'short-answer') {
+    // short-answer exercises should not include options
+    if (options.length > 0) {
+      return res.status(400).json({ error: 'Short-answer exercises must not include options' });
+    }
+
+    // correctAnswer is free-form text but must exist (already validated) and was normalized above
+    // No additional normalization here; comparison is handled by question-check endpoint.
+  }
+
   try{
     const lesson = await getOwnedLesson(lessonId, req.user.id);
     if (!lesson) {
