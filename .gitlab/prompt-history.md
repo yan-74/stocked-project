@@ -2089,3 +2089,26 @@ portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
 so we hit at least 100% on the funcs
 **Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
 **Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add Stripe billing schema foundations
+
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Split billing migration into subscriptions and payments
+
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
