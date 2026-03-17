@@ -22,6 +22,7 @@ export function makeSupabaseAdmin() {
 export const supabaseAdmin = process.env.NODE_ENV === "test"
   ? {
       schema: () => ({}),
+      from: () => ({}),
       auth: { admin: { listUsers: () => ({}) } }
     }
   : makeSupabaseAdmin();
@@ -92,6 +93,28 @@ router.post("/login-activity", ensureAuth, async (req, res) => {
     return res.status(204).send();
   } catch (error) {
     return res.status(500).json({ error: "Failed to record login activity" });
+  }
+});
+
+router.get("/profile", ensureAuth, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username, account_type, is_partner")
+      .eq("id", req.user.id)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    return res.status(200).json(data);
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "Server error" });
   }
 });
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { supabase } from "../../supabaseClient";
@@ -13,16 +13,19 @@ function isValidEmail(email) {
 }
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
   const [username, setUsername] = useState("");
+  const [accountType, setAccountType] = useState("regular");
+  const [showPartnerModal, setShowPartnerModal] = useState(false);
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [syncingOAuthRole, setSyncingOAuthRole] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
 
   const pwError = useMemo(() => validatePassword(pw), [pw]);
@@ -43,10 +46,11 @@ export default function Register() {
 
   const handleGoogleSignIn = async () => {
     try {
+      const oauthAccountType = ["regular", "partner"].includes(accountType) ? accountType : "regular";
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/`
+          redirectTo: `${window.location.origin}/register?oauthAccountType=${encodeURIComponent(oauthAccountType)}`
         }
       });
       if (error) throw error;
@@ -54,6 +58,88 @@ export default function Register() {
       setMsg(err?.message || "Failed to sign in with Google.");
       setIsRateLimited(false);
     }
+  };
+
+  useEffect(() => {
+    const oauthAccountType = new URLSearchParams(window.location.search).get("oauthAccountType");
+
+    if (!user?.id) {
+      return;
+    }
+
+    if (!oauthAccountType) {
+      navigate("/", { replace: true });
+      return;
+    }
+
+    if (!["regular", "partner"].includes(oauthAccountType)) {
+      navigate("/", { replace: true });
+      return;
+    }
+
+    let active = true;
+
+    const syncOAuthAccountType = async () => {
+      setSyncingOAuthRole(true);
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            account_type: oauthAccountType,
+            is_partner: oauthAccountType === "partner",
+          })
+          .eq("id", user.id);
+
+        if (error) {
+          throw error;
+        }
+
+        if (!active) {
+          return;
+        }
+
+        setAccountType(oauthAccountType);
+        if (oauthAccountType === "partner") {
+          setMsg("Partner account selected. Your Google sign-up is marked as a partner account.");
+        }
+
+        navigate("/", { replace: true });
+      } catch (err) {
+        if (!active) {
+          return;
+        }
+        setMsg(err?.message || "Failed to apply selected account type after Google sign-in.");
+      } finally {
+        if (active) {
+          setSyncingOAuthRole(false);
+        }
+      }
+    };
+
+    syncOAuthAccountType();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, navigate]);
+
+  const openPartnerModal = () => {
+    if (loading) return;
+    setShowPartnerModal(true);
+  };
+
+  const closePartnerModal = () => {
+    setShowPartnerModal(false);
+  };
+
+  const chooseRegularAccount = () => {
+    setAccountType("regular");
+    setShowPartnerModal(false);
+  };
+
+  const choosePartnerAccount = () => {
+    setAccountType("partner");
+    setShowPartnerModal(false);
   };
 
   const onSubmit = async (e) => {
@@ -76,6 +162,10 @@ export default function Register() {
     }
     if (pwError) {
       setMsg(pwError);
+      return;
+    }
+    if (!["regular", "partner"].includes(accountType)) {
+      setMsg("Please select a valid account type.");
       return;
     }
 
@@ -109,9 +199,13 @@ export default function Register() {
       }
 
       // 2) create account
-      await register(trimmedEmail, pw, username.trim());
+      await register(trimmedEmail, pw, username.trim(), accountType);
 
-      setMsg("Registered. Check your email to confirm, then log in.");
+      setMsg(
+        accountType === "partner"
+          ? "Partner account created. Check your email to confirm, then log in."
+          : "Registered. Check your email to confirm, then log in."
+      );
     } catch (err) {
       const errorMessage = err?.message || "Registration failed.";
       
@@ -191,7 +285,21 @@ export default function Register() {
               </div>
             )}
 
-            <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
+            <div className="register-partner-entry">
+              <button
+                type="button"
+                className="register-partner-btn"
+                onClick={openPartnerModal}
+                disabled={loading}
+              >
+                Sign up as a Partner
+              </button>
+              <div className="register-partner-status">
+                Account type: {accountType === "partner" ? "Partner" : "Regular"}
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading || syncingOAuthRole || !canSubmit} className="register-submit-btn">
               {loading ? (
                 <span className="register-submit-skeleton-wrap" aria-live="polite">
                   <span className="register-submit-sr-only">Registering...</span>
@@ -249,7 +357,7 @@ export default function Register() {
             type="button"
             onClick={handleGoogleSignIn}
             className="register-google-btn"
-            disabled={loading}
+            disabled={loading || syncingOAuthRole}
           >
             <svg className="register-google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -268,6 +376,49 @@ export default function Register() {
           </div>
         </div>
       </div>
+
+      {showPartnerModal && (
+        <div className="register-partner-modal-overlay" onClick={closePartnerModal}>
+          <div className="register-partner-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="register-partner-modal-header">
+              <h3>Partner account overview</h3>
+              <button
+                type="button"
+                className="register-partner-modal-close"
+                onClick={closePartnerModal}
+                aria-label="Close partner account details"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="register-partner-modal-content">
+              <p>As a partner, you will be able to create your own courses and invite students into your courses.</p>
+              <p>This is a partner account, so you cannot complete our base courses and you will not have interactive learner features like badges.</p>
+              <p className="register-partner-modal-warning">
+                <strong>⚠ Payment notice:</strong> Payment processing for partner accounts will be added later and is still in development.
+              </p>
+            </div>
+
+            <div className="register-partner-modal-actions">
+              <button
+                type="button"
+                className="register-partner-modal-btn register-partner-modal-btn-secondary"
+                onClick={chooseRegularAccount}
+              >
+                Keep Regular Account
+              </button>
+              <button
+                type="button"
+                className="register-partner-modal-btn register-partner-modal-btn-primary"
+                onClick={choosePartnerAccount}
+              >
+                Continue as Partner
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

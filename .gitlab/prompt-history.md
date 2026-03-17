@@ -2121,3 +2121,73 @@ portfolio page chart component wired to it
 **Changes:** Added a `Free Scroll` checkbox control to `PortfolioValuationChart` header. Wired the toggle to Lightweight Charts interaction options (`handleScroll`, `handleScale`, and `kineticScroll`) and adjusted `timeScale.rightOffset` when enabled for easier panning. Updated auto-fit behavior so `fitContent()` runs only when free-scroll is off, preserving manual viewport position while users explore chart history.
 **Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
 ---
+
+### 3/17/2026 - Design partner account role system and database model
+
+**Prompt:** How should we design a partner account type system to allow new users to register as either regular learners or partners? Discuss database schema and authentication approach.
+**Changes:** None - Used for research and planning. Discussed entitlement-based model with `account_type` enum field and `is_partner` boolean flag in profiles table. Decided on Supabase metadata during signup for account type, with database trigger creating profile row.
+**Files Modified:** No files modified - Design discussion only
+---
+
+### 3/17/2026 - Extend auth context with account type validation
+
+**Prompt:** Add account type validation and extend the register function to accept and pass a partner/regular role during signup.
+**Changes:** Updated `AuthContext.jsx` to add `ALLOWED_ACCOUNT_TYPES` set with "regular" and "partner" values. Created `normalizeAccountType()` helper function for validation and lowercasing. Modified `register()` function to accept fourth parameter `accountType = "regular"` and pass it in the `raw_user_meta_data` of the Supabase signup payload.
+**Files Modified:** client/src/auth/AuthContext.jsx, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Redesign register UI with partner account modal
+
+**Prompt:** Update the register form to include a partner signup option via modal, replacing the radio button selector approach.
+**Changes:** Refactored `Register.jsx` to replace radio button fieldset with a "Sign up as Partner" button that triggers a modal. Added state management for `accountType`, `showPartnerModal`, and `syncingOAuthRole`. Implemented modal handlers (`openPartnerModal`, `closePartnerModal`, `chooseRegularAccount`, `choosePartnerAccount`). Updated form submission to call `register(..., accountType)` with the selected role. Added redirect logic so authenticated users navigating to register are sent to the landing page.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Style register component with partner modal CSS
+
+**Prompt:** Add CSS styling for the new partner account modal and related UI elements.
+**Changes:** Removed radio button selector styles from `Register.css`. Added `.register-partner-entry`, `.register-partner-btn`, and `.register-partner-status` styles for the entry section. Added complete modal styling: `.register-partner-modal-overlay` (fixed positioning, dark overlay), `.register-partner-modal` (card container), `.register-partner-modal-header` (with title), `.register-partner-modal-close` (absolute-positioned close button), `.register-partner-modal-content` (body text), `.register-partner-modal-warning` (red-tinted payment notice), and `.register-partner-modal-actions` with button pairs.
+**Files Modified:** client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Display account type in user profile
+
+**Prompt:** Add account type and partner status fields to the profile display.
+**Changes:** Extended all `.select()` queries in `Profile.jsx` to include `"account_type, is_partner"` fields. Added a profile info row to display the account type with human-readable formatting: `Partner` for partner accounts, `Regular` for regular accounts. Updated all four profile query locations: avatar upload, initial profile load, username update, and learning reset.
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Add backend profile role retrieval endpoint
+
+**Prompt:** Create a protected API endpoint that returns the authenticated user's account type and partner status.
+**Changes:** Added `GET /api/auth/profile` endpoint in `auth.mjs` protected by `ensureAuth` middleware. Endpoint queries the profiles table to fetch `id, username, account_type, is_partner` for the authenticated user. Returns 200 with role data on success, 404 if profile missing, and 500 on query errors. Updated test-mode mock to include required `supabaseAdmin.from()` method.
+**Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Add backend tests for profile role retrieval
+
+**Prompt:** Write unit tests for the new profile endpoint to verify auth guard and role data return.
+**Changes:** Added three test cases to `auth.test.js` for the `GET /api/auth/profile` endpoint: (1) returns 401 without Authorization header, (2) returns 200 with role fields (`account_type`, `is_partner`) for authenticated user with partner role, (3) returns 500 when profile query fails.
+**Files Modified:** server/test/auth.test.js, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Fix OAuth Google signup to respect partner role selection
+
+**Prompt:** Google OAuth signup is defaulting users to regular accounts regardless of selection. Add logic to persist the selected role through the OAuth redirect flow.
+**Changes:** Modified `handleGoogleSignIn()` in `Register.jsx` to pass `accountType` as a URL query parameter (`oauthAccountType`) in the redirect. Added `useEffect` hook that captures the `oauthAccountType` query param after user authentication, automatically updates the user profile's `account_type` field via Supabase client, and then redirects to landing page. This ensures Google OAuth respects the partner vs. regular selection made before the provider flow.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Polish register modal UX and styling
+
+**Prompt:** Improve the partner modal UX by adjusting close button placement and making the payment warning more visually prominent.
+**Changes:** Updated `.register-partner-modal-close` to use absolute positioning (`top: 0.9rem; right: 0.9rem`) for cleaner alignment in the modal header. Redesigned `.register-partner-modal-warning` with red accent colors (`rgba(239, 68, 68, 0.1)` background, `#ef4444` border/text) to match the app's error/warning palette and draw attention to the payment requirement. Added visual hierarchy by adjusting padding and font weight in warning box.
+**Files Modified:** client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/17/2026 - Validate all changes and generate MR description
+
+**Prompt:** Run lint and test suite to validate all code changes, then generate a merge request description that closes the partner signup epic and all child issues.
+**Changes:** Executed `npm run lint` (client: ✅ clean), `npm test` (client: 42 tests passing, 7 files), and `npm test` (server: 150 tests passing, including 3 new profile endpoint tests). Generated comprehensive MR description referencing closure of issues #197 (parent epic), #201 (DB model), #202 (API extensions), #203 (Register UI), #204 (profile retrieval), #205 (tests). Included detailed implementation summary, OAuth bug fix details, and brief scope for follow-up issue #206 (Partner-Specific Profile).
+**Files Modified:** .gitlab/prompt-history.md
+---

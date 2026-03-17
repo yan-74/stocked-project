@@ -175,6 +175,137 @@
   font-size: 1rem;
 }
 
+.register-partner-entry {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.register-partner-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.375rem;
+  border: 1px solid #374151;
+  background-color: #242424;
+  color: #f3f4f6;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.register-partner-btn:hover:not(:disabled) {
+  border-color: #4ade80;
+  background-color: #2d2d2d;
+}
+
+.register-partner-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-partner-status {
+  font-size: 0.85rem;
+  color: #d1d5db;
+}
+
+.register-partner-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.register-partner-modal {
+  width: min(100%, 560px);
+  border-radius: 0.6rem;
+  border: 1px solid #374151;
+  background: #1a1a1a;
+  padding: 1rem;
+  position: relative;
+}
+
+.register-partner-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-right: 3rem;
+}
+
+.register-partner-modal-header h3 {
+  margin: 0;
+  color: #f3f4f6;
+  font-size: 1.15rem;
+}
+
+.register-partner-modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  border: 1px solid #374151;
+  background: #242424;
+  color: #d1d5db;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-partner-modal-content {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+  color: #d1d5db;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.register-partner-modal-content p {
+  margin: 0;
+}
+
+.register-partner-modal-warning {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+.register-partner-modal-actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.register-partner-modal-btn {
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #374151;
+}
+
+.register-partner-modal-btn-secondary {
+  background: #242424;
+  color: #f3f4f6;
+}
+
+.register-partner-modal-btn-primary {
+  background: #4ade80;
+  color: #000;
+  border-color: #4ade80;
+}
+
 .register-message {
   padding: 0.75rem;
   border-radius: 0.375rem;
