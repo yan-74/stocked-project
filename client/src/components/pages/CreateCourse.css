@@ -146,7 +146,6 @@
 }
 
 .create-course-lesson-title {
-	font-size: 1rem;
 	font-weight: 700;
 }
 
@@ -216,9 +215,43 @@
 .create-course-actions {
 	display: flex;
 	justify-content: flex-end;
+	gap: 0.6rem;
 	padding-top: 0.35rem;
 	border-top: 1px solid rgba(55, 65, 81, 0.9);
 	margin-top: 0.25rem;
+}
+
+.create-course-lesson-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.create-course-lesson-preview {
+	margin-top: 0.85rem;
+	border-top: 1px solid rgba(74, 222, 128, 0.7);
+	padding-top: 0.85rem;
+	display: grid;
+	gap: 0.85rem;
+}
+
+.create-course-preview-muted {
+	margin: 0;
+	color: #9ca3af;
+	font-size: 0.85rem;
+}
+
+.create-course-lesson-preview .lesson-page {
+	padding: 0;
+	background: transparent;
+	min-height: auto;
+}
+
+.create-course-lesson-preview .lesson-header,
+.create-course-lesson-preview .lesson-section-card,
+.create-course-lesson-preview .lesson-exercise-card,
+.create-course-lesson-preview .lesson-comments-wrap {
+	background-color: rgba(17, 24, 39, 0.65);
 }
 
 .create-course-field-error,
@@ -270,5 +303,14 @@
 	.create-course-remove-btn {
 		width: 100%;
 		justify-content: center;
+	}
+
+	.create-course-actions {
+		flex-direction: column-reverse;
+	}
+
+	.create-course-lesson-actions {
+		flex-direction: column;
+		align-items: stretch;
 	}
 }

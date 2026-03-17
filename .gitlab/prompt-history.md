@@ -256,8 +256,7 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 ### 2/11/2026 - Fix CORS configuration review
 
 **Prompt:** Our teacher asked about our CORS usage. Is there an issue with how we configured it?
-**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.
-**Files Modified:** No files modified — Code review discussion
+**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.**Files Modified:** No files modified — Code review discussion
 ---
 
 ### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
@@ -2294,3 +2293,26 @@ so we hit at least 100% on the funcs
 **Files Modified:** .gitlab/prompt-history.md
 ---
 
+### 17/3/2026 - Add course creation preview
+
+**Prompt:** I want to add a preview feature to my course creation component so that users can see how it will look beforehand, how should I implement it
+**Changes:** Added a toggleable course preview section to the Create Course authoring page that renders a student-facing view of the current draft (course metadata, lessons, sections, and exercises) with inline warnings for invalid option/data rows. Updated styles to support preview cards, pills, and responsive action button layout.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Switch to per-lesson previews
+
+**Prompt:** actually I changed my mind
+
+I want each lesson to be previewable, not the course
+
+and when you preview the lesson it should be formatted the same as the actual lesson component, its like a preview into how it will actually look like you know
+**Changes:** Replaced the course-level preview with per-lesson preview toggles that render Lesson-styled markup (sections, exercises, charts) inside the authoring card. Added scoped Lesson.css import and CreateCourse.css overrides to match the live lesson layout without changing the rest of the authoring UI.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Fix lesson preview syntax
+
+**Prompt:** fix syntax errors
+**Changes:** Extracted the lesson preview JSX into a helper to simplify nesting, fixed the closing braces for the lessons map return, and corrected preview paragraph JSX structure so the CreateCourse page parses cleanly.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import parse from 'html-react-parser';
+import BTViz from '../Visualizers/BT-Visualizer.jsx';
 import { useAuth } from '../../auth/useAuth';
+import './Lesson.css';
 import './CreateCourse.css';
 
 const ALLOWED_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
@@ -412,6 +415,67 @@ function validateCreateCourseForm(formData) {
 	};
 }
 
+// Convert authoring form data into a clean, student-facing preview payload.
+function buildPreviewLesson(lesson, lessonIndex) {
+	const title = lesson.title.trim() || `Lesson ${lessonIndex + 1}`;
+	const description = lesson.description.trim();
+	const sections = lesson.sections
+		.map((section) => {
+			if (!hasSectionContent(section)) {
+				return null;
+			}
+
+			const paragraphs = section.paragraphs
+				.split('\n')
+				.map((paragraph) => paragraph.trim())
+				.filter(Boolean);
+			const list = section.list
+				.split('\n')
+				.map((item) => item.trim())
+				.filter(Boolean);
+
+			return {
+				heading: section.heading.trim(),
+				image: section.image.trim(),
+				paragraphs,
+				list,
+			};
+		})
+		.filter(Boolean);
+
+	const exercises = lesson.exercises
+		.map((exercise) => {
+			if (!hasExerciseContent(exercise) && !exercise.title.trim()) {
+				return null;
+			}
+
+			const { options } = parseOptionLines(exercise.options);
+			const { data } = parseDataLines(exercise.data);
+
+			return {
+				title: exercise.title.trim() || 'Untitled Exercise',
+				type: exercise.type,
+				legend: exercise.legend.trim(),
+				options,
+				data,
+			};
+		})
+		.filter(Boolean);
+
+	return {
+		title,
+		description,
+		sections,
+		exercises,
+		hasContent: Boolean(
+			lesson.title.trim() ||
+			description ||
+			sections.length > 0 ||
+			exercises.length > 0
+		),
+	};
+}
+
 // CreateCourse manages the authoring UI for a course and its nested lessons,
 // sections, and exercises before sending everything to the backend.
 function CreateCourse() {
@@ -427,6 +491,7 @@ function CreateCourse() {
 	const [submitError, setSubmitError] = useState('');
 	// Store field-specific validation messages using path-like keys.
 	const [validationErrors, setValidationErrors] = useState({});
+	const [openLessonPreviews, setOpenLessonPreviews] = useState({});
 
 	// Remove one field error as soon as the user edits that specific field again.
 	function clearValidationError(path) {
@@ -444,6 +509,138 @@ function CreateCourse() {
 	// Read a field-specific error message from the validation map.
 	function getFieldError(path) {
 		return validationErrors[path] || '';
+	}
+
+	function toggleLessonPreview(index) {
+		setOpenLessonPreviews((current) => ({
+			...current,
+			[index]: !current[index],
+		}));
+	}
+
+	function renderLessonPreview(previewLesson, lessonIndex, isOpen) {
+		if (!isOpen) {
+			return null;
+		}
+
+		return (
+			<div
+				className="create-course-lesson-preview"
+				aria-label={`Preview for lesson ${lessonIndex + 1}`}
+			>
+				<h2>Preview for lesson {lessonIndex + 1}</h2>
+				<p className="create-course-preview-muted">
+					This is how the lesson will look to students.
+				</p>
+				<section className="lesson-page" aria-label={`Lesson ${lessonIndex + 1} preview`}>
+					<header className="lesson-header">
+						<span className="lesson-back-link">Preview only</span>
+						<h1 className="lesson-title">{previewLesson.title}</h1>
+					</header>
+
+					{previewLesson.sections.length > 0 ? (
+						<section className="lesson-content" aria-label="Lesson content">
+							{previewLesson.sections.map((section, sectionIndex) => (
+								<article key={`preview-section-${lessonIndex}-${sectionIndex}`} className="lesson-section-card">
+									<h2 className="lesson-section-heading">{section.heading}</h2>
+
+									{section.image ? (
+										<img
+											className="lesson-section-image"
+											src={section.image}
+											alt={section.heading || 'Lesson section image'}
+										/>
+									) : null}
+									{section.paragraphs.map((paragraph, paragraphIndex) => (
+										<p
+											key={`preview-paragraph-${lessonIndex}-${sectionIndex}-${paragraphIndex}`}
+											className="lesson-section-paragraph"
+										>
+											{parse(paragraph)}
+										</p>
+									))}
+									{section.list.length > 0 ? (
+										<ul className="lesson-section-list">
+											{section.list.map((item, itemIndex) => (
+												<li key={`preview-list-${lessonIndex}-${sectionIndex}-${itemIndex}`}>{parse(item)}</li>
+											))}
+										</ul>
+									) : null}
+								</article>
+							))}
+						</section>
+					) : null}
+
+					{previewLesson.exercises.length > 0
+						? previewLesson.exercises.map((exercise, exerciseIndex) => (
+								<section
+									key={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
+									className="lesson-exercise-card"
+								>
+									<h3 className="lesson-exercise-title">{exercise.title}</h3>
+									{exercise.data.length > 0 ? <BTViz data={exercise.data} /> : null}
+									<form
+										className="lesson-exercise-form"
+										onSubmit={(event) => event.preventDefault()}
+									>
+										<fieldset className="lesson-exercise-fieldset" disabled>
+											<legend>{parse(exercise.legend || '')}</legend>
+											{exercise.type === 'multiple-choice' ? (
+												<ul className="lesson-options-list">
+													{exercise.options.map((option, optionIndex) => (
+														<li
+															key={`preview-option-${lessonIndex}-${exerciseIndex}-${optionIndex}`}
+															className="lesson-option-item"
+														>
+															<input
+																type="radio"
+																name={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
+																value={option.value}
+																readOnly
+															/>
+															<label>{option.label}</label>
+														</li>
+													))}
+												</ul>
+											) : exercise.type === 'true-false' ? (
+												<ul className="lesson-options-list">
+													{['true', 'false'].map((value) => (
+														<li key={value} className="lesson-option-item">
+															<input
+																type="radio"
+																name={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
+																value={value}
+																readOnly
+															/>
+															<label>{value === 'true' ? 'True' : 'False'}</label>
+														</li>
+													))}
+												</ul>
+											) : (
+												<div className="lesson-short-answer">
+													<label htmlFor={`preview-short-${lessonIndex}-${exerciseIndex}`} className="sr-only">
+														Answer
+													</label>
+													<input
+														id={`preview-short-${lessonIndex}-${exerciseIndex}`}
+														type="text"
+														className="create-course-input"
+														placeholder="Type your answer here"
+														readOnly
+													/>
+												</div>
+											)}
+											<button className="lesson-submit-btn" type="button" disabled>
+												Answer
+											</button>
+										</fieldset>
+									</form>
+								</section>
+							))
+							: null}
+				</section>
+			</div>
+		);
 	}
 
 	// Update top-level course fields like title, description, and difficulty.
@@ -481,6 +678,7 @@ function CreateCourse() {
 	function handleAddLesson() {
 		setSubmitError('');
 		setValidationErrors({});
+		setOpenLessonPreviews({});
 		setFormData((current) => ({
 			...current,
 			lessons: [...current.lessons, createEmptyLesson()],
@@ -639,6 +837,7 @@ function CreateCourse() {
 	function handleRemoveLesson(index) {
 		setSubmitError('');
 		setValidationErrors({});
+		setOpenLessonPreviews({});
 		setFormData((current) => {
 			if (current.lessons.length === 1) {
 				return {
@@ -868,18 +1067,31 @@ function CreateCourse() {
 							</button>
 						</div>
 
-						{formData.lessons.map((lesson, index) => (
-							<div key={`lesson-${index}`} className="create-course-lesson-card">
-								<div className="create-course-lesson-header">
-									<h3 className="create-course-lesson-title">Lesson {index + 1}</h3>
-									<button
-										type="button"
-										className="create-course-remove-btn"
-										onClick={() => handleRemoveLesson(index)}
-									>
-										Remove
-									</button>
-								</div>
+						{formData.lessons.map((lesson, index) => {
+							const previewLesson = buildPreviewLesson(lesson, index);
+							const isPreviewOpen = Boolean(openLessonPreviews[index]);
+
+							return (
+								<div key={`lesson-${index}`} className="create-course-lesson-card">
+									<div className="create-course-lesson-header">
+										<h2 className="create-course-lesson-title">Lesson {index + 1}</h2>
+										<div className="create-course-lesson-actions">
+											<button
+												type="button"
+												className="create-course-secondary-btn"
+												onClick={() => toggleLessonPreview(index)}
+											>
+												{isPreviewOpen ? 'Hide Preview' : 'Preview Lesson'}
+											</button>
+											<button
+												type="button"
+												className="create-course-remove-btn"
+												onClick={() => handleRemoveLesson(index)}
+											>
+												Remove
+											</button>
+										</div>
+									</div>
 
 								<div className="create-course-field-group">
 									<label className="create-course-label" htmlFor={`lesson-title-${index}`}>
@@ -1202,8 +1414,10 @@ function CreateCourse() {
 										</div>
 									))}
 								</section>
+								{renderLessonPreview(previewLesson, index, isPreviewOpen)}
 							</div>
-						))}
+						);
+					})}
 					</section>
 
 					{/* Form-level error summary shown when validation or submission fails. */}
