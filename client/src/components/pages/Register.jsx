@@ -63,12 +63,17 @@ export default function Register() {
   useEffect(() => {
     const oauthAccountType = new URLSearchParams(window.location.search).get("oauthAccountType");
 
-    if (!user?.id || !oauthAccountType) {
+    if (!user?.id) {
+      return;
+    }
+
+    if (!oauthAccountType) {
+      navigate("/", { replace: true });
       return;
     }
 
     if (!["regular", "partner"].includes(oauthAccountType)) {
-      navigate("/register", { replace: true });
+      navigate("/", { replace: true });
       return;
     }
 
@@ -98,7 +103,7 @@ export default function Register() {
           setMsg("Partner account selected. Your Google sign-up is marked as a partner account.");
         }
 
-        navigate("/register", { replace: true });
+        navigate("/", { replace: true });
       } catch (err) {
         if (!active) {
           return;
