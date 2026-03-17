@@ -6,6 +6,16 @@ import { supabase } from "../supabaseClient";
 import { AuthContext } from "./authContext";
 import { requestStreakRefresh } from "../utils/streakRefresh";
 
+const ALLOWED_ACCOUNT_TYPES = new Set(["regular", "partner"]);
+
+function normalizeAccountType(accountType) {
+    const normalized = String(accountType ?? "regular").trim().toLowerCase();
+    if (!ALLOWED_ACCOUNT_TYPES.has(normalized)) {
+        throw new Error("Unsupported account type. Please choose Regular or Partner.");
+    }
+    return normalized;
+}
+
 // Authprovider -> wrapper component
 // Owns and manages all auth state and logic
 export function AuthProvider ({ children }) {
@@ -56,11 +66,18 @@ export function AuthProvider ({ children }) {
         return {
             // username is stored in Supabase user metadata so the DB trigger
             // (handle_new_user) can read it and populate the profiles table.
-            async register(email, password, username) {
+            async register(email, password, username, accountType = "regular") {
+                const normalizedAccountType = normalizeAccountType(accountType);
                 const { data, error } = await supabase.auth.signUp({
                     email,
                     password,
-                    options: { data: { username } },
+                    options: {
+                        data: {
+                            username: username?.trim() || null,
+                            account_type: normalizedAccountType,
+                            is_partner: normalizedAccountType === "partner",
+                        },
+                    },
                 });
 
                 if (error) throw error;
