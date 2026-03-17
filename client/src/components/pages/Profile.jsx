@@ -128,7 +128,7 @@ export default function Profile() {
       .from("profiles")
       .update({ avatar_url: publicUrl })
       .eq("id", user.id)
-      .select("id, username, avatar_url, created_at, badges")
+      .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
       .single();
 
     setUploadingAvatar(false);
@@ -172,7 +172,7 @@ export default function Profile() {
       // Fetch profile data from Supabase here
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url, created_at, badges")
+        .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
         .eq("id", user.id)
         .single();
 
@@ -227,7 +227,7 @@ export default function Profile() {
       .from("profiles")
       .update(updates)
       .eq("id", user.id)
-      .select("id, username, avatar_url, created_at, badges")
+      .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
       .single();
 
     if (error) {
@@ -319,7 +319,7 @@ export default function Profile() {
       // Reload profile to reflect badge changes
       const { data: profileData } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url, created_at, badges")
+        .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
         .eq("id", user.id)
         .single();
 
@@ -389,6 +389,9 @@ export default function Profile() {
                   </div>
                   <div className="profile-info-row">
                     <strong>Username:</strong> {profile?.username || "Not set"}
+                  </div>
+                  <div className="profile-info-row">
+                    <strong>Account type:</strong> {profile?.account_type === "partner" ? "Partner" : "Regular"}
                   </div>
                   <div className="profile-info-row profile-user-id-row">
                     <strong>User ID:</strong>{" "}

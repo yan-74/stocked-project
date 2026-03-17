@@ -20,6 +20,7 @@ export default function Register() {
   const [pw, setPw] = useState("");
   const [confirm, setConfirm] = useState("");
   const [username, setUsername] = useState("");
+  const [accountType, setAccountType] = useState("regular");
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -78,6 +79,10 @@ export default function Register() {
       setMsg(pwError);
       return;
     }
+    if (!["regular", "partner"].includes(accountType)) {
+      setMsg("Please select a valid account type.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -109,9 +114,13 @@ export default function Register() {
       }
 
       // 2) create account
-      await register(trimmedEmail, pw, username.trim());
+      await register(trimmedEmail, pw, username.trim(), accountType);
 
-      setMsg("Registered. Check your email to confirm, then log in.");
+      setMsg(
+        accountType === "partner"
+          ? "Partner account created. Check your email to confirm, then log in."
+          : "Registered. Check your email to confirm, then log in."
+      );
     } catch (err) {
       const errorMessage = err?.message || "Registration failed.";
       
@@ -190,6 +199,32 @@ export default function Register() {
                 <span>Passwords match</span>
               </div>
             )}
+
+            <fieldset className="register-account-type" disabled={loading}>
+              <legend className="register-account-type-legend">Account type</legend>
+
+              <label className="register-account-type-option">
+                <input
+                  type="radio"
+                  name="accountType"
+                  value="regular"
+                  checked={accountType === "regular"}
+                  onChange={(e) => setAccountType(e.target.value)}
+                />
+                <span>Regular user</span>
+              </label>
+
+              <label className="register-account-type-option">
+                <input
+                  type="radio"
+                  name="accountType"
+                  value="partner"
+                  checked={accountType === "partner"}
+                  onChange={(e) => setAccountType(e.target.value)}
+                />
+                <span>Sign up as Partner</span>
+              </label>
+            </fieldset>
 
             <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
               {loading ? (
