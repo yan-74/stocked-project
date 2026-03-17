@@ -278,4 +278,168 @@ describe('Progress routes', () => {
     expect(streakStub.calledOnceWithExactly('user-1', 'lesson')).to.equal(true);
     expect(consoleErrorStub.called).to.equal(true);
   });
+
+  it('POST /lesson/:lessonId/visit -> 400 when upsert returns an error', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('users_lessons');
+      return {
+        upsert: async () => ({ data: null, error: { message: 'upsert failed' } })
+      };
+    });
+
+    const res = await request(app)
+      .post('/progress/lesson/1-2/visit')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.have.property('error', 'upsert failed');
+  });
+
+  it('POST /lesson/:lessonId/visit -> 500 when upsert throws', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const consoleErrorStub = sinon.stub(console, 'error');
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('users_lessons');
+      return {
+        upsert: async () => {
+          throw new Error('db exploded');
+        }
+      };
+    });
+
+    const res = await request(app)
+      .post('/progress/lesson/1-2/visit')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.have.property('error', 'Failed to mark lesson as visited');
+    expect(consoleErrorStub.called).to.equal(true);
+  });
+
+  it('POST /reset -> 401 when authenticated user has no id', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: '' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .post('/progress/reset')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(401);
+    expect(res.body).to.have.property('error', 'Unauthorized');
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /reset -> 200 and clears user progress + resets badges', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.withArgs('users_exercises').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('users_lessons').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('profiles').returns({
+      update: (payload) => {
+        expect(payload).to.deep.equal({ badges: ['start'] });
+        return {
+          eq: async () => ({ error: null }),
+        };
+      },
+    });
+
+    const res = await request(app)
+      .post('/progress/reset')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('message', 'All progress reset successfully');
+  });
+
+  it('POST /reset -> 500 when deleting exercise progress fails', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const consoleErrorStub = sinon.stub(console, 'error');
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('users_exercises').returns({
+      delete: () => ({
+        eq: async () => ({ error: new Error('exercise delete failed') }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/progress/reset')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.have.property('error', 'Failed to reset progress');
+    expect(consoleErrorStub.called).to.equal(true);
+  });
+
+  it('POST /reset -> 500 when deleting lesson visits fails', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('users_exercises').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('users_lessons').returns({
+      delete: () => ({
+        eq: async () => ({ error: new Error('lesson delete failed') }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/progress/reset')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.have.property('error', 'Failed to reset progress');
+  });
+
+  it('POST /reset -> 500 when resetting badges fails', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('users_exercises').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('users_lessons').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('profiles').returns({
+      update: () => ({
+        eq: async () => ({ error: new Error('badge reset failed') }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/progress/reset')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.have.property('error', 'Failed to reset progress');
+  });
 });
