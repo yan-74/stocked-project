@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { supabase } from "../../supabaseClient";
@@ -13,7 +13,7 @@ function isValidEmail(email) {
 }
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -25,6 +25,7 @@ export default function Register() {
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [syncingOAuthRole, setSyncingOAuthRole] = useState(false);
   const [isRateLimited, setIsRateLimited] = useState(false);
 
   const pwError = useMemo(() => validatePassword(pw), [pw]);
@@ -45,10 +46,11 @@ export default function Register() {
 
   const handleGoogleSignIn = async () => {
     try {
+      const oauthAccountType = ["regular", "partner"].includes(accountType) ? accountType : "regular";
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/`
+          redirectTo: `${window.location.origin}/register?oauthAccountType=${encodeURIComponent(oauthAccountType)}`
         }
       });
       if (error) throw error;
@@ -57,6 +59,64 @@ export default function Register() {
       setIsRateLimited(false);
     }
   };
+
+  useEffect(() => {
+    const oauthAccountType = new URLSearchParams(window.location.search).get("oauthAccountType");
+
+    if (!user?.id || !oauthAccountType) {
+      return;
+    }
+
+    if (!["regular", "partner"].includes(oauthAccountType)) {
+      navigate("/register", { replace: true });
+      return;
+    }
+
+    let active = true;
+
+    const syncOAuthAccountType = async () => {
+      setSyncingOAuthRole(true);
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            account_type: oauthAccountType,
+            is_partner: oauthAccountType === "partner",
+          })
+          .eq("id", user.id);
+
+        if (error) {
+          throw error;
+        }
+
+        if (!active) {
+          return;
+        }
+
+        setAccountType(oauthAccountType);
+        if (oauthAccountType === "partner") {
+          setMsg("Partner account selected. Your Google sign-up is marked as a partner account.");
+        }
+
+        navigate("/register", { replace: true });
+      } catch (err) {
+        if (!active) {
+          return;
+        }
+        setMsg(err?.message || "Failed to apply selected account type after Google sign-in.");
+      } finally {
+        if (active) {
+          setSyncingOAuthRole(false);
+        }
+      }
+    };
+
+    syncOAuthAccountType();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, navigate]);
 
   const openPartnerModal = () => {
     if (loading) return;
@@ -234,7 +294,7 @@ export default function Register() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
+            <button type="submit" disabled={loading || syncingOAuthRole || !canSubmit} className="register-submit-btn">
               {loading ? (
                 <span className="register-submit-skeleton-wrap" aria-live="polite">
                   <span className="register-submit-sr-only">Registering...</span>
@@ -292,7 +352,7 @@ export default function Register() {
             type="button"
             onClick={handleGoogleSignIn}
             className="register-google-btn"
-            disabled={loading}
+            disabled={loading || syncingOAuthRole}
           >
             <svg className="register-google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
