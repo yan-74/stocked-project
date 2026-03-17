@@ -104,6 +104,34 @@ describe('Progress routes', () => {
     expect(fromStub.callCount).to.equal(2);
   });
 
+  it('GET /course/:courseId -> visit-based course returns zero progress when no lessons exist', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('lessons');
+      return {
+        select: () => ({
+          eq: async () => ({ data: [], error: null }),
+        }),
+      };
+    });
+
+    const res = await request(app)
+      .get('/progress/course/1')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.progress).to.deep.equal({
+      course_id: 1,
+      total_exercises: 0,
+      completed_exercises: 0,
+      progress_pct: 0,
+      lessons: [],
+    });
+    expect(fromStub.calledOnce).to.equal(true);
+  });
+
   it('GET /course/:courseId -> uses hybrid strategy for course 2', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
 
@@ -158,6 +186,33 @@ describe('Progress routes', () => {
     expect(equilibrium).to.have.property('visited', true);
   });
 
+  it('GET /course/:courseId -> hybrid course returns zero progress when no lessons exist', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('lessons');
+      return {
+        select: () => ({
+          eq: async () => ({ data: [], error: null }),
+        }),
+      };
+    });
+
+    const res = await request(app)
+      .get('/progress/course/2')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.progress).to.deep.equal({
+      course_id: 2,
+      total_exercises: 0,
+      completed_exercises: 0,
+      progress_pct: 0,
+      lessons: [],
+    });
+  });
+
   it('GET /course/:courseId -> returns 500 when course lessons query fails', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
     const consoleErrorStub = sinon.stub(console, 'error');
@@ -179,6 +234,34 @@ describe('Progress routes', () => {
     expect(res.status).to.equal(500);
     expect(res.body).to.have.property('error', 'Failed to fetch course progress');
     expect(consoleErrorStub.called).to.equal(true);
+  });
+
+  it('GET /course/:courseId -> exercise-based course returns zero progress when no lessons exist', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      expect(table).to.equal('lessons');
+      return {
+        select: () => ({
+          eq: async () => ({ data: [], error: null }),
+        }),
+      };
+    });
+
+    const res = await request(app)
+      .get('/progress/course/7')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.progress).to.deep.equal({
+      course_id: 7,
+      total_exercises: 0,
+      completed_exercises: 0,
+      progress_pct: 0,
+      lessons: [],
+    });
+    expect(fromStub.calledOnce).to.equal(true);
   });
 
   it('GET /exercise/:exerciseId -> returns user exercise progress', async () => {
@@ -381,6 +464,49 @@ describe('Progress routes', () => {
     expect(res.status).to.equal(500);
     expect(res.body).to.have.property('error', 'Failed to fetch progress for all courses');
     expect(consoleErrorStub.called).to.equal(true);
+  });
+
+  it('GET /courses -> uses exercise-based fallback for non-1/2 course ids', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.withArgs('courses').returns({
+      select: async () => ({ data: [{ id: 3 }], error: null }),
+    });
+
+    fromStub.withArgs('lessons').returns({
+      select: () => ({
+        eq: async () => ({ data: [{ id: 31, title: 'Advanced Lesson' }], error: null }),
+      }),
+    });
+
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        in: async () => ({ data: [{ id: 310, lesson_id: 31 }], error: null }),
+      }),
+    });
+
+    fromStub.withArgs('users_exercises').returns({
+      select: () => ({
+        eq: () => ({
+          in: async () => ({ data: [{ exercise_id: 310, progress: 1 }], error: null }),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .get('/progress/courses')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.progress).to.be.an('array').with.length(1);
+    expect(res.body.progress[0]).to.include({
+      course_id: 3,
+      total_exercises: 1,
+      completed_exercises: 1,
+      progress_pct: 100,
+    });
   });
 
   it('GET /exercise/:exerciseId -> 400 when query returns error', async () => {
