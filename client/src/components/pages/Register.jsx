@@ -21,6 +21,7 @@ export default function Register() {
   const [confirm, setConfirm] = useState("");
   const [username, setUsername] = useState("");
   const [accountType, setAccountType] = useState("regular");
+  const [showPartnerModal, setShowPartnerModal] = useState(false);
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,6 +56,25 @@ export default function Register() {
       setMsg(err?.message || "Failed to sign in with Google.");
       setIsRateLimited(false);
     }
+  };
+
+  const openPartnerModal = () => {
+    if (loading) return;
+    setShowPartnerModal(true);
+  };
+
+  const closePartnerModal = () => {
+    setShowPartnerModal(false);
+  };
+
+  const chooseRegularAccount = () => {
+    setAccountType("regular");
+    setShowPartnerModal(false);
+  };
+
+  const choosePartnerAccount = () => {
+    setAccountType("partner");
+    setShowPartnerModal(false);
   };
 
   const onSubmit = async (e) => {
@@ -200,31 +220,19 @@ export default function Register() {
               </div>
             )}
 
-            <fieldset className="register-account-type" disabled={loading}>
-              <legend className="register-account-type-legend">Account type</legend>
-
-              <label className="register-account-type-option">
-                <input
-                  type="radio"
-                  name="accountType"
-                  value="regular"
-                  checked={accountType === "regular"}
-                  onChange={(e) => setAccountType(e.target.value)}
-                />
-                <span>Regular user</span>
-              </label>
-
-              <label className="register-account-type-option">
-                <input
-                  type="radio"
-                  name="accountType"
-                  value="partner"
-                  checked={accountType === "partner"}
-                  onChange={(e) => setAccountType(e.target.value)}
-                />
-                <span>Sign up as Partner</span>
-              </label>
-            </fieldset>
+            <div className="register-partner-entry">
+              <button
+                type="button"
+                className="register-partner-btn"
+                onClick={openPartnerModal}
+                disabled={loading}
+              >
+                Sign up as a Partner
+              </button>
+              <div className="register-partner-status">
+                Account type: {accountType === "partner" ? "Partner" : "Regular"}
+              </div>
+            </div>
 
             <button type="submit" disabled={loading || !canSubmit} className="register-submit-btn">
               {loading ? (
@@ -303,6 +311,47 @@ export default function Register() {
           </div>
         </div>
       </div>
+
+      {showPartnerModal && (
+        <div className="register-partner-modal-overlay" onClick={closePartnerModal}>
+          <div className="register-partner-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="register-partner-modal-header">
+              <h3>Partner account overview</h3>
+              <button
+                type="button"
+                className="register-partner-modal-close"
+                onClick={closePartnerModal}
+                aria-label="Close partner account details"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="register-partner-modal-content">
+              <p>As a partner, you will be able to create your own courses and invite students into your courses.</p>
+              <p>This is a partner account, so you cannot complete our base courses and you will not have interactive learner features like badges.</p>
+              <p>Payment processing for partner accounts will be added later and is still in development.</p>
+            </div>
+
+            <div className="register-partner-modal-actions">
+              <button
+                type="button"
+                className="register-partner-modal-btn register-partner-modal-btn-secondary"
+                onClick={chooseRegularAccount}
+              >
+                Keep Regular Account
+              </button>
+              <button
+                type="button"
+                className="register-partner-modal-btn register-partner-modal-btn-primary"
+                onClick={choosePartnerAccount}
+              >
+                Continue as Partner
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
