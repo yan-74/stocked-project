@@ -330,7 +330,9 @@ export default function Register() {
             <div className="register-partner-modal-content">
               <p>As a partner, you will be able to create your own courses and invite students into your courses.</p>
               <p>This is a partner account, so you cannot complete our base courses and you will not have interactive learner features like badges.</p>
-              <p>Payment processing for partner accounts will be added later and is still in development.</p>
+              <p className="register-partner-modal-warning">
+                <strong>⚠ Payment notice:</strong> Payment processing for partner accounts will be added later and is still in development.
+              </p>
             </div>
 
             <div className="register-partner-modal-actions">

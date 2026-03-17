@@ -225,13 +225,14 @@
   border: 1px solid #374151;
   background: #1a1a1a;
   padding: 1rem;
+  position: relative;
 }
 
 .register-partner-modal-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-start;
+  padding-right: 3rem;
 }
 
 .register-partner-modal-header h3 {
@@ -241,6 +242,9 @@
 }
 
 .register-partner-modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
   border: 1px solid #374151;
   background: #242424;
   color: #d1d5db;
@@ -250,6 +254,9 @@
   cursor: pointer;
   font-size: 1.2rem;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .register-partner-modal-content {
@@ -263,6 +270,14 @@
 
 .register-partner-modal-content p {
   margin: 0;
+}
+
+.register-partner-modal-warning {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
 }
 
 .register-partner-modal-actions {
