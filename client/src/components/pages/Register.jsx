@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
@@ -22,7 +22,7 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function PartnerBillingForm({ intentType, onReady }) {
+function PartnerBillingForm({ intentType, onReady, onElementChange }) {
   const stripe = useStripe();
   const elements = useElements();
 
@@ -72,7 +72,14 @@ function PartnerBillingForm({ intentType, onReady }) {
   return (
     <div className="register-partner-billing-form">
       <div className="register-partner-billing-shell">
-        <PaymentElement options={{ layout: "tabs" }} />
+        <PaymentElement
+          options={{ layout: "tabs" }}
+          onChange={(event) => {
+            if (typeof onElementChange === "function") {
+              onElementChange(Boolean(event?.complete));
+            }
+          }}
+        />
       </div>
     </div>
   );
@@ -96,7 +103,9 @@ export default function Register() {
   const [partnerBillingError, setPartnerBillingError] = useState("");
   const [partnerPaymentMessage, setPartnerPaymentMessage] = useState("");
   const [partnerPaymentVerified, setPartnerPaymentVerified] = useState(false);
+  const [isPartnerPaymentComplete, setIsPartnerPaymentComplete] = useState(false);
   const [confirmPartnerPaymentFn, setConfirmPartnerPaymentFn] = useState(null);
+  const partnerEmailRef = useRef("");
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -119,6 +128,7 @@ export default function Register() {
     if (accountType === "partner" && loadingPartnerBilling) return false;
     if (accountType === "partner" && partnerBillingError) return false;
     if (accountType === "partner" && !partnerPaymentVerified && typeof confirmPartnerPaymentFn !== "function") return false;
+    if (accountType === "partner" && !partnerPaymentVerified && !isPartnerPaymentComplete) return false;
     return true;
   }, [
     email,
@@ -131,7 +141,10 @@ export default function Register() {
     loadingPartnerBilling,
     partnerBillingError,
     confirmPartnerPaymentFn,
+    isPartnerPaymentComplete,
   ]);
+
+  const isPartnerFlow = accountType === "partner";
 
   const partnerElementOptions = useMemo(() => {
     if (!partnerClientSecret) {
@@ -179,7 +192,11 @@ export default function Register() {
     setAccountType("regular");
   }, [location.search]);
 
-  const initializePartnerBilling = useCallback(async () => {
+  useEffect(() => {
+    partnerEmailRef.current = email;
+  }, [email]);
+
+  const initializePartnerBilling = useCallback(async (emailForIntent = null) => {
     if (!STRIPE_PUBLISHABLE_KEY) {
       setPartnerBillingError("Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to the client environment.");
       return;
@@ -190,10 +207,12 @@ export default function Register() {
     setPartnerPaymentMessage("");
     setPartnerClientSecret("");
     setPartnerPaymentVerified(false);
+    setIsPartnerPaymentComplete(false);
     setConfirmPartnerPaymentFn(null);
 
     try {
-      const trimmedEmail = email.trim().toLowerCase();
+      const rawEmail = typeof emailForIntent === "string" ? emailForIntent : partnerEmailRef.current;
+      const trimmedEmail = rawEmail.trim().toLowerCase();
       const response = await fetch(PARTNER_CREATE_INTENT_ENDPOINT, {
         method: "POST",
         headers: {
@@ -229,7 +248,7 @@ export default function Register() {
     } finally {
       setLoadingPartnerBilling(false);
     }
-  }, [email]);
+  }, []);
 
   useEffect(() => {
     if (accountType !== "partner") {
@@ -357,6 +376,10 @@ export default function Register() {
     }
   }, [partnerSubscriptionId]);
 
+  const handlePartnerBillingReady = useCallback((fn) => {
+    setConfirmPartnerPaymentFn(() => fn);
+  }, []);
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
@@ -452,8 +475,8 @@ export default function Register() {
 
   return (
     <div className="register-page">
-      <div className="register-container">
-        <div className="register-card">
+      <div className={`register-container ${isPartnerFlow ? "register-container-partner" : ""}`}>
+        <div className={`register-card ${isPartnerFlow ? "register-card-partner-left" : ""}`}>
           <h2 className="register-title">{accountType === "partner" ? "Register as Partner" : "Register"}</h2>
 
           <form onSubmit={onSubmit} className="register-form">
@@ -527,51 +550,18 @@ export default function Register() {
               </div>
             </div>
 
-            {accountType === "partner" && (
-              <div className="register-partner-billing-card">
-                <h3 className="register-partner-billing-title">Partner Billing</h3>
-                <p className="register-partner-billing-copy">
-                  Billing is processed when you submit partner signup. If payment fails, signup is cancelled.
-                </p>
-
-                {loadingPartnerBilling ? (
-                  <p className="register-partner-billing-info">Preparing secure payment form...</p>
-                ) : null}
-
-                {!loadingPartnerBilling && partnerBillingError ? (
-                  <div className="register-partner-billing-error-block">
-                    <p>{partnerBillingError}</p>
-                    <button type="button" className="register-partner-billing-retry" onClick={() => void initializePartnerBilling()}>
-                      Retry Billing Setup
-                    </button>
-                  </div>
-                ) : null}
-
-                {!loadingPartnerBilling && partnerPaymentMessage ? (
-                  <p className="register-partner-billing-info success">{partnerPaymentMessage}</p>
-                ) : null}
-
-                {!loadingPartnerBilling && !partnerBillingError && stripePromise && partnerElementOptions && !partnerPaymentVerified ? (
-                  <Elements stripe={stripePromise} options={partnerElementOptions}>
-                    <PartnerBillingForm
-                      intentType={partnerIntentType}
-                      onReady={(fn) => setConfirmPartnerPaymentFn(() => fn)}
-                    />
-                  </Elements>
-                ) : null}
-              </div>
+            {!isPartnerFlow && (
+              <button type="submit" disabled={loading || syncingOAuthRole || !canSubmit} className="register-submit-btn">
+                {loading ? (
+                  <span className="register-submit-skeleton-wrap" aria-live="polite">
+                    <span className="register-submit-sr-only">Registering...</span>
+                    <Skeleton className="register-submit-skeleton" height={16} width="7rem" />
+                  </span>
+                ) : (
+                  "Register"
+                )}
+              </button>
             )}
-
-            <button type="submit" disabled={loading || syncingOAuthRole || !canSubmit} className="register-submit-btn">
-              {loading ? (
-                <span className="register-submit-skeleton-wrap" aria-live="polite">
-                  <span className="register-submit-sr-only">Registering...</span>
-                  <Skeleton className="register-submit-skeleton" height={16} width="7rem" />
-                </span>
-              ) : (
-                accountType === "partner" ? "Create Partner Account" : "Register"
-              )}
-            </button>
 
             {(msg || isRateLimited) && (
               <div className={`register-message ${
@@ -608,6 +598,12 @@ export default function Register() {
             {!msg && pwError && (
               <div className="register-message warning">{pwError}</div>
             )}
+
+            {isPartnerFlow && !pwError && !canSubmit && !loading && (
+              <div className="register-message warning">
+                Complete both sections to continue: fill required signup fields on the left and payment details on the right.
+              </div>
+            )}
           </form>
 
           {accountType !== "partner" && (
@@ -642,6 +638,62 @@ export default function Register() {
             </div>
           </div>
         </div>
+
+        {isPartnerFlow && (
+          <div className="register-card register-card-partner-right">
+            <h2 className="register-title register-title-partner-billing">Partner Billing</h2>
+            <p className="register-partner-billing-copy">
+              Fill your payment details here. Clicking <strong>Create Partner Account</strong> will validate this form first, then complete signup only if payment succeeds.
+            </p>
+
+            <div className="register-partner-billing-card">
+              {loadingPartnerBilling ? (
+                <p className="register-partner-billing-info">Preparing secure payment form...</p>
+              ) : null}
+
+              {!loadingPartnerBilling && partnerBillingError ? (
+                <div className="register-partner-billing-error-block">
+                  <p>{partnerBillingError}</p>
+                  <button type="button" className="register-partner-billing-retry" onClick={() => void initializePartnerBilling()}>
+                    Retry Billing Setup
+                  </button>
+                </div>
+              ) : null}
+
+              {!loadingPartnerBilling && partnerPaymentMessage ? (
+                <p className="register-partner-billing-info success">{partnerPaymentMessage}</p>
+              ) : null}
+
+              {!loadingPartnerBilling && !partnerBillingError && stripePromise && partnerElementOptions && !partnerPaymentVerified ? (
+                <Elements stripe={stripePromise} options={partnerElementOptions}>
+                  <PartnerBillingForm
+                    intentType={partnerIntentType}
+                    onReady={handlePartnerBillingReady}
+                    onElementChange={setIsPartnerPaymentComplete}
+                  />
+                </Elements>
+              ) : null}
+
+              <button
+                type="button"
+                disabled={loading || syncingOAuthRole || !canSubmit}
+                className="register-submit-btn register-submit-btn-partner-checkout"
+                onClick={(event) => {
+                  void onSubmit(event);
+                }}
+              >
+                {loading ? (
+                  <span className="register-submit-skeleton-wrap" aria-live="polite">
+                    <span className="register-submit-sr-only">Registering...</span>
+                    <Skeleton className="register-submit-skeleton" height={16} width="9rem" />
+                  </span>
+                ) : (
+                  "Create Partner Account"
+                )}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {showPartnerModal && (
@@ -662,8 +714,9 @@ export default function Register() {
             <div className="register-partner-modal-content">
               <p>As a partner, you will be able to create your own courses and invite students into your courses.</p>
               <p>This is a partner account, so you cannot complete our base courses and you will not have interactive learner features like badges.</p>
+              {/* TODO Refactor price display */}
               <p className="register-partner-modal-warning">
-                <strong>⚠ Payment notice:</strong> Payment processing for partner accounts will be added later and is still in development.
+                <strong>⚠ Payment notice:</strong> Partner Accounts are subscription-based. You will be charged a monthly fee ($12.99) to maintain your partner account status, which includes access to course creation tools and partner features. You can cancel anytime, but you must have an active subscription at the time of registration to create your partner account.
               </p>
             </div>
 
