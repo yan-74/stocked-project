@@ -66,9 +66,6 @@ function formatLastActiveDate(dateString) {
 
 export default function Header() {
   const { isLoggedIn, logout, user, session } = useAuth();
-  const navItems = isLoggedIn
-    ? [...NAV_ITEMS.slice(0, 3), { to: "/billing", label: "Billing" }, ...NAV_ITEMS.slice(3)]
-    : NAV_ITEMS;
   const initials = getAvatarInitials(user);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [streak, setStreak] = useState(0);
@@ -224,7 +221,7 @@ export default function Header() {
         </NavLink>
 
         <div className="app-nav-links">
-          {navItems.map((item) => (
+          {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
