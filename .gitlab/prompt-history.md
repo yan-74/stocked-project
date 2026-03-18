@@ -2113,3 +2113,10 @@ so we hit at least 100% on the funcs
 1 for the subscriptions
 **Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
 **Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Add Stripe payment form frontend
+
+**Prompt:** Can you generate a payment form for the frontend matching the page's aesthetic and following Stripe documentation?
+**Changes:** Implemented a new protected `Billing` page using Stripe Elements + `PaymentElement` with `stripe.confirmPayment` flow (`redirect: if_required`) per Stripe docs. Added dark-theme styling to match the existing app aesthetic, wired `/billing` route under protected routes, and added a logged-in-only Billing nav item. Added Stripe dependencies in `client/package.json` and added Stripe-related client env vars in `client/.env.example`.
+**Files Modified:** client/src/components/pages/Billing.jsx, client/src/components/pages/Billing.css, client/src/App.jsx, client/src/Header.jsx, client/package.json, client/.env.example, .gitlab/prompt-history.md
