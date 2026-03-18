@@ -5,7 +5,6 @@ import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
-router.use(ensureAuth);
 
 function getStripeClient() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -22,6 +21,137 @@ function normalizeMode(mode) {
   if (normalized === 'payment') return 'payment';
   return 'subscription';
 }
+
+async function createSubscriptionCheckout({ stripe, customerId, userId = null }) {
+  const monthlyPriceId = process.env.STRIPE_PRICE_ID_MONTHLY;
+  if (!monthlyPriceId) {
+    throw new Error('STRIPE_PRICE_ID_MONTHLY is not configured');
+  }
+
+  const metadata = userId ? { supabase_user_id: userId } : { partner_signup: 'true' };
+  const subscription = await stripe.subscriptions.create({
+    customer: customerId,
+    items: [{ price: monthlyPriceId }],
+    payment_behavior: 'default_incomplete',
+    payment_settings: {
+      save_default_payment_method: 'on_subscription',
+    },
+    expand: [
+      'latest_invoice.payment_intent',
+      'latest_invoice.confirmation_secret',
+      'pending_setup_intent',
+    ],
+    metadata,
+  });
+
+  const paymentIntent = subscription.latest_invoice?.payment_intent;
+  const confirmationSecret = subscription.latest_invoice?.confirmation_secret?.client_secret;
+  const setupIntent = subscription.pending_setup_intent;
+
+  const paymentClientSecret = confirmationSecret || paymentIntent?.client_secret || null;
+  const setupClientSecret = setupIntent?.client_secret || null;
+  const clientSecret = paymentClientSecret || setupClientSecret;
+  const intentType = paymentClientSecret ? 'payment' : (setupClientSecret ? 'setup' : null);
+
+  if (!clientSecret && ['active', 'trialing'].includes(subscription.status)) {
+    return {
+      checkoutRequired: false,
+      customerId,
+      subscriptionId: subscription.id,
+      status: subscription.status,
+      message: 'Subscription created without immediate payment confirmation.',
+    };
+  }
+
+  if (!clientSecret) {
+    throw new Error(`Stripe did not return a client secret for subscription status: ${subscription.status}`);
+  }
+
+  return {
+    checkoutRequired: true,
+    clientSecret,
+    intentType,
+    customerId,
+    subscriptionId: subscription.id,
+    paymentIntentId: paymentIntent?.id || null,
+    setupIntentId: setupIntent?.id || null,
+    status: subscription.status,
+  };
+}
+
+// Public endpoint used before account creation to initialize partner signup billing.
+router.post('/create-partner-signup-intent', async (req, res) => {
+  try {
+    const stripe = getStripeClient();
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+
+    const customer = await stripe.customers.create({
+      email: email || undefined,
+      metadata: {
+        partner_signup: 'true',
+      },
+    });
+
+    const checkout = await createSubscriptionCheckout({
+      stripe,
+      customerId: customer.id,
+    });
+
+    return res.status(200).json(checkout);
+  } catch (error) {
+    return res.status(500).json({ error: error.message || 'Failed to create partner signup intent' });
+  }
+});
+
+// Public endpoint to verify checkout success before partner account registration.
+router.post('/verify-partner-signup-payment', async (req, res) => {
+  try {
+    const stripe = getStripeClient();
+    const paymentIntentId = typeof req.body?.paymentIntentId === 'string' ? req.body.paymentIntentId.trim() : '';
+    const setupIntentId = typeof req.body?.setupIntentId === 'string' ? req.body.setupIntentId.trim() : '';
+    const subscriptionId = typeof req.body?.subscriptionId === 'string' ? req.body.subscriptionId.trim() : '';
+
+    if (!paymentIntentId && !setupIntentId && !subscriptionId) {
+      return res.status(400).json({ error: 'A paymentIntentId, setupIntentId, or subscriptionId is required.' });
+    }
+
+    if (paymentIntentId) {
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      const verified = paymentIntent?.status === 'succeeded';
+      return res.status(200).json({
+        verified,
+        type: 'payment_intent',
+        id: paymentIntentId,
+        status: paymentIntent?.status || null,
+        message: verified ? 'Partner signup payment verified.' : 'Payment intent is not succeeded.',
+      });
+    }
+
+    if (setupIntentId) {
+      const setupIntent = await stripe.setupIntents.retrieve(setupIntentId);
+      const verified = setupIntent?.status === 'succeeded';
+      return res.status(200).json({
+        verified,
+        type: 'setup_intent',
+        id: setupIntentId,
+        status: setupIntent?.status || null,
+        message: verified ? 'Partner signup payment method verified.' : 'Setup intent is not succeeded.',
+      });
+    }
+
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const verified = ['active', 'trialing'].includes(subscription?.status || '');
+    return res.status(200).json({
+      verified,
+      type: 'subscription',
+      id: subscriptionId,
+      status: subscription?.status || null,
+      message: verified ? 'Partner signup subscription verified.' : 'Subscription is not active yet.',
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message || 'Failed to verify partner signup payment' });
+  }
+});
 
 router.post('/create-intent', async (req, res) => {
   try {
@@ -70,65 +200,15 @@ router.post('/create-intent', async (req, res) => {
       });
     }
 
-    const monthlyPriceId = process.env.STRIPE_PRICE_ID_MONTHLY;
-    if (!monthlyPriceId) {
-      return res.status(500).json({ error: 'STRIPE_PRICE_ID_MONTHLY is not configured' });
-    }
-
-    const subscription = await stripe.subscriptions.create({
-      customer: customer.id,
-      items: [{ price: monthlyPriceId }],
-      payment_behavior: 'default_incomplete',
-      payment_settings: {
-        save_default_payment_method: 'on_subscription',
-      },
-      expand: [
-        'latest_invoice.payment_intent',
-        'latest_invoice.confirmation_secret',
-        'pending_setup_intent',
-      ],
-      metadata: {
-        supabase_user_id: userId,
-      },
+    const checkout = await createSubscriptionCheckout({
+      stripe,
+      customerId: customer.id,
+      userId,
     });
-
-    const paymentIntent = subscription.latest_invoice?.payment_intent;
-    const confirmationSecret = subscription.latest_invoice?.confirmation_secret?.client_secret;
-    const setupIntent = subscription.pending_setup_intent;
-
-    const paymentClientSecret = confirmationSecret || paymentIntent?.client_secret || null;
-    const setupClientSecret = setupIntent?.client_secret || null;
-    const clientSecret = paymentClientSecret || setupClientSecret;
-    const intentType = paymentClientSecret ? 'payment' : (setupClientSecret ? 'setup' : null);
-
-    if (!clientSecret && ['active', 'trialing'].includes(subscription.status)) {
-      // Some plans/trials do not require immediate checkout confirmation.
-      return res.status(200).json({
-        mode,
-        checkoutRequired: false,
-        customerId: customer.id,
-        subscriptionId: subscription.id,
-        status: subscription.status,
-        message: 'Subscription created without immediate payment confirmation.',
-      });
-    }
-
-    if (!clientSecret) {
-      return res.status(500).json({
-        error: `Stripe did not return a client secret for subscription status: ${subscription.status}`,
-      });
-    }
 
     return res.status(200).json({
       mode,
-      clientSecret,
-      intentType,
-      checkoutRequired: true,
-      customerId: customer.id,
-      subscriptionId: subscription.id,
-      paymentIntentId: paymentIntent?.id || null,
-      setupIntentId: setupIntent?.id || null,
-      status: subscription.status,
+      ...checkout,
     });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Failed to create Stripe intent' });

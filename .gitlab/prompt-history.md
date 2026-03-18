@@ -2135,3 +2135,10 @@ so we hit at least 100% on the funcs
 **Changes:** Diagnosed billing initialization `404` as a missing backend endpoint for `POST /api/payments/create-intent`. Added and wired a payments router so the frontend Billing page can request a Stripe client secret from `/api/payments/create-intent`.
 **Files Modified:** server/routes/payments.mjs, server/app.mjs, server/.env.example, .gitlab/prompt-history.md
 ---
+
+### 3/18/2026 - Add billing-gated partner signup flow
+
+**Prompt:** Can we make a partner signup form, accessible through the "Continue as partner" button, once clicked, takes you to signup as a partner form (same inputs as regular user) but requires a billing form too. Only allow signup once payment goes through successfully.
+**Changes:** Implemented a dedicated partner signup mode in `Register` triggered from the existing `Continue as Partner` modal button (`/register?accountType=partner`). The partner flow now renders the same registration inputs plus embedded Stripe `PaymentElement` billing, initializes partner checkout via a new public API endpoint, verifies successful payment via a new public verification endpoint, and disables partner registration submit until payment is verified. Kept regular signup and Google auth flow unchanged for non-partner registration. Added corresponding client env keys for partner payment endpoint overrides.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/routes/payments.mjs, client/.env.example, .gitlab/prompt-history.md
+---
