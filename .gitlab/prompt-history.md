@@ -2142,3 +2142,14 @@ so we hit at least 100% on the funcs
 **Changes:** Implemented a dedicated partner signup mode in `Register` triggered from the existing `Continue as Partner` modal button (`/register?accountType=partner`). The partner flow now renders the same registration inputs plus embedded Stripe `PaymentElement` billing, initializes partner checkout via a new public API endpoint, verifies successful payment via a new public verification endpoint, and disables partner registration submit until payment is verified. Kept regular signup and Google auth flow unchanged for non-partner registration. Added corresponding client env keys for partner payment endpoint overrides.
 **Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/routes/payments.mjs, client/.env.example, .gitlab/prompt-history.md
 ---
+
+### 3/18/2026 - Merge partner payment and signup submit action
+
+**Prompt:** Can we make the payment submission and "Sign-up" button into one?
+- triggers payment
+	- If Fail, cancel sign-up
+	- If Pass, Allow
+- Sign up
+**Changes:** Refactored partner registration flow so the main signup submit button is now the single action that processes payment and registration in sequence. Removed the separate partner payment submit action, exposed Stripe confirmation from the embedded `PaymentElement` to the parent form, and updated submit logic to validate fields/email first, then attempt payment, verify payment server-side, and only create the partner account if payment succeeds. If payment fails, registration is cancelled and the user sees the payment error.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
