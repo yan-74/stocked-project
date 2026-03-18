@@ -22,77 +22,59 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function PartnerBillingForm({ intentType, onPaymentConfirmed, onPaymentFailed }) {
+function PartnerBillingForm({ intentType, onReady }) {
   const stripe = useStripe();
   const elements = useElements();
-  const [submitting, setSubmitting] = useState(false);
-  const [localMessage, setLocalMessage] = useState("");
-  const [localType, setLocalType] = useState("");
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    if (!stripe || !elements || submitting) {
+  useEffect(() => {
+    if (typeof onReady !== "function") {
       return;
     }
 
-    setSubmitting(true);
-    setLocalMessage("");
-    setLocalType("");
+    onReady(async () => {
+      if (!stripe || !elements) {
+        throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
+      }
 
-    const result = intentType === "setup"
-      ? await stripe.confirmSetup({
-        elements,
-        redirect: "if_required",
-      })
-      : await stripe.confirmPayment({
-        elements,
-        redirect: "if_required",
-      });
+      const result = intentType === "setup"
+        ? await stripe.confirmSetup({
+          elements,
+          redirect: "if_required",
+        })
+        : await stripe.confirmPayment({
+          elements,
+          redirect: "if_required",
+        });
 
-    const { error, paymentIntent, setupIntent } = result;
+      const { error, paymentIntent, setupIntent } = result;
 
-    if (error) {
-      const message = error.message || "Payment failed. Please review your billing details and try again.";
-      setLocalType("error");
-      setLocalMessage(message);
-      onPaymentFailed(message);
-      setSubmitting(false);
-      return;
-    }
+      if (error) {
+        throw new Error(error.message || "Payment failed. Please review your billing details and try again.");
+      }
 
-    const succeeded = paymentIntent?.status === "succeeded" || setupIntent?.status === "succeeded";
+      const succeeded = paymentIntent?.status === "succeeded" || setupIntent?.status === "succeeded";
 
-    if (!succeeded) {
-      const message = "Payment is not confirmed yet. Complete any required authentication and try again.";
-      setLocalType("error");
-      setLocalMessage(message);
-      onPaymentFailed(message);
-      setSubmitting(false);
-      return;
-    }
+      if (!succeeded) {
+        throw new Error("Payment is not confirmed yet. Complete any required authentication and try again.");
+      }
 
-    setLocalType("success");
-    setLocalMessage("Payment confirmed. Verifying checkout details...");
-    await onPaymentConfirmed({
-      paymentIntentId: paymentIntent?.id || null,
-      setupIntentId: setupIntent?.id || null,
+      return {
+        paymentIntentId: paymentIntent?.id || null,
+        setupIntentId: setupIntent?.id || null,
+      };
     });
-    setSubmitting(false);
-  };
+
+    return () => {
+      onReady(null);
+    };
+  }, [elements, intentType, onReady, stripe]);
 
   return (
-    <form className="register-partner-billing-form" onSubmit={handleSubmit}>
+    <div className="register-partner-billing-form">
       <div className="register-partner-billing-shell">
         <PaymentElement options={{ layout: "tabs" }} />
       </div>
-
-      <button type="submit" className="register-partner-billing-submit" disabled={!stripe || submitting}>
-        {submitting ? "Processing..." : "Complete Partner Payment"}
-      </button>
-
-      {localMessage ? <p className={`register-partner-billing-msg ${localType}`}>{localMessage}</p> : null}
-    </form>
+    </div>
   );
 }
 
@@ -114,6 +96,7 @@ export default function Register() {
   const [partnerBillingError, setPartnerBillingError] = useState("");
   const [partnerPaymentMessage, setPartnerPaymentMessage] = useState("");
   const [partnerPaymentVerified, setPartnerPaymentVerified] = useState(false);
+  const [confirmPartnerPaymentFn, setConfirmPartnerPaymentFn] = useState(null);
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,9 +116,22 @@ export default function Register() {
     if (pw !== confirm) return false;
     if (pwError) return false;
     if (usernameError) return false;
-    if (accountType === "partner" && !partnerPaymentVerified) return false;
+    if (accountType === "partner" && loadingPartnerBilling) return false;
+    if (accountType === "partner" && partnerBillingError) return false;
+    if (accountType === "partner" && !partnerPaymentVerified && typeof confirmPartnerPaymentFn !== "function") return false;
     return true;
-  }, [email, pw, confirm, pwError, usernameError, accountType, partnerPaymentVerified]);
+  }, [
+    email,
+    pw,
+    confirm,
+    pwError,
+    usernameError,
+    accountType,
+    partnerPaymentVerified,
+    loadingPartnerBilling,
+    partnerBillingError,
+    confirmPartnerPaymentFn,
+  ]);
 
   const partnerElementOptions = useMemo(() => {
     if (!partnerClientSecret) {
@@ -194,6 +190,7 @@ export default function Register() {
     setPartnerPaymentMessage("");
     setPartnerClientSecret("");
     setPartnerPaymentVerified(false);
+    setConfirmPartnerPaymentFn(null);
 
     try {
       const trimmedEmail = email.trim().toLowerCase();
@@ -350,11 +347,13 @@ export default function Register() {
       }
 
       setPartnerPaymentVerified(true);
-      setPartnerPaymentMessage("Payment confirmed. You can now complete partner signup.");
+      setPartnerPaymentMessage("Payment confirmed. Continuing with partner signup...");
+      return true;
     } catch (error) {
       setPartnerPaymentVerified(false);
       setPartnerPaymentMessage("");
       setPartnerBillingError(error?.message || "Partner payment verification failed.");
+      return false;
     }
   }, [partnerSubscriptionId]);
 
@@ -384,11 +383,6 @@ export default function Register() {
       setMsg("Please select a valid account type.");
       return;
     }
-    if (accountType === "partner" && !partnerPaymentVerified) {
-      setMsg("Partner signup requires successful billing. Complete payment before registering.");
-      return;
-    }
-
     setLoading(true);
     try {
       // Validate username before hitting the server
@@ -416,6 +410,20 @@ export default function Register() {
           },
         });
         return;
+      }
+
+      if (accountType === "partner" && !partnerPaymentVerified) {
+        if (typeof confirmPartnerPaymentFn !== "function") {
+          throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
+        }
+
+        setPartnerPaymentMessage("Processing payment...");
+        const paymentResult = await confirmPartnerPaymentFn();
+        const verified = await verifyPartnerPayment(paymentResult);
+
+        if (!verified) {
+          throw new Error("Payment verification failed. Signup was cancelled.");
+        }
       }
 
       // 2) create account
@@ -523,7 +531,7 @@ export default function Register() {
               <div className="register-partner-billing-card">
                 <h3 className="register-partner-billing-title">Partner Billing</h3>
                 <p className="register-partner-billing-copy">
-                  Complete billing to unlock partner account creation. Signup is disabled until payment is verified.
+                  Billing is processed when you submit partner signup. If payment fails, signup is cancelled.
                 </p>
 
                 {loadingPartnerBilling ? (
@@ -547,12 +555,7 @@ export default function Register() {
                   <Elements stripe={stripePromise} options={partnerElementOptions}>
                     <PartnerBillingForm
                       intentType={partnerIntentType}
-                      onPaymentConfirmed={verifyPartnerPayment}
-                      onPaymentFailed={(message) => {
-                        setPartnerPaymentVerified(false);
-                        setPartnerPaymentMessage("");
-                        setPartnerBillingError(message);
-                      }}
+                      onReady={(fn) => setConfirmPartnerPaymentFn(() => fn)}
                     />
                   </Elements>
                 ) : null}
