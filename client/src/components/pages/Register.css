@@ -12,6 +12,14 @@
   max-width: 420px;
 }
 
+.register-container-partner {
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) minmax(520px, 1.2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
 .register-card {
   border: 1px solid #374151;
   border-radius: 0.5rem;
@@ -19,11 +27,24 @@
   padding: 2rem;
 }
 
+.register-card-partner-left {
+  min-height: 100%;
+}
+
+.register-card-partner-right {
+  min-height: 100%;
+}
+
 .register-title {
   margin: 0 0 1.5rem 0;
   font-size: 2rem;
   font-weight: 600;
   color: #f3f4f6;
+}
+
+.register-title-partner-billing {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
 }
 
 .register-form {
@@ -131,6 +152,10 @@
   cursor: not-allowed;
 }
 
+.register-submit-btn-partner-checkout {
+  margin-top: 0;
+}
+
 .register-submit-skeleton-wrap {
   display: inline-flex;
   align-items: center;
@@ -211,10 +236,10 @@
 .register-partner-billing-card {
   border: 1px solid #374151;
   border-radius: 0.5rem;
-  padding: 0.9rem;
+  padding: 1rem;
   background-color: rgba(17, 24, 39, 0.4);
   display: grid;
-  gap: 0.65rem;
+  gap: 0.9rem;
 }
 
 .register-partner-billing-title {
@@ -226,7 +251,7 @@
 .register-partner-billing-copy {
   margin: 0;
   color: #d1d5db;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   line-height: 1.45;
 }
 
@@ -285,8 +310,12 @@
 .register-partner-billing-shell {
   border: 1px solid #374151;
   border-radius: 0.45rem;
-  padding: 0.55rem;
+  padding: 0.75rem;
   background-color: #18181e;
+}
+
+.register-card-partner-right .register-partner-billing-shell {
+  min-height: 360px;
 }
 
 .register-partner-billing-submit {
@@ -316,6 +345,17 @@
 
 .register-partner-billing-msg.success {
   color: #86efac;
+}
+
+@media (max-width: 1080px) {
+  .register-container-partner {
+    max-width: 760px;
+    grid-template-columns: 1fr;
+  }
+
+  .register-card-partner-right .register-partner-billing-shell {
+    min-height: 300px;
+  }
 }
 
 .register-partner-modal-overlay {

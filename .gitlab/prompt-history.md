@@ -2153,3 +2153,36 @@ so we hit at least 100% on the funcs
 **Changes:** Refactored partner registration flow so the main signup submit button is now the single action that processes payment and registration in sequence. Removed the separate partner payment submit action, exposed Stripe confirmation from the embedded `PaymentElement` to the parent form, and updated submit logic to validate fields/email first, then attempt payment, verify payment server-side, and only create the partner account if payment succeeds. If payment fails, registration is cancelled and the user sees the payment error.
 **Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/18/2026 - Enlarge partner signup with two-card layout
+
+**Prompt:** Can we make the partner signup larger?
+Ideally have Pasted Image one on the left (signup form)
+and the payment form in a large format on the right? two separate boxes
+**Changes:** Refactored partner registration layout into two separate cards in `Register`: left card for signup inputs/actions and right card for billing (`PaymentElement`) content. Kept the single-submit flow so the left signup button still triggers payment first and only creates the partner account on successful payment verification. Added responsive CSS for a larger desktop two-column partner view that collapses to a single column on smaller screens.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Move partner create button to checkout panel
+
+**Prompt:** That looks okay, but I was thinking we could move the "Create Account" button into the checkout form and restrict it until both the payment and the user info is filled in
+**Changes:** Updated partner registration so the `Create Partner Account` button lives in the right checkout panel instead of the left signup card. Added gating logic that keeps the partner button disabled until both sections are ready: valid signup fields (left) and completed Stripe payment element details (right). Kept the single-action flow where clicking the right-panel button runs payment first and only creates the account if payment succeeds.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Prevent partner billing form reset while typing email
+
+**Prompt:** The partner payment form reloads every new character in the email field, let's stop that
+**Changes:** Fixed partner checkout reinitialization behavior in `Register` by decoupling billing intent initialization from direct `email` state dependency. The billing initializer is now stable across renders and reads the latest email via a ref, so typing in the email field no longer re-creates the Stripe client secret/form on each keystroke.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Fix partner billing maximum update depth loop
+
+**Prompt:** 494installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+overrideMethod @ installHook.js:1Understand this error
+539installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+this is what's happening, the update depth is overloading, can we fix that?
+**Changes:** Fixed a render loop in partner checkout by memoizing the `onReady` callback passed into `PartnerBillingForm`. Previously an inline callback changed identity on every render, causing the child `useEffect` to re-run and call parent state setters repeatedly. Replaced it with a stable `useCallback` (`handlePartnerBillingReady`) and passed that to `PartnerBillingForm`.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
