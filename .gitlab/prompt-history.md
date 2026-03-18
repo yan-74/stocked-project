@@ -2120,3 +2120,18 @@ so we hit at least 100% on the funcs
 **Prompt:** Can you generate a payment form for the frontend matching the page's aesthetic and following Stripe documentation?
 **Changes:** Implemented a new protected `Billing` page using Stripe Elements + `PaymentElement` with `stripe.confirmPayment` flow (`redirect: if_required`) per Stripe docs. Added dark-theme styling to match the existing app aesthetic, wired `/billing` route under protected routes, and added a logged-in-only Billing nav item. Added Stripe dependencies in `client/package.json` and added Stripe-related client env vars in `client/.env.example`.
 **Files Modified:** client/src/components/pages/Billing.jsx, client/src/components/pages/Billing.css, client/src/App.jsx, client/src/Header.jsx, client/package.json, client/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Creating BackEnd Billing routes
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed unresolved Stripe import by checking `client/package.json` and installed dependency tree. Confirmed `@stripe/react-stripe-js` and `@stripe/stripe-js` were declared in dependencies but not installed locally (`npm ls` returned empty), identifying missing install as the root cause.
+**Files Modified:** No files modified - Troubleshooting and dependency diagnosis
+---
+
+### 3/18/2026 - Fix billing create-intent 404
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed billing initialization `404` as a missing backend endpoint for `POST /api/payments/create-intent`. Added and wired a payments router so the frontend Billing page can request a Stripe client secret from `/api/payments/create-intent`.
+**Files Modified:** server/routes/payments.mjs, server/app.mjs, server/.env.example, .gitlab/prompt-history.md
+---

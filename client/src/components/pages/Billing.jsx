@@ -10,7 +10,7 @@ const RETURN_PATH = import.meta.env.VITE_STRIPE_RETURN_PATH || "/billing";
 
 const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
-function PaymentForm({ submittingLabel }) {
+function PaymentForm({ submittingLabel, intentType }) {
   const stripe = useStripe();
   const elements = useElements();
 
@@ -29,13 +29,23 @@ function PaymentForm({ submittingLabel }) {
     setStatusMessage("");
     setStatusType("");
 
-    const { error, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: `${window.location.origin}${RETURN_PATH}`,
-      },
-      redirect: "if_required",
-    });
+    const confirmResult = intentType === "setup"
+      ? await stripe.confirmSetup({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}${RETURN_PATH}`,
+        },
+        redirect: "if_required",
+      })
+      : await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}${RETURN_PATH}`,
+        },
+        redirect: "if_required",
+      });
+
+    const { error, paymentIntent, setupIntent } = confirmResult;
 
     if (error) {
       setStatusType("error");
@@ -44,9 +54,9 @@ function PaymentForm({ submittingLabel }) {
       return;
     }
 
-    if (paymentIntent?.status === "succeeded") {
+    if (paymentIntent?.status === "succeeded" || setupIntent?.status === "succeeded") {
       setStatusType("success");
-      setStatusMessage("Payment successful. Your subscription access should be available now.");
+      setStatusMessage("Checkout successful. Your subscription access should be available now.");
       setSubmitting(false);
       return;
     }
@@ -77,8 +87,10 @@ export default function Billing() {
   const { session, user } = useAuth();
 
   const [clientSecret, setClientSecret] = useState("");
+  const [intentType, setIntentType] = useState("payment");
   const [loadingIntent, setLoadingIntent] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [checkoutMessageType, setCheckoutMessageType] = useState("error");
 
   const createClientSecret = useCallback(async () => {
     if (!session?.access_token) {
@@ -89,6 +101,8 @@ export default function Billing() {
 
     setLoadingIntent(true);
     setErrorMessage("");
+    setCheckoutMessageType("error");
+    setClientSecret("");
 
     try {
       const response = await fetch(CREATE_INTENT_ENDPOINT, {
@@ -109,12 +123,20 @@ export default function Billing() {
         throw new Error(payload?.error || `Unable to initialize checkout (${response.status}).`);
       }
 
+      if (payload?.checkoutRequired === false) {
+        setCheckoutMessageType("success");
+        setErrorMessage(payload?.message || "Subscription is already active and does not require payment confirmation.");
+        return;
+      }
+
       if (!payload?.clientSecret) {
         throw new Error("Missing clientSecret in payment initialization response.");
       }
 
       setClientSecret(payload.clientSecret);
+      setIntentType(payload?.intentType === "setup" ? "setup" : "payment");
     } catch (error) {
+      setCheckoutMessageType("error");
       setErrorMessage(error?.message || "Failed to initialize checkout.");
     } finally {
       setLoadingIntent(false);
@@ -187,17 +209,19 @@ export default function Billing() {
             ) : null}
 
             {!loadingIntent && errorMessage ? (
-              <div className="billing-message error">
+              <div className={`billing-message ${checkoutMessageType}`}>
                 <p>{errorMessage}</p>
-                <button type="button" className="billing-retry-btn" onClick={() => void createClientSecret()}>
-                  Retry
-                </button>
+                {checkoutMessageType === "error" ? (
+                  <button type="button" className="billing-retry-btn" onClick={() => void createClientSecret()}>
+                    Retry
+                  </button>
+                ) : null}
               </div>
             ) : null}
 
             {!loadingIntent && !errorMessage && stripePromise && elementOptions ? (
               <Elements stripe={stripePromise} options={elementOptions}>
-                <PaymentForm submittingLabel="Processing..." />
+                <PaymentForm submittingLabel="Processing..." intentType={intentType} />
               </Elements>
             ) : null}
           </article>
