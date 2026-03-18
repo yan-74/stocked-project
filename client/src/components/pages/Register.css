@@ -208,6 +208,116 @@
   color: #d1d5db;
 }
 
+.register-partner-billing-card {
+  border: 1px solid #374151;
+  border-radius: 0.5rem;
+  padding: 0.9rem;
+  background-color: rgba(17, 24, 39, 0.4);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.register-partner-billing-title {
+  margin: 0;
+  color: #f3f4f6;
+  font-size: 1rem;
+}
+
+.register-partner-billing-copy {
+  margin: 0;
+  color: #d1d5db;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.register-partner-billing-info {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.375rem;
+  border: 1px solid #374151;
+  background-color: rgba(31, 41, 55, 0.4);
+  color: #d1d5db;
+  font-size: 0.85rem;
+}
+
+.register-partner-billing-info.success {
+  border-color: rgba(74, 222, 128, 0.35);
+  background-color: rgba(74, 222, 128, 0.08);
+  color: #86efac;
+}
+
+.register-partner-billing-error-block {
+  padding: 0.65rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.register-partner-billing-error-block p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.register-partner-billing-retry {
+  justify-self: start;
+  border: 1px solid #374151;
+  background-color: #242424;
+  color: #f3f4f6;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.register-partner-billing-retry:hover {
+  border-color: #4ade80;
+}
+
+.register-partner-billing-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.register-partner-billing-shell {
+  border: 1px solid #374151;
+  border-radius: 0.45rem;
+  padding: 0.55rem;
+  background-color: #18181e;
+}
+
+.register-partner-billing-submit {
+  width: 100%;
+  border: none;
+  border-radius: 0.375rem;
+  padding: 0.65rem 0.8rem;
+  background-color: #4ade80;
+  color: #000;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.register-partner-billing-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-partner-billing-msg {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.register-partner-billing-msg.error {
+  color: #fca5a5;
+}
+
+.register-partner-billing-msg.success {
+  color: #86efac;
+}
+
 .register-partner-modal-overlay {
   position: fixed;
   inset: 0;
