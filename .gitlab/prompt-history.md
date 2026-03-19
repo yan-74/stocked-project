@@ -2112,3 +2112,119 @@ so we hit at least 100% on the funcs
 1 for the subscriptions
 **Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
 **Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Add Stripe payment form frontend
+
+**Prompt:** Can you generate a payment form for the frontend matching the page's aesthetic and following Stripe documentation?
+**Changes:** Implemented a new protected `Billing` page using Stripe Elements + `PaymentElement` with `stripe.confirmPayment` flow (`redirect: if_required`) per Stripe docs. Added dark-theme styling to match the existing app aesthetic, wired `/billing` route under protected routes, and added a logged-in-only Billing nav item. Added Stripe dependencies in `client/package.json` and added Stripe-related client env vars in `client/.env.example`.
+**Files Modified:** client/src/components/pages/Billing.jsx, client/src/components/pages/Billing.css, client/src/App.jsx, client/src/Header.jsx, client/package.json, client/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Creating BackEnd Billing routes
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed unresolved Stripe import by checking `client/package.json` and installed dependency tree. Confirmed `@stripe/react-stripe-js` and `@stripe/stripe-js` were declared in dependencies but not installed locally (`npm ls` returned empty), identifying missing install as the root cause.
+**Files Modified:** No files modified - Troubleshooting and dependency diagnosis
+---
+
+### 3/18/2026 - Fix billing create-intent 404
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed billing initialization `404` as a missing backend endpoint for `POST /api/payments/create-intent`. Added and wired a payments router so the frontend Billing page can request a Stripe client secret from `/api/payments/create-intent`.
+**Files Modified:** server/routes/payments.mjs, server/app.mjs, server/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Add billing-gated partner signup flow
+
+**Prompt:** Can we make a partner signup form, accessible through the "Continue as partner" button, once clicked, takes you to signup as a partner form (same inputs as regular user) but requires a billing form too. Only allow signup once payment goes through successfully.
+**Changes:** Implemented a dedicated partner signup mode in `Register` triggered from the existing `Continue as Partner` modal button (`/register?accountType=partner`). The partner flow now renders the same registration inputs plus embedded Stripe `PaymentElement` billing, initializes partner checkout via a new public API endpoint, verifies successful payment via a new public verification endpoint, and disables partner registration submit until payment is verified. Kept regular signup and Google auth flow unchanged for non-partner registration. Added corresponding client env keys for partner payment endpoint overrides.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/routes/payments.mjs, client/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Merge partner payment and signup submit action
+
+**Prompt:** Can we make the payment submission and "Sign-up" button into one?
+- triggers payment
+	- If Fail, cancel sign-up
+	- If Pass, Allow
+- Sign up
+**Changes:** Refactored partner registration flow so the main signup submit button is now the single action that processes payment and registration in sequence. Removed the separate partner payment submit action, exposed Stripe confirmation from the embedded `PaymentElement` to the parent form, and updated submit logic to validate fields/email first, then attempt payment, verify payment server-side, and only create the partner account if payment succeeds. If payment fails, registration is cancelled and the user sees the payment error.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Enlarge partner signup with two-card layout
+
+**Prompt:** Can we make the partner signup larger?
+Ideally have Pasted Image one on the left (signup form)
+and the payment form in a large format on the right? two separate boxes
+**Changes:** Refactored partner registration layout into two separate cards in `Register`: left card for signup inputs/actions and right card for billing (`PaymentElement`) content. Kept the single-submit flow so the left signup button still triggers payment first and only creates the partner account on successful payment verification. Added responsive CSS for a larger desktop two-column partner view that collapses to a single column on smaller screens.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Move partner create button to checkout panel
+
+**Prompt:** That looks okay, but I was thinking we could move the "Create Account" button into the checkout form and restrict it until both the payment and the user info is filled in
+**Changes:** Updated partner registration so the `Create Partner Account` button lives in the right checkout panel instead of the left signup card. Added gating logic that keeps the partner button disabled until both sections are ready: valid signup fields (left) and completed Stripe payment element details (right). Kept the single-action flow where clicking the right-panel button runs payment first and only creates the account if payment succeeds.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Prevent partner billing form reset while typing email
+
+**Prompt:** The partner payment form reloads every new character in the email field, let's stop that
+**Changes:** Fixed partner checkout reinitialization behavior in `Register` by decoupling billing intent initialization from direct `email` state dependency. The billing initializer is now stable across renders and reads the latest email via a ref, so typing in the email field no longer re-creates the Stripe client secret/form on each keystroke.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Fix partner billing maximum update depth loop
+
+**Prompt:** 494installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+overrideMethod @ installHook.js:1Understand this error
+539installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+this is what's happening, the update depth is overloading, can we fix that?
+**Changes:** Fixed a render loop in partner checkout by memoizing the `onReady` callback passed into `PartnerBillingForm`. Previously an inline callback changed identity on every render, causing the child `useEffect` to re-run and call parent state setters repeatedly. Replaced it with a stable `useCallback` (`handlePartnerBillingReady`) and passed that to `PartnerBillingForm`.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add Stripe billing schema foundations
+
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Split billing migration into subscriptions and payments
+
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+
+---
+
+### 3/19/2026 - Add Stripe payments route tests
+
+**Prompt:** Can I add unit tests for my stripe payments?
+**Changes:** Added a new `server/test/payments.test.js` suite with mocked Stripe client coverage for partner-signup intent creation, payment verification validation/success, and authenticated `create-intent` flows (401 missing auth, 400 invalid amount, 200 payment intent success). Updated `server/routes/payments.mjs` to enforce `ensureAuth` on `POST /create-intent` and introduced test-only Stripe client factory hooks so route tests can run without live Stripe calls.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---

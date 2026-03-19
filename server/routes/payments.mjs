@@ -5,6 +5,8 @@ import { ensureAuth } from '../middleware/ensure-auth.mjs';
 
 const router = express.Router();
 
+let stripeClientFactoryOverride = null;
+
 
 function getStripeClient() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -14,6 +16,21 @@ function getStripeClient() {
   }
 
   return new Stripe(secretKey);
+}
+
+function resolveStripeClient() {
+  if (typeof stripeClientFactoryOverride === 'function') {
+    return stripeClientFactoryOverride();
+  }
+  return getStripeClient();
+}
+
+export function __setStripeClientFactoryForTests(factory) {
+  stripeClientFactoryOverride = factory;
+}
+
+export function __resetStripeClientFactoryForTests() {
+  stripeClientFactoryOverride = null;
 }
 
 function normalizeMode(mode) {
@@ -82,7 +99,7 @@ async function createSubscriptionCheckout({ stripe, customerId, userId = null })
 // Public endpoint used before account creation to initialize partner signup billing.
 router.post('/create-partner-signup-intent', async (req, res) => {
   try {
-    const stripe = getStripeClient();
+    const stripe = resolveStripeClient();
     const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
 
     const customer = await stripe.customers.create({
@@ -106,7 +123,7 @@ router.post('/create-partner-signup-intent', async (req, res) => {
 // Public endpoint to verify checkout success before partner account registration.
 router.post('/verify-partner-signup-payment', async (req, res) => {
   try {
-    const stripe = getStripeClient();
+    const stripe = resolveStripeClient();
     const paymentIntentId = typeof req.body?.paymentIntentId === 'string' ? req.body.paymentIntentId.trim() : '';
     const setupIntentId = typeof req.body?.setupIntentId === 'string' ? req.body.setupIntentId.trim() : '';
     const subscriptionId = typeof req.body?.subscriptionId === 'string' ? req.body.subscriptionId.trim() : '';
@@ -153,7 +170,7 @@ router.post('/verify-partner-signup-payment', async (req, res) => {
   }
 });
 
-router.post('/create-intent', async (req, res) => {
+router.post('/create-intent', ensureAuth, async (req, res) => {
   try {
     const mode = normalizeMode(req.body?.mode);
     const currency = String(req.body?.currency || 'usd').trim().toLowerCase();
@@ -165,7 +182,7 @@ router.post('/create-intent', async (req, res) => {
       return res.status(401).json({ error: 'Unauthorized user context' });
     }
 
-    const stripe = getStripeClient();
+    const stripe = resolveStripeClient();
 
     // Keep customer metadata tied to the Supabase auth user id.
     const customer = await stripe.customers.create({
