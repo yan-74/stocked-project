@@ -406,7 +406,7 @@ export default function Profile() {
   };
 
   const onResetLearning = async () => {
-    if (!user || !isOwner) return;
+    if (!user || !isOwner || isPartnerProfile) return;
     
     setResettingLearning(true);
     setStatus({ type: "", text: "" });
@@ -554,7 +554,7 @@ export default function Profile() {
                   </button>
                 )}
 
-                {isOwner && (
+                {isOwner && !isPartnerProfile && (
                   <button
                     type="button"
                     onClick={() => setShowResetLearningModal(true)}
@@ -865,7 +865,7 @@ export default function Profile() {
         )}
 
         {/* Reset Learning Confirmation Modal */}
-        {isOwner && showResetLearningModal && (
+        {isOwner && !isPartnerProfile && showResetLearningModal && (
           <div className="profile-modal-overlay" onClick={() => !resettingLearning && setShowResetLearningModal(false)}>
             <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
