@@ -31,7 +31,20 @@ Each entry should follow this structure:
 ### 2/4/2026 - Generate example data for course 1
 **Prompt:** here is the structure of data we are using for our candlestick chart: const data = [ { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 }, { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 }, ]; give me data for an exercise relating to break of structure that has one candle that is the clear break of structure
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
-**Files Modified:** Course.jsx
+**Files Modified:** Course.jsx---
+### 13/3/2026 - Increase test coverage for `courses.mjs`
+
+**Prompt:** I ran coverage tests on courses.mjs and these were the results:
+
+```
+	courses.mjs              |   94.49 |    63.63 |     100 |   94.49 | 33-34,56-58,82-83,92-94,137-138  
+```
+
+Help make coverage 100% (See attachments above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added multiple unit tests in `server/test/courses.test.js` to exercise previously-uncovered error and edge branches (lessons query error, lessons fetch error for a single course, sections/exercises Promise errors, and the no-exercises path). These tests mock `supabase.from(...)` call sequences with Sinon to trigger the different code paths.
+
+**Files Modified:** server/test/courses.test.js
 ---
 
 ### 3/11/2026 - Polish landing mobile responsiveness
@@ -218,6 +231,13 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 **Files Modified:** server/test/transactions.test.js (to be created)
 ---
 
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
 ### 2/14/2026 - Polish dashboard CSS to match mockup
 
 **Prompt:** Refine the CSS to match our mockups.
@@ -236,20 +256,19 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 ### 2/11/2026 - Fix CORS configuration review
 
 **Prompt:** Our teacher asked about our CORS usage. Is there an issue with how we configured it?
-**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.
-**Files Modified:** No files modified — Code review discussion
+**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.**Files Modified:** No files modified — Code review discussion
 ---
 
 ### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
 
-**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
-**Changes:** Designed environment-based switching strategy using: 
+**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?**Changes:** Designed environment-based switching strategy using: 
 .env for cloud, 
 .env.local for local, 
 dotenv.config({ path: process.env.ENV_FILE || '.env' }),
 dev and dev:local scripts in root/server/client
 Enabled clean environment separation without manual file editing.
 **Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
+
 ---
 
 ### 2/12/2026 - Configure Vite modes for local Supabase
@@ -1696,6 +1715,7 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Changes:** Increased badge images from 96px to 140px for better visibility. Replaced "Locked — complete more courses" text with 40px lock icon positioned below badge image. Implemented GlareHover component from react-bits.dev for animated hover effects on badges. Added rarity colors to badges.js (green, bronze, silver, gold, platinum, cyan, red) that power the glare effect. Each badge now displays its unique color on hover with smooth 800ms transition. Brought "Badges" section title to same level as "Profile" title for better visual hierarchy.
 
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/components/common/GlareHover.jsx, client/src/components/common/GlareHover.css, client/src/auth/badges.js, .gitlab/prompt-history.md
+
 ---
 
 ### 5/3/2026 - Implement username profanity filtering with real-time validation
@@ -2122,6 +2142,87 @@ portfolio page chart component wired to it
 **Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
 ---
 
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Configure Jest coverage for server ESM tests
+
+**Prompt:** Can you generate a config file so that jest --coverage works on server?
+
+**Changes:** Added a dedicated server Jest config (`jest.config.mjs`) with node test environment, explicit server test discovery, coverage collection targets, and v8 coverage output. Added a Jest setup compatibility file to alias Mocha-style `before`/`after` hooks to Jest equivalents so existing server tests can run under Jest without rewriting suites. Added `server/.npmrc` with Node VM module flag so `npx jest --coverage` in `server/` runs ESM tests.
+
+**Files Modified:** server/jest.config.mjs, server/test/jest-mocha-compat.js, server/.npmrc, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/14/2026 - Fix two failing courses API tests
+
+**Prompt:** two tests failed
+**Changes:** Updated `server/routes/courses.mjs` so lesson detail lookup resolves the course first and returns `400 Course not found` before issuing the lesson query. Also made `toNumber` preserve `null`, `undefined`, and empty-string values instead of coercing them to `0`.
+**Files Modified:** server/routes/courses.mjs, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Harden CreateCourse client-side validation
+
+**Prompt:** fix all
+**Changes:** Tightened validation in `CreateCourse.jsx` by adding allowlist checks for difficulty and exercise type, max-length checks aligned to backend limits, duplicate option-value detection, candlestick OHLC consistency validation, and a minimum one-content-lesson requirement. Also normalized and submitted trimmed course values from validated output.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Mirror CreateCourse validation on backend
+
+**Prompt:** go ahead
+**Changes:** Hardened `server/routes/create-course.mjs` to mirror client-side rules: strict field type/length validation, difficulty and exercise-type allowlists, non-negative integer `sort_order` checks, section content presence + valid image URL checks, duplicate multiple-choice option rejection, strict candlestick OHLC shape validation, and rejection of malformed options/data rows instead of silently dropping invalid entries.
+**Files Modified:** server/routes/create-course.mjs, .gitlab/prompt-history.md
+---
+
+### 3/15/2026 - Update create-course tests for strict validation
+
+**Prompt:** update tests as wel
+**Changes:** Updated `server/test/create-course.test.js` to match stricter route behavior: course creation now requires valid difficulty input, invalid difficulty now returns `400`, missing exercise field expectation updated to `Missing required field: type`, added a new test for duplicate option values, and adjusted the success-path exercise payload to include only valid options/data rows.
+**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add new exercise types -> short answer and true/false
+
+**Prompt:** add new types of exercises, short answer + true/false
+**Changes:**
+- Backend: extended `server/routes/create-course.mjs` to accept `true-false` and `short-answer` exercise types, reject `options` for types that don't support them, normalize `correct_answer` for `true-false` to a lowercase "true"/"false" string, and keep existing candlestick/options validations. Added logic in `server/routes/questions.mjs` to fetch the exercise `type` and perform a trimmed, case-insensitive comparison for `short-answer` answers while leaving strict equality for `multiple-choice` and `true-false` checks.
+- Client: updated `client/src/components/pages/CreateCourse.jsx` to include `true-false` and `short-answer` in the exercise-type allowlist, render the new select options, validate that `short-answer` exercises do not include options, and add a dedicated short-answer text input + helper text when authoring. Updated `client/src/components/pages/Lesson.jsx` to render True/False radio buttons (with checked state) and a short-answer text input for student answers.
+**Files Modified:** server/routes/create-course.mjs, server/routes/questions.mjs, client/src/components/pages/CreateCourse.jsx, client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add unit tests for true/false and short-answer exercises
+
+**Prompt:** add tests covering new exercise types and validations
+**Changes:**
+- Tests: Extended `server/test/create-course.test.js` with unit tests that cover validation and creation flows for the newly added `true-false` and `short-answer` exercise types. New tests assert rejection when `options` are provided for unsupported types, validate allowed `true`/`false` values for `true-false`, and verify successful creation of both exercise types without inserting option rows.
+**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
+---
+
 ### 3/17/2026 - Design partner account role system and database model
 
 **Prompt:** How should we design a partner account type system to allow new users to register as either regular learners or partners? Discuss database schema and authentication approach.
@@ -2190,4 +2291,38 @@ portfolio page chart component wired to it
 **Prompt:** Run lint and test suite to validate all code changes, then generate a merge request description that closes the partner signup epic and all child issues.
 **Changes:** Executed `npm run lint` (client: ✅ clean), `npm test` (client: 42 tests passing, 7 files), and `npm test` (server: 150 tests passing, including 3 new profile endpoint tests). Generated comprehensive MR description referencing closure of issues #197 (parent epic), #201 (DB model), #202 (API extensions), #203 (Register UI), #204 (profile retrieval), #205 (tests). Included detailed implementation summary, OAuth bug fix details, and brief scope for follow-up issue #206 (Partner-Specific Profile).
 **Files Modified:** .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Add course creation preview
+
+**Prompt:** I want to add a preview feature to my course creation component so that users can see how it will look beforehand, how should I implement it
+**Changes:** Added a toggleable course preview section to the Create Course authoring page that renders a student-facing view of the current draft (course metadata, lessons, sections, and exercises) with inline warnings for invalid option/data rows. Updated styles to support preview cards, pills, and responsive action button layout.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Switch to per-lesson previews
+
+**Prompt:** actually I changed my mind
+
+I want each lesson to be previewable, not the course
+
+and when you preview the lesson it should be formatted the same as the actual lesson component, its like a preview into how it will actually look like you know
+**Changes:** Replaced the course-level preview with per-lesson preview toggles that render Lesson-styled markup (sections, exercises, charts) inside the authoring card. Added scoped Lesson.css import and CreateCourse.css overrides to match the live lesson layout without changing the rest of the authoring UI.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Fix lesson preview syntax
+
+**Prompt:** fix syntax errors
+**Changes:** Extracted the lesson preview JSX into a helper to simplify nesting, fixed the closing braces for the lessons map return, and corrected preview paragraph JSX structure so the CreateCourse page parses cleanly.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 20/3/2026 - Add live validation for course authoring
+
+**Prompt:** is there a way to make course creation validation dynamic?
+
+ie. have the validation errors appear as you type in the fields rather than on submit
+**Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
 ---

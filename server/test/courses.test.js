@@ -411,4 +411,320 @@ describe('Courses API', () => {
     expect(res.status).to.equal(500);
     expect(res.body).to.deep.equal({ error: 'Failed to fetch lesson details' });
   });
+
+  it('GET /courses -> returns 500 when lessons query fails after courses fetched', async () => {
+    const courseRows = [
+      { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2, source: 'official' }
+    ];
+
+    const fromStub = sinon.stub(supabase, 'from');
+    // courses query builder with chained order
+    const courseOrderObj = { order: sinon.stub() };
+    courseOrderObj.order.onFirstCall().returns(courseOrderObj);
+    courseOrderObj.order.onSecondCall().resolves({ data: courseRows, error: null });
+
+    fromStub.onFirstCall().returns({ select: sinon.stub().returns(courseOrderObj) });
+
+    // lessons query returns an error which should be thrown and caught
+    fromStub.onSecondCall().returns({ select: sinon.stub().returns({ order: async () => ({ data: null, error: { message: 'lessons db fail' } }) }) });
+
+    const res = await request(app).get('/courses');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Failed to fetch courses' });
+  });
+
+  it('GET /courses/:courseId -> returns 500 when lessons query errors', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // first call returns course row ok
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ single: async () => ({ data: { id: 1, title: 'Course 1' }, error: null }) })
+      })
+    });
+
+    // second call (lessons) fails with an error
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ order: async () => ({ data: null, error: { message: 'lessons fail' } }) })
+      })
+    });
+
+    const res = await request(app).get('/courses/1');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Failed to fetch courses' });
+  });
+
+  it('GET /courses/:courseId/lessons/:lessonId -> returns 500 when sections or exercises query errors', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const queue = [
+      {
+        table: 'courses',
+        builder: {
+          select: () => ({ eq: () => ({ single: async () => ({ data: { id: 1, title: 'Course 1' }, error: null }) }) })
+        }
+      },
+      {
+        table: 'lessons',
+        builder: {
+          select: () => makeEqChain({ single: async () => ({ data: { id: '1-1', title: 'Lesson 1', course_id: 1 }, error: null }) })
+        }
+      },
+      {
+        table: 'sections',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: null, error: { message: 'sections fail' } }) }) })
+        }
+      },
+      {
+        table: 'exercises',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      }
+    ];
+
+    fromStub.callsFake((table) => {
+      const next = queue.shift();
+      expect(next.table).to.equal(table);
+      return next.builder;
+    });
+
+    const res = await request(app).get('/courses/1/lessons/1-1');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Failed to fetch lesson details' });
+  });
+
+  it('GET /courses/:courseId/lessons/:lessonId -> returns lesson when there are no exercises', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const queue = [
+      {
+        table: 'courses',
+        builder: {
+          select: () => ({ eq: () => ({ single: async () => ({ data: { id: 1, title: 'Course 1' }, error: null }) }) })
+        }
+      },
+      {
+        table: 'lessons',
+        builder: {
+          select: () => makeEqChain({ single: async () => ({ data: { id: '1-1', title: 'Lesson 1', course_id: 1 }, error: null }) })
+        }
+      },
+      {
+        table: 'sections',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      }
+    ];
+
+    fromStub.callsFake((table) => {
+      const next = queue.shift();
+      expect(next.table).to.equal(table);
+      return next.builder;
+    });
+
+    const res = await request(app).get('/courses/1/lessons/1-1');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.lesson).to.include({ id: '1-1', title: 'Lesson 1', course_title: 'Course 1' });
+    expect(res.body.lesson.exercises).to.deep.equal([]);
+  });
+
+  it('GET /courses -> returns empty courses array when no courses exist', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // courses query returns no rows
+    const courseOrderObj = { order: sinon.stub() };
+    courseOrderObj.order.onFirstCall().returns(courseOrderObj);
+    courseOrderObj.order.onSecondCall().resolves({ data: [], error: null });
+
+    fromStub.onFirstCall().returns({ select: sinon.stub().returns(courseOrderObj) });
+
+    const res = await request(app).get('/courses');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('courses').that.is.an('array').with.length(0);
+  });
+
+  it('GET /courses -> handles courses query returning null data', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // courses query returns data: null (distinct from empty array)
+    const courseOrderObj = { order: sinon.stub() };
+    courseOrderObj.order.onFirstCall().returns(courseOrderObj);
+    courseOrderObj.order.onSecondCall().resolves({ data: null, error: null });
+
+    fromStub.onFirstCall().returns({ select: sinon.stub().returns(courseOrderObj) });
+
+    const res = await request(app).get('/courses');
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('courses').that.is.an('array').with.length(0);
+  });
+
+  it('GET /courses/:courseId -> handles lessons query returning null data', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ single: async () => ({ data: { id: 2, title: 'C2' }, error: null }) })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ order: async () => ({ data: null, error: null }) })
+      })
+    });
+
+    const res = await request(app).get('/courses/2');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.course.lessons).to.deep.equal([]);
+  });
+
+  it('GET /courses/:courseId/lessons/:lessonId -> returns 400 when course lookup returns error', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ single: async () => ({ data: null, error: { message: 'no course' } }) })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({ single: async () => ({ data: { id: '1-1', title: 'L', course_id: 1 }, error: null }) })
+      })
+    });
+
+    const res = await request(app).get('/courses/1/lessons/1-1');
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Course not found' });
+  });
+
+  it('GET /courses/:courseId/lessons/:lessonId -> returns 500 when exercises_data query fails', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const queue = [
+      {
+        table: 'courses',
+        builder: {
+          select: () => ({ eq: () => ({ single: async () => ({ data: { id: 1, title: 'Course 1' }, error: null }) }) })
+        }
+      },
+      {
+        table: 'lessons',
+        builder: {
+          select: () => makeEqChain({ single: async () => ({ data: { id: '1-1', title: 'Lesson 1', course_id: 1 }, error: null }) })
+        }
+      },
+      {
+        table: 'sections',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [{ id: 20, title: 'E2', type: 'x', legend: 'y' }], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises_options',
+        builder: {
+          select: () => ({ in: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises_data',
+        builder: {
+          select: () => ({ in: () => ({ order: async () => ({ data: null, error: { message: 'data fail' } }) }) })
+        }
+      }
+    ];
+
+    fromStub.callsFake((table) => {
+      const next = queue.shift();
+      expect(next.table).to.equal(table);
+      return next.builder;
+    });
+
+    const res = await request(app).get('/courses/1/lessons/1-1');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Failed to fetch lesson details' });
+  });
+
+  it('GET /courses/:courseId/lessons/:lessonId -> preserves non-numeric exercise data values via toNumber', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const queue = [
+      {
+        table: 'courses',
+        builder: {
+          select: () => ({ eq: () => ({ single: async () => ({ data: { id: 1, title: 'Course 1' }, error: null }) }) })
+        }
+      },
+      {
+        table: 'lessons',
+        builder: {
+          select: () => makeEqChain({ single: async () => ({ data: { id: '1-1', title: 'Lesson 1', course_id: 1 }, error: null }) })
+        }
+      },
+      {
+        table: 'sections',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises',
+        builder: {
+          select: () => ({ eq: () => ({ order: async () => ({ data: [{ id: 30, title: 'E3', type: 'x', legend: 'y' }], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises_options',
+        builder: {
+          select: () => ({ in: () => ({ order: async () => ({ data: [], error: null }) }) })
+        }
+      },
+      {
+        table: 'exercises_data',
+        builder: {
+          select: () => ({ in: () => ({ order: async () => ({ data: [{ exercise_id: 30, time: '2026-01-02', open: 'N/A', close: null, high: 'NaN', low: undefined }], error: null }) }) })
+        }
+      }
+    ];
+
+    fromStub.callsFake((table) => {
+      const next = queue.shift();
+      expect(next.table).to.equal(table);
+      return next.builder;
+    });
+
+    const res = await request(app).get('/courses/1/lessons/1-1');
+
+    expect(res.status).to.equal(200);
+    const dataPoint = res.body.lesson.exercises[0].data[0];
+    expect(dataPoint.open).to.equal('N/A');
+    expect(dataPoint.close).to.equal(null);
+    expect(dataPoint.high).to.equal('NaN');
+    expect(typeof dataPoint.low).to.equal('undefined');
+  });
 });

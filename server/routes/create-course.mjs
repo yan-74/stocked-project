@@ -6,6 +6,7 @@ import { ensureAuth } from '../middleware/ensure-auth.mjs';
 const router = express.Router();
 
 const ALLOWED_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
+const ALLOWED_EXERCISE_TYPES = new Set(['multiple-choice', 'true-false', 'short-answer']);
 
 function normalizeText(input, maxLength = 255) {
   if (typeof input !== 'string') return null;
@@ -22,6 +23,28 @@ function parsePositiveInt(value) {
 function normalizeDifficulty(input) {
   const value = normalizeText(input, 50)?.toLowerCase();
   return value && ALLOWED_DIFFICULTY.has(value) ? value : null;
+}
+
+function isTrimmedLengthOver(input, maxLength) {
+  if (typeof input !== 'string') return false;
+  return input.trim().length > maxLength;
+}
+
+function isValidHttpUrl(input) {
+  if (typeof input !== 'string') return false;
+  try {
+    const url = new URL(input);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function hasValidCandleShape(candle) {
+  if (candle.high < candle.low) return false;
+  if (candle.open < candle.low || candle.open > candle.high) return false;
+  if (candle.close < candle.low || candle.close > candle.high) return false;
+  return true;
 }
 
 function normalizeArrayOfStrings(input) {
@@ -84,12 +107,28 @@ router.get('/my-courses', async(req, res) => {
 
 //create a single course
 router.post('/courses', async(req, res) => {
+  if (typeof req.body?.title !== 'string' || !req.body.title.trim()) {
+    return res.status(400).json({ error: 'Missing course title' });
+  }
+  if (isTrimmedLengthOver(req.body.title, 255)) {
+    return res.status(400).json({ error: 'Course title must be at most 255 characters' });
+  }
+  if (req.body?.description != null && typeof req.body.description !== 'string') {
+    return res.status(400).json({ error: 'Course description must be a string' });
+  }
+  if (isTrimmedLengthOver(req.body?.description, 2000)) {
+    return res.status(400).json({ error: 'Course description must be at most 2000 characters' });
+  }
+  if (typeof req.body?.difficulty !== 'string' || !req.body.difficulty.trim()) {
+    return res.status(400).json({ error: 'Select a difficulty' });
+  }
+
   const title = normalizeText(req.body?.title);
   const description = normalizeText(req.body?.description, 2000);
-  const difficulty = normalizeDifficulty(req.body?.difficulty) || 'beginner';
+  const difficulty = normalizeDifficulty(req.body?.difficulty);
  
-  if (!title) {
-    return res.status(400).json({ error: 'Missing course title' });
+  if (!difficulty) {
+    return res.status(400).json({ error: 'Select a valid difficulty' });
   }
 
   try {
@@ -130,12 +169,25 @@ router.post('/courses/:courseId/lessons', async(req, res) => {
   if (!courseId) {
     return res.status(400).json({ error: 'Invalid course ID' });
   }
-  const title = normalizeText(req.body?.title);
-  const description = normalizeText(req.body?.description, 2000);
 
-  if(!title) {
+  if (typeof req.body?.title !== 'string' || !req.body.title.trim()) {
     return res.status(400).json({ error: 'Missing lesson title' });
   }
+  if (isTrimmedLengthOver(req.body.title, 255)) {
+    return res.status(400).json({ error: 'Lesson title must be at most 255 characters' });
+  }
+  if (req.body?.description != null && typeof req.body.description !== 'string') {
+    return res.status(400).json({ error: 'Lesson description must be a string' });
+  }
+  if (isTrimmedLengthOver(req.body?.description, 2000)) {
+    return res.status(400).json({ error: 'Lesson description must be at most 2000 characters' });
+  }
+  if (req.body?.sort_order != null && (!Number.isInteger(req.body.sort_order) || req.body.sort_order < 0)) {
+    return res.status(400).json({ error: 'sort_order must be a non-negative integer' });
+  }
+
+  const title = normalizeText(req.body?.title);
+  const description = normalizeText(req.body?.description, 2000);
 
   try{
     const course = await getOwnedCommunityCourse(courseId, req.user.id);
@@ -185,6 +237,22 @@ router.post('/lessons/:lessonId/sections', async(req, res) => {
     return res.status(400).json({ error: 'Invalid lesson ID' });
   }
 
+  if (req.body?.heading != null && typeof req.body.heading !== 'string') {
+    return res.status(400).json({ error: 'Section heading must be a string' });
+  }
+  if (req.body?.image != null && typeof req.body.image !== 'string') {
+    return res.status(400).json({ error: 'Section image URL must be a string' });
+  }
+  if (isTrimmedLengthOver(req.body?.heading, 255)) {
+    return res.status(400).json({ error: 'Section heading must be at most 255 characters' });
+  }
+  if (isTrimmedLengthOver(req.body?.image, 1000)) {
+    return res.status(400).json({ error: 'Section image URL must be at most 1000 characters' });
+  }
+  if (req.body?.sort_order != null && (!Number.isInteger(req.body.sort_order) || req.body.sort_order < 0)) {
+    return res.status(400).json({ error: 'sort_order must be a non-negative integer' });
+  }
+
   try{
     const lesson = await getOwnedLesson(lessonId, req.user.id);
     if (!lesson) {
@@ -195,6 +263,14 @@ router.post('/lessons/:lessonId/sections', async(req, res) => {
     const image = normalizeText(req.body?.image, 1000);
     const paragraphs = normalizeArrayOfStrings(req.body?.paragraphs);
     const list = normalizeArrayOfStrings(req.body?.list);
+
+    if (image && !isValidHttpUrl(image)) {
+      return res.status(400).json({ error: 'Use a valid http:// or https:// image URL' });
+    }
+    if (!heading && !image && paragraphs.length === 0 && list.length === 0) {
+      return res.status(400).json({ error: 'Section must include at least one content field' });
+    }
+
     const sortOrder = Number.isInteger(req.body?.sort_order) && req.body.sort_order >= 0 ? req.body.sort_order : 0;
 
     const { data: sectionRow, error: sectionError } = await supabase
@@ -224,36 +300,130 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     return res.status(400).json({ error: 'Invalid lesson ID' });
   }
 
+  if (typeof req.body?.title !== 'string' || !req.body.title.trim()) {
+    return res.status(400).json({ error: 'Missing required field: title' });
+  }
+  if (typeof req.body?.type !== 'string' || !req.body.type.trim()) {
+    return res.status(400).json({ error: 'Missing required field: type' });
+  }
+  if (typeof req.body?.correct_answer !== 'string' || !req.body.correct_answer.trim()) {
+    return res.status(400).json({ error: 'Missing required field: correct_answer' });
+  }
+  if (req.body?.legend != null && typeof req.body.legend !== 'string') {
+    return res.status(400).json({ error: 'Legend must be a string' });
+  }
+  if (isTrimmedLengthOver(req.body.title, 255)) {
+    return res.status(400).json({ error: 'Exercise title must be at most 255 characters' });
+  }
+  if (isTrimmedLengthOver(req.body.type, 50)) {
+    return res.status(400).json({ error: 'Exercise type must be at most 50 characters' });
+  }
+  if (isTrimmedLengthOver(req.body?.legend, 2000)) {
+    return res.status(400).json({ error: 'Exercise legend must be at most 2000 characters' });
+  }
+  if (isTrimmedLengthOver(req.body.correct_answer, 255)) {
+    return res.status(400).json({ error: 'Correct answer must be at most 255 characters' });
+  }
+  if (req.body?.sort_order != null && (!Number.isInteger(req.body.sort_order) || req.body.sort_order < 0)) {
+    return res.status(400).json({ error: 'sort_order must be a non-negative integer' });
+  }
+  if (req.body?.options != null && !Array.isArray(req.body.options)) {
+    return res.status(400).json({ error: 'options must be an array' });
+  }
+  if (req.body?.data != null && !Array.isArray(req.body.data)) {
+    return res.status(400).json({ error: 'data must be an array' });
+  }
+
   //normalize exercise fields
   const title = normalizeText(req.body?.title);
   const type = normalizeText(req.body?.type, 50);
+  const normalizedType = type?.toLowerCase();
   const legend = normalizeText(req.body?.legend, 2000);
-  const correctAnswer = normalizeText(req.body?.correct_answer);
+  let correctAnswer = normalizeText(req.body?.correct_answer);
   const options = Array.isArray(req.body?.options) ? req.body.options: [];
   const dataRows = Array.isArray(req.body?.data) ? req.body.data : [];
 
-  if(!title || !type || !correctAnswer) {
+  if(!title || !normalizedType || !correctAnswer) {
     return res.status(400).json({ error: 'Missing required fields: title, type, or correct_answer' });
+  }
+  if (!ALLOWED_EXERCISE_TYPES.has(normalizedType)) {
+    return res.status(400).json({ error: 'Exercise type is invalid' });
+  }
+
+  const normalizedOptions = options.map((option) => {
+    const value = normalizeText(option?.value, 255);
+    const label = normalizeText(option?.label, 255);
+    if (!value || !label) return null;
+    return { value, label };
+  });
+  if (options.length > 0 && normalizedOptions.some((option) => !option)) {
+    return res.status(400).json({ error: 'Options include invalid values' });
+  }
+  const validatedOptions = normalizedOptions.filter(Boolean);
+
+  const normalizedDataRows = dataRows.map((candle) => ({
+    time: normalizeText(candle?.time, 32),
+    open: Number(candle?.open),
+    close: Number(candle?.close),
+    high: Number(candle?.high),
+    low: Number(candle?.low)
+  }));
+  const hasInvalidDataRow = normalizedDataRows.some(
+    (candle) =>
+      !candle.time ||
+      !Number.isFinite(candle.open) ||
+      !Number.isFinite(candle.close) ||
+      !Number.isFinite(candle.high) ||
+      !Number.isFinite(candle.low) ||
+      !hasValidCandleShape(candle)
+  );
+  if (dataRows.length > 0 && hasInvalidDataRow) {
+    return res.status(400).json({ error: 'Data rows include invalid candlestick values' });
   }
 
   //validate options for multiple-choice exercises
-  if(type.toLowerCase() === 'multiple-choice'){
-    const normalizedOptions = options
-      .map((option) => ({
-        value: normalizeText(option?.value, 255),
-        label: normalizeText(option?.label, 255),
-      }))
-      .filter((option) => option.value && option.label);
-
-    if (normalizedOptions.length < 2) {
+  if(normalizedType === 'multiple-choice'){
+    if (validatedOptions.length < 2) {
       return res.status(400).json({ error: 'Multiple-choice exercises require at least 2 valid options' });
     }
 
+    const optionValues = validatedOptions.map((option) => option.value);
+    if (new Set(optionValues).size !== optionValues.length) {
+      return res.status(400).json({ error: 'Option values must be unique' });
+    }
+
     //check if correct answer matches one of the option values for multiple-choice exercises
-    const hasCorrectAnswer = normalizedOptions.some((option) => option.value === correctAnswer);
+    const hasCorrectAnswer = validatedOptions.some((option) => option.value === correctAnswer);
     if (!hasCorrectAnswer) {
       return res.status(400).json({ error: 'Correct answer must match one option value' });
     }
+  }
+
+  //validate true/false exercises
+  if (normalizedType === 'true-false') {
+    // true/false exercises should not include arbitrary options
+    if (options.length > 0) {
+      return res.status(400).json({ error: 'True/false exercises must not include options' });
+    }
+
+    const ca = (correctAnswer || '').toLowerCase();
+    if (ca !== 'true' && ca !== 'false') {
+      return res.status(400).json({ error: 'Correct answer for true-false exercises must be "true" or "false"' });
+    }
+
+    // store normalized boolean-string
+    correctAnswer = ca;
+  }
+
+  //validate short-answer exercises
+  if (normalizedType === 'short-answer') {
+    // short-answer exercises should not include options
+    if (options.length > 0) {
+      return res.status(400).json({ error: 'Short-answer exercises must not include options' });
+    }
+
+    // correctAnswer is free-form text but must exist (already validated) and was normalized above
+    // No additional normalization here; comparison is handled by question-check endpoint.
   }
 
   try{
@@ -272,7 +442,7 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
         id: exerciseId,
         lesson_id: lessonId,
         title,
-        type,
+        type: normalizedType,
         legend,
         correct_answer : correctAnswer,
         sort_order: sortOrder
@@ -282,46 +452,37 @@ router.post('/lessons/:lessonId/exercises', async(req, res) => {
     if (exerciseError) throw exerciseError;
 
     //map options to exercise_id
-    const normalizedOptions = options
+    const exerciseOptionsRows = validatedOptions
       .map((option) => ({
         exercise_id: exerciseId,
-        value: normalizeText(option?.value, 255),
-        label: normalizeText(option?.label, 255),
-      }))
-      .filter((option) => option.value && option.label);
+        value: option.value,
+        label: option.label,
+      }));
 
     //insert new options into supabase
-    if (normalizedOptions.length > 0) {
+    if (exerciseOptionsRows.length > 0) {
       const { error: optionsError } = await supabase
         .from('exercises_options')
-        .insert(normalizedOptions);
+        .insert(exerciseOptionsRows);
       if (optionsError) throw optionsError;
     }
 
     //map data rows to exercise_id
-    const normalizedDataRows = dataRows
+    const exerciseDataRows = normalizedDataRows
       .map((candle) => ({
         exercise_id: exerciseId,
-        time: normalizeText(candle?.time, 32),
-        open: Number(candle?.open),
-        close: Number(candle?.close),
-        high: Number(candle?.high),
-        low: Number(candle?.low)
-      }))
-      .filter(
-        (candle) => 
-          candle.time && 
-          Number.isFinite(candle.open) && 
-          Number.isFinite(candle.close) && 
-          Number.isFinite(candle.high) && 
-          Number.isFinite(candle.low)
-      );
+        time: candle.time,
+        open: candle.open,
+        close: candle.close,
+        high: candle.high,
+        low: candle.low
+      }));
 
     //insert new data rows into supabase
-    if (normalizedDataRows.length > 0) {
+    if (exerciseDataRows.length > 0) {
       const { error: dataError } = await supabase
         .from('exercises_data')
-        .insert(normalizedDataRows);
+        .insert(exerciseDataRows);
       if (dataError) throw dataError;
     }
 
