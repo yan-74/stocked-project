@@ -2316,3 +2316,13 @@ and when you preview the lesson it should be formatted the same as the actual le
 **Prompt:** fix syntax errors
 **Changes:** Extracted the lesson preview JSX into a helper to simplify nesting, fixed the closing braces for the lessons map return, and corrected preview paragraph JSX structure so the CreateCourse page parses cleanly.
 **Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 20/3/2026 - Add live validation for course authoring
+
+**Prompt:** is there a way to make course creation validation dynamic?
+
+ie. have the validation errors appear as you type in the fields rather than on submit
+**Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---

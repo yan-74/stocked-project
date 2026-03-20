@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import parse from 'html-react-parser';
 import BTViz from '../Visualizers/BT-Visualizer.jsx';
@@ -491,6 +491,8 @@ function CreateCourse() {
 	const [submitError, setSubmitError] = useState('');
 	// Store field-specific validation messages using path-like keys.
 	const [validationErrors, setValidationErrors] = useState({});
+	// Track fields the author has touched so validation is shown as they type.
+	const [touchedFields, setTouchedFields] = useState({});
 	const [openLessonPreviews, setOpenLessonPreviews] = useState({});
 
 	// Remove one field error as soon as the user edits that specific field again.
@@ -509,6 +511,15 @@ function CreateCourse() {
 	// Read a field-specific error message from the validation map.
 	function getFieldError(path) {
 		return validationErrors[path] || '';
+	}
+
+	function markFieldTouched(path) {
+		setTouchedFields((current) => {
+			if (current[path]) {
+				return current;
+			}
+			return { ...current, [path]: true };
+		});
 	}
 
 	function toggleLessonPreview(index) {
@@ -647,7 +658,9 @@ function CreateCourse() {
 	function handleChange(event) {
 		const { name, value } = event.target;
 		setSubmitError('');
-		clearValidationError(`course.${name}`);
+		const fieldPath = `course.${name}`;
+		markFieldTouched(fieldPath);
+		clearValidationError(fieldPath);
 		setFormData((current) => ({
 			...current,
 			[name]: value,
@@ -658,7 +671,9 @@ function CreateCourse() {
 	function handleLessonChange(index, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
-		clearValidationError(`lesson.${index}.${name}`);
+		const fieldPath = `lesson.${index}.${name}`;
+		markFieldTouched(fieldPath);
+		clearValidationError(fieldPath);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, lessonIndex) => {
@@ -689,7 +704,9 @@ function CreateCourse() {
 	function handleExerciseChange(lessonIndex, exerciseIndex, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
-		clearValidationError(`exercise.${lessonIndex}.${exerciseIndex}.${name}`);
+		const fieldPath = `exercise.${lessonIndex}.${exerciseIndex}.${name}`;
+		markFieldTouched(fieldPath);
+		clearValidationError(fieldPath);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -763,7 +780,9 @@ function CreateCourse() {
 	function handleSectionChange(lessonIndex, sectionIndex, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
-		clearValidationError(`section.${lessonIndex}.${sectionIndex}.${name}`);
+		const fieldPath = `section.${lessonIndex}.${sectionIndex}.${name}`;
+		markFieldTouched(fieldPath);
+		clearValidationError(fieldPath);
 		setFormData((current) => ({
 			...current,
 			lessons: current.lessons.map((lesson, currentLessonIndex) => {
@@ -973,6 +992,14 @@ function CreateCourse() {
 		}
 	}
 
+	useEffect(() => {
+		const { errors } = validateCreateCourseForm(formData);
+		const nextErrors = Object.fromEntries(
+			Object.entries(errors).filter(([path]) => touchedFields[path])
+		);
+		setValidationErrors(nextErrors);
+	}, [formData, touchedFields]);
+
 	return (
 		<section className="create-course-page" aria-label="Create course page">
 			<div className="create-course-shell">
@@ -1127,6 +1154,8 @@ function CreateCourse() {
 									/>
 									<p className="create-course-helper-text">Use 1 to 2 sentences to explain the lesson focus.</p>
 								</div>
+								
+								{renderLessonPreview(previewLesson, index, isPreviewOpen)}
 
 								<section className="create-course-sections" aria-label={`Sections for lesson ${index + 1}`}>
 									<div className="create-course-section-heading">
@@ -1414,7 +1443,6 @@ function CreateCourse() {
 										</div>
 									))}
 								</section>
-								{renderLessonPreview(previewLesson, index, isPreviewOpen)}
 							</div>
 						);
 					})}
