@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
@@ -65,7 +65,7 @@ function ProfileLoadingSkeleton() {
 }
 
 export default function Profile() {
-  const { user, initializing } = useAuth();
+  const { user, session, initializing } = useAuth();
   const { userId: routeUserId } = useParams();
 
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -85,6 +85,9 @@ export default function Profile() {
 
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
+  const [partnerCourses, setPartnerCourses] = useState([]);
+  const [loadingPartnerCourses, setLoadingPartnerCourses] = useState(false);
+  const [partnerCoursesError, setPartnerCoursesError] = useState("");
 
   const viewedUserId = useMemo(() => {
     if (typeof routeUserId !== "string") return null;
@@ -102,6 +105,13 @@ export default function Profile() {
 
   const unlockedBadges = useMemo(() => {
     return new Set(profile?.badges ?? []);
+  }, [profile]);
+
+  const isPartnerProfile = useMemo(() => {
+    if (!profile) return false;
+    const accountType = typeof profile.account_type === "string" ? profile.account_type.trim().toLowerCase() : "";
+    const partnerFlag = profile.is_partner === true || String(profile.is_partner).toLowerCase() === "true";
+    return accountType === "partner" || partnerFlag;
   }, [profile]);
 
   const getPublicAvatarUrl = (path) => {
@@ -217,6 +227,73 @@ export default function Profile() {
       return () => clearTimeout(timer);
     }
   }, [status]);
+
+  useEffect(() => {
+    if (!profile || !targetUserId || !isPartnerProfile) {
+      setPartnerCourses([]);
+      setPartnerCoursesError("");
+      setLoadingPartnerCourses(false);
+      return;
+    }
+
+    let active = true;
+
+    const loadPartnerCourses = async () => {
+      setLoadingPartnerCourses(true);
+      setPartnerCoursesError("");
+
+      try {
+        if (isOwner) {
+          const accessToken = session?.access_token;
+          if (!accessToken) {
+            throw new Error("Authentication required to load authored courses");
+          }
+
+          const response = await fetch('/api/create-course/my-courses', {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          });
+
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || 'Failed to fetch authored courses');
+          }
+
+          if (active) {
+            setPartnerCourses(result.courses ?? []);
+          }
+          return;
+        }
+
+        const response = await fetch(`/api/courses/partners/${encodeURIComponent(targetUserId)}/previews`);
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to fetch partner course previews');
+        }
+
+        if (active) {
+          setPartnerCourses(result.courses ?? []);
+        }
+      } catch (error) {
+        if (active) {
+          setPartnerCourses([]);
+          setPartnerCoursesError(error.message || 'Failed to fetch partner courses');
+        }
+      } finally {
+        if (active) {
+          setLoadingPartnerCourses(false);
+        }
+      }
+    };
+
+    void loadPartnerCourses();
+
+    return () => {
+      active = false;
+    };
+  }, [isOwner, isPartnerProfile, profile, session?.access_token, targetUserId]);
 
   // Save profile changes
   const onSave = async (e) => {
@@ -375,7 +452,7 @@ export default function Profile() {
           </div>
         )}
 
-        {loadingProfile && !profile ? (
+        {loadingProfile ? (
           <ProfileLoadingSkeleton />
         ) : (
           <div className="profile-grid">
@@ -465,52 +542,104 @@ export default function Profile() {
             </div>
             </div>
 
-            {/* RIGHT: badges */}
+            {/* RIGHT: role-based content */}
             <div>
-              <h1 className="profile-section-title">Badges</h1>
-              <div className="profile-badges-section">
-
-              <div className="profile-badges-grid">
-                {BADGES.map((b) => {
-                  const unlocked = unlockedBadges.has(b.key);
-
-                  return (
-                    <GlareHover
-                      key={b.key}
-                      glareColor={b.color}
-                      glareOpacity={0.4}
-                      glareAngle={-30}
-                      glareSize={400}
-                      transitionDuration={800}
-                      playOnce={false}
-                      borderRadius="0.45rem"
-                    >
-                      <div
-                        className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
-                        title={b.description}
-                      >
-                        <div className="profile-badge-img-wrapper">
-                          <img
-                            src={b.img}
-                            alt={b.label}
-                            className="profile-badge-img"
-                          />
-                        </div>
-                        {!unlocked && (
-                          <img
-                            src={lockIcon}
-                            alt="Locked"
-                            className="profile-badge-lock-icon"
-                          />
-                        )}
-                        <p className="profile-badge-label">{b.label}</p>
-                        <p className="profile-badge-description">{b.description}</p>
+              {isPartnerProfile ? (
+                <>
+                  <h1 className="profile-section-title">My Courses</h1>
+                  <div className="profile-courses-section">
+                    {isOwner && (
+                      <div className="profile-courses-actions">
+                        <Link to="/courses/create" className="profile-btn profile-btn-primary profile-courses-create-btn">
+                          Create Course
+                        </Link>
                       </div>
-                    </GlareHover>
-                  );
-                })}
-              </div>
-            </div>
+                    )}
+
+                    {loadingPartnerCourses ? (
+                      <div className="profile-courses-grid" aria-hidden="true">
+                        {Array.from({ length: 3 }, (_, index) => (
+                          <div key={`profile-course-skeleton-${index}`} className="profile-courses-card">
+                            <Skeleton height={12} width="5rem" />
+                            <Skeleton height={22} width="65%" />
+                            <Skeleton height={12} width="90%" />
+                            <Skeleton height={12} width="75%" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : partnerCoursesError ? (
+                      <div className="profile-status error">{partnerCoursesError}</div>
+                    ) : partnerCourses.length === 0 ? (
+                      <p className="profile-courses-empty">
+                        {isOwner ? "You haven't created any courses yet." : "No public partner courses yet."}
+                      </p>
+                    ) : (
+                      <div className="profile-courses-grid">
+                        {partnerCourses.map((course) => (
+                          <article key={course.id} className="profile-courses-card">
+                            <p className="profile-courses-card-meta">
+                              {(course.difficulty || "Beginner").toString().toUpperCase()}
+                            </p>
+                            <h3 className="profile-courses-card-title">{course.title}</h3>
+                            <p className="profile-courses-card-description">
+                              {course.description || "No description provided."}
+                            </p>
+                            <p className="profile-courses-card-lessons">
+                              {Number(course.lesson_count) || 0} lessons
+                            </p>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h1 className="profile-section-title">Badges</h1>
+                  <div className="profile-badges-section">
+                    <div className="profile-badges-grid">
+                      {BADGES.map((b) => {
+                        const unlocked = unlockedBadges.has(b.key);
+
+                        return (
+                          <GlareHover
+                            key={b.key}
+                            glareColor={b.color}
+                            glareOpacity={0.4}
+                            glareAngle={-30}
+                            glareSize={400}
+                            transitionDuration={800}
+                            playOnce={false}
+                            borderRadius="0.45rem"
+                          >
+                            <div
+                              className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
+                              title={b.description}
+                            >
+                              <div className="profile-badge-img-wrapper">
+                                <img
+                                  src={b.img}
+                                  alt={b.label}
+                                  className="profile-badge-img"
+                                />
+                              </div>
+                              {!unlocked && (
+                                <img
+                                  src={lockIcon}
+                                  alt="Locked"
+                                  className="profile-badge-lock-icon"
+                                />
+                              )}
+                              <p className="profile-badge-label">{b.label}</p>
+                              <p className="profile-badge-description">{b.description}</p>
+                            </div>
+                          </GlareHover>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
