@@ -186,37 +186,63 @@ export default function Profile() {
     if (initializing) return;
     if (!targetUserId) return;
 
+    let active = true;
+
     const load = async () => {
       setLoadingProfile(true);
       setStatus({ type: "", text: "" });
 
-      // Fetch profile data from Supabase here
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
-        .eq("id", targetUserId)
-        .maybeSingle();
+      try {
+        let data = null;
 
-      if (error) {
-        setStatus({ type: "error", text: error.message });
+        if (isOwner && user) {
+          const profileResult = await supabase
+            .from("profiles")
+            .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+            .eq("id", targetUserId)
+            .maybeSingle();
+
+          if (profileResult.error) {
+            throw new Error(profileResult.error.message);
+          }
+
+          data = profileResult.data;
+        } else {
+          const response = await fetch(`/api/auth/public-profile/${encodeURIComponent(targetUserId)}`);
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Profile not found.");
+          }
+
+          data = result;
+        }
+
+        if (!active) return;
+
+        if (!data) {
+          setStatus({ type: "error", text: "Profile not found." });
+          setProfile(null);
+          setLoadingProfile(false);
+          return;
+        }
+
+        setProfile(data);
+        setLoadingProfile(false);
+      } catch (error) {
+        if (!active) return;
+        setStatus({ type: "error", text: error.message || "Failed to load profile" });
         setProfile(null);
         setLoadingProfile(false);
-        return;
       }
-
-      if (!data) {
-        setStatus({ type: "error", text: "Profile not found." });
-        setProfile(null);
-        setLoadingProfile(false);
-        return;
-      }
-
-      setProfile(data);
-      setLoadingProfile(false);
     };
 
-    load();
-  }, [initializing, targetUserId]);
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, [initializing, isOwner, targetUserId, user]);
 
   // Auto-dismiss success messages after 4 seconds
   useEffect(() => {
