@@ -62,6 +62,7 @@ export default function App() {
           {/* Protected routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="courses/create" element={<CreateCourse />} />
+            <Route path="courses/:courseId/edit" element={<CreateCourse />} />
             <Route path="profile" element={<Profile />} />
           </Route>
         </Route>

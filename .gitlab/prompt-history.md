@@ -2326,3 +2326,16 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
 **Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
 ---
+
+### 20/3/2026 - Add course update backend
+**Prompt:** yea implement the backend code
+**Changes:** Added a full update flow for community courses in `server/routes/create-course.mjs`, including ownership checks, course field validation, and replace-all handling for lessons/sections/exercises with proper counts.
+**Files Modified:** server/routes/create-course.mjs
+---
+
+### 20/3/2026 - Add course edit frontend flow
+**Prompt:** ok so implement the frontend now
+**Changes:** Added an edit route and UI flow that reuses the CreateCourse page, including owner-only edit links, edit-mode loading, submit handling for PATCH, and a new authoring GET endpoint to hydrate edit data.
+**Files Modified:** client/src/App.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/CreateCourse.jsx, server/routes/create-course.mjs
+---
+
