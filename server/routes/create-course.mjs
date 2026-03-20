@@ -103,7 +103,152 @@ router.get('/my-courses', async(req, res) => {
       console.error('Failed to fetch authored courses', err.message || err);
       res.status(500).json({ error: err.message || 'Failed to fetch authored courses' });
   }
-});//create a single course
+});
+
+//get full authoring data for a course owned by the current user
+router.get('/courses/:courseId/authoring', async(req, res) => {
+  const courseId = parsePositiveInt(req.params?.courseId);
+  if (!courseId) {
+    return res.status(400).json({ error: 'Invalid course ID' });
+  }
+
+  try {
+    const course = await getOwnedCommunityCourse(courseId, req.user.id);
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
+    const { data: courseRow, error: courseError } = await supabase
+      .from('courses')
+      .select('id, title, description, difficulty, lesson_count, source, created_by, created_at')
+      .eq('id', courseId)
+      .single();
+    if (courseError || !courseRow) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
+    const { data: lessonRows, error: lessonError } = await supabase
+      .from('lessons')
+      .select('id, course_id, title, description, sort_order')
+      .eq('course_id', courseId)
+      .order('sort_order', { ascending: true });
+    if (lessonError) throw lessonError;
+
+    const lessonIds = (lessonRows ?? []).map((lesson) => lesson.id);
+
+    let sectionRows = [];
+    let exerciseRows = [];
+    if (lessonIds.length > 0) {
+      const [{ data: sections, error: sectionsError }, { data: exercises, error: exercisesError }] = await Promise.all([
+        supabase
+          .from('sections')
+          .select('id, lesson_id, heading, image, paragraphs, list, sort_order')
+          .in('lesson_id', lessonIds)
+          .order('sort_order', { ascending: true }),
+        supabase
+          .from('exercises')
+          .select('id, lesson_id, title, type, legend, correct_answer, sort_order')
+          .in('lesson_id', lessonIds)
+          .order('sort_order', { ascending: true })
+      ]);
+      if (sectionsError || exercisesError) throw sectionsError || exercisesError;
+      sectionRows = sections ?? [];
+      exerciseRows = exercises ?? [];
+    }
+
+    const exerciseIds = exerciseRows.map((exercise) => exercise.id);
+    let optionRows = [];
+    let dataRows = [];
+    if (exerciseIds.length > 0) {
+      const [{ data: options, error: optionsError }, { data: candles, error: candlesError }] = await Promise.all([
+        supabase
+          .from('exercises_options')
+          .select('exercise_id, value, label')
+          .in('exercise_id', exerciseIds)
+          .order('id', { ascending: true }),
+        supabase
+          .from('exercises_data')
+          .select('exercise_id, time, open, close, high, low')
+          .in('exercise_id', exerciseIds)
+          .order('id', { ascending: true })
+      ]);
+      if (optionsError || candlesError) throw optionsError || candlesError;
+      optionRows = options ?? [];
+      dataRows = candles ?? [];
+    }
+
+    const sectionsByLessonId = new Map();
+    for (const section of sectionRows) {
+      const list = sectionsByLessonId.get(section.lesson_id) ?? [];
+      list.push({
+        id: section.id,
+        heading: section.heading,
+        image: section.image,
+        paragraphs: section.paragraphs ?? [],
+        list: section.list ?? [],
+        sort_order: section.sort_order
+      });
+      sectionsByLessonId.set(section.lesson_id, list);
+    }
+
+    const optionsByExerciseId = new Map();
+    for (const option of optionRows) {
+      const list = optionsByExerciseId.get(option.exercise_id) ?? [];
+      list.push({ value: option.value, label: option.label });
+      optionsByExerciseId.set(option.exercise_id, list);
+    }
+
+    const dataByExerciseId = new Map();
+    for (const candle of dataRows) {
+      const list = dataByExerciseId.get(candle.exercise_id) ?? [];
+      list.push({
+        time: candle.time,
+        open: candle.open,
+        close: candle.close,
+        high: candle.high,
+        low: candle.low
+      });
+      dataByExerciseId.set(candle.exercise_id, list);
+    }
+
+    const exercisesByLessonId = new Map();
+    for (const exercise of exerciseRows) {
+      const list = exercisesByLessonId.get(exercise.lesson_id) ?? [];
+      list.push({
+        id: exercise.id,
+        title: exercise.title,
+        type: exercise.type,
+        legend: exercise.legend,
+        correct_answer: exercise.correct_answer,
+        sort_order: exercise.sort_order,
+        options: optionsByExerciseId.get(exercise.id) ?? [],
+        data: dataByExerciseId.get(exercise.id) ?? []
+      });
+      exercisesByLessonId.set(exercise.lesson_id, list);
+    }
+
+    const lessons = (lessonRows ?? []).map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title,
+      description: lesson.description,
+      sort_order: lesson.sort_order,
+      sections: sectionsByLessonId.get(lesson.id) ?? [],
+      exercises: exercisesByLessonId.get(lesson.id) ?? []
+    }));
+
+    return res.status(200).json({
+      course: {
+        ...courseRow,
+        lessons
+      }
+    });
+  } catch (err) {
+    console.error('Failed to fetch course authoring data', err.message || err);
+    return res.status(500).json({ error: err.message || 'Failed to fetch course authoring data' });
+  }
+});
+
+//create a single course
 router.post('/courses', async(req, res) => {
   if (typeof req.body?.title !== 'string' || !req.body.title.trim()) {
     return res.status(400).json({ error: 'Missing course title' });
