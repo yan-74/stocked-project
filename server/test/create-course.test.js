@@ -7,6 +7,18 @@ import courseAuthoringRouter from '../routes/create-course.mjs';
 import supabase from '../config/supabase.mjs';
 
 const expect = chai.expect;
+const PARTNER_AUTH_RESPONSE = {
+  data: {
+    user: {
+      id: 'user-1',
+      user_metadata: {
+        account_type: 'partner',
+        is_partner: true,
+      },
+    },
+  },
+  error: null,
+};
 
 describe('Course authoring routes', () => {
   let app;
@@ -45,8 +57,90 @@ describe('Course authoring routes', () => {
     expect(fromStub.called).to.equal(false);
   });
 
+  it('returns 403 when authenticated user is not a partner', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: {
+        user: {
+          id: 'user-2',
+          user_metadata: {
+            account_type: 'regular',
+            is_partner: false,
+          },
+        },
+      },
+      error: null,
+    });
+
+    const profileMaybeSingle = sinon.stub().resolves({
+      data: {
+        account_type: 'regular',
+        is_partner: false,
+      },
+      error: null,
+    });
+    const profileEq = sinon.stub().withArgs('id', 'user-2').returns({ maybeSingle: profileMaybeSingle });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('account_type, is_partner').returns({ eq: profileEq })
+    });
+
+    const res = await request(app)
+      .post('/course-authoring/courses')
+      .set('Authorization', 'Bearer token-2')
+      .send({ title: 'Forbidden Course' });
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ error: 'Partner account required' });
+    expect(fromStub.withArgs('courses').called).to.equal(false);
+  });
+
+  it('allows partner access via profile fallback when metadata is missing', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-3' } }, error: null });
+
+    const profileMaybeSingle = sinon.stub().resolves({
+      data: {
+        account_type: 'partner',
+        is_partner: true,
+      },
+      error: null,
+    });
+    const profileEq = sinon.stub().withArgs('id', 'user-3').returns({ maybeSingle: profileMaybeSingle });
+
+    const insertStub = sinon.stub().returns({
+      select: sinon.stub().withArgs('id, title, description, difficulty, lesson_count, source, created_by, created_at').returns({
+        single: sinon.stub().resolves({
+          data: {
+            id: 99,
+            title: 'Partner Fallback Course',
+            description: null,
+            difficulty: 'beginner',
+            lesson_count: 0,
+            source: 'community',
+            created_by: 'user-3',
+          },
+          error: null,
+        })
+      })
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('account_type, is_partner').returns({ eq: profileEq })
+    });
+    fromStub.withArgs('courses').returns({ insert: insertStub });
+
+    const res = await request(app)
+      .post('/course-authoring/courses')
+      .set('Authorization', 'Bearer token-3')
+      .send({ title: 'Partner Fallback Course' });
+
+    expect(res.status).to.equal(201);
+    expect(res.body.course).to.include({ id: 99, title: 'Partner Fallback Course' });
+  });
+
   it('GET /course-authoring/my-courses returns authored community courses', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const orderStub = sinon.stub().withArgs('id', { ascending: true }).resolves({
       data: [{ id: 1, title: 'Intro', source: 'community' }],
@@ -70,7 +164,7 @@ describe('Course authoring routes', () => {
   });
 
   it('GET /course-authoring/my-courses returns 400 when supabase query errors', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const orderStub = sinon.stub().withArgs('id', { ascending: true }).resolves({
       data: null,
@@ -94,7 +188,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses returns 400 for missing title', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -108,7 +202,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses creates a draft community course', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const insertStub = sinon.stub().callsFake((payload) => {
       expect(payload).to.include({
@@ -163,7 +257,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses/:courseId/lessons returns 400 for invalid course id', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -177,7 +271,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses/:courseId/lessons returns 400 for missing lesson title', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -191,7 +285,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses/:courseId/lessons returns 404 for non-owned course', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const maybeSingleStub = sinon.stub().resolves({ data: null, error: null });
     const eqSourceStub = sinon.stub().withArgs('source', 'community').returns({ maybeSingle: maybeSingleStub });
@@ -214,7 +308,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses/:courseId/lessons creates lesson and updates lesson_count', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const maybeSingleStub = sinon.stub().resolves({
       data: {
@@ -276,7 +370,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/sections returns 404 when lesson not found', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const maybeSingleStub = sinon.stub().resolves({ data: null, error: null });
     const eqIdStub = sinon.stub().withArgs('id', 'lesson-404').returns({ maybeSingle: maybeSingleStub });
@@ -297,7 +391,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/sections creates section with normalized arrays', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 0 }, error: null });
     const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
@@ -361,7 +455,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises returns 400 for missing required fields', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -375,7 +469,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises validates multiple-choice options', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -394,7 +488,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises validates multiple-choice correct answer', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -578,7 +672,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises returns 404 when lesson is not owned', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const lessonMaybeSingleStub = sinon.stub().resolves({ data: null, error: null });
     const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-404').returns({ maybeSingle: lessonMaybeSingleStub });
@@ -605,7 +699,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises creates exercise, options, and data rows', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 3 }, error: null });
     const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
