@@ -20,6 +20,7 @@ import ResetPassword from "./components/pages/ResetPassword";
 import Login from "./components/pages/Login";
 import Register from "./components/pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
+import PartnerLearnerRouteGuard from "./auth/PartnerLearnerRouteGuard";
 import { StockDataProvider } from "./context/StockDataContext";
 import { BadgeProvider } from "./context/BadgeContext";
 
@@ -41,9 +42,11 @@ export default function App() {
             )}
           />
 
-          <Route path="courses" element={<Courses />} />
-          <Route path="courses/:courseId" element={<Course />} />
-          <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+          <Route element={<PartnerLearnerRouteGuard />}>
+            <Route path="courses" element={<Courses />} />
+            <Route path="courses/:courseId" element={<Course />} />
+            <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+          </Route>
 
           <Route path="portfolio" element={<Portfolio />} />
           <Route

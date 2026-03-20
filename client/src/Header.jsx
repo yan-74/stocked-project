@@ -65,7 +65,7 @@ function formatLastActiveDate(dateString) {
 }
 
 export default function Header() {
-  const { isLoggedIn, logout, user, session } = useAuth();
+  const { isLoggedIn, isPartner, roleLoaded, logout, user, session } = useAuth();
   const initials = getAvatarInitials(user);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [streak, setStreak] = useState(0);
@@ -73,6 +73,13 @@ export default function Header() {
   const [lastActiveDate, setLastActiveDate] = useState(null);
   const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
   const streakPopoverRef = useRef(null);
+  const showLearnLink = !isLoggedIn || (roleLoaded && !isPartner);
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.to === "/courses") {
+      return showLearnLink;
+    }
+    return true;
+  });
 
   useEffect(() => {
     let active = true;
@@ -221,7 +228,7 @@ export default function Header() {
         </NavLink>
 
         <div className="app-nav-links">
-          {NAV_ITEMS.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
