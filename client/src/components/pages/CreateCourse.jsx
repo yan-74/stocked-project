@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import parse from 'html-react-parser';
 import BTViz from '../Visualizers/BT-Visualizer.jsx';
 import { useAuth } from '../../auth/useAuth';
@@ -476,15 +476,105 @@ function buildPreviewLesson(lesson, lessonIndex) {
 	};
 }
 
+function formatOptionLines(options) {
+	if (!Array.isArray(options) || options.length === 0) return '';
+	return options
+		.map((option) => {
+			const value = String(option?.value ?? '').trim();
+			const label = String(option?.label ?? '').trim();
+			if (!value) return '';
+			if (label && label !== value) {
+				return `${value} | ${label}`;
+			}
+			return value;
+		})
+		.filter(Boolean)
+		.join('\n');
+}
+
+function formatCandleLines(data) {
+	if (!Array.isArray(data) || data.length === 0) return '';
+	return data
+		.map((row) => {
+			const time = String(row?.time ?? '').trim();
+			const open = row?.open ?? '';
+			const high = row?.high ?? '';
+			const low = row?.low ?? '';
+			const close = row?.close ?? '';
+			return `${time}, ${open}, ${high}, ${low}, ${close}`.trim();
+		})
+		.filter(Boolean)
+		.join('\n');
+}
+
+function normalizeLessonForForm(lesson) {
+	const sections = Array.isArray(lesson?.sections) ? lesson.sections : [];
+	const exercises = Array.isArray(lesson?.exercises) ? lesson.exercises : [];
+
+	const normalizedSections = sections.length > 0
+		? sections.map((section) => ({
+			heading: section?.heading ?? '',
+			image: section?.image ?? '',
+			paragraphs: Array.isArray(section?.paragraphs) ? section.paragraphs.join('\n') : '',
+			list: Array.isArray(section?.list) ? section.list.join('\n') : '',
+		}))
+		: [createEmptySection()];
+
+	const normalizedExercises = exercises.length > 0
+		? exercises.map((exercise) => ({
+			title: exercise?.title ?? '',
+			type: exercise?.type ?? 'multiple-choice',
+			legend: exercise?.legend ?? '',
+			correctAnswer: exercise?.correct_answer ?? '',
+			options: formatOptionLines(exercise?.options),
+			data: formatCandleLines(exercise?.data),
+		}))
+		: [createEmptyExercise()];
+
+	return {
+		title: lesson?.title ?? '',
+		description: lesson?.description ?? '',
+		sections: normalizedSections,
+		exercises: normalizedExercises,
+	};
+}
+
+function buildFormDataFromCourse(course) {
+	const lessons = Array.isArray(course?.lessons) ? course.lessons : [];
+	const normalizedLessons = lessons.length > 0
+		? lessons.map((lesson) => normalizeLessonForForm(lesson))
+		: [createEmptyLesson()];
+
+	return {
+		title: course?.title ?? '',
+		description: course?.description ?? '',
+		difficulty: course?.difficulty ?? '',
+		lessons: normalizedLessons,
+	};
+}
+
+function buildAuthoringSnapshot(formData) {
+	const { normalizedLessons, normalizedCourse } = validateCreateCourseForm(formData);
+	return JSON.stringify({
+		course: normalizedCourse,
+		lessons: normalizedLessons,
+	});
+}
+
 // CreateCourse manages the authoring UI for a course and its nested lessons,
 // sections, and exercises before sending everything to the backend.
 function CreateCourse() {
 	// Router navigation is used after a successful save.
 	const navigate = useNavigate();
+	const { courseId } = useParams();
+	const isEditMode = Boolean(courseId);
 	// Auth session provides the bearer token required by protected authoring routes.
 	const { session } = useAuth();
 	// Main nested form state for the entire course authoring flow.
 	const [formData, setFormData] = useState(createInitialForm);
+	const [isLoadingCourse, setIsLoadingCourse] = useState(isEditMode);
+	const [loadError, setLoadError] = useState('');
+	const initialSnapshotRef = useRef('');
 	// Prevent duplicate submissions while the request chain is running.
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	// Display request-level or validation summary errors near the submit button.
@@ -494,6 +584,58 @@ function CreateCourse() {
 	// Track fields the author has touched so validation is shown as they type.
 	const [touchedFields, setTouchedFields] = useState({});
 	const [openLessonPreviews, setOpenLessonPreviews] = useState({});
+
+	useEffect(() => {
+		if (!isEditMode) {
+			setIsLoadingCourse(false);
+			return;
+		}
+
+		if (!session?.access_token) {
+			return;
+		}
+
+		let isMounted = true;
+
+		async function loadCourse() {
+			setIsLoadingCourse(true);
+			setLoadError('');
+			try {
+				const res = await fetch(`/api/create-course/courses/${courseId}/authoring`, {
+					headers: {
+						Authorization: `Bearer ${session.access_token}`,
+					},
+				});
+				const payload = await res.json().catch(() => ({}));
+				if (!res.ok) {
+					throw new Error(payload.error || 'Failed to load course for editing.');
+				}
+
+				const nextFormData = buildFormDataFromCourse(payload.course);
+				if (isMounted) {
+					setFormData(nextFormData);
+					setTouchedFields({});
+					setValidationErrors({});
+					setOpenLessonPreviews({});
+					initialSnapshotRef.current = buildAuthoringSnapshot(nextFormData);
+				}
+			} catch (error) {
+				if (isMounted) {
+					setLoadError(error.message || 'Failed to load course for editing.');
+				}
+			} finally {
+				if (isMounted) {
+					setIsLoadingCourse(false);
+				}
+			}
+		}
+
+		loadCourse();
+
+		return () => {
+			isMounted = false;
+		};
+	}, [courseId, isEditMode, session?.access_token]);
 
 	// Remove one field error as soon as the user edits that specific field again.
 	function clearValidationError(path) {
@@ -879,7 +1021,7 @@ function CreateCourse() {
 		if (isSubmitting) return;
 
 		if (!session?.access_token) {
-			setSubmitError('You must be logged in to create a course.');
+			setSubmitError(isEditMode ? 'You must be logged in to update a course.' : 'You must be logged in to create a course.');
 			return;
 		}
 
@@ -895,6 +1037,57 @@ function CreateCourse() {
 			}
 
 			setValidationErrors({});
+
+			if (isEditMode) {
+				const nextSnapshot = buildAuthoringSnapshot(formData);
+				if (nextSnapshot === initialSnapshotRef.current) {
+					setSubmitError('No changes to save.');
+					return;
+				}
+
+				const updateResponse = await fetch(`/api/create-course/courses/${courseId}`, {
+					method: 'PATCH',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${session.access_token}`,
+					},
+					body: JSON.stringify({
+						title: normalizedCourse.title,
+						description: normalizedCourse.description,
+						difficulty: normalizedCourse.difficulty,
+						lessons: normalizedLessons.map((lesson, index) => ({
+							title: lesson.title,
+							description: lesson.description,
+							sort_order: index,
+							sections: lesson.sections.map((section, sectionIndex) => ({
+								heading: section.heading,
+								image: section.image,
+								paragraphs: section.paragraphs,
+								list: section.list,
+								sort_order: sectionIndex,
+							})),
+							exercises: lesson.exercises.map((exercise, exerciseIndex) => ({
+								title: exercise.title,
+								type: exercise.type,
+								legend: exercise.legend,
+								correct_answer: exercise.correctAnswer,
+								options: exercise.options,
+								data: exercise.data,
+								sort_order: exerciseIndex,
+							})),
+						})),
+					}),
+				});
+
+				const updatePayload = await updateResponse.json().catch(() => ({}));
+				if (!updateResponse.ok) {
+					throw new Error(updatePayload.error || 'Failed to update course.');
+				}
+
+				initialSnapshotRef.current = nextSnapshot;
+				navigate(`/courses/${courseId}`);
+				return;
+			}
 
 			const response = await fetch('/api/create-course/courses', {
 				method: 'POST',
@@ -986,7 +1179,9 @@ function CreateCourse() {
 			setFormData(createInitialForm());
 			navigate(`/courses/${payload.course.id}`);
 		} catch (error) {
-			setSubmitError(error.message || 'Failed to create course.');
+			setSubmitError(
+				error.message || (isEditMode ? 'Failed to update course.' : 'Failed to create course.')
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -1000,15 +1195,50 @@ function CreateCourse() {
 		setValidationErrors(nextErrors);
 	}, [formData, touchedFields]);
 
+	if (isEditMode && isLoadingCourse) {
+		return (
+			<section className="create-course-page" aria-label="Edit course loading">
+				<div className="create-course-shell">
+					<header className="create-course-header">
+						<p className="create-course-eyebrow">Course Authoring</p>
+						<h1 className="create-course-title">Loading course...</h1>
+						<p className="create-course-subtitle">Preparing your course details for editing.</p>
+					</header>
+				</div>
+			</section>
+		);
+	}
+
+	if (isEditMode && loadError) {
+		return (
+			<section className="create-course-page" aria-label="Edit course error">
+				<div className="create-course-shell">
+					<header className="create-course-header">
+						<p className="create-course-eyebrow">Course Authoring</p>
+						<h1 className="create-course-title">Unable to load course</h1>
+						<p className="create-course-subtitle">{loadError}</p>
+					</header>
+				</div>
+			</section>
+		);
+	}
+
 	return (
-		<section className="create-course-page" aria-label="Create course page">
+		<section
+			className="create-course-page"
+			aria-label={isEditMode ? 'Edit course page' : 'Create course page'}
+		>
 			<div className="create-course-shell">
 				{/* Page heading and short explanation for the authoring screen. */}
 				<header className="create-course-header">
 					<p className="create-course-eyebrow">Course Authoring</p>
-					<h1 className="create-course-title">Create a New Course</h1>
+					<h1 className="create-course-title">
+						{isEditMode ? 'Edit Course' : 'Create a New Course'}
+					</h1>
 					<p className="create-course-subtitle">
-						Add course details, lesson details, sections, and exercises.
+						{isEditMode
+							? 'Update your course details, lessons, sections, and exercises.'
+							: 'Add course details, lesson details, sections, and exercises.'}
 					</p>
 				</header>
 
@@ -1458,7 +1688,13 @@ function CreateCourse() {
 					{/* Final submit action for the entire authoring flow. */}
 					<div className="create-course-actions">
 						<button type="submit" className="create-course-primary-btn" disabled={isSubmitting}>
-							{isSubmitting ? 'Creating Course...' : 'Create Course'}
+							{isSubmitting
+								? isEditMode
+									? 'Saving Changes...'
+									: 'Creating Course...'
+								: isEditMode
+									? 'Save Changes'
+									: 'Create Course'}
 						</button>
 					</div>
 				</form>
