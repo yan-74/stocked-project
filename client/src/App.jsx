@@ -57,6 +57,7 @@ export default function App() {
             )}
           />
           <Route path="about" element={<About />} />
+          <Route path="profile/:userId" element={<Profile />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="reset-password-request" element={<ResetPasswordRequest />} />

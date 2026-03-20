@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
@@ -65,6 +66,7 @@ function ProfileLoadingSkeleton() {
 
 export default function Profile() {
   const { user, initializing } = useAuth();
+  const { userId: routeUserId } = useParams();
 
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
@@ -84,6 +86,15 @@ export default function Profile() {
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
 
+  const viewedUserId = useMemo(() => {
+    if (typeof routeUserId !== "string") return null;
+    const normalized = routeUserId.trim();
+    return normalized || null;
+  }, [routeUserId]);
+
+  const targetUserId = viewedUserId || user?.id || null;
+  const isOwner = Boolean(user?.id) && targetUserId === user.id;
+
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
     return validateUsername(tempUsername);
@@ -99,7 +110,7 @@ export default function Profile() {
   };
 
   const uploadAvatar = async (file) => {
-    if (!user) return null;
+    if (!user || !isOwner) return null;
     if (!file) return null;
 
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
@@ -163,7 +174,7 @@ export default function Profile() {
   // Load profile on mount (and when user changes)
   useEffect(() => {
     if (initializing) return;
-    if (!user) return;
+    if (!targetUserId) return;
 
     const load = async () => {
       setLoadingProfile(true);
@@ -173,11 +184,18 @@ export default function Profile() {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
-        .eq("id", user.id)
-        .single();
+        .eq("id", targetUserId)
+        .maybeSingle();
 
       if (error) {
         setStatus({ type: "error", text: error.message });
+        setProfile(null);
+        setLoadingProfile(false);
+        return;
+      }
+
+      if (!data) {
+        setStatus({ type: "error", text: "Profile not found." });
         setProfile(null);
         setLoadingProfile(false);
         return;
@@ -188,7 +206,7 @@ export default function Profile() {
     };
 
     load();
-  }, [initializing, user]);
+  }, [initializing, targetUserId]);
 
   // Auto-dismiss success messages after 4 seconds
   useEffect(() => {
@@ -205,7 +223,7 @@ export default function Profile() {
     e.preventDefault();
     setStatus({ type: "", text: "" });
 
-    if (!user) return;
+    if (!user || !isOwner) return;
 
     const trimmedUsername = tempUsername.trim();
 
@@ -244,7 +262,7 @@ export default function Profile() {
   };
 
   const onResetBalance = async () => {
-    if (!user) return;
+    if (!user || !isOwner) return;
     
     setResettingBalance(true);
     setStatus({ type: "", text: "" });
@@ -285,7 +303,7 @@ export default function Profile() {
   };
 
   const onResetLearning = async () => {
-    if (!user) return;
+    if (!user || !isOwner) return;
     
     setResettingLearning(true);
     setStatus({ type: "", text: "" });
@@ -337,7 +355,7 @@ export default function Profile() {
   };
 
   if (initializing) return <AuthLoadingSkeleton />;
-  if (!user) {
+  if (!targetUserId) {
     return (
       <div className="profile-page">
         <div className="profile-shell">
@@ -374,63 +392,75 @@ export default function Profile() {
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowAvatarModal(true)}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%' }}
-                >
-                  Change profile picture
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAvatarModal(true)}
+                    className="profile-btn profile-btn-secondary"
+                    style={{ width: '100%' }}
+                  >
+                    Change profile picture
+                  </button>
+                )}
 
                 <div className="profile-info-section">
-                  <div className="profile-info-row">
-                    <strong>Email:</strong> {user.email}
-                  </div>
+                  {isOwner && user?.email && (
+                    <div className="profile-info-row">
+                      <strong>Email:</strong> {user.email}
+                    </div>
+                  )}
                   <div className="profile-info-row">
                     <strong>Username:</strong> {profile?.username || "Not set"}
                   </div>
                   <div className="profile-info-row">
                     <strong>Account type:</strong> {profile?.account_type === "partner" ? "Partner" : "Regular"}
                   </div>
-                  <div className="profile-info-row profile-user-id-row">
-                    <strong>User ID:</strong>{" "}
-                    <span className="profile-user-id-hover">
-                      Hover to view
-                      <span className="profile-user-id-tooltip">{user.id}</span>
-                    </span>
-                  </div>
+                  {isOwner && user?.id && (
+                    <div className="profile-info-row profile-user-id-row">
+                      <strong>User ID:</strong>{" "}
+                      <span className="profile-user-id-hover">
+                        Hover to view
+                        <span className="profile-user-id-tooltip">{user.id}</span>
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTempUsername(profile?.username || "");
-                    setShowUsernameModal(true);
-                  }}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%', marginTop: '1rem' }}
-                >
-                  Change username
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTempUsername(profile?.username || "");
+                      setShowUsernameModal(true);
+                    }}
+                    className="profile-btn profile-btn-secondary"
+                    style={{ width: '100%', marginTop: '1rem' }}
+                  >
+                    Change username
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowResetModal(true)}
-                  className="profile-btn profile-btn-danger"
-                  style={{ width: '100%', marginTop: '0.75rem' }}
-                >
-                  Reset Balance
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(true)}
+                    className="profile-btn profile-btn-danger"
+                    style={{ width: '100%', marginTop: '0.75rem' }}
+                  >
+                    Reset Balance
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowResetLearningModal(true)}
-                  className="profile-btn profile-btn-danger"
-                  style={{ width: '100%', marginTop: '0.75rem' }}
-                >
-                  Reset Learning
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetLearningModal(true)}
+                    className="profile-btn profile-btn-danger"
+                    style={{ width: '100%', marginTop: '0.75rem' }}
+                  >
+                    Reset Learning
+                  </button>
+                )}
               </div>
             </div>
             </div>
@@ -486,7 +516,7 @@ export default function Profile() {
         )}
 
         {/* Avatar Upload Modal */}
-        {showAvatarModal && (
+        {isOwner && showAvatarModal && (
           <div className="profile-modal-overlay" onClick={() => setShowAvatarModal(false)}>
             <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -554,7 +584,7 @@ export default function Profile() {
         )}
 
         {/* Username Edit Modal */}
-        {showUsernameModal && (
+        {isOwner && showUsernameModal && (
           <div className="profile-modal-overlay" onClick={() => setShowUsernameModal(false)}>
             <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -626,7 +656,7 @@ export default function Profile() {
         )}
 
         {/* Reset Balance Confirmation Modal */}
-        {showResetModal && (
+        {isOwner && showResetModal && (
           <div className="profile-modal-overlay" onClick={() => !resettingBalance && setShowResetModal(false)}>
             <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -680,7 +710,7 @@ export default function Profile() {
         )}
 
         {/* Reset Learning Confirmation Modal */}
-        {showResetLearningModal && (
+        {isOwner && showResetLearningModal && (
           <div className="profile-modal-overlay" onClick={() => !resettingLearning && setShowResetLearningModal(false)}>
             <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
