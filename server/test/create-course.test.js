@@ -698,4 +698,197 @@ describe('Course authoring routes', () => {
     expect(fromStub.calledWith('exercises_data')).to.equal(true);
   });
 
+  it('PATCH /course-authoring/courses/:courseId returns 400 when no updates are provided', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const res = await request(app)
+      .patch('/course-authoring/courses/1')
+      .set('Authorization', 'Bearer token-1')
+      .send({});
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'No updates provided' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('PATCH /course-authoring/courses/:courseId updates course fields without lessons', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const ownershipMaybeSingleStub = sinon.stub().resolves({
+      data: { id: 1, title: 'Course A', lesson_count: 2, created_by: 'user-1', source: 'community' },
+      error: null
+    });
+    const ownershipEqSourceStub = sinon.stub().withArgs('source', 'community').returns({ maybeSingle: ownershipMaybeSingleStub });
+    const ownershipEqCreatedStub = sinon.stub().withArgs('created_by', 'user-1').returns({ eq: ownershipEqSourceStub });
+    const ownershipEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: ownershipEqCreatedStub });
+
+    const fetchSingleStub = sinon.stub().resolves({
+      data: {
+        id: 1,
+        title: 'Updated Course',
+        description: 'New description',
+        difficulty: 'advanced',
+        lesson_count: 2,
+        source: 'community',
+        created_by: 'user-1',
+        created_at: '2026-03-20T00:00:00.000Z'
+      },
+      error: null
+    });
+    const fetchEqIdStub = sinon.stub().withArgs('id', 1).returns({ single: fetchSingleStub });
+
+    const updateEqSourceStub = sinon.stub().withArgs('source', 'community').resolves({ error: null });
+    const updateEqCreatedStub = sinon.stub().withArgs('created_by', 'user-1').returns({ eq: updateEqSourceStub });
+    const updateEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: updateEqCreatedStub });
+    const updateStub = sinon.stub().callsFake((payload) => {
+      expect(payload).to.include({
+        title: 'Updated Course',
+        description: 'New description',
+        difficulty: 'advanced'
+      });
+      return { eq: updateEqIdStub };
+    });
+
+    const selectStub = sinon.stub().callsFake((fields) => {
+      if (fields.includes('lesson_count') && !fields.includes('description')) {
+        return { eq: ownershipEqIdStub };
+      }
+      return { eq: fetchEqIdStub };
+    });
+
+    sinon.stub(supabase, 'from').withArgs('courses').returns({ select: selectStub, update: updateStub });
+
+    const res = await request(app)
+      .patch('/course-authoring/courses/1')
+      .set('Authorization', 'Bearer token-1')
+      .send({
+        title: 'Updated Course',
+        description: 'New description',
+        difficulty: 'advanced'
+      });
+
+    expect(res.status).to.equal(200);
+    expect(res.body.course).to.include({ id: 1, title: 'Updated Course', difficulty: 'advanced' });
+  });
+
+  it('GET /course-authoring/courses/:courseId/authoring returns nested authoring payload', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const ownershipMaybeSingleStub = sinon.stub().resolves({
+      data: { id: 1, title: 'Course A', lesson_count: 1, created_by: 'user-1', source: 'community' },
+      error: null
+    });
+    const ownershipEqSourceStub = sinon.stub().withArgs('source', 'community').returns({ maybeSingle: ownershipMaybeSingleStub });
+    const ownershipEqCreatedStub = sinon.stub().withArgs('created_by', 'user-1').returns({ eq: ownershipEqSourceStub });
+    const ownershipEqIdStub = sinon.stub().withArgs('id', 1).returns({ eq: ownershipEqCreatedStub });
+
+    const courseSingleStub = sinon.stub().resolves({
+      data: {
+        id: 1,
+        title: 'Course A',
+        description: 'Desc',
+        difficulty: 'beginner',
+        lesson_count: 1,
+        source: 'community',
+        created_by: 'user-1',
+        created_at: '2026-03-20T00:00:00.000Z'
+      },
+      error: null
+    });
+    const courseEqIdStub = sinon.stub().withArgs('id', 1).returns({ single: courseSingleStub });
+
+    const lessonOrderStub = sinon.stub().withArgs('sort_order', { ascending: true }).resolves({
+      data: [
+        { id: 'lesson-1', course_id: 1, title: 'Lesson 1', description: 'Lesson desc', sort_order: 0 }
+      ],
+      error: null
+    });
+    const lessonEqStub = sinon.stub().withArgs('course_id', 1).returns({ order: lessonOrderStub });
+
+    const sectionOrderStub = sinon.stub().withArgs('sort_order', { ascending: true }).resolves({
+      data: [
+        {
+          id: 101,
+          lesson_id: 'lesson-1',
+          heading: 'Section A',
+          image: null,
+          paragraphs: ['Line 1'],
+          list: ['Item 1'],
+          sort_order: 0
+        }
+      ],
+      error: null
+    });
+    const sectionInStub = sinon.stub().withArgs('lesson_id', ['lesson-1']).returns({ order: sectionOrderStub });
+
+    const exerciseOrderStub = sinon.stub().withArgs('sort_order', { ascending: true }).resolves({
+      data: [
+        {
+          id: 'exercise-1',
+          lesson_id: 'lesson-1',
+          title: 'Exercise 1',
+          type: 'multiple-choice',
+          legend: 'Pick one',
+          correct_answer: 'A',
+          sort_order: 0
+        }
+      ],
+      error: null
+    });
+    const exerciseInStub = sinon.stub().withArgs('lesson_id', ['lesson-1']).returns({ order: exerciseOrderStub });
+
+    const optionsOrderStub = sinon.stub().withArgs('id', { ascending: true }).resolves({
+      data: [
+        { exercise_id: 'exercise-1', value: 'A', label: 'Option A' },
+        { exercise_id: 'exercise-1', value: 'B', label: 'Option B' }
+      ],
+      error: null
+    });
+    const optionsInStub = sinon.stub().withArgs('exercise_id', ['exercise-1']).returns({ order: optionsOrderStub });
+
+    const dataOrderStub = sinon.stub().withArgs('id', { ascending: true }).resolves({
+      data: [
+        { exercise_id: 'exercise-1', time: '2024-01-01', open: 10, close: 12, high: 13, low: 9 }
+      ],
+      error: null
+    });
+    const dataInStub = sinon.stub().withArgs('exercise_id', ['exercise-1']).returns({ order: dataOrderStub });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('courses').returns({
+      select: sinon.stub().callsFake((fields) => {
+        if (fields.includes('lesson_count') && !fields.includes('description')) {
+          return { eq: ownershipEqIdStub };
+        }
+        return { eq: courseEqIdStub };
+      })
+    });
+    fromStub.withArgs('lessons').returns({
+      select: sinon.stub().withArgs('id, course_id, title, description, sort_order').returns({ eq: lessonEqStub })
+    });
+    fromStub.withArgs('sections').returns({
+      select: sinon.stub().withArgs('id, lesson_id, heading, image, paragraphs, list, sort_order').returns({ in: sectionInStub })
+    });
+    fromStub.withArgs('exercises').returns({
+      select: sinon.stub().withArgs('id, lesson_id, title, type, legend, correct_answer, sort_order').returns({ in: exerciseInStub })
+    });
+    fromStub.withArgs('exercises_options').returns({
+      select: sinon.stub().withArgs('exercise_id, value, label').returns({ in: optionsInStub })
+    });
+    fromStub.withArgs('exercises_data').returns({
+      select: sinon.stub().withArgs('exercise_id, time, open, close, high, low').returns({ in: dataInStub })
+    });
+
+    const res = await request(app)
+      .get('/course-authoring/courses/1/authoring')
+      .set('Authorization', 'Bearer token-1');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.course).to.include({ id: 1, title: 'Course A', difficulty: 'beginner' });
+    expect(res.body.course.lessons).to.have.length(1);
+    expect(res.body.course.lessons[0].sections).to.have.length(1);
+    expect(res.body.course.lessons[0].exercises[0].options).to.have.length(2);
+  });
+
 });
