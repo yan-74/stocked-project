@@ -22,9 +22,12 @@
     "node-cache": "^5.1.2"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^9.6.0",
+    "@stryker-mutator/mocha-runner": "^9.6.0",
     "chai": "^6.2.2",
     "chai-as-promised": "^8.0.2",
     "cross-env": "^10.1.0",
+    "jest": "^30.3.0",
     "mocha": "^11.7.5",
     "nodemon": "^3.1.11",
     "sinon": "^21.0.1",
