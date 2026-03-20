@@ -100,6 +100,7 @@ describe('Comments API', () => {
     expect(res.body[0].profile).to.equal(null);
     expect(res.body[1]).to.include({ id: 2, lesson_id: '1-2', username: 'Riad', parent_id: 1 });
     expect(res.body[1].profile).to.deep.include({ id: 'user-1', username: 'Riad' });
+    expect(res.body[1].profile.id).to.equal('user-1');
   });
 
   it('GET /comments -> 500 when database query errors', async () => {
