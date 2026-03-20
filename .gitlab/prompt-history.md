@@ -2476,3 +2476,8 @@ HTML Element: <div class="register-partner-billing-card" data-cursor-element-id=
 **Files Modified:** client/src/App.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/CreateCourse.jsx, server/routes/create-course.mjs
 ---
 
+### 20/3/2026 - Add course editing tests
+**Prompt:** alright now can you add unit tests for course editing
+**Changes:** Added tests for course editing routes, including PATCH validation, course-only updates, and the authoring GET payload.
+**Files Modified:** server/test/create-course.test.js
+---
