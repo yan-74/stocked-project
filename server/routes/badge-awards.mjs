@@ -13,7 +13,52 @@ router.use(ensureAuth);
  * - bronze: complete course 1 (Stock Market Fundamentals) - 100% progress
  * - silver: complete course 2 (Liquidity Foundations) - 100% progress
  * - gold, plat, diamond, ruby: not yet implemented
+ * 
+ * Note: Partners cannot earn badges (they don't have access to courses)
  */
+
+// Helper functions for partner role checking
+function normalizeAccountType(input) {
+  return typeof input === 'string' ? input.trim().toLowerCase() : '';
+}
+
+function isTruthyPartnerFlag(input) {
+  return input === true || (typeof input === 'string' && input.trim().toLowerCase() === 'true');
+}
+
+function userLooksLikePartner(user) {
+  const accountType = normalizeAccountType(
+    user?.user_metadata?.account_type ?? user?.app_metadata?.account_type
+  );
+
+  if (accountType === 'partner') {
+    return true;
+  }
+
+  return isTruthyPartnerFlag(
+    user?.user_metadata?.is_partner ?? user?.app_metadata?.is_partner
+  );
+}
+
+async function isUserPartner(userId) {
+  try {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('account_type, is_partner')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    const profileAccountType = normalizeAccountType(profile?.account_type);
+    const profileIsPartner = isTruthyPartnerFlag(profile?.is_partner);
+
+    return profileAccountType === 'partner' || profileIsPartner;
+  } catch (error) {
+    console.error('Failed to check if user is partner:', error.message || error);
+    return false;
+  }
+}
 
 // Check if course is completed (100% progress) using the progress system
 async function isCourseCompleted(userId, courseId) {
@@ -124,6 +169,17 @@ router.post('/check', async (req, res) => {
   const userId = req.user.id;
 
   try {
+    // Skip badge awarding for partners (they don't have access to courses)
+    const isPartner = await isUserPartner(userId);
+    if (isPartner) {
+      return res.status(200).json({
+        skipped: true,
+        reason: 'Partners cannot earn badges',
+        newBadges: [],
+        allBadges: ['start']
+      });
+    }
+
     // Fetch current badges
     const { data: profile, error: profileErr } = await supabase
       .from('profiles')
