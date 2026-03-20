@@ -29,6 +29,70 @@ describe('Courses API', () => {
     sinon.restore();
   });
 
+  it('GET /courses/partners/:userId/previews -> returns partner authored course previews', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const profileMaybeSingle = sinon.stub().resolves({
+      data: {
+        id: 'partner-1',
+        username: 'partner_user',
+        account_type: 'partner',
+        is_partner: true,
+      },
+      error: null,
+    });
+    const profileEq = sinon.stub().withArgs('id', 'partner-1').returns({ maybeSingle: profileMaybeSingle });
+
+    const coursesOrder = sinon.stub();
+    coursesOrder.onFirstCall().returns({ order: coursesOrder });
+    coursesOrder.onSecondCall().resolves({
+      data: [{ id: 3, title: 'Created Course', source: 'community' }],
+      error: null,
+    });
+
+    const coursesEqSource = sinon.stub().withArgs('source', 'community').returns({ order: coursesOrder });
+    const coursesEqCreatedBy = sinon.stub().withArgs('created_by', 'partner-1').returns({ eq: coursesEqSource });
+
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('id, username, account_type, is_partner').returns({ eq: profileEq })
+    });
+    fromStub.withArgs('courses').returns({
+      select: sinon.stub().withArgs('id, title, description, difficulty, lesson_count, source, created_at').returns({
+        eq: coursesEqCreatedBy
+      })
+    });
+
+    const res = await request(app).get('/courses/partners/partner-1/previews');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.partner).to.deep.equal({ id: 'partner-1', username: 'partner_user' });
+    expect(res.body.courses).to.deep.equal([{ id: 3, title: 'Created Course', source: 'community' }]);
+  });
+
+  it('GET /courses/partners/:userId/previews -> returns 404 for regular profile', async () => {
+    const profileMaybeSingle = sinon.stub().resolves({
+      data: {
+        id: 'regular-1',
+        username: 'regular_user',
+        account_type: 'regular',
+        is_partner: false,
+      },
+      error: null,
+    });
+    const profileEq = sinon.stub().withArgs('id', 'regular-1').returns({ maybeSingle: profileMaybeSingle });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('id, username, account_type, is_partner').returns({ eq: profileEq })
+    });
+
+    const res = await request(app).get('/courses/partners/regular-1/previews');
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ error: 'Partner profile not found' });
+    expect(fromStub.withArgs('courses').called).to.equal(false);
+  });
+
   it('GET /courses -> returns courses with lesson lists grouped by course_id', async () => {
     const courseRows = [
       { id: 1, title: 'Course 1', description: 'Intro', difficulty: 'Beginner', lesson_count: 2, source: 'official' },

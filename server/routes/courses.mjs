@@ -10,6 +10,66 @@ function toNumber(value) {
   return Number.isFinite(num) ? num : value;
 }
 
+function normalizeAccountType(input) {
+  return typeof input === 'string' ? input.trim().toLowerCase() : '';
+}
+
+function isTruthyPartnerFlag(input) {
+  return input === true || (typeof input === 'string' && input.trim().toLowerCase() === 'true');
+}
+
+// Public preview endpoint used by profile viewer mode for partner accounts.
+router.get('/partners/:userId/previews', async (req, res) => {
+  const userId = typeof req.params.userId === 'string' ? req.params.userId.trim() : '';
+  if (!userId) {
+    return res.status(400).json({ error: 'Invalid userId' });
+  }
+
+  try {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, username, account_type, is_partner')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profileError) {
+      throw profileError;
+    }
+
+    if (!profile) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+
+    const isPartner = normalizeAccountType(profile.account_type) === 'partner' || isTruthyPartnerFlag(profile.is_partner);
+    if (!isPartner) {
+      return res.status(404).json({ error: 'Partner profile not found' });
+    }
+
+    const { data: courses, error: coursesError } = await supabase
+      .from('courses')
+      .select('id, title, description, difficulty, lesson_count, source, created_at')
+      .eq('created_by', userId)
+      .eq('source', 'community')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true });
+
+    if (coursesError) {
+      throw coursesError;
+    }
+
+    return res.status(200).json({
+      partner: {
+        id: profile.id,
+        username: profile.username,
+      },
+      courses: courses ?? [],
+    });
+  } catch (err) {
+    console.error('Failed to fetch partner course previews', err.message || err);
+    return res.status(500).json({ error: 'Failed to fetch partner course previews' });
+  }
+});
+
 //get all courses and their lessons
 router.get('/', async(req, res) => {
   try {
