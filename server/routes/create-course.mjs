@@ -112,7 +112,9 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
     return res.status(400).json({ error: 'Invalid course ID' });
   }
 
+  
   try {
+    //confirm course is owned by current user and source = community
     const course = await getOwnedCommunityCourse(courseId, req.user.id);
     if (!course) {
       return res.status(404).json({ error: 'Course not found' });
@@ -177,6 +179,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
       dataRows = candles ?? [];
     }
 
+    //group sections by lesson_id
     const sectionsByLessonId = new Map();
     for (const section of sectionRows) {
       const list = sectionsByLessonId.get(section.lesson_id) ?? [];
@@ -191,6 +194,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
       sectionsByLessonId.set(section.lesson_id, list);
     }
 
+    //group options by exercise_id
     const optionsByExerciseId = new Map();
     for (const option of optionRows) {
       const list = optionsByExerciseId.get(option.exercise_id) ?? [];
@@ -198,6 +202,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
       optionsByExerciseId.set(option.exercise_id, list);
     }
 
+    //group data by exercise_id
     const dataByExerciseId = new Map();
     for (const candle of dataRows) {
       const list = dataByExerciseId.get(candle.exercise_id) ?? [];
@@ -211,6 +216,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
       dataByExerciseId.set(candle.exercise_id, list);
     }
 
+    //group exercises by lesson_id and attach options and data to each exercise
     const exercisesByLessonId = new Map();
     for (const exercise of exerciseRows) {
       const list = exercisesByLessonId.get(exercise.lesson_id) ?? [];
@@ -227,6 +233,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
       exercisesByLessonId.set(exercise.lesson_id, list);
     }
 
+    //assemble lessons with their sections and exercises
     const lessons = (lessonRows ?? []).map((lesson) => ({
       id: lesson.id,
       title: lesson.title,
@@ -327,6 +334,7 @@ router.patch('/courses/:courseId', async(req, res) => {
     return res.status(400).json({ error: 'Course description must be at most 2000 characters' });
   }
 
+  //normalize course fields if included in request body
   const title = req.body?.title != null ? normalizeText(req.body?.title) : undefined;
   const description = req.body?.description != null ? normalizeText(req.body?.description, 2000) : undefined;
   const difficulty = req.body?.difficulty != null ? normalizeDifficulty(req.body?.difficulty) : undefined;
@@ -352,6 +360,7 @@ router.patch('/courses/:courseId', async(req, res) => {
       return res.status(404).json({ error: 'Course not found' });
     }
 
+    //performs update to courses table first
     if (hasCourseUpdates) {
       const updates = {};
       if (title !== undefined) updates.title = title;
@@ -375,6 +384,7 @@ router.patch('/courses/:courseId', async(req, res) => {
       const optionRows = [];
       const dataRows = [];
 
+      //normalize and validate lessons
       for (let lessonIndex = 0; lessonIndex < lessonsInput.length; lessonIndex += 1) {
         const lessonInput = lessonsInput[lessonIndex] ?? {};
 
@@ -413,6 +423,7 @@ router.patch('/courses/:courseId', async(req, res) => {
           sort_order: lessonSortOrder
         });
 
+        //normalize and validate sections
         for (let sectionIndex = 0; sectionIndex < sectionsInput.length; sectionIndex += 1) {
           const sectionInput = sectionsInput[sectionIndex] ?? {};
 
@@ -458,6 +469,7 @@ router.patch('/courses/:courseId', async(req, res) => {
           });
         }
 
+        //normalize and validate exercises, options, and data
         for (let exerciseIndex = 0; exerciseIndex < exercisesInput.length; exerciseIndex += 1) {
           const exerciseInput = exercisesInput[exerciseIndex] ?? {};
 
@@ -651,6 +663,7 @@ router.patch('/courses/:courseId', async(req, res) => {
         if (dataInsertError) throw dataInsertError;
       }
 
+      //update lesson count in courses table
       const { error: lessonCountError } = await supabase
         .from('courses')
         .update({ lesson_count: lessonsInput.length })

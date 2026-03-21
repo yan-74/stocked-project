@@ -91,6 +91,7 @@ function Course() {
     };
   }, [courseId]);
 
+  //fetch course ownership to determine if user can edit this course (if they are the author)
   useEffect(() => {
     if (!isLoggedIn || !session?.access_token || !courseId) {
       setCanEdit(false);
@@ -109,7 +110,7 @@ function Course() {
         if (!res.ok) {
           throw new Error('Failed to fetch authored courses');
         }
-
+        //checks if current course is in the list of courses returned from the API (courses authored by the user)
         const json = await res.json();
         const ownsCourse = (json.courses ?? []).some(
           (ownedCourse) => Number(ownedCourse.id) === Number(courseId)
