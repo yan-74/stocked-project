@@ -366,6 +366,13 @@ using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for 
 **Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
 ---
 
+### 3/21/2026 - Rewire partner signup with account rollback on payment failure
+
+**Prompt:** Can we rewire the flow so we create an account with the information provided, process the payment and if the payment fails we delete the account.
+**Changes:** Updated partner registration flow in `Register.jsx` to create the account first, then confirm and verify payment, and automatically trigger rollback if payment fails. Added a new server endpoint `POST /api/auth/rollback-partner-signup` in `auth.mjs` that verifies rollback ownership with the provided credentials and deletes the just-created auth user via Supabase Admin.
+**Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
+---
+
 ### 2/18/2026 - Add comments and unit tests for user-info route
 
 **Prompt:** generate unit tests and comments for this file
@@ -2227,4 +2234,11 @@ so we hit at least 100% on the funcs
 **Prompt:** Can I add unit tests for my stripe payments?
 **Changes:** Added a new `server/test/payments.test.js` suite with mocked Stripe client coverage for partner-signup intent creation, payment verification validation/success, and authenticated `create-intent` flows (401 missing auth, 400 invalid amount, 200 payment intent success). Updated `server/routes/payments.mjs` to enforce `ensureAuth` on `POST /create-intent` and introduced test-only Stripe client factory hooks so route tests can run without live Stripe calls.
 **Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/21/2026 - Add prompt-history entry on request
+
+**Prompt:** add an entry to prompt-history for the last prompt
+**Changes:** Added a new prompt-history entry documenting the request to append the latest prompt to `.gitlab/prompt-history.md`.
+**Files Modified:** .gitlab/prompt-history.md
 ---

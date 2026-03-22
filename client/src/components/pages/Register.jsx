@@ -15,6 +15,8 @@ const PARTNER_CREATE_INTENT_ENDPOINT =
   import.meta.env.VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT || "/api/payments/create-partner-signup-intent";
 const PARTNER_VERIFY_PAYMENT_ENDPOINT =
   import.meta.env.VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT || "/api/payments/verify-partner-signup-payment";
+const PARTNER_ROLLBACK_ACCOUNT_ENDPOINT =
+  import.meta.env.VITE_PARTNER_ROLLBACK_ACCOUNT_ENDPOINT || "/api/auth/rollback-partner-signup";
 
 const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
@@ -380,6 +382,28 @@ export default function Register() {
     setConfirmPartnerPaymentFn(() => fn);
   }, []);
 
+  const rollbackPartnerSignupAccount = useCallback(async ({ userId, email, password }) => {
+    const response = await fetch(PARTNER_ROLLBACK_ACCOUNT_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userId,
+        email,
+        password,
+      }),
+    });
+
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok || !payload?.deleted) {
+      throw new Error(payload?.error || "Failed to roll back partner account.");
+    }
+
+    return true;
+  }, []);
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
@@ -435,22 +459,41 @@ export default function Register() {
         return;
       }
 
-      if (accountType === "partner" && !partnerPaymentVerified) {
-        if (typeof confirmPartnerPaymentFn !== "function") {
-          throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
-        }
-
-        setPartnerPaymentMessage("Processing payment...");
-        const paymentResult = await confirmPartnerPaymentFn();
-        const verified = await verifyPartnerPayment(paymentResult);
-
-        if (!verified) {
-          throw new Error("Payment verification failed. Signup was cancelled.");
-        }
+      if (accountType === "partner" && !partnerPaymentVerified && typeof confirmPartnerPaymentFn !== "function") {
+        throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
       }
 
-      // 2) create account
-      await register(trimmedEmail, pw, username.trim(), accountType);
+      // 2) create account first for partner flow, then charge.
+      const registrationData = await register(trimmedEmail, pw, username.trim(), accountType);
+
+      if (accountType === "partner" && !partnerPaymentVerified) {
+        const createdUserId = registrationData?.user?.id || null;
+
+        try {
+          setPartnerPaymentMessage("Processing payment...");
+          const paymentResult = await confirmPartnerPaymentFn();
+          const verified = await verifyPartnerPayment(paymentResult);
+
+          if (!verified) {
+            throw new Error("Payment verification failed. Signup was cancelled.");
+          }
+        } catch (paymentError) {
+          if (createdUserId) {
+            setPartnerPaymentMessage("Payment failed. Rolling back account...");
+            try {
+              await rollbackPartnerSignupAccount({
+                userId: createdUserId,
+                email: trimmedEmail,
+                password: pw,
+              });
+            } catch (rollbackError) {
+              throw new Error(`${paymentError?.message || "Payment failed."} Account rollback failed: ${rollbackError?.message || "unknown error"}`);
+            }
+          }
+
+          throw paymentError;
+        }
+      }
 
       setMsg(
         accountType === "partner"
