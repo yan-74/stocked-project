@@ -55,6 +55,54 @@ function buildStripeStub() {
   };
 }
 
+function stubProfilesStripeCustomerId(initialValues = {}) {
+  const store = new Map(Object.entries(initialValues));
+
+  const fromStub = sinon.stub(supabase, 'from').callsFake((tableName) => {
+    if (tableName !== 'profiles') {
+      throw new Error(`Unexpected table requested in test: ${tableName}`);
+    }
+
+    return {
+      select: (columns) => {
+        if (columns !== 'stripe_customer_id') {
+          throw new Error(`Unexpected select columns in test: ${columns}`);
+        }
+
+        return {
+          eq: (field, userId) => {
+            if (field !== 'id') {
+              throw new Error(`Unexpected filter field in test: ${field}`);
+            }
+
+            return {
+              maybeSingle: async () => ({
+                data: { stripe_customer_id: store.get(userId) ?? null },
+                error: null,
+              }),
+            };
+          },
+        };
+      },
+      update: (values) => ({
+        eq: async (field, userId) => {
+          if (field !== 'id') {
+            throw new Error(`Unexpected update filter field in test: ${field}`);
+          }
+
+          store.set(userId, values.stripe_customer_id);
+          return { error: null };
+        },
+      }),
+    };
+  });
+
+  return {
+    fromStub,
+    store,
+  };
+}
+
 describe('Payments routes', () => {
   let app;
   let stripeStub;
@@ -141,6 +189,7 @@ describe('Payments routes', () => {
       data: { user: { id: 'user-1', email: 'user@example.com' } },
       error: null,
     });
+    stubProfilesStripeCustomerId();
 
     const res = await request(app)
       .post('/api/payments/create-intent')
@@ -149,6 +198,7 @@ describe('Payments routes', () => {
 
     expect(res.status).to.equal(400);
     expect(res.body).to.have.property('error', 'amountCents must be a positive integer for payment mode');
+    expect(stripeStub.customers.create.called).to.equal(false);
   });
 
   it('POST /api/payments/create-intent -> returns 400 when payment amount is decimal', async () => {
@@ -156,6 +206,7 @@ describe('Payments routes', () => {
       data: { user: { id: 'user-1', email: 'user@example.com' } },
       error: null,
     });
+    stubProfilesStripeCustomerId();
 
     const res = await request(app)
       .post('/api/payments/create-intent')
@@ -164,6 +215,7 @@ describe('Payments routes', () => {
 
     expect(res.status).to.equal(400);
     expect(res.body).to.have.property('error', 'amountCents must be a positive integer for payment mode');
+    expect(stripeStub.customers.create.called).to.equal(false);
     expect(stripeStub.paymentIntents.create.called).to.equal(false);
   });
 
@@ -172,6 +224,7 @@ describe('Payments routes', () => {
       data: { user: { id: 'user-1', email: 'user@example.com' } },
       error: null,
     });
+    const profilesRepo = stubProfilesStripeCustomerId();
 
     const res = await request(app)
       .post('/api/payments/create-intent')
@@ -198,6 +251,29 @@ describe('Payments routes', () => {
       metadata: {
         supabase_user_id: 'user-1',
       },
+    });
+    expect(profilesRepo.store.get('user-1')).to.equal('cus_test_123');
+  });
+
+  it('POST /api/payments/create-intent -> reuses saved Stripe customer id from profile', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'user-1', email: 'user@example.com' } },
+      error: null,
+    });
+    stubProfilesStripeCustomerId({ 'user-1': 'cus_existing_999' });
+
+    const res = await request(app)
+      .post('/api/payments/create-intent')
+      .set('Authorization', 'Bearer valid-token')
+      .send({ mode: 'payment', amountCents: 2300, currency: 'usd' });
+
+    expect(res.status).to.equal(200);
+    expect(stripeStub.customers.create.called).to.equal(false);
+    expect(stripeStub.paymentIntents.create.calledOnce).to.equal(true);
+    expect(stripeStub.paymentIntents.create.firstCall.args[0]).to.include({
+      amount: 2300,
+      customer: 'cus_existing_999',
+      currency: 'usd',
     });
   });
 });

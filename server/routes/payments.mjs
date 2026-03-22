@@ -2,6 +2,7 @@ import express from 'express';
 import Stripe from 'stripe';
 import process from 'node:process';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import supabase from '../config/supabase.mjs';
 
 const router = express.Router();
 
@@ -37,6 +38,50 @@ function normalizeMode(mode) {
   const normalized = String(mode || '').trim().toLowerCase();
   if (normalized === 'payment') return 'payment';
   return 'subscription';
+}
+
+async function getProfileStripeCustomerId(userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('stripe_customer_id')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to load Stripe customer mapping: ${error.message}`);
+  }
+
+  return data?.stripe_customer_id || null;
+}
+
+async function saveProfileStripeCustomerId(userId, stripeCustomerId) {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ stripe_customer_id: stripeCustomerId })
+    .eq('id', userId);
+
+  if (error) {
+    throw new Error(`Failed to save Stripe customer mapping: ${error.message}`);
+  }
+}
+
+async function getOrCreateStripeCustomer({ stripe, userId, email }) {
+  const existingCustomerId = await getProfileStripeCustomerId(userId);
+  if (existingCustomerId) {
+    return { id: existingCustomerId };
+  }
+
+  // Keep customer metadata tied to the Supabase auth user id.
+  const customer = await stripe.customers.create({
+    email,
+    metadata: {
+      supabase_user_id: userId,
+    },
+  });
+
+  await saveProfileStripeCustomerId(userId, customer.id);
+
+  return customer;
 }
 
 async function createSubscriptionCheckout({ stripe, customerId, userId = null }) {
@@ -182,23 +227,23 @@ router.post('/create-intent', ensureAuth, async (req, res) => {
       return res.status(401).json({ error: 'Unauthorized user context' });
     }
 
-    const stripe = resolveStripeClient();
-
-    // Keep customer metadata tied to the Supabase auth user id.
-    const customer = await stripe.customers.create({
-      email,
-      metadata: {
-        supabase_user_id: userId,
-      },
-    });
-
     if (mode === 'payment') {
       if (!Number.isFinite(amountCents) || !Number.isInteger(amountCents) || amountCents <= 0) {
         return res.status(400).json({ error: 'amountCents must be a positive integer for payment mode' });
       }
+    }
 
+    const stripe = resolveStripeClient();
+
+    const customer = await getOrCreateStripeCustomer({
+      stripe,
+      userId,
+      email,
+    });
+
+    if (mode === 'payment') {
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amountCents),
+        amount: amountCents,
         currency,
         customer: customer.id,
         automatic_payment_methods: {
