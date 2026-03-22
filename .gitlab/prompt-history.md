@@ -2242,3 +2242,10 @@ so we hit at least 100% on the funcs
 **Changes:** Added a new prompt-history entry documenting the request to append the latest prompt to `.gitlab/prompt-history.md`.
 **Files Modified:** .gitlab/prompt-history.md
 ---
+
+### 3/22/2026 - Enforce integer payment amount validation
+
+**Prompt:** This validation says it has to be an integer but we accept decimals, can we add an isInteger check to validate it? or what you feel is right
+**Changes:** Updated `POST /api/payments/create-intent` validation in `server/routes/payments.mjs` to require `amountCents` be a finite positive integer (`Number.isInteger`) for `payment` mode. Updated `server/test/payments.test.js` to add explicit decimal-rejection coverage and adjusted the successful payment-intent test to use an integer amount.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---

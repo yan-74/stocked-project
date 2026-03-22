@@ -151,6 +151,22 @@ describe('Payments routes', () => {
     expect(res.body).to.have.property('error', 'amountCents must be a positive integer for payment mode');
   });
 
+  it('POST /api/payments/create-intent -> returns 400 when payment amount is decimal', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'user-1', email: 'user@example.com' } },
+      error: null,
+    });
+
+    const res = await request(app)
+      .post('/api/payments/create-intent')
+      .set('Authorization', 'Bearer valid-token')
+      .send({ mode: 'payment', amountCents: 1234.56, currency: 'usd' });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.have.property('error', 'amountCents must be a positive integer for payment mode');
+    expect(stripeStub.paymentIntents.create.called).to.equal(false);
+  });
+
   it('POST /api/payments/create-intent -> creates one-time payment intent for authenticated users', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({
       data: { user: { id: 'user-1', email: 'user@example.com' } },
@@ -160,7 +176,7 @@ describe('Payments routes', () => {
     const res = await request(app)
       .post('/api/payments/create-intent')
       .set('Authorization', 'Bearer valid-token')
-      .send({ mode: 'payment', amountCents: 1234.56, currency: 'USD' });
+      .send({ mode: 'payment', amountCents: 1234, currency: 'USD' });
 
     expect(res.status).to.equal(200);
     expect(res.body).to.deep.equal({
@@ -173,7 +189,7 @@ describe('Payments routes', () => {
     expect(stripeStub.customers.create.calledOnce).to.equal(true);
     expect(stripeStub.paymentIntents.create.calledOnce).to.equal(true);
     expect(stripeStub.paymentIntents.create.firstCall.args[0]).to.deep.equal({
-      amount: 1235,
+      amount: 1234,
       currency: 'usd',
       customer: 'cus_test_123',
       automatic_payment_methods: {
