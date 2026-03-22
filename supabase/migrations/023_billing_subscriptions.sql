@@ -1,5 +1,5 @@
 /*
-  Migration: 022_billing_subscriptions.sql
+  Migration: 023_billing_subscriptions.sql
   Purpose:
   --------
   Add Stripe subscription lifecycle state per user.

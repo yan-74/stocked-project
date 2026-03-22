@@ -1,5 +1,5 @@
 /*
-  Migration: 023_billing_payments.sql
+  Migration: 024_billing_payments.sql
   Purpose:
   --------
   Add Stripe payment outcome tracking (success, failure, pending, refunds).
