@@ -2249,3 +2249,10 @@ so we hit at least 100% on the funcs
 **Changes:** Updated `POST /api/payments/create-intent` validation in `server/routes/payments.mjs` to require `amountCents` be a finite positive integer (`Number.isInteger`) for `payment` mode. Updated `server/test/payments.test.js` to add explicit decimal-rejection coverage and adjusted the successful payment-intent test to use an integer amount.
 **Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
 ---
+
+### 3/22/2026 - Persist Stripe customer mapping in profiles
+
+**Prompt:** Can we add a migration to keep track of stripe customer id in the profiles table? This code isn't scalable for plan upgrades: we should add a way to check first if the account already exists and maybe bind the stripe account to it
+**Changes:** Added/fixed migration `supabase/migrations/025_stripe_id.sql` to store `profiles.stripe_customer_id` with a unique index for non-null values. Updated `POST /api/payments/create-intent` in `server/routes/payments.mjs` to validate payment amounts before any Stripe customer work, look up an existing `stripe_customer_id`, reuse it when available, and only create/save a new Stripe customer when missing. Extended `server/test/payments.test.js` to stub `profiles` reads/updates, verify mapping persistence on first payment intent, verify reuse of an existing Stripe customer id, and assert invalid payment amounts do not create Stripe customers.
+**Files Modified:** supabase/migrations/025_stripe_id.sql, server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
