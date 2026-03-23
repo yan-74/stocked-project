@@ -2490,3 +2490,10 @@ Can you also replace this DOM Path: ... button.ai-mentor-fab > svg ... svg with 
 **Changes:** Replaced the FAB chat-bubble glyph in `AiMentorFAB.jsx` with the same smiling Stocky robot SVG style used in chat messages so iconography is consistent across mentor entry points. Increased `.ai-mentor-fab-icon` sizing in `AiMentorFAB.css` to keep the robot recognizable at button scale while preserving existing hover/focus behavior and layout.
 **Files Modified:** client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, .gitlab/prompt-history.md
 ---
+
+### 3/23/2026 - Secure AI mentor context queries with JWT-scoped Supabase client
+
+**Prompt:** /using-superpowers Can you investigate this issue that my teammate flagged?
+**Changes:** Investigated teammate-reported security concern in `server/routes/ai-chat.mjs` and confirmed context helpers were being invoked without a JWT-scoped Supabase client, causing them to default to the service-role client. Updated `createAiChatRouter` to build an authenticated Supabase client per request (`getJwtToken` + `createAuthenticatedClient`) and pass it into both context loaders so RLS is enforced for portfolio/trade context reads. Added regression coverage in `server/test/ai-chat.test.js` to assert the JWT-scoped client is created and supplied to both context loaders.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---

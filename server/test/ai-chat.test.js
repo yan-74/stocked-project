@@ -219,6 +219,40 @@ describe('AI chat routes', () => {
     });
   });
 
+  it('uses JWT-scoped Supabase client for context queries', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'user-1' } },
+      error: null
+    });
+
+    const authScopedClient = { from: sinon.stub() };
+    const getAuthenticatedClient = sinon.stub().withArgs('token-1').returns(authScopedClient);
+    const getPortfolioContext = sinon.stub().resolves('Holdings: NVDA (4 shares).');
+    const getTradeContext = sinon.stub().resolves('Recent persisted trades: Bought 4 NVDA @ $900 (2026-03-20).');
+    const chatStub = sinon.stub().resolves({
+      reply: 'Nice progress.',
+      model: 'gemini-2.0-flash',
+      provider: 'google-gemini'
+    });
+
+    const app = makeApp({
+      geminiService: { chat: chatStub },
+      getAuthenticatedClient,
+      getPortfolioContext,
+      getTradeContext
+    });
+
+    const res = await request(app)
+      .post('/ai/chat')
+      .set('Authorization', 'Bearer token-1')
+      .send({ message: 'Analyze my portfolio', conversationHistory: [] });
+
+    expect(res.status).to.equal(200);
+    expect(getAuthenticatedClient.calledOnce).to.equal(true);
+    expect(getPortfolioContext.calledOnceWithExactly('user-1', { supabaseClient: authScopedClient })).to.equal(true);
+    expect(getTradeContext.calledOnceWithExactly('user-1', { supabaseClient: authScopedClient })).to.equal(true);
+  });
+
   it('getPortfolioContextSummary -> returns compact holdings + cash + valuation summary', async () => {
     const fromStub = sinon.stub();
 

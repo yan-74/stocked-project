@@ -1,6 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
-import { ensureAuth } from '../middleware/ensure-auth.mjs';
+import { ensureAuth, createAuthenticatedClient, getJwtToken } from '../middleware/ensure-auth.mjs';
 import { createGeminiService, GeminiServiceError } from '../services/gemini.mjs';
 
 const DEFAULT_WINDOW_MS = 60 * 1000;
@@ -153,6 +153,7 @@ export function createAiChatRouter(options = {}) {
   const geminiService = options.geminiService || null;
   const getPortfolioContext = options.getPortfolioContext || getPortfolioContextSummary;
   const getTradeContext = options.getTradeContext || getTradeHistoryContextSummary;
+  const getAuthenticatedClient = options.getAuthenticatedClient || createAuthenticatedClient;
   const rateLimitStore = options.rateLimitStore || new Map();
   const getNow = options.getNow || (() => Date.now());
   const maxMessages = options.maxMessages || DEFAULT_MAX_MESSAGES;
@@ -195,13 +196,20 @@ export function createAiChatRouter(options = {}) {
     try {
       let portfolioContext = 'User has no holdings yet. Encourage starting with sandbox practice.';
       let tradeHistoryContext = '';
+      let authenticatedClient = null;
       try {
-        portfolioContext = await getPortfolioContext(userId);
+        const jwt = getJwtToken(req);
+        authenticatedClient = getAuthenticatedClient(jwt);
+      } catch {
+        // Keep chat functional if authenticated client creation fails unexpectedly.
+      }
+      try {
+        portfolioContext = await getPortfolioContext(userId, { supabaseClient: authenticatedClient || undefined });
       } catch {
         // If context fetch fails, continue chat instead of failing the user request.
       }
       try {
-        tradeHistoryContext = await getTradeContext(userId);
+        tradeHistoryContext = await getTradeContext(userId, { supabaseClient: authenticatedClient || undefined });
       } catch {
         // If trade context fails, continue chat using only portfolio context.
       }
