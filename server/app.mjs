@@ -12,6 +12,7 @@ import progressRouter from './routes/progress.mjs'
 import watchlistRouter from './routes/watchlist.mjs'
 import coursesRouter from './routes/courses.mjs'
 import createCourseRouter from './routes/create-course.mjs'
+import paymentsRouter from './routes/payments.mjs'
 import "./config/env.mjs";
 import authRouter from "./routes/auth.mjs";
 import badgeAwardsRouter from './routes/badge-awards.mjs';
@@ -49,6 +50,7 @@ app.use('/api/watchlist', watchlistRouter);
 app.use('/api/courses', coursesRouter);
 app.use('/api/badges', badgeAwardsRouter);
 app.use('/api/create-course', createCourseRouter)
+app.use('/api/payments', paymentsRouter)
 app.use('/api/ai', aiChatRouter);
 
 if (hasClientBuild) {

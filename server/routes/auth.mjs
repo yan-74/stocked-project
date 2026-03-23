@@ -87,6 +87,53 @@ router.get("/email-exists", async (req, res) => {
   }
 });
 
+router.post("/rollback-partner-signup", async (req, res) => {
+  try {
+    const userId = String(req.body?.userId || "").trim();
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!userId || !email || !password) {
+      return res.status(400).json({ error: "userId, email, and password are required." });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: "Valid email is required." });
+    }
+
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+      return res.status(500).json({ error: "Supabase auth configuration is incomplete." });
+    }
+
+    // Verify rollback ownership with real credentials before deleting auth user.
+    const authVerifier = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false },
+    });
+
+    const { data: signInData, error: signInError } = await authVerifier.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError || !signInData?.user) {
+      return res.status(401).json({ error: "Unable to verify the account for rollback." });
+    }
+
+    if (signInData.user.id !== userId) {
+      return res.status(403).json({ error: "Rollback request does not match the created account." });
+    }
+
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+    if (deleteError) {
+      return res.status(500).json({ error: deleteError.message || "Failed to delete user during rollback." });
+    }
+
+    return res.status(200).json({ deleted: true });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "Failed to roll back partner signup" });
+  }
+});
+
 router.post("/login-activity", ensureAuth, async (req, res) => {
   try {
     await streakService.recordUserActivity(req.user.id, "login");
