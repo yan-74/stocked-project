@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import {
-  createChart,
-  BaselineSeries
+    createChart,
+    BaselineSeries
 } from 'lightweight-charts';
+import { useVizOptions } from '../../context/vizOptionsContext';
 
 const DEFAULT_HISTORY_REFRESH_MS = 60 * 1000;
 const MIN_CHART_SIZE_PX = 260;
@@ -49,6 +50,8 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
     const pointsRef = useRef(null);
     const chartRef = useRef(null);
     
+    const { vizOptions = {} } = useVizOptions();
+
     useEffect(() => {
         let isCancelled = false;
 
@@ -89,14 +92,8 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
         const chart = createChart(container, {
             width: Math.max(Math.floor(width), 320),
             height: Math.max(Math.floor(height), MIN_CHART_SIZE_PX),
-            layout: {
-                background: { color: '#0b1020' },
-                textColor: '#d1d4dc',
-            },
-            grid: {
-                vertLines: { color: 'rgba(255,255,255,0.05)' },
-                horzLines: { color: 'rgba(255,255,255,0.05)' },
-            },
+            layout: vizOptions.layout || { background: { color: '#0b1020' }, textColor: '#d1d4dc' },
+            grid: vizOptions.grid || { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
             timeScale: {
                 tickMarkFormatter: formatDateTime,
                 timeVisible: true,
@@ -107,9 +104,13 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
                 timeFormatter: formatDateTime,
             },
         });
+
+        if (vizOptions.crosshair) {
+            chart.applyOptions({ crosshair: vizOptions.crosshair });
+        }
         chartRef.current = chart;
 
-        const baselineSeries = chart.addSeries(BaselineSeries, {
+        const baselineSeries = chart.addSeries(BaselineSeries, vizOptions.baseline || {
             baseValue: { type: 'price', price: 100},
 
             topLineColor: '#22c55e',
@@ -150,7 +151,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
             chartRef.current = null;
             pointsRef.current = null;
         };
-    }, [ symbol, timeframe, effectiveRefreshMs ]);
+    }, [ symbol, timeframe, effectiveRefreshMs, vizOptions ]);
 
     return (
         <div
