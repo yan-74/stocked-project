@@ -2256,3 +2256,200 @@ so we hit at least 100% on the funcs
 **Changes:** Added/fixed migration `supabase/migrations/025_stripe_id.sql` to store `profiles.stripe_customer_id` with a unique index for non-null values. Updated `POST /api/payments/create-intent` in `server/routes/payments.mjs` to validate payment amounts before any Stripe customer work, look up an existing `stripe_customer_id`, reuse it when available, and only create/save a new Stripe customer when missing. Extended `server/test/payments.test.js` to stub `profiles` reads/updates, verify mapping persistence on first payment intent, verify reuse of an existing Stripe customer id, and assert invalid payment amounts do not create Stripe customers.
 **Files Modified:** supabase/migrations/025_stripe_id.sql, server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
 ---
+
+### 17/3/2026 - Fix lesson preview syntax
+
+**Prompt:** fix syntax errors
+**Changes:** Extracted the lesson preview JSX into a helper to simplify nesting, fixed the closing braces for the lessons map return, and corrected preview paragraph JSX structure so the CreateCourse page parses cleanly.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 20/3/2026 - Add live validation for course authoring
+
+**Prompt:** is there a way to make course creation validation dynamic?
+
+ie. have the validation errors appear as you type in the fields rather than on submit
+**Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+### 3/12/2026 - Set up Gemini service foundation
+
+**Prompt:** Feature B in @INSTRUCTIONS-sprint3.md is not started yet. Lets start working on issue "Gemini API Integration Setup" Do you understand how I want you to work?
+
+1. Yes
+2. Thats correct
+3. Yes include it
+4. Plan for future extensibility
+**Changes:** Installed `@google/generative-ai` in the server package, created a new `server/services/gemini.mjs` service with `gemini-2.0-flash` setup, extensible `chat()` response shape, connection test helper, and structured error mapping for validation/auth/rate-limit/upstream failures. Added `server/test/gemini.test.js` to validate structured responses, validation behavior, missing key handling, rate-limit error mapping, and connection helper delegation. Added `GEMINI_API_KEY` placeholders to `server/.env.example` and `server/.env.local.example`.
+**Files Modified:** server/package.json, server/package-lock.json, server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add authenticated AI chat endpoint
+
+**Prompt:** Perfect, lets work on issue "Backend Chat Endpoint" Do you remember how I want you to work?
+
+1. Yes
+2. Lets do 5 messages/minute per user
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Added `POST /api/ai/chat` via a new `server/routes/ai-chat.mjs` route mounted in `server/app.mjs` as `/api/ai`. The endpoint requires `ensureAuth`, validates `message` and `conversationHistory`, applies per-user in-memory rate limiting at 5 messages per 60 seconds, calls the Gemini service, and returns `{ reply, disclaimer, meta }`. Added `server/test/ai-chat.test.js` covering auth guard (401), success response (200), validation failure (400), rate limit behavior (429), and upstream failure handling (500). Also fixed Gemini service option precedence in `server/services/gemini.mjs` so explicit empty `apiKey` values do not silently fall back to environment variables.
+**Files Modified:** server/routes/ai-chat.mjs, server/app.mjs, server/test/ai-chat.test.js, server/services/gemini.mjs, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add Stocky system prompt config
+
+**Prompt:** Perfect, lets work on issue "Trading Mentor System Prompt". Do you remember how I want you to work?
+
+1. Name him "Stocky"
+2. Use your best judgment
+3. Use your best judgment
+4. Move it.
+**Changes:** Created a dedicated prompt config file at `server/config/trading-mentor-prompt.mjs` and moved the mentor instructions there with the persona name "Stocky", educational tone, and financial-safety guardrails. Updated `server/services/gemini.mjs` to inject this prompt through Gemini `systemInstruction` on model creation, while keeping service behavior unchanged. Added tests in `server/test/gemini.test.js` to verify model configuration uses the Stocky system prompt and to assert the prompt includes key guardrail text.
+**Files Modified:** server/config/trading-mentor-prompt.mjs, server/services/gemini.mjs, server/test/gemini.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Inject portfolio-aware AI chat context
+
+**Prompt:** Perfect, lets work on Context-Aware Chat (Portfolio & Optional Trade History) now.
+
+1. Use your best judgment considering the model and the restriction of the free plan
+2. Yes
+3. Use your best judgment
+4. Confirmed
+**Changes:** Updated `server/routes/ai-chat.mjs` to fetch portfolio context server-side and prepend a compact summary message to each mentor request before calling Gemini. The summary is optimized for token budget (top holdings, cash balance, and optional last valuation) and falls back gracefully to "no holdings yet" guidance when context fetch fails or holdings are empty. Trade history remains intentionally omitted until transactions are persisted. Added tests in `server/test/ai-chat.test.js` to verify context injection, fallback behavior, and the summary formatter output for populated and empty portfolios.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add optional persisted trade chat context
+
+**Prompt:** Approved.
+**Changes:** Extended `server/routes/ai-chat.mjs` with `getTradeHistoryContextSummary` to fetch up to 10 recent persisted rows from the `transactions` table and add a compact trade summary to the server-side AI context only when rows exist. Updated chat context composition to combine portfolio and optional trade history into one concise system context string. Added tests in `server/test/ai-chat.test.js` to verify optional trade context injection, compact trade summary formatting, and empty-string behavior when no persisted trades are available.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Build AI mentor modal overlay shell
+
+**Prompt:** Perfect, let's work on issue "Chat UI Modal/Popup Overlay" now. Do you remember how I want you to work?
+
+1. Hidden on non pertinent pages
+2. Use your best judgment
+3. Use your best judgment
+4. Inline SVG
+**Changes:** Added frontend AI mentor shell components in `client/src/components/AiMentor/` with a fixed FAB (`AiMentorFAB.jsx/.css`) and modal overlay chat container (`AiMentorChat.jsx/.css`) using inline SVG iconography. Wired both in `client/src/Layout.jsx` so the FAB/modal are shown only for logged-in users on pertinent in-app routes (hidden on landing and auth/reset pages). Implemented modal open/close interactions via FAB click, close button, Escape key, and backdrop click, plus a responsive near-full-screen mobile layout and in-memory session chat state with a temporary mock reply flow.
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Align mentor controls and add Stocky avatar
+
+**Prompt:** Before we move on to the next issue, there are a few problems :
+
+1. The svg ... is not centered ... button
+2. The X is not centered ... close button
+3. Can you have a little animated avatar for Stocky instead of the avg?
+**Changes:** Polished mentor UI alignment and visuals by removing default button padding/line-height drift in `AiMentorFAB.css` so the FAB icon is perfectly centered, replacing the close glyph text with an inline SVG icon and centered button layout in `AiMentorChat.jsx/.css`, and introducing a small animated Stocky avatar for model messages in the chat message rows. The avatar now appears on mentor responses (including loading state) with a subtle floating animation and local SVG art.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Wire mentor chat conversation flow
+
+**Prompt:** Perfect, let's work on issue "Chat Message Handling & Conversation Flow".
+
+1. Use your best judgment with the best practices
+2. Perfect.
+3. You can tweak it if you think it's not good enough
+4. Use your best judgment.
+**Changes:** Replaced the temporary mock response flow in `AiMentorChat.jsx` with real API integration to `POST /api/ai/chat`, including Supabase access-token auth headers, optimistic user message rendering, loading state, input disabling during requests, response append on success, and graceful inline chat error messages on failure. Added a bounded conversation-history serializer (last 20 user/model messages, excluding error messages) to protect token usage, plus a fixed educational disclaimer line in the modal footer. Updated `AiMentorChat.css` with error message styling and disclaimer styling.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add AI mentor rate-limit UI feedback
+
+**Prompt:** Perfect, lets work on issue "AI Mentor Rate Limit UI Feedback" now. Do you remember how I want you to work?
+
+1. Yes
+2. Yes
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Enhanced `AiMentorChat.jsx` error handling to provide explicit inline feedback by failure type: 429 rate-limit responses now show a dedicated message with a live cooldown countdown ("Try again in Xs"), 500 errors show a specific service issue message, and network failures show a connectivity message. Added retry support for server/network failures only, with a Retry button that resends the last user message without adding noisy extra chat lines. Input/send controls are disabled during active cooldown to prevent immediate re-failures. Updated `AiMentorChat.css` to style cooldown metadata and retry controls inside error bubbles.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Fix mentor 404 model deprecation
+
+**Prompt:** The ai mentor is not working, can you investigate? There is 7 404 api errors
+
+Proceed
+**Changes:** Investigated endpoint behavior and verified `/api/ai/chat` was reachable through both backend and Vite proxy. Root cause was Gemini model deprecation: `gemini-2.0-flash` returned upstream 404 ("model no longer available to new users"). Updated `server/services/gemini.mjs` default model to `gemini-2.5-flash` and added optional `GEMINI_MODEL` env override support. Updated `server/.env.example` and `server/.env.local.example` to document `GEMINI_MODEL`, and aligned `server/test/gemini.test.js` expectations to the new default.
+**Files Modified:** server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Render mentor replies as markdown
+
+**Prompt:** Perfect, it works!
+
+Can you implement markdown formatting for when the bot answers? Look at the attached image it's hard to read.
+**Changes:** Added markdown rendering for AI mentor responses in `AiMentorChat.jsx` using `react-markdown` with `remark-gfm` so paragraphs, lists, emphasis, links, and code formatting render cleanly. Kept user messages as plain text while rendering model messages through a dedicated `MarkdownMessage` component with safe external-link behavior. Updated `AiMentorChat.css` with markdown typography styles for readable spacing, lists, inline/code blocks, blockquotes, and links inside chat bubbles.
+**Files Modified:** client/package.json, client/package-lock.json, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Hotfix markdown crash on dashboard routes
+
+**Prompt:** The changes you just made broke the site. The only page that is accesible is the landing page. If you want to go any other, it just shows a blank page. The attached image show you the errors when trying to reach the Dashboard
+**Changes:** Fixed a runtime crash introduced by markdown rendering in `AiMentorChat.jsx`. `react-markdown` was receiving an unsupported `className` prop in this version, which triggered an assertion error and blanked route renders. Wrapped the markdown renderer in a `<div className="ai-mentor-markdown">` and removed the direct `className` prop from `ReactMarkdown`, preserving all markdown styling while restoring page rendering.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Hide Stocky on profile/about and retheme chat UI
+
+**Prompt:** Perfect, it works.
+
+1. Can you make it so that Stocky is not available on the About Us page, and Profile page?
+
+2. Can you change the color palette of the bot, so the actual FAB colors, and when you open it so that it matches the color palette of the site? It's currently mainly blue
+**Changes:** Updated `Layout.jsx` route gating so the AI mentor FAB/modal are now hidden on `/about` and `/profile` in addition to landing/auth routes. Rethemed mentor UI styles in `AiMentorFAB.css` and `AiMentorChat.css` from blue-dominant colors to a darker neutral + green accent palette aligned with the existing Stocked theme (FAB, modal surface, message bubbles, inputs, buttons, focus states, links, and avatar gradients).
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Polish Stocky labels and green button hover outlines
+
+**Prompt:** Perfect.
+
+1. Can you change the hover outline for all the buttons for the AI bot to be green instead of blue? The FAB itself, and every single button on there
+2. Can you change the Ai Mentor Chat H2 from Stocked Mentor to Stocky
+3. Change the text that stocky says from "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals." to "Hi! I'm Stocky, your personal finance mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals."
+**Changes:** Updated mentor UI copy and interaction polish: changed chat title to `Stocky` and updated the welcome message copy to use "personal finance mentor" in `AiMentorChat.jsx`. Updated hover/focus outlines for all AI mentor buttons to use green accents, including FAB, close, send, and retry controls by refining button hover/focus selectors across `AiMentorFAB.css` and `AiMentorChat.css`.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Redesign larger Stocky robot avatar
+
+**Prompt:** Can you change the DOM Path: ... stocky svg in the chat to be like the attached image but smiling and without the speech bubble? Use our color palette. But don't use orange. Make stocky's avatar big enough to be easily recognizable
+**Changes:** Replaced the in-chat `StockyAvatar` SVG with a larger smiling robot design inspired by the provided reference, removed speech bubble elements, and used the project's dark/green palette only (no orange). Increased avatar container and SVG size in `AiMentorChat.css` so Stocky is clearly recognizable at a glance, and adjusted model message width calculations to account for the larger avatar footprint without clipping text.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Match FAB icon to Stocky avatar
+
+**Prompt:** I really like it!!
+
+Can you also replace this DOM Path: ... button.ai-mentor-fab > svg ... svg with the avatar you made?
+**Changes:** Replaced the FAB chat-bubble glyph in `AiMentorFAB.jsx` with the same smiling Stocky robot SVG style used in chat messages so iconography is consistent across mentor entry points. Increased `.ai-mentor-fab-icon` sizing in `AiMentorFAB.css` to keep the robot recognizable at button scale while preserving existing hover/focus behavior and layout.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, .gitlab/prompt-history.md
+---
+
+### 3/23/2026 - Secure AI mentor context queries with JWT-scoped Supabase client
+
+**Prompt:** /using-superpowers Can you investigate this issue that my teammate flagged?
+**Changes:** Investigated teammate-reported security concern in `server/routes/ai-chat.mjs` and confirmed context helpers were being invoked without a JWT-scoped Supabase client, causing them to default to the service-role client. Updated `createAiChatRouter` to build an authenticated Supabase client per request (`getJwtToken` + `createAuthenticatedClient`) and pass it into both context loaders so RLS is enforced for portfolio/trade context reads. Added regression coverage in `server/test/ai-chat.test.js` to assert the JWT-scoped client is created and supplied to both context loaders.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/23/2026 - Disable AI mentor input autocomplete history
+
+**Prompt:** DOM Path: div#root > div.app-.hell > div.ai-mentor-overlay i.-open > section.ai-mentor-modal > form.ai-mentor-form > div.ai-mentor-input-row > input#ai-mentor-input
+Position: top=311px, left=724px, width=303px, height=42px
+React Component: AiMentorChat
+HTML Element: <input id="ai-mentor-input" placeholder="Ask about trading concepts..." class="ai-mentor-input" type="text" value="" data-cursor-element-id="cursor-el-1"></input> Can you make it so this input doesn't remember your previous messages to autocomplete?
+**Changes:** Updated `AiMentorChat.jsx` to disable browser suggestion/autofill memory for the chat message field by setting form-level autocomplete off and adding input-level anti-autofill attributes (`autocomplete="new-password"`, `autocorrect="off"`, `autocapitalize="off"`, `spellCheck={false}`) with an explicit input name.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
