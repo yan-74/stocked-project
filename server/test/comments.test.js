@@ -102,6 +102,22 @@ describe('Comments API', () => {
     expect(res.body[1].profile).to.deep.include({ id: 'user-1', username: 'Riad' });
   });
 
+  it('GET /comments -> 500 when database query errors', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          order: sinon.stub().resolves({ data: null, error: new Error('DB down') })
+        })
+      })
+    });
+
+    const res = await request(app).get('/comments?lessonId=1-2');
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'DB down' });
+  });
+
   it('POST /comments -> 401 without Authorization header', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
@@ -125,6 +141,55 @@ describe('Comments API', () => {
     expect(res.status).to.equal(400);
     expect(res.body).to.deep.equal({ error: 'lessonId is required' });
     expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /comments -> 400 when comment is empty', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: '   ', lessonId: '1-2' });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'Comment is required' });
+    expect(fromStub.called).to.equal(false);
+  });
+
+  it('POST /comments -> 201 when comment is exactly 500 characters', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    const fromStub = sinon.stub(supabase, 'from');
+
+    const exactComment = 'a'.repeat(500);
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { username: 'Riad' }, error: null })
+        })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      insert: sinon.stub().callsFake((row) => ({
+        select: () => ({
+          single: async () => ({
+            data: { id: 50, ...row, created_at: '2026-02-21T13:00:00.000Z' },
+            error: null
+          })
+        })
+      }))
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: exactComment, lessonId: '1-2' });
+
+    expect(res.status).to.equal(201);
+    expect(res.body.comment).to.equal(exactComment);
+    expect(res.body.comment).to.have.length(500);
   });
 
   it('POST /comments -> 400 when comment exceeds 500 characters', async () => {
@@ -264,6 +329,79 @@ describe('Comments API', () => {
       user_id: 'user-1',
       parent_id: 7
     });
+  });
+
+  it('POST /comments -> 500 when parent comment lookup errors', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: null, error: new Error('Parent lookup failed') })
+        })
+      })
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: 'Reply body', lessonId: '1-2', parent_id: 7 });
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Parent lookup failed' });
+  });
+
+  it('POST /comments -> 400 when user profile is not found', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: null, error: null })
+        })
+      })
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: 'Hello', lessonId: '1-2' });
+
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal({ error: 'User profile not found' });
+  });
+
+  it('POST /comments -> 500 when insert fails', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          maybeSingle: async () => ({ data: { username: 'Riad' }, error: null })
+        })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      insert: sinon.stub().returns({
+        select: () => ({
+          single: async () => ({ data: null, error: new Error('Insert failed') })
+        })
+      })
+    });
+
+    const res = await request(app)
+      .post('/comments')
+      .set('Authorization', 'Bearer test-token')
+      .send({ comment: 'Will fail', lessonId: '1-2' });
+
+    expect(res.status).to.equal(500);
+    expect(res.body).to.deep.equal({ error: 'Insert failed' });
   });
 
   it('POST /comments -> 400 when parent_id is invalid', async () => {
