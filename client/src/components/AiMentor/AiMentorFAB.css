@@ -1,0 +1,45 @@
+.ai-mentor-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid #2a3a2f;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #203328 0%, #171f1a 100%);
+  color: #d6f7e4;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  z-index: 1200;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.ai-mentor-fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.42);
+  filter: brightness(1.06);
+  outline: 1px solid #4ade80;
+  outline-offset: 1px;
+}
+
+.ai-mentor-fab:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.ai-mentor-fab-icon {
+  width: 2.45rem;
+  height: 2.45rem;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .ai-mentor-fab {
+    right: 0.875rem;
+    bottom: 0.875rem;
+  }
+}
