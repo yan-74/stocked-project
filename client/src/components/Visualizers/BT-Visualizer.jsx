@@ -3,7 +3,7 @@ import {
     createChart,
     CandlestickSeries,
 } from 'lightweight-charts';
-import { useVizOptions } from '../../context/vizOptionsContext';
+import { useVizOptions } from '../../context/vizContext';
 
 export default function BTViz( { data } ) {
     const containerRef = useRef(null);
