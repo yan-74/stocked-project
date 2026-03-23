@@ -269,6 +269,7 @@ dev and dev:local scripts in root/server/client
 Enabled clean environment separation without manual file editing.
 **Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
 
+
 ---
 
 ### 2/12/2026 - Configure Vite modes for local Supabase
@@ -363,6 +364,13 @@ using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for 
 - 1 for a user's networth (cumulative of their share's valuation + balance)
 **Changes:** Implemented `user-info` Express routes for `GET /:userId/balance`, `GET /:userId/shares/:symbol`, and `GET /:userId/networth` with input validation, Supabase queries, and stock-price-based holdings valuation. Registered the router in `server/app.mjs` at `/api/user-info`.
 **Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+
+### 3/21/2026 - Rewire partner signup with account rollback on payment failure
+
+**Prompt:** Can we rewire the flow so we create an account with the information provided, process the payment and if the payment fails we delete the account.
+**Changes:** Updated partner registration flow in `Register.jsx` to create the account first, then confirm and verify payment, and automatically trigger rollback if payment fails. Added a new server endpoint `POST /api/auth/rollback-partner-signup` in `auth.mjs` that verifies rollback ownership with the provided credentials and deletes the just-created auth user via Supabase Admin.
+**Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
 ---
 
 ### 2/18/2026 - Add comments and unit tests for user-info route
@@ -2068,91 +2076,6 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
 ---
 
-### 3/12/2026 - Add end-to-end portfolio valuation history graphing
-
-**Prompt:** implement this end-to-end now:
-
-Supabase migration,
-server snapshot write + history endpoint,
-portfolio page chart component wired to it
-**Changes:** Added a Supabase migration to create `portfolio_valuation_history` with RLS and user/date uniqueness. Implemented server-side daily snapshot upserts in valuation refresh and buy/sell flows, added `GET /api/user-info/:userId/valuation-history` with `months` and `bucket=day|month` support, and persisted snapshots on valuation refresh/reset actions. Wired a new `PortfolioValuationChart` component into the Portfolio page to fetch and render 6-month monthly history via Lightweight Charts. Updated server tests for new snapshot upsert calls and added valuation-history endpoint tests.
-**Files Modified:** supabase/migrations/019_portfolio_valuation_history.sql, server/services/portfolio-valuations.mjs, server/routes/user-info.mjs, server/routes/transactions.mjs, server/test/user-info.test.js, server/test/transactions.test.js, client/src/components/PortfolioValuationChart.jsx, client/src/components/PortfolioValuationChart.css, client/src/components/pages/Portfolio.jsx, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Align portfolio chart styling with page theme
-
-**Prompt:** Can you update this file to make it match the styling of the page? You can use lightweight charts here
-**Changes:** Updated `Portfolio.jsx` imports to align with the current component structure and kept the valuation chart integrated in the portfolio flow. Updated `client/src/components/Visualizers/PortfolioValuationChart.jsx` to include a blue `100K` reference line using Lightweight Charts (`createPriceLine`) and added a contextual subtitle note. Added matching note typography in `client/src/components/Visualizers/PortfolioValuationChart.css` so the chart section stays visually consistent with existing portfolio cards.
-**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Patch blank portfolio page rendering
-
-**Prompt:** The portfolio component isn't displayed on the portfolio page, it's void at the moment, can you patch that?
-**Changes:** Investigated the portfolio page and hardened `PortfolioValuationChart` to avoid runtime crashes that can blank the route. Added guarded chart initialization, safe handling when `ResizeObserver` is unavailable, robust cleanup, and chart error fallback messaging so the page shell still renders even if chart setup fails. Switched the reference line style to `LineStyle.Dashed` enum for compatibility and retained the blue `100K` baseline.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Match portfolio chart border to sandbox style
-
-**Prompt:** can you add a border just like the one in the sandbox page
-**Changes:** Updated the portfolio valuation chart container style to match the sandbox chart frame by adding the same subtle border treatment (`1px solid rgba(156, 163, 175, 0.22)`), plus matching corner radius and overflow clipping.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Restore portfolio chart rendering and lint frontend
-
-**Prompt:** The chart went back to not being displayed, also don't forget to lint the frontend for potential errors
-**Changes:** Fixed chart lifecycle timing so initialization runs when the chart container is actually mounted after data load (`shouldShowChart`-driven effect dependency). Removed effect-time React state updates that violated lint rules and could cause cascading renders, while keeping defensive chart setup/cleanup logic. Ran frontend lint (`npm run lint`) and confirmed it passes with no errors.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Increase portfolio chart height for 100K reference visibility
-
-**Prompt:** can you increase the height of the chart so the blue line indicating balance is visible
-**Changes:** Increased the portfolio valuation chart height from `260` to `360` in both the Lightweight Charts viewport constant (`MIN_HEIGHT`) and the CSS container (`.portfolio-history-chart`) so the blue `100K` reference line is easier to see.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Remove portfolio blue balance reference line
-
-**Prompt:** Looks good, can we remove the  blue line from the codebase? It won't be used
-**Changes:** Removed the blue `100K` reference line from `PortfolioValuationChart` by deleting the `createPriceLine` call and associated constant/imports. Also removed the now-unused note text in the chart card and its CSS rule.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Add starting capital baseline to portfolio chart
-
-**Prompt:** Let's add a baseline value to this chart, a blue line representing users' starting capital
-**Changes:** Wired per-user `starting_capital` into the chart flow: updated `GET /api/user-info/:userId/balance` to return `starting_capital`, threaded it through `Portfolio.jsx`, and added a blue dashed `createPriceLine` baseline in `PortfolioValuationChart.jsx`. Also adjusted y-axis visible range calculation to include both history values and the baseline so the line is always visible, updated user-info tests for the new response field, and re-ran server tests + frontend lint.
-**Files Modified:** server/routes/user-info.mjs, server/test/user-info.test.js, client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Add day/month valuation selector on portfolio chart
-
-**Prompt:** Can we add a selector option that'll let users see their valuations either by day or monthly?
-**Changes:** Added a day/month selector to `PortfolioValuationChart` and wired it to `bucket` query support in `valuation-history`. Refactored `Portfolio.jsx` to split history loading from main portfolio loading, so changing the selector only refreshes history data (`bucket=day|month`) without reloading all summary/holdings metrics. Added matching selector styles in chart CSS and verified frontend lint passes.
-**Files Modified:** client/src/components/pages/Portfolio.jsx, client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/12/2026 - Add free-scroll toggle for portfolio chart
-
-**Prompt:** Can we make this chart scrollable (freescroll), we could toggle it on/off in a checkbox
-**Changes:** Added a `Free Scroll` checkbox control to `PortfolioValuationChart` header. Wired the toggle to Lightweight Charts interaction options (`handleScroll`, `handleScale`, and `kineticScroll`) and adjusted `timeScale.rightOffset` when enabled for easier panning. Updated auto-fit behavior so `fitContent()` runs only when free-scroll is off, preserving manual viewport position while users explore chart history.
-**Files Modified:** client/src/components/Visualizers/PortfolioValuationChart.jsx, client/src/components/Visualizers/PortfolioValuationChart.css, .gitlab/prompt-history.md
----
-
-### 3/13/2026 - Add tests for portfolio valuation service
-
-**Prompt:** 123 x 41
-1 Hidden Terminal
-Can we generate tests for portfolio-valuations.mjs
-portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
-so we hit at least 100% on the funcs
-**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
-**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
----
-
 ### 3/13/2026 - Configure Jest coverage for server ESM tests
 
 **Prompt:** Can you generate a config file so that jest --coverage works on server?
@@ -2160,6 +2083,8 @@ so we hit at least 100% on the funcs
 **Changes:** Added a dedicated server Jest config (`jest.config.mjs`) with node test environment, explicit server test discovery, coverage collection targets, and v8 coverage output. Added a Jest setup compatibility file to alias Mocha-style `before`/`after` hooks to Jest equivalents so existing server tests can run under Jest without rewriting suites. Added `server/.npmrc` with Node VM module flag so `npx jest --coverage` in `server/` runs ESM tests.
 
 **Files Modified:** server/jest.config.mjs, server/test/jest-mocha-compat.js, server/.npmrc, .gitlab/prompt-history.md
+
+---
 ---
 
 ### 3/13/2026 - Add tests for portfolio valuation service
@@ -2173,142 +2098,163 @@ so we hit at least 100% on the funcs
 **Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/13/2026 - Patch portfolio valuations test expectations
+
 **Prompt:** please patch the portfolio-valutions tests
 **Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
 **Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
 ---
 
-### 3/14/2026 - Fix two failing courses API tests
+### 3/16/2026 - Add Stripe billing schema foundations
 
-**Prompt:** two tests failed
-**Changes:** Updated `server/routes/courses.mjs` so lesson detail lookup resolves the course first and returns `400 Course not found` before issuing the lesson query. Also made `toNumber` preserve `null`, `undefined`, and empty-string values instead of coercing them to `0`.
-**Files Modified:** server/routes/courses.mjs, .gitlab/prompt-history.md
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
 ---
 
-### 3/15/2026 - Harden CreateCourse client-side validation
+### 3/16/2026 - Split billing migration into subscriptions and payments
 
-**Prompt:** fix all
-**Changes:** Tightened validation in `CreateCourse.jsx` by adding allowlist checks for difficulty and exercise type, max-length checks aligned to backend limits, duplicate option-value detection, candlestick OHLC consistency validation, and a minimum one-content-lesson requirement. Also normalized and submitted trimmed course values from validated output.
-**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
 ---
 
-### 3/15/2026 - Mirror CreateCourse validation on backend
+### 3/18/2026 - Add Stripe payment form frontend
 
-**Prompt:** go ahead
-**Changes:** Hardened `server/routes/create-course.mjs` to mirror client-side rules: strict field type/length validation, difficulty and exercise-type allowlists, non-negative integer `sort_order` checks, section content presence + valid image URL checks, duplicate multiple-choice option rejection, strict candlestick OHLC shape validation, and rejection of malformed options/data rows instead of silently dropping invalid entries.
-**Files Modified:** server/routes/create-course.mjs, .gitlab/prompt-history.md
+**Prompt:** Can you generate a payment form for the frontend matching the page's aesthetic and following Stripe documentation?
+**Changes:** Implemented a new protected `Billing` page using Stripe Elements + `PaymentElement` with `stripe.confirmPayment` flow (`redirect: if_required`) per Stripe docs. Added dark-theme styling to match the existing app aesthetic, wired `/billing` route under protected routes, and added a logged-in-only Billing nav item. Added Stripe dependencies in `client/package.json` and added Stripe-related client env vars in `client/.env.example`.
+**Files Modified:** client/src/components/pages/Billing.jsx, client/src/components/pages/Billing.css, client/src/App.jsx, client/src/Header.jsx, client/package.json, client/.env.example, .gitlab/prompt-history.md
 ---
 
-### 3/15/2026 - Update create-course tests for strict validation
+### 3/18/2026 - Creating BackEnd Billing routes
 
-**Prompt:** update tests as wel
-**Changes:** Updated `server/test/create-course.test.js` to match stricter route behavior: course creation now requires valid difficulty input, invalid difficulty now returns `400`, missing exercise field expectation updated to `Missing required field: type`, added a new test for duplicate option values, and adjusted the success-path exercise payload to include only valid options/data rows.
-**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
+**Prompt:** getting a 404
+**Changes:** Diagnosed unresolved Stripe import by checking `client/package.json` and installed dependency tree. Confirmed `@stripe/react-stripe-js` and `@stripe/stripe-js` were declared in dependencies but not installed locally (`npm ls` returned empty), identifying missing install as the root cause.
+**Files Modified:** No files modified - Troubleshooting and dependency diagnosis
 ---
 
-### 3/16/2026 - Add new exercise types -> short answer and true/false
+### 3/18/2026 - Fix billing create-intent 404
 
-**Prompt:** add new types of exercises, short answer + true/false
-**Changes:**
-- Backend: extended `server/routes/create-course.mjs` to accept `true-false` and `short-answer` exercise types, reject `options` for types that don't support them, normalize `correct_answer` for `true-false` to a lowercase "true"/"false" string, and keep existing candlestick/options validations. Added logic in `server/routes/questions.mjs` to fetch the exercise `type` and perform a trimmed, case-insensitive comparison for `short-answer` answers while leaving strict equality for `multiple-choice` and `true-false` checks.
-- Client: updated `client/src/components/pages/CreateCourse.jsx` to include `true-false` and `short-answer` in the exercise-type allowlist, render the new select options, validate that `short-answer` exercises do not include options, and add a dedicated short-answer text input + helper text when authoring. Updated `client/src/components/pages/Lesson.jsx` to render True/False radio buttons (with checked state) and a short-answer text input for student answers.
-**Files Modified:** server/routes/create-course.mjs, server/routes/questions.mjs, client/src/components/pages/CreateCourse.jsx, client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+**Prompt:** getting a 404
+**Changes:** Diagnosed billing initialization `404` as a missing backend endpoint for `POST /api/payments/create-intent`. Added and wired a payments router so the frontend Billing page can request a Stripe client secret from `/api/payments/create-intent`.
+**Files Modified:** server/routes/payments.mjs, server/app.mjs, server/.env.example, .gitlab/prompt-history.md
 ---
 
-### 3/16/2026 - Add unit tests for true/false and short-answer exercises
+### 3/18/2026 - Add billing-gated partner signup flow
 
-**Prompt:** add tests covering new exercise types and validations
-**Changes:**
-- Tests: Extended `server/test/create-course.test.js` with unit tests that cover validation and creation flows for the newly added `true-false` and `short-answer` exercise types. New tests assert rejection when `options` are provided for unsupported types, validate allowed `true`/`false` values for `true-false`, and verify successful creation of both exercise types without inserting option rows.
-**Files Modified:** server/test/create-course.test.js, .gitlab/prompt-history.md
+**Prompt:** Can we make a partner signup form, accessible through the "Continue as partner" button, once clicked, takes you to signup as a partner form (same inputs as regular user) but requires a billing form too. Only allow signup once payment goes through successfully.
+**Changes:** Implemented a dedicated partner signup mode in `Register` triggered from the existing `Continue as Partner` modal button (`/register?accountType=partner`). The partner flow now renders the same registration inputs plus embedded Stripe `PaymentElement` billing, initializes partner checkout via a new public API endpoint, verifies successful payment via a new public verification endpoint, and disables partner registration submit until payment is verified. Kept regular signup and Google auth flow unchanged for non-partner registration. Added corresponding client env keys for partner payment endpoint overrides.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/routes/payments.mjs, client/.env.example, .gitlab/prompt-history.md
 ---
 
-### 3/17/2026 - Design partner account role system and database model
+### 3/18/2026 - Merge partner payment and signup submit action
 
-**Prompt:** How should we design a partner account type system to allow new users to register as either regular learners or partners? Discuss database schema and authentication approach.
-**Changes:** None - Used for research and planning. Discussed entitlement-based model with `account_type` enum field and `is_partner` boolean flag in profiles table. Decided on Supabase metadata during signup for account type, with database trigger creating profile row.
-**Files Modified:** No files modified - Design discussion only
----
-
-### 3/17/2026 - Extend auth context with account type validation
-
-**Prompt:** Add account type validation and extend the register function to accept and pass a partner/regular role during signup.
-**Changes:** Updated `AuthContext.jsx` to add `ALLOWED_ACCOUNT_TYPES` set with "regular" and "partner" values. Created `normalizeAccountType()` helper function for validation and lowercasing. Modified `register()` function to accept fourth parameter `accountType = "regular"` and pass it in the `raw_user_meta_data` of the Supabase signup payload.
-**Files Modified:** client/src/auth/AuthContext.jsx, .gitlab/prompt-history.md
----
-
-### 3/17/2026 - Redesign register UI with partner account modal
-
-**Prompt:** Update the register form to include a partner signup option via modal, replacing the radio button selector approach.
-**Changes:** Refactored `Register.jsx` to replace radio button fieldset with a "Sign up as Partner" button that triggers a modal. Added state management for `accountType`, `showPartnerModal`, and `syncingOAuthRole`. Implemented modal handlers (`openPartnerModal`, `closePartnerModal`, `chooseRegularAccount`, `choosePartnerAccount`). Updated form submission to call `register(..., accountType)` with the selected role. Added redirect logic so authenticated users navigating to register are sent to the landing page.
+**Prompt:** Can we make the payment submission and "Sign-up" button into one?
+- triggers payment
+	- If Fail, cancel sign-up
+	- If Pass, Allow
+- Sign up
+**Changes:** Refactored partner registration flow so the main signup submit button is now the single action that processes payment and registration in sequence. Removed the separate partner payment submit action, exposed Stripe confirmation from the embedded `PaymentElement` to the parent form, and updated submit logic to validate fields/email first, then attempt payment, verify payment server-side, and only create the partner account if payment succeeds. If payment fails, registration is cancelled and the user sees the payment error.
 **Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
 ---
 
-### 3/17/2026 - Style register component with partner modal CSS
+### 3/18/2026 - Enlarge partner signup with two-card layout
 
-**Prompt:** Add CSS styling for the new partner account modal and related UI elements.
-**Changes:** Removed radio button selector styles from `Register.css`. Added `.register-partner-entry`, `.register-partner-btn`, and `.register-partner-status` styles for the entry section. Added complete modal styling: `.register-partner-modal-overlay` (fixed positioning, dark overlay), `.register-partner-modal` (card container), `.register-partner-modal-header` (with title), `.register-partner-modal-close` (absolute-positioned close button), `.register-partner-modal-content` (body text), `.register-partner-modal-warning` (red-tinted payment notice), and `.register-partner-modal-actions` with button pairs.
-**Files Modified:** client/src/components/pages/Register.css, .gitlab/prompt-history.md
+**Prompt:** Can we make the partner signup larger?
+Ideally have Pasted Image one on the left (signup form)
+and the payment form in a large format on the right? two separate boxes
+**Changes:** Refactored partner registration layout into two separate cards in `Register`: left card for signup inputs/actions and right card for billing (`PaymentElement`) content. Kept the single-submit flow so the left signup button still triggers payment first and only creates the partner account on successful payment verification. Added responsive CSS for a larger desktop two-column partner view that collapses to a single column on smaller screens.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
 ---
 
-### 3/17/2026 - Display account type in user profile
+### 3/18/2026 - Move partner create button to checkout panel
 
-**Prompt:** Add account type and partner status fields to the profile display.
-**Changes:** Extended all `.select()` queries in `Profile.jsx` to include `"account_type, is_partner"` fields. Added a profile info row to display the account type with human-readable formatting: `Partner` for partner accounts, `Regular` for regular accounts. Updated all four profile query locations: avatar upload, initial profile load, username update, and learning reset.
-**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+**Prompt:** That looks okay, but I was thinking we could move the "Create Account" button into the checkout form and restrict it until both the payment and the user info is filled in
+**Changes:** Updated partner registration so the `Create Partner Account` button lives in the right checkout panel instead of the left signup card. Added gating logic that keeps the partner button disabled until both sections are ready: valid signup fields (left) and completed Stripe payment element details (right). Kept the single-action flow where clicking the right-panel button runs payment first and only creates the account if payment succeeds.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
 ---
 
-### 3/17/2026 - Add backend profile role retrieval endpoint
+### 3/18/2026 - Prevent partner billing form reset while typing email
 
-**Prompt:** Create a protected API endpoint that returns the authenticated user's account type and partner status.
-**Changes:** Added `GET /api/auth/profile` endpoint in `auth.mjs` protected by `ensureAuth` middleware. Endpoint queries the profiles table to fetch `id, username, account_type, is_partner` for the authenticated user. Returns 200 with role data on success, 404 if profile missing, and 500 on query errors. Updated test-mode mock to include required `supabaseAdmin.from()` method.
-**Files Modified:** server/routes/auth.mjs, .gitlab/prompt-history.md
----
-
-### 3/17/2026 - Add backend tests for profile role retrieval
-
-**Prompt:** Write unit tests for the new profile endpoint to verify auth guard and role data return.
-**Changes:** Added three test cases to `auth.test.js` for the `GET /api/auth/profile` endpoint: (1) returns 401 without Authorization header, (2) returns 200 with role fields (`account_type`, `is_partner`) for authenticated user with partner role, (3) returns 500 when profile query fails.
-**Files Modified:** server/test/auth.test.js, .gitlab/prompt-history.md
----
-
-### 3/17/2026 - Fix OAuth Google signup to respect partner role selection
-
-**Prompt:** Google OAuth signup is defaulting users to regular accounts regardless of selection. Add logic to persist the selected role through the OAuth redirect flow.
-**Changes:** Modified `handleGoogleSignIn()` in `Register.jsx` to pass `accountType` as a URL query parameter (`oauthAccountType`) in the redirect. Added `useEffect` hook that captures the `oauthAccountType` query param after user authentication, automatically updates the user profile's `account_type` field via Supabase client, and then redirects to landing page. This ensures Google OAuth respects the partner vs. regular selection made before the provider flow.
+**Prompt:** The partner payment form reloads every new character in the email field, let's stop that
+**Changes:** Fixed partner checkout reinitialization behavior in `Register` by decoupling billing intent initialization from direct `email` state dependency. The billing initializer is now stable across renders and reads the latest email via a ref, so typing in the email field no longer re-creates the Stripe client secret/form on each keystroke.
 **Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
 ---
 
-### 3/17/2026 - Polish register modal UX and styling
+### 3/18/2026 - Fix partner billing maximum update depth loop
 
-**Prompt:** Improve the partner modal UX by adjusting close button placement and making the payment warning more visually prominent.
-**Changes:** Updated `.register-partner-modal-close` to use absolute positioning (`top: 0.9rem; right: 0.9rem`) for cleaner alignment in the modal header. Redesigned `.register-partner-modal-warning` with red accent colors (`rgba(239, 68, 68, 0.1)` background, `#ef4444` border/text) to match the app's error/warning palette and draw attention to the payment requirement. Added visual hierarchy by adjusting padding and font weight in warning box.
-**Files Modified:** client/src/components/pages/Register.css, .gitlab/prompt-history.md
+**Prompt:** 494installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+overrideMethod @ installHook.js:1Understand this error
+539installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+this is what's happening, the update depth is overloading, can we fix that?
+**Changes:** Fixed a render loop in partner checkout by memoizing the `onReady` callback passed into `PartnerBillingForm`. Previously an inline callback changed identity on every render, causing the child `useEffect` to re-run and call parent state setters repeatedly. Replaced it with a stable `useCallback` (`handlePartnerBillingReady`) and passed that to `PartnerBillingForm`.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
 ---
 
-### 3/17/2026 - Validate all changes and generate MR description
+### 3/13/2026 - Add tests for portfolio valuation service
 
-**Prompt:** Run lint and test suite to validate all code changes, then generate a merge request description that closes the partner signup epic and all child issues.
-**Changes:** Executed `npm run lint` (client: ✅ clean), `npm test` (client: 42 tests passing, 7 files), and `npm test` (server: 150 tests passing, including 3 new profile endpoint tests). Generated comprehensive MR description referencing closure of issues #197 (parent epic), #201 (DB model), #202 (API extensions), #203 (Register UI), #204 (profile retrieval), #205 (tests). Included detailed implementation summary, OAuth bug fix details, and brief scope for follow-up issue #206 (Partner-Specific Profile).
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add Stripe billing schema foundations
+
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Split billing migration into subscriptions and payments
+
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+
+---
+
+### 3/19/2026 - Add Stripe payments route tests
+
+**Prompt:** Can I add unit tests for my stripe payments?
+**Changes:** Added a new `server/test/payments.test.js` suite with mocked Stripe client coverage for partner-signup intent creation, payment verification validation/success, and authenticated `create-intent` flows (401 missing auth, 400 invalid amount, 200 payment intent success). Updated `server/routes/payments.mjs` to enforce `ensureAuth` on `POST /create-intent` and introduced test-only Stripe client factory hooks so route tests can run without live Stripe calls.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/21/2026 - Add prompt-history entry on request
+
+**Prompt:** add an entry to prompt-history for the last prompt
+**Changes:** Added a new prompt-history entry documenting the request to append the latest prompt to `.gitlab/prompt-history.md`.
 **Files Modified:** .gitlab/prompt-history.md
 ---
 
-### 17/3/2026 - Add course creation preview
+### 3/22/2026 - Enforce integer payment amount validation
 
-**Prompt:** I want to add a preview feature to my course creation component so that users can see how it will look beforehand, how should I implement it
-**Changes:** Added a toggleable course preview section to the Create Course authoring page that renders a student-facing view of the current draft (course metadata, lessons, sections, and exercises) with inline warnings for invalid option/data rows. Updated styles to support preview cards, pills, and responsive action button layout.
-**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+**Prompt:** This validation says it has to be an integer but we accept decimals, can we add an isInteger check to validate it? or what you feel is right
+**Changes:** Updated `POST /api/payments/create-intent` validation in `server/routes/payments.mjs` to require `amountCents` be a finite positive integer (`Number.isInteger`) for `payment` mode. Updated `server/test/payments.test.js` to add explicit decimal-rejection coverage and adjusted the successful payment-intent test to use an integer amount.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
 ---
 
-### 17/3/2026 - Switch to per-lesson previews
+### 3/22/2026 - Persist Stripe customer mapping in profiles
 
-**Prompt:** actually I changed my mind
-
-I want each lesson to be previewable, not the course
-
-and when you preview the lesson it should be formatted the same as the actual lesson component, its like a preview into how it will actually look like you know
-**Changes:** Replaced the course-level preview with per-lesson preview toggles that render Lesson-styled markup (sections, exercises, charts) inside the authoring card. Added scoped Lesson.css import and CreateCourse.css overrides to match the live lesson layout without changing the rest of the authoring UI.
-**Files Modified:** client/src/components/pages/CreateCourse.jsx, client/src/components/pages/CreateCourse.css, .gitlab/prompt-history.md
+**Prompt:** Can we add a migration to keep track of stripe customer id in the profiles table? This code isn't scalable for plan upgrades: we should add a way to check first if the account already exists and maybe bind the stripe account to it
+**Changes:** Added/fixed migration `supabase/migrations/025_stripe_id.sql` to store `profiles.stripe_customer_id` with a unique index for non-null values. Updated `POST /api/payments/create-intent` in `server/routes/payments.mjs` to validate payment amounts before any Stripe customer work, look up an existing `stripe_customer_id`, reuse it when available, and only create/save a new Stripe customer when missing. Extended `server/test/payments.test.js` to stub `profiles` reads/updates, verify mapping persistence on first payment intent, verify reuse of an existing Stripe customer id, and assert invalid payment amounts do not create Stripe customers.
+**Files Modified:** supabase/migrations/025_stripe_id.sql, server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
 ---
 
 ### 17/3/2026 - Fix lesson preview syntax

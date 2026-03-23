@@ -12,6 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^3.8.0",
+    "@stripe/stripe-js": "^4.10.0",
     "@supabase/supabase-js": "^2.93.3",
     "bad-words": "^4.0.0",
     "html-react-parser": "^5.2.17",
