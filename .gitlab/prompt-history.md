@@ -2453,3 +2453,13 @@ HTML Element: <input id="ai-mentor-input" placeholder="Ask about trading concept
 **Changes:** Updated `AiMentorChat.jsx` to disable browser suggestion/autofill memory for the chat message field by setting form-level autocomplete off and adding input-level anti-autofill attributes (`autocomplete="new-password"`, `autocorrect="off"`, `autocapitalize="off"`, `spellCheck={false}`) with an explicit input name.
 **Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/23/2026 - Export Stripe CI variables to Azure deploy
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > div.regi.ter-page > div.regi.ter-container regi.ter-container-partner > div.regi.ter-card regi.ter-card-partner-right > div.regi.ter-partner-billing-card
+Position: top=127px, left=557px, width=521px, height=528px
+React Component: Register
+HTML Element: <div class="register-partner-billing-card" data-cursor-element-id="cursor-el-1">Create Partner Account</div> The partner billing works on local but doesn't work on deployment. Can you make it so the CI exports any Stripe related variables to Azure?
+**Changes:** Updated `.gitlab-ci.yml` so the frontend build now fails early when required `VITE_STRIPE_*` variables are missing and the Azure deploy job validates then exports both runtime `STRIPE_*` settings and client-facing `VITE_STRIPE_*` settings to the web app. This keeps Stripe configuration aligned between GitLab CI, the built client bundle, and Azure App Service so partner signup billing does not silently deploy without Stripe config.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
