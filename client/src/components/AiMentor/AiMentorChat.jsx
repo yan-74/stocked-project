@@ -328,18 +328,23 @@ export default function AiMentorChat({ isOpen, onClose }) {
           <div ref={scrollAnchorRef} />
         </div>
 
-        <form className="ai-mentor-form" onSubmit={handleSubmit}>
+        <form className="ai-mentor-form" onSubmit={handleSubmit} autoComplete="off">
           <label htmlFor="ai-mentor-input" className="ai-mentor-input-label">
             Message Stocky
           </label>
           <div className="ai-mentor-input-row">
             <input
               id="ai-mentor-input"
+              name="ai-mentor-message"
               type="text"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Ask about trading concepts..."
               className="ai-mentor-input"
+              autoComplete="new-password"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
               disabled={isResponding || rateLimitCountdown > 0}
             />
             <button

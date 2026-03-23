@@ -2497,3 +2497,13 @@ Can you also replace this DOM Path: ... button.ai-mentor-fab > svg ... svg with 
 **Changes:** Investigated teammate-reported security concern in `server/routes/ai-chat.mjs` and confirmed context helpers were being invoked without a JWT-scoped Supabase client, causing them to default to the service-role client. Updated `createAiChatRouter` to build an authenticated Supabase client per request (`getJwtToken` + `createAuthenticatedClient`) and pass it into both context loaders so RLS is enforced for portfolio/trade context reads. Added regression coverage in `server/test/ai-chat.test.js` to assert the JWT-scoped client is created and supplied to both context loaders.
 **Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
 ---
+
+### 3/23/2026 - Disable AI mentor input autocomplete history
+
+**Prompt:** DOM Path: div#root > div.app-.hell > div.ai-mentor-overlay i.-open > section.ai-mentor-modal > form.ai-mentor-form > div.ai-mentor-input-row > input#ai-mentor-input
+Position: top=311px, left=724px, width=303px, height=42px
+React Component: AiMentorChat
+HTML Element: <input id="ai-mentor-input" placeholder="Ask about trading concepts..." class="ai-mentor-input" type="text" value="" data-cursor-element-id="cursor-el-1"></input> Can you make it so this input doesn't remember your previous messages to autocomplete?
+**Changes:** Updated `AiMentorChat.jsx` to disable browser suggestion/autofill memory for the chat message field by setting form-level autocomplete off and adding input-level anti-autofill attributes (`autocomplete="new-password"`, `autocorrect="off"`, `autocapitalize="off"`, `spellCheck={false}`) with an explicit input name.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
