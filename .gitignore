@@ -31,4 +31,6 @@ dist-ssr
 .env.production.local
 
 # Coverage
-/coverage
+/server/coverage
+
+*.stryker-tmp
