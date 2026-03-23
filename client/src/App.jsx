@@ -21,10 +21,12 @@ import Register from "./components/pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { StockDataProvider } from "./context/StockDataContext";
 import { BadgeProvider } from "./context/BadgeContext";
+import { VizOptionsProvider } from "./context/vizOptionsContext.jsx";
 
 export default function App() {
   return (
     <BadgeProvider>
+      <VizOptionsProvider>
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Public routes */}
@@ -67,6 +69,7 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
+      </VizOptionsProvider>
     </BadgeProvider>
   );
 }
