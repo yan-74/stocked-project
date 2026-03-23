@@ -9,6 +9,8 @@ import "./Profile.css";
 
 import defaultAvatar from "../../assets/react.svg";
 import lockIcon from "../../assets/Icons/unlock.png";
+import { useVizOptions } from "../../context/vizContext";
+import defaultVizOptions from "../../context/vizDefaults";
 
 function AuthLoadingSkeleton() {
   return (
@@ -83,6 +85,10 @@ export default function Profile() {
 
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
+
+  // Viz options form state
+  const { vizOptions, setVizOptions } = useVizOptions();
+  const [vizForm, setVizForm] = useState(vizOptions || defaultVizOptions);
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -241,6 +247,27 @@ export default function Profile() {
     setLoadingProfile(false);
     setShowUsernameModal(false);
     setTempUsername("");
+  };
+
+  // Viz options save
+  const onSaveViz = async (e) => {
+    e.preventDefault();
+    try {
+      await setVizOptions(vizForm);
+      setStatus({ type: "success", text: "Chart settings saved." });
+    } catch (err) {
+      setStatus({ type: "error", text: err?.message || "Failed saving chart settings" });
+    }
+  };
+
+  const onResetViz = async () => {
+    try {
+      await setVizOptions(defaultVizOptions);
+      setVizForm(defaultVizOptions);
+      setStatus({ type: "success", text: "Chart settings reset to defaults." });
+    } catch (err) {
+      setStatus({ type: "error", text: err?.message || "Failed resetting chart settings" });
+    }
   };
 
   const onResetBalance = async () => {
@@ -431,6 +458,55 @@ export default function Profile() {
                 >
                   Reset Learning
                 </button>
+
+                <div style={{ marginTop: '1rem', width: '100%' }}>
+                  <h2 className="profile-section-subtitle">Chart Settings</h2>
+                  <form onSubmit={onSaveViz} style={{ display: 'grid', gap: 8 }}>
+                    <label className="profile-form-row">
+                      <span>Background</span>
+                      <input
+                        type="color"
+                        value={vizForm?.layout?.background?.color || '#0b1020'}
+                        onChange={(e) => setVizForm((p) => ({
+                          ...p,
+                          layout: { ...(p.layout || {}), background: { ...(p.layout?.background || {}), color: e.target.value } }
+                        }))}
+                      />
+                    </label>
+
+                    <label className="profile-form-row">
+                      <span>Text color</span>
+                      <input
+                        type="color"
+                        value={vizForm?.layout?.textColor || '#d1d4dc'}
+                        onChange={(e) => setVizForm((p) => ({ ...p, layout: { ...(p.layout || {}), textColor: e.target.value } }))}
+                      />
+                    </label>
+
+                    <label className="profile-form-row">
+                      <span>Candle up</span>
+                      <input
+                        type="color"
+                        value={vizForm?.candlestick?.upColor || '#22c55e'}
+                        onChange={(e) => setVizForm((p) => ({ ...p, candlestick: { ...(p.candlestick || {}), upColor: e.target.value } }))}
+                      />
+                    </label>
+
+                    <label className="profile-form-row">
+                      <span>Candle down</span>
+                      <input
+                        type="color"
+                        value={vizForm?.candlestick?.downColor || '#ef4444'}
+                        onChange={(e) => setVizForm((p) => ({ ...p, candlestick: { ...(p.candlestick || {}), downColor: e.target.value } }))}
+                      />
+                    </label>
+
+                    <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                      <button className="profile-btn profile-btn-primary" type="submit">Save</button>
+                      <button type="button" className="profile-btn profile-btn-secondary" onClick={onResetViz}>Reset</button>
+                    </div>
+                  </form>
+                </div>
               </div>
             </div>
             </div>

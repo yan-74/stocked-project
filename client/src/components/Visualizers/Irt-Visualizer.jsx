@@ -3,7 +3,7 @@ import {
     createChart,
     BaselineSeries
 } from 'lightweight-charts';
-import { useVizOptions } from '../../context/vizOptionsContext';
+import { useVizOptions } from '../../context/vizContext';
 
 const DEFAULT_HISTORY_REFRESH_MS = 60 * 1000;
 const MIN_CHART_SIZE_PX = 260;
