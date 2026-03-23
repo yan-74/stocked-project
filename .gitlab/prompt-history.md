@@ -2344,3 +2344,12 @@ ie. have the validation errors appear as you type in the fields rather than on s
 **Changes:** Added tests for course editing routes, including PATCH validation, course-only updates, and the authoring GET payload.
 **Files Modified:** server/test/create-course.test.js
 ---
+
+### 23/3/2026 - Add vizOptions context and persist visualization settings
+
+**Prompt:** Implement a single place (profile settings) to customize chart visuals and persist changes so charts (candlestick and baseline) use the same theme. Use Supabase profiles.settings JSON for logged-in users and localStorage as a fallback for anonymous users.
+**Changes:**
+- Added database migration `supabase/migrations/022_profiles_settings.sql` to add `profiles.settings` (jsonb).
+- Added React context `client/src/context/vizOptionsContext.js` with defaults, localStorage fallback, and Supabase persistence.
+- Updated `client/src/components/Visualizers/BT-Visualizer.jsx` and `client/src/components/Visualizers/Irt-Visualizer.jsx` to consume `vizOptions` from the context and apply chart/series options.
+**Files Modified:** supabase/migrations/022_profiles_settings.sql, client/src/context/vizOptionsContext.js, client/src/components/Visualizers/BT-Visualizer.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx

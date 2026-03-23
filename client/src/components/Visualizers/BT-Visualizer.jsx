@@ -1,30 +1,30 @@
 import { useEffect, useRef } from 'react';
 import {
-  createChart,
-  CandlestickSeries,
+    createChart,
+    CandlestickSeries,
 } from 'lightweight-charts';
+import { useVizOptions } from '../../context/vizOptionsContext';
 
 export default function BTViz( { data } ) {
     const containerRef = useRef(null);
     const candlesRef = useRef(null);
+    const { vizOptions = {} } = useVizOptions();
 
     useEffect(() => {
         // Chart Creation
         const chart = createChart(containerRef.current, {
         height: 500,
         width: 800,
-        layout: {
-            background: { color: '#0b1020' },
-            textColor: '#d1d4dc',
-        },
-        grid: {
-            vertLines: { color: 'rgba(255,255,255,0.05)' },
-            horzLines: { color: 'rgba(255,255,255,0.05)' },
-        }
+        layout: vizOptions.layout || { background: { color: '#0b1020' }, textColor: '#d1d4dc' },
+        grid: vizOptions.grid || { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
         });
 
+        if (vizOptions.crosshair) {
+            chart.applyOptions({ crosshair: vizOptions.crosshair });
+        }
+
         // Candles - users can modify colours as P2
-        candlesRef.current = chart.addSeries(CandlestickSeries, {
+        candlesRef.current = chart.addSeries(CandlestickSeries, vizOptions.candlestick || {
             upColor: '#22c55e',
             downColor: '#ef4444',
             borderVisible: false,
@@ -38,7 +38,7 @@ export default function BTViz( { data } ) {
         chart.timeScale().fitContent();
         
         return () => chart.remove();
-    }, [data]);
+    }, [data, vizOptions]);
 
     return (
         <div
