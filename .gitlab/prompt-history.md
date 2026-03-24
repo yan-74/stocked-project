@@ -2380,3 +2380,10 @@ Change color of area series
 **Changes:** Implemented step 2 of the chart settings UX by grouping controls in the chart settings drawer into collapsible sections: Theme, Candles, Crosshair, and Area. Added lightweight accordion styling and kept all existing control behaviors unchanged.
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
 ---
+
+### 3/24/2026 - Disable unchanged chart save and discard draft on close
+
+**Prompt:** disable Save until something changes, also make it so when u click off the menu on the left it doesnt save ur changes
+**Changes:** Added dirty-state detection for chart settings in Profile so Save is disabled until draft values differ from stored options. Added explicit open/close drawer handlers that initialize the form from persisted settings on open and discard unsaved draft changes on close (including overlay click and close button).
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
