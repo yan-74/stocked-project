@@ -723,6 +723,51 @@
   padding: 1rem 1.2rem 1.2rem;
 }
 
+.profile-settings-group {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  background: rgba(24, 24, 30, 0.65);
+  margin-bottom: 0.65rem;
+  overflow: hidden;
+}
+
+.profile-settings-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #e5e7eb;
+  border-bottom: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-settings-summary::after {
+  content: '+';
+  color: #9ca3af;
+  font-size: 1rem;
+}
+
+.profile-settings-group[open] .profile-settings-summary {
+  border-bottom-color: #2a2a3e;
+}
+
+.profile-settings-group[open] .profile-settings-summary::after {
+  content: '-';
+}
+
+.profile-settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-settings-content {
+  padding: 0.85rem 0.95rem 0.95rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
 /* Reset Balance Confirmation Modal */
 .profile-modal-confirm {
   max-width: 500px;

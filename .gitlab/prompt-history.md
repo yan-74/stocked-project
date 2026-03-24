@@ -2520,3 +2520,10 @@ Change color of area series
 **Changes:** Implemented only step 1 of chart-settings UX improvement by moving chart customization controls out of the main profile card and into a separate right-side drawer. Added an `Open Chart Settings` trigger button in Profile and introduced drawer overlay/panel/header/body styles for desktop and mobile widths. Functionality of existing chart controls is unchanged.
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
 ---
+
+### 3/24/2026 - Group chart settings drawer into sections
+
+**Prompt:** step 2
+**Changes:** Implemented step 2 of the chart settings UX by grouping controls in the chart settings drawer into collapsible sections: Theme, Candles, Crosshair, and Area. Added lightweight accordion styling and kept all existing control behaviors unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
