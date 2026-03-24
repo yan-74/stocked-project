@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import {
     createChart,
-    BaselineSeries
+    AreaSeries
 } from 'lightweight-charts';
 import { useVizOptions } from '../../context/vizContext';
 
@@ -110,19 +110,14 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
         }
         chartRef.current = chart;
 
-        const baselineSeries = chart.addSeries(BaselineSeries, vizOptions.baseline || {
-            baseValue: { type: 'price', price: 100},
-
-            topLineColor: '#22c55e',
-            topFillColor1: 'rgba(34,197,94,0.4)',
-            topFillColor2: 'rgba(34,197,94,0.05)',
-
-            bottomLineColor: '#ef4444',
-            bottomFillColor1: 'rgba(239,68,68,0.4)',
-            bottomFillColor2: 'rgba(239,68,68,0.05)',
+        const areaSeries = chart.addSeries(AreaSeries, vizOptions.area || {
+            lineColor: '#4ade80',
+            topColor: 'rgba(74,222,128,0.35)',
+            bottomColor: 'rgba(17,37,59,0.15)',
+            lineWidth: 2,
         });
 
-        pointsRef.current = baselineSeries;
+        pointsRef.current = areaSeries;
         loadHistory();
 
         const interval = setInterval(loadHistory, effectiveRefreshMs);
