@@ -2534,3 +2534,9 @@ Change color of area series
 **Changes:** Added dirty-state detection for chart settings in Profile so Save is disabled until draft values differ from stored options. Added explicit open/close drawer handlers that initialize the form from persisted settings on open and discard unsaved draft changes on close (including overlay click and close button).
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
 ---
+
+### 3/24/2026 - Add profile chart preview with type toggle
+
+**Prompt:** add the preview of the chart as step 4... should be able to toggle between candlestick and area charts, you can use different data for both, dont touch the visualizers.
+**Changes:** Added a live chart preview block inside the Profile chart settings drawer with a local toggle between Area and Candlestick modes. The preview uses separate sample datasets per mode and applies current draft chart style settings (layout, grid, crosshair, and series colors) without changing runtime visualizer components.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md

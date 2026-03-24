@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AreaSeries, CandlestickSeries, createChart } from "lightweight-charts";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
@@ -12,6 +13,110 @@ import defaultAvatar from "../../assets/react.svg";
 import lockIcon from "../../assets/Icons/unlock.png";
 import { useVizOptions } from "../../context/vizContext";
 import defaultVizOptions from "../../context/vizDefaults";
+
+const PREVIEW_AREA_DATA = [
+  { time: "2024-01-01", value: 100 },
+  { time: "2024-01-02", value: 103 },
+  { time: "2024-01-03", value: 101 },
+  { time: "2024-01-04", value: 106 },
+  { time: "2024-01-05", value: 108 },
+  { time: "2024-01-06", value: 107 },
+  { time: "2024-01-07", value: 110 },
+];
+
+const PREVIEW_CANDLE_DATA = [
+  { time: "2024-01-01", open: 95, high: 104, low: 93, close: 102 },
+  { time: "2024-01-02", open: 102, high: 108, low: 100, close: 105 },
+  { time: "2024-01-03", open: 105, high: 107, low: 98, close: 99 },
+  { time: "2024-01-04", open: 99, high: 103, low: 96, close: 101 },
+  { time: "2024-01-05", open: 101, high: 109, low: 100, close: 108 },
+  { time: "2024-01-06", open: 108, high: 112, low: 105, close: 106 },
+  { time: "2024-01-07", open: 106, high: 113, low: 105, close: 111 },
+];
+
+function ChartSettingsPreview({ options }) {
+  const [previewType, setPreviewType] = useState("area");
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const chart = createChart(container, {
+      width: Math.max(280, Math.floor(container.clientWidth || 0)),
+      height: 210,
+      layout: options?.layout || defaultVizOptions.layout,
+      grid: options?.grid || defaultVizOptions.grid,
+      rightPriceScale: {
+        borderColor: "rgba(156, 163, 175, 0.24)",
+      },
+      timeScale: {
+        borderColor: "rgba(156, 163, 175, 0.24)",
+        timeVisible: false,
+        secondsVisible: false,
+      },
+    });
+
+    if (options?.crosshair) {
+      chart.applyOptions({ crosshair: options.crosshair });
+    }
+
+    if (previewType === "candlestick") {
+      const candleSeries = chart.addSeries(
+        CandlestickSeries,
+        options?.candlestick || defaultVizOptions.candlestick
+      );
+      candleSeries.setData(PREVIEW_CANDLE_DATA);
+    } else {
+      const areaSeries = chart.addSeries(
+        AreaSeries,
+        options?.area || defaultVizOptions.area
+      );
+      areaSeries.setData(PREVIEW_AREA_DATA);
+    }
+
+    chart.timeScale().fitContent();
+
+    const onResize = () => {
+      if (!containerRef.current) return;
+      chart.resize(Math.max(280, Math.floor(containerRef.current.clientWidth || 0)), 210);
+      chart.timeScale().fitContent();
+    };
+
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      chart.remove();
+    };
+  }, [options, previewType]);
+
+  return (
+    <section className="profile-chart-preview" aria-label="Chart preview">
+      <div className="profile-chart-preview-header">
+        <p className="profile-chart-preview-label">Live preview</p>
+        <div className="profile-chart-preview-toggle" role="tablist" aria-label="Preview chart type">
+          <button
+            type="button"
+            className={`profile-preview-toggle-btn ${previewType === "area" ? "active" : ""}`}
+            onClick={() => setPreviewType("area")}
+          >
+            Area
+          </button>
+          <button
+            type="button"
+            className={`profile-preview-toggle-btn ${previewType === "candlestick" ? "active" : ""}`}
+            onClick={() => setPreviewType("candlestick")}
+          >
+            Candlestick
+          </button>
+        </div>
+      </div>
+
+      <div ref={containerRef} className="profile-chart-preview-canvas" />
+    </section>
+  );
+}
 
 function AuthLoadingSkeleton() {
   return (
@@ -756,6 +861,8 @@ export default function Profile() {
 
               <div className="profile-drawer-body">
                 <form onSubmit={onSaveViz} style={{ display: 'grid', gap: 8 }}>
+                  <ChartSettingsPreview options={vizForm || defaultVizOptions} />
+
                   <details className="profile-settings-group" open>
                     <summary className="profile-settings-summary">Theme</summary>
                     <div className="profile-settings-content">
