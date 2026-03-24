@@ -165,4 +165,31 @@ router.get("/profile", ensureAuth, async (req, res) => {
   }
 });
 
+router.get('/public-profile/:userId', async (req, res) => {
+  try {
+    const userId = String(req.params.userId || '').trim();
+    if (!userId) {
+      return res.status(400).json({ error: 'Invalid userId' });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('profiles')
+      .select('id, username, avatar_url, badges, account_type, is_partner')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+
+    return res.status(200).json(data);
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || 'Server error' });
+  }
+});
+
 export default router;

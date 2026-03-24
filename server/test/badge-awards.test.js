@@ -618,4 +618,153 @@ describe('Badge Awards API', () => {
     expect(res.body.allBadges).to.include('bronze');
     expect(res.body.allBadges).to.include('silver');
   });
+
+  it('POST /badges/check -> skips badge awarding for partner accounts (account_type)', async () => {
+    // Stub auth to return a partner user
+    sinon.stub(supabase.auth, 'getUser').resolves({ 
+      data: { user: { id: 'partner-user-1' } }, 
+      error: null 
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // Profile query returns partner account_type
+    fromStub.withArgs('profiles').returns({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ 
+            data: { account_type: 'partner', badges: ['start'] }, 
+            error: null 
+          }),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/badges/check')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.skipped).to.equal(true);
+    expect(res.body.reason).to.equal('Partners cannot earn badges');
+    expect(res.body.newBadges).to.be.an('array').that.is.empty;
+    expect(res.body.allBadges).to.deep.equal(['start']);
+  });
+
+  it('POST /badges/check -> skips badge awarding for partner accounts (is_partner flag)', async () => {
+    // Stub auth to return a partner user
+    sinon.stub(supabase.auth, 'getUser').resolves({ 
+      data: { user: { id: 'partner-user-2' } }, 
+      error: null 
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // Profile query returns is_partner flag
+    fromStub.withArgs('profiles').returns({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ 
+            data: { is_partner: true, badges: ['start'] }, 
+            error: null 
+          }),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/badges/check')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.skipped).to.equal(true);
+    expect(res.body.reason).to.equal('Partners cannot earn badges');
+    expect(res.body.newBadges).to.be.an('array').that.is.empty;
+    expect(res.body.allBadges).to.deep.equal(['start']);
+  });
+
+  it('POST /badges/check -> regular users can still earn badges', async () => {
+    // Stub auth to return a regular user
+    sinon.stub(supabase.auth, 'getUser').resolves({ 
+      data: { user: { id: 'regular-user-1' } }, 
+      error: null 
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+
+    // Profile query returns regular user (not partner)
+    let profileQueryCount = 0;
+    fromStub.withArgs('profiles').returns({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => {
+            // First call: check if partner
+            profileQueryCount++;
+            if (profileQueryCount === 1) {
+              return { 
+                data: { account_type: null, is_partner: false }, 
+                error: null 
+              };
+            }
+            // Second call: get current badges
+            return { 
+              data: { badges: ['start'] }, 
+              error: null 
+            };
+          },
+          single: async () => ({ 
+            data: { badges: ['start'] }, 
+            error: null 
+          }),
+        }),
+      }),
+      update: () => ({
+        eq: async () => ({ data: null, error: null }),
+      }),
+    });
+
+    // Course 1 lessons (visit-based)
+    fromStub.withArgs('lessons').returns({
+      select: () => ({
+        eq: async (column, value) => {
+          if (column === 'course_id' && value === 1) {
+            return { 
+              data: [
+                { id: 'lesson-1' }, 
+                { id: 'lesson-2' }
+              ], 
+              error: null 
+            };
+          }
+          return { data: [], error: null };
+        },
+      }),
+    });
+
+    // Users lessons (all visited)
+    fromStub.withArgs('users_lessons').returns({
+      select: () => ({
+        eq: () => ({
+          in: async () => ({ 
+            data: [
+              { lesson_id: 'lesson-1' },
+              { lesson_id: 'lesson-2' }
+            ], 
+            error: null 
+          }),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .post('/badges/check')
+      .set('Authorization', 'Bearer test-token');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.skipped).to.be.undefined;
+    expect(res.body.newBadges).to.be.an('array');
+    expect(res.body.allBadges).to.include('bronze');
+  });
 });
+
+

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { BADGES } from '../auth/badges';
 import Skeleton from './common/Skeleton';
@@ -178,6 +179,9 @@ function CommentThread({
   const shouldCollapseChildren = comment.children.length > 0 && depth >= MAX_VISIBLE_THREAD_DEPTH;
   const hiddenReplyCount = shouldCollapseChildren ? countNestedComments(comment.children) : 0;
   const replyCharactersRemaining = COMMENT_MAX_LENGTH - replyText.length;
+  const profileId = comment.profile?.id || comment.user_id || null;
+  const hasProfileLink = typeof profileId === 'string' && profileId.trim().length > 0;
+  const profileHref = hasProfileLink ? `/profile/${encodeURIComponent(profileId.trim())}` : null;
 
   return (
     <article
@@ -187,12 +191,29 @@ function CommentThread({
       <div className={`comment-card${depth > 0 ? ' comment-card-reply' : ''}`}>
         <div className="comment-card-header">
           <div className="comment-card-user">
-            <img
-              className="comment-card-avatar"
-              src={avatar}
-              alt={`${comment.username} avatar`}
-            />
-            <span className="comment-card-username">{comment.username}</span>
+            {hasProfileLink ? (
+              <Link
+                to={profileHref}
+                className="comment-card-profile-link"
+                aria-label={`View ${comment.username} profile`}
+              >
+                <img
+                  className="comment-card-avatar"
+                  src={avatar}
+                  alt={`${comment.username} avatar`}
+                />
+                <span className="comment-card-username">{comment.username}</span>
+              </Link>
+            ) : (
+              <>
+                <img
+                  className="comment-card-avatar"
+                  src={avatar}
+                  alt={`${comment.username} avatar`}
+                />
+                <span className="comment-card-username">{comment.username}</span>
+              </>
+            )}
             {badge && (
               <span className="comment-card-badge-chip" title={`${badge.label} badge`}>
                 <img

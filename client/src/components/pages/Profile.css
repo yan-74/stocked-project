@@ -314,6 +314,72 @@
   min-height: 0;
 }
 
+.profile-courses-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-courses-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.profile-courses-create-btn {
+  text-decoration: none;
+}
+
+.profile-courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.profile-courses-card {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  background: rgba(24, 24, 30, 0.6);
+  padding: 1rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.profile-courses-card-meta {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.profile-courses-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #f3f4f6;
+}
+
+.profile-courses-card-description {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.profile-courses-card-lessons {
+  margin: 0.15rem 0 0;
+  color: #22c55e;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.profile-courses-empty {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.45rem;
+  color: #9ca3af;
+  background: rgba(24, 24, 30, 0.45);
+}
+
 .profile-badges-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

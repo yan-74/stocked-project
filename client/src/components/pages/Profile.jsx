@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
@@ -64,7 +65,8 @@ function ProfileLoadingSkeleton() {
 }
 
 export default function Profile() {
-  const { user, initializing } = useAuth();
+  const { user, session, initializing } = useAuth();
+  const { userId: routeUserId } = useParams();
 
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
@@ -83,6 +85,18 @@ export default function Profile() {
 
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
+  const [partnerCourses, setPartnerCourses] = useState([]);
+  const [loadingPartnerCourses, setLoadingPartnerCourses] = useState(false);
+  const [partnerCoursesError, setPartnerCoursesError] = useState("");
+
+  const viewedUserId = useMemo(() => {
+    if (typeof routeUserId !== "string") return null;
+    const normalized = routeUserId.trim();
+    return normalized || null;
+  }, [routeUserId]);
+
+  const targetUserId = viewedUserId || user?.id || null;
+  const isOwner = Boolean(user?.id) && targetUserId === user.id;
 
   const usernameError = useMemo(() => {
     if (!tempUsername.trim()) return null;
@@ -93,13 +107,20 @@ export default function Profile() {
     return new Set(profile?.badges ?? []);
   }, [profile]);
 
+  const isPartnerProfile = useMemo(() => {
+    if (!profile) return false;
+    const accountType = typeof profile.account_type === "string" ? profile.account_type.trim().toLowerCase() : "";
+    const partnerFlag = profile.is_partner === true || String(profile.is_partner).toLowerCase() === "true";
+    return accountType === "partner" || partnerFlag;
+  }, [profile]);
+
   const getPublicAvatarUrl = (path) => {
     const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
     return data.publicUrl;
   };
 
   const uploadAvatar = async (file) => {
-    if (!user) return null;
+    if (!user || !isOwner) return null;
     if (!file) return null;
 
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
@@ -163,32 +184,65 @@ export default function Profile() {
   // Load profile on mount (and when user changes)
   useEffect(() => {
     if (initializing) return;
-    if (!user) return;
+    if (!targetUserId) return;
+
+    let active = true;
 
     const load = async () => {
       setLoadingProfile(true);
       setStatus({ type: "", text: "" });
 
-      // Fetch profile data from Supabase here
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
-        .eq("id", user.id)
-        .single();
+      try {
+        let data = null;
 
-      if (error) {
-        setStatus({ type: "error", text: error.message });
+        if (isOwner && user) {
+          const profileResult = await supabase
+            .from("profiles")
+            .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+            .eq("id", targetUserId)
+            .maybeSingle();
+
+          if (profileResult.error) {
+            throw new Error(profileResult.error.message);
+          }
+
+          data = profileResult.data;
+        } else {
+          const response = await fetch(`/api/auth/public-profile/${encodeURIComponent(targetUserId)}`);
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Profile not found.");
+          }
+
+          data = result;
+        }
+
+        if (!active) return;
+
+        if (!data) {
+          setStatus({ type: "error", text: "Profile not found." });
+          setProfile(null);
+          setLoadingProfile(false);
+          return;
+        }
+
+        setProfile(data);
+        setLoadingProfile(false);
+      } catch (error) {
+        if (!active) return;
+        setStatus({ type: "error", text: error.message || "Failed to load profile" });
         setProfile(null);
         setLoadingProfile(false);
-        return;
       }
-
-      setProfile(data);
-      setLoadingProfile(false);
     };
 
-    load();
-  }, [initializing, user]);
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, [initializing, isOwner, targetUserId, user]);
 
   // Auto-dismiss success messages after 4 seconds
   useEffect(() => {
@@ -200,12 +254,79 @@ export default function Profile() {
     }
   }, [status]);
 
+  useEffect(() => {
+    if (!profile || !targetUserId || !isPartnerProfile) {
+      setPartnerCourses([]);
+      setPartnerCoursesError("");
+      setLoadingPartnerCourses(false);
+      return;
+    }
+
+    let active = true;
+
+    const loadPartnerCourses = async () => {
+      setLoadingPartnerCourses(true);
+      setPartnerCoursesError("");
+
+      try {
+        if (isOwner) {
+          const accessToken = session?.access_token;
+          if (!accessToken) {
+            throw new Error("Authentication required to load authored courses");
+          }
+
+          const response = await fetch('/api/create-course/my-courses', {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          });
+
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || 'Failed to fetch authored courses');
+          }
+
+          if (active) {
+            setPartnerCourses(result.courses ?? []);
+          }
+          return;
+        }
+
+        const response = await fetch(`/api/courses/partners/${encodeURIComponent(targetUserId)}/previews`);
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to fetch partner course previews');
+        }
+
+        if (active) {
+          setPartnerCourses(result.courses ?? []);
+        }
+      } catch (error) {
+        if (active) {
+          setPartnerCourses([]);
+          setPartnerCoursesError(error.message || 'Failed to fetch partner courses');
+        }
+      } finally {
+        if (active) {
+          setLoadingPartnerCourses(false);
+        }
+      }
+    };
+
+    void loadPartnerCourses();
+
+    return () => {
+      active = false;
+    };
+  }, [isOwner, isPartnerProfile, profile, session?.access_token, targetUserId]);
+
   // Save profile changes
   const onSave = async (e) => {
     e.preventDefault();
     setStatus({ type: "", text: "" });
 
-    if (!user) return;
+    if (!user || !isOwner) return;
 
     const trimmedUsername = tempUsername.trim();
 
@@ -244,7 +365,7 @@ export default function Profile() {
   };
 
   const onResetBalance = async () => {
-    if (!user) return;
+    if (!user || !isOwner) return;
     
     setResettingBalance(true);
     setStatus({ type: "", text: "" });
@@ -285,7 +406,7 @@ export default function Profile() {
   };
 
   const onResetLearning = async () => {
-    if (!user) return;
+    if (!user || !isOwner || isPartnerProfile) return;
     
     setResettingLearning(true);
     setStatus({ type: "", text: "" });
@@ -337,7 +458,7 @@ export default function Profile() {
   };
 
   if (initializing) return <AuthLoadingSkeleton />;
-  if (!user) {
+  if (!targetUserId) {
     return (
       <div className="profile-page">
         <div className="profile-shell">
@@ -357,7 +478,7 @@ export default function Profile() {
           </div>
         )}
 
-        {loadingProfile && !profile ? (
+        {loadingProfile ? (
           <ProfileLoadingSkeleton />
         ) : (
           <div className="profile-grid">
@@ -374,119 +495,183 @@ export default function Profile() {
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowAvatarModal(true)}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%' }}
-                >
-                  Change profile picture
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAvatarModal(true)}
+                    className="profile-btn profile-btn-secondary"
+                    style={{ width: '100%' }}
+                  >
+                    Change profile picture
+                  </button>
+                )}
 
                 <div className="profile-info-section">
-                  <div className="profile-info-row">
-                    <strong>Email:</strong> {user.email}
-                  </div>
+                  {isOwner && user?.email && (
+                    <div className="profile-info-row">
+                      <strong>Email:</strong> {user.email}
+                    </div>
+                  )}
                   <div className="profile-info-row">
                     <strong>Username:</strong> {profile?.username || "Not set"}
                   </div>
                   <div className="profile-info-row">
                     <strong>Account type:</strong> {profile?.account_type === "partner" ? "Partner" : "Regular"}
                   </div>
-                  <div className="profile-info-row profile-user-id-row">
-                    <strong>User ID:</strong>{" "}
-                    <span className="profile-user-id-hover">
-                      Hover to view
-                      <span className="profile-user-id-tooltip">{user.id}</span>
-                    </span>
-                  </div>
+                  {isOwner && user?.id && (
+                    <div className="profile-info-row profile-user-id-row">
+                      <strong>User ID:</strong>{" "}
+                      <span className="profile-user-id-hover">
+                        Hover to view
+                        <span className="profile-user-id-tooltip">{user.id}</span>
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTempUsername(profile?.username || "");
-                    setShowUsernameModal(true);
-                  }}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%', marginTop: '1rem' }}
-                >
-                  Change username
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTempUsername(profile?.username || "");
+                      setShowUsernameModal(true);
+                    }}
+                    className="profile-btn profile-btn-secondary"
+                    style={{ width: '100%', marginTop: '1rem' }}
+                  >
+                    Change username
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowResetModal(true)}
-                  className="profile-btn profile-btn-danger"
-                  style={{ width: '100%', marginTop: '0.75rem' }}
-                >
-                  Reset Balance
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(true)}
+                    className="profile-btn profile-btn-danger"
+                    style={{ width: '100%', marginTop: '0.75rem' }}
+                  >
+                    Reset Balance
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowResetLearningModal(true)}
-                  className="profile-btn profile-btn-danger"
-                  style={{ width: '100%', marginTop: '0.75rem' }}
-                >
-                  Reset Learning
-                </button>
+                {isOwner && !isPartnerProfile && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetLearningModal(true)}
+                    className="profile-btn profile-btn-danger"
+                    style={{ width: '100%', marginTop: '0.75rem' }}
+                  >
+                    Reset Learning
+                  </button>
+                )}
               </div>
             </div>
             </div>
 
-            {/* RIGHT: badges */}
+            {/* RIGHT: role-based content */}
             <div>
-              <h1 className="profile-section-title">Badges</h1>
-              <div className="profile-badges-section">
-
-              <div className="profile-badges-grid">
-                {BADGES.map((b) => {
-                  const unlocked = unlockedBadges.has(b.key);
-
-                  return (
-                    <GlareHover
-                      key={b.key}
-                      glareColor={b.color}
-                      glareOpacity={0.4}
-                      glareAngle={-30}
-                      glareSize={400}
-                      transitionDuration={800}
-                      playOnce={false}
-                      borderRadius="0.45rem"
-                    >
-                      <div
-                        className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
-                        title={b.description}
-                      >
-                        <div className="profile-badge-img-wrapper">
-                          <img
-                            src={b.img}
-                            alt={b.label}
-                            className="profile-badge-img"
-                          />
-                        </div>
-                        {!unlocked && (
-                          <img
-                            src={lockIcon}
-                            alt="Locked"
-                            className="profile-badge-lock-icon"
-                          />
-                        )}
-                        <p className="profile-badge-label">{b.label}</p>
-                        <p className="profile-badge-description">{b.description}</p>
+              {isPartnerProfile ? (
+                <>
+                  <h1 className="profile-section-title">My Courses</h1>
+                  <div className="profile-courses-section">
+                    {isOwner && (
+                      <div className="profile-courses-actions">
+                        <Link to="/courses/create" className="profile-btn profile-btn-primary profile-courses-create-btn">
+                          Create Course
+                        </Link>
                       </div>
-                    </GlareHover>
-                  );
-                })}
-              </div>
-            </div>
+                    )}
+
+                    {loadingPartnerCourses ? (
+                      <div className="profile-courses-grid" aria-hidden="true">
+                        {Array.from({ length: 3 }, (_, index) => (
+                          <div key={`profile-course-skeleton-${index}`} className="profile-courses-card">
+                            <Skeleton height={12} width="5rem" />
+                            <Skeleton height={22} width="65%" />
+                            <Skeleton height={12} width="90%" />
+                            <Skeleton height={12} width="75%" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : partnerCoursesError ? (
+                      <div className="profile-status error">{partnerCoursesError}</div>
+                    ) : partnerCourses.length === 0 ? (
+                      <p className="profile-courses-empty">
+                        {isOwner ? "You haven't created any courses yet." : "No public partner courses yet."}
+                      </p>
+                    ) : (
+                      <div className="profile-courses-grid">
+                        {partnerCourses.map((course) => (
+                          <article key={course.id} className="profile-courses-card">
+                            <p className="profile-courses-card-meta">
+                              {(course.difficulty || "Beginner").toString().toUpperCase()}
+                            </p>
+                            <h3 className="profile-courses-card-title">{course.title}</h3>
+                            <p className="profile-courses-card-description">
+                              {course.description || "No description provided."}
+                            </p>
+                            <p className="profile-courses-card-lessons">
+                              {Number(course.lesson_count) || 0} lessons
+                            </p>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h1 className="profile-section-title">Badges</h1>
+                  <div className="profile-badges-section">
+                    <div className="profile-badges-grid">
+                      {BADGES.map((b) => {
+                        const unlocked = unlockedBadges.has(b.key);
+
+                        return (
+                          <GlareHover
+                            key={b.key}
+                            glareColor={b.color}
+                            glareOpacity={0.4}
+                            glareAngle={-30}
+                            glareSize={400}
+                            transitionDuration={800}
+                            playOnce={false}
+                            borderRadius="0.45rem"
+                          >
+                            <div
+                              className={`profile-badge-card ${unlocked ? "unlocked" : "locked"}`}
+                              title={b.description}
+                            >
+                              <div className="profile-badge-img-wrapper">
+                                <img
+                                  src={b.img}
+                                  alt={b.label}
+                                  className="profile-badge-img"
+                                />
+                              </div>
+                              {!unlocked && (
+                                <img
+                                  src={lockIcon}
+                                  alt="Locked"
+                                  className="profile-badge-lock-icon"
+                                />
+                              )}
+                              <p className="profile-badge-label">{b.label}</p>
+                              <p className="profile-badge-description">{b.description}</p>
+                            </div>
+                          </GlareHover>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
 
         {/* Avatar Upload Modal */}
-        {showAvatarModal && (
+        {isOwner && showAvatarModal && (
           <div className="profile-modal-overlay" onClick={() => setShowAvatarModal(false)}>
             <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -554,7 +739,7 @@ export default function Profile() {
         )}
 
         {/* Username Edit Modal */}
-        {showUsernameModal && (
+        {isOwner && showUsernameModal && (
           <div className="profile-modal-overlay" onClick={() => setShowUsernameModal(false)}>
             <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -626,7 +811,7 @@ export default function Profile() {
         )}
 
         {/* Reset Balance Confirmation Modal */}
-        {showResetModal && (
+        {isOwner && showResetModal && (
           <div className="profile-modal-overlay" onClick={() => !resettingBalance && setShowResetModal(false)}>
             <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
@@ -680,7 +865,7 @@ export default function Profile() {
         )}
 
         {/* Reset Learning Confirmation Modal */}
-        {showResetLearningModal && (
+        {isOwner && !isPartnerProfile && showResetLearningModal && (
           <div className="profile-modal-overlay" onClick={() => !resettingLearning && setShowResetLearningModal(false)}>
             <div className="profile-modal profile-modal-confirm" onClick={(e) => e.stopPropagation()}>
               <div className="profile-modal-header">
