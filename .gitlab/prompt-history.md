@@ -2512,3 +2512,11 @@ Change crosshair width, color, line style, mode (magnet or not)
 Change color of area series
 **Changes:** Expanded chart settings in Profile to include gridline colors, wick colors, crosshair mode/line color/width/style controls, and area series colors; added robust nested viz form updates with safe color handling for legacy saved values; added defaults for new crosshair and area settings; updated realtime visualizer to render an AreaSeries using saved area options.
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/context/vizDefaults.js, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Move chart settings into separate drawer
+
+**Prompt:** lets implement this step by step, do the first step only
+**Changes:** Implemented only step 1 of chart-settings UX improvement by moving chart customization controls out of the main profile card and into a separate right-side drawer. Added an `Open Chart Settings` trigger button in Profile and introduced drawer overlay/panel/header/body styles for desktop and mobile widths. Functionality of existing chart controls is unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
