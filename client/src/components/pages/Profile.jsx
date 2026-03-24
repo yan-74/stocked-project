@@ -104,6 +104,11 @@ export default function Profile() {
   // Viz options form state
   const { vizOptions, setVizOptions } = useVizOptions();
   const [vizForm, setVizForm] = useState(vizOptions || defaultVizOptions);
+  const currentVizOptions = vizOptions || defaultVizOptions;
+
+  const isVizDirty = useMemo(() => {
+    return JSON.stringify(vizForm || defaultVizOptions) !== JSON.stringify(currentVizOptions);
+  }, [vizForm, currentVizOptions]);
 
   const updateVizForm = (updater) => {
     setVizForm((previous) => {
@@ -388,12 +393,23 @@ export default function Profile() {
   // Viz options save
   const onSaveViz = async (e) => {
     e.preventDefault();
+    if (!isVizDirty) return;
     try {
       await setVizOptions(vizForm);
       setStatus({ type: "success", text: "Chart settings saved." });
     } catch (err) {
       setStatus({ type: "error", text: err?.message || "Failed saving chart settings" });
     }
+  };
+
+  const openChartSettingsDrawer = () => {
+    setVizForm(currentVizOptions);
+    setShowChartSettingsDrawer(true);
+  };
+
+  const closeChartSettingsDrawer = () => {
+    setVizForm(currentVizOptions);
+    setShowChartSettingsDrawer(false);
   };
 
   const onResetViz = async () => {
@@ -607,7 +623,7 @@ export default function Profile() {
 
                 <button
                   type="button"
-                  onClick={() => setShowChartSettingsDrawer(true)}
+                  onClick={openChartSettingsDrawer}
                   className="profile-btn profile-btn-secondary"
                   style={{ width: '100%', marginTop: '1rem' }}
                 >
@@ -721,7 +737,7 @@ export default function Profile() {
 
         {/* Chart Settings Drawer */}
         {showChartSettingsDrawer && (
-          <div className="profile-drawer-overlay" onClick={() => setShowChartSettingsDrawer(false)}>
+          <div className="profile-drawer-overlay" onClick={closeChartSettingsDrawer}>
             <aside
               className="profile-drawer"
               onClick={(e) => e.stopPropagation()}
@@ -731,7 +747,7 @@ export default function Profile() {
                 <h2 className="profile-modal-title">Chart Settings</h2>
                 <button
                   className="profile-modal-close"
-                  onClick={() => setShowChartSettingsDrawer(false)}
+                  onClick={closeChartSettingsDrawer}
                   aria-label="Close chart settings"
                 >
                   ×
@@ -1042,7 +1058,7 @@ export default function Profile() {
                   </details>
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                    <button className="profile-btn profile-btn-primary" type="submit">Save</button>
+                    <button className="profile-btn profile-btn-primary" type="submit" disabled={!isVizDirty}>Save</button>
                     <button type="button" className="profile-btn profile-btn-secondary" onClick={onResetViz}>Reset</button>
                   </div>
                 </form>
