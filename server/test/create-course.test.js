@@ -133,7 +133,7 @@ describe('Course authoring routes', () => {
     const res = await request(app)
       .post('/course-authoring/courses')
       .set('Authorization', 'Bearer token-3')
-      .send({ title: 'Partner Fallback Course' });
+      .send({ title: 'Partner Fallback Course', difficulty: 'beginner' });
 
     expect(res.status).to.equal(201);
     expect(res.body.course).to.include({ id: 99, title: 'Partner Fallback Course' });
@@ -243,7 +243,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/courses returns 400 for invalid difficulty', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -510,7 +510,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises rejects duplicate option values', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -532,7 +532,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises rejects options for true-false exercises', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -551,7 +551,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises validates true-false correct answer', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -569,7 +569,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises creates true-false exercise without options', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 3 }, error: null });
     const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
@@ -611,7 +611,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises rejects options for short-answer exercises', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
     const fromStub = sinon.stub(supabase, 'from');
 
     const res = await request(app)
@@ -630,7 +630,7 @@ describe('Course authoring routes', () => {
   });
 
   it('POST /course-authoring/lessons/:lessonId/exercises creates short-answer exercise without options', async () => {
-    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+    sinon.stub(supabase.auth, 'getUser').resolves(PARTNER_AUTH_RESPONSE);
 
     const lessonMaybeSingleStub = sinon.stub().resolves({ data: { id: 'lesson-1', course_id: 1, exercise_count: 3 }, error: null });
     const lessonEqIdStub = sinon.stub().withArgs('id', 'lesson-1').returns({ maybeSingle: lessonMaybeSingleStub });
