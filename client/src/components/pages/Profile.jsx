@@ -706,6 +706,15 @@ export default function Profile() {
                   </button>
                 )}
 
+                <button
+                  type="button"
+                  onClick={openChartSettingsDrawer}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%', marginTop: '1rem' }}
+                >
+                  Open Chart Settings
+                </button>
+
                 {isOwner && (
                   <button
                     type="button"
@@ -724,15 +733,6 @@ export default function Profile() {
                   style={{ width: '100%', marginTop: '0.75rem' }}
                 >
                   Reset Learning
-                </button>
-
-                <button
-                  type="button"
-                  onClick={openChartSettingsDrawer}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%', marginTop: '1rem' }}
-                >
-                  Open Chart Settings
                 </button>
               </div>
             </div>
