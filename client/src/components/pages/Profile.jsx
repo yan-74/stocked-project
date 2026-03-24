@@ -579,6 +579,15 @@ export default function Profile() {
 
                 <button
                   type="button"
+                  onClick={openChartSettingsDrawer}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%', marginTop: '1rem' }}
+                >
+                  Open Chart Settings
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setShowResetModal(true)}
                   className="profile-btn profile-btn-danger"
                   style={{ width: '100%', marginTop: '0.75rem' }}
@@ -593,15 +602,6 @@ export default function Profile() {
                   style={{ width: '100%', marginTop: '0.75rem' }}
                 >
                   Reset Learning
-                </button>
-
-                <button
-                  type="button"
-                  onClick={openChartSettingsDrawer}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%', marginTop: '1rem' }}
-                >
-                  Open Chart Settings
                 </button>
               </div>
             </div>
