@@ -226,6 +226,27 @@
   font-weight: 500;
 }
 
+.profile-form-row {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.profile-form-row span {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.profile-form-row input[type='color'] {
+  width: 100%;
+  height: 2.2rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.35rem;
+  background-color: #18181e;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+
 .profile-username-input-wrapper {
   position: relative;
 }
