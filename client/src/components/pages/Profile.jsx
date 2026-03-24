@@ -85,6 +85,7 @@ export default function Profile() {
 
   const [showResetLearningModal, setShowResetLearningModal] = useState(false);
   const [resettingLearning, setResettingLearning] = useState(false);
+  const [showChartSettingsDrawer, setShowChartSettingsDrawer] = useState(false);
 
   // Viz options form state
   const { vizOptions, setVizOptions } = useVizOptions();
@@ -473,296 +474,14 @@ export default function Profile() {
                   Reset Learning
                 </button>
 
-                <div style={{ marginTop: '1rem', width: '100%' }}>
-                  <h2 className="profile-section-subtitle">Chart Settings</h2>
-                  <form onSubmit={onSaveViz} style={{ display: 'grid', gap: 8 }}>
-                    <label className="profile-form-row">
-                      <span>Background</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.layout?.background?.color, '#0b1020')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          layout: {
-                            ...(p.layout || {}),
-                            background: {
-                              ...(p.layout?.background || {}),
-                              color: e.target.value,
-                            },
-                          },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Text color</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.layout?.textColor, '#d1d4dc')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          layout: { ...(p.layout || {}), textColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Gridline (vertical)</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.grid?.vertLines?.color, '#252b36')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          grid: {
-                            ...(p.grid || {}),
-                            vertLines: { ...(p.grid?.vertLines || {}), color: e.target.value },
-                          },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Gridline (horizontal)</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.grid?.horzLines?.color, '#252b36')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          grid: {
-                            ...(p.grid || {}),
-                            horzLines: { ...(p.grid?.horzLines || {}), color: e.target.value },
-                          },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Candle up</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.candlestick?.upColor, '#22c55e')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          candlestick: { ...(p.candlestick || {}), upColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Candle down</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.candlestick?.downColor, '#ef4444')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          candlestick: { ...(p.candlestick || {}), downColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Wick up</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.candlestick?.wickUpColor, '#22c55e')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          candlestick: { ...(p.candlestick || {}), wickUpColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Wick down</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.candlestick?.wickDownColor, '#ef4444')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          candlestick: { ...(p.candlestick || {}), wickDownColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair mode</span>
-                      <select
-                        className="profile-input"
-                        value={String(vizForm?.crosshair?.mode ?? 1)}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          crosshair: { ...(p.crosshair || {}), mode: Number(e.target.value) },
-                        }))}
-                      >
-                        <option value="1">Magnet</option>
-                        <option value="0">Normal</option>
-                      </select>
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair vertical color</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.crosshair?.vertLine?.color, '#58b7ff')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          crosshair: {
-                            ...(p.crosshair || {}),
-                            vertLine: { ...(p.crosshair?.vertLine || {}), color: e.target.value },
-                          },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair vertical width</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="6"
-                        step="1"
-                        className="profile-input"
-                        value={vizForm?.crosshair?.vertLine?.width ?? 1}
-                        onChange={(e) => {
-                          const nextWidth = Number.parseInt(e.target.value, 10);
-                          updateVizForm((p) => ({
-                            ...p,
-                            crosshair: {
-                              ...(p.crosshair || {}),
-                              vertLine: {
-                                ...(p.crosshair?.vertLine || {}),
-                                width: Number.isFinite(nextWidth) ? nextWidth : 1,
-                              },
-                            },
-                          }));
-                        }}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair vertical line style</span>
-                      <select
-                        className="profile-input"
-                        value={String(vizForm?.crosshair?.vertLine?.style ?? 0)}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          crosshair: {
-                            ...(p.crosshair || {}),
-                            vertLine: { ...(p.crosshair?.vertLine || {}), style: Number(e.target.value) },
-                          },
-                        }))}
-                      >
-                        <option value="0">Solid</option>
-                        <option value="1">Dotted</option>
-                        <option value="2">Dashed</option>
-                        <option value="3">Large dashed</option>
-                        <option value="4">Sparse dotted</option>
-                      </select>
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair horizontal color</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.crosshair?.horzLine?.color, '#58b7ff')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          crosshair: {
-                            ...(p.crosshair || {}),
-                            horzLine: { ...(p.crosshair?.horzLine || {}), color: e.target.value },
-                          },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair horizontal width</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="6"
-                        step="1"
-                        className="profile-input"
-                        value={vizForm?.crosshair?.horzLine?.width ?? 1}
-                        onChange={(e) => {
-                          const nextWidth = Number.parseInt(e.target.value, 10);
-                          updateVizForm((p) => ({
-                            ...p,
-                            crosshair: {
-                              ...(p.crosshair || {}),
-                              horzLine: {
-                                ...(p.crosshair?.horzLine || {}),
-                                width: Number.isFinite(nextWidth) ? nextWidth : 1,
-                              },
-                            },
-                          }));
-                        }}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Crosshair horizontal line style</span>
-                      <select
-                        className="profile-input"
-                        value={String(vizForm?.crosshair?.horzLine?.style ?? 0)}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          crosshair: {
-                            ...(p.crosshair || {}),
-                            horzLine: { ...(p.crosshair?.horzLine || {}), style: Number(e.target.value) },
-                          },
-                        }))}
-                      >
-                        <option value="0">Solid</option>
-                        <option value="1">Dotted</option>
-                        <option value="2">Dashed</option>
-                        <option value="3">Large dashed</option>
-                        <option value="4">Sparse dotted</option>
-                      </select>
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Area line color</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.area?.lineColor, '#4ade80')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          area: { ...(p.area || {}), lineColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Area top fill</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.area?.topColor, '#4ade80')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          area: { ...(p.area || {}), topColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <label className="profile-form-row">
-                      <span>Area bottom fill</span>
-                      <input
-                        type="color"
-                        value={safeColorInput(vizForm?.area?.bottomColor, '#11253b')}
-                        onChange={(e) => updateVizForm((p) => ({
-                          ...p,
-                          area: { ...(p.area || {}), bottomColor: e.target.value },
-                        }))}
-                      />
-                    </label>
-
-                    <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                      <button className="profile-btn profile-btn-primary" type="submit">Save</button>
-                      <button type="button" className="profile-btn profile-btn-secondary" onClick={onResetViz}>Reset</button>
-                    </div>
-                  </form>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowChartSettingsDrawer(true)}
+                  className="profile-btn profile-btn-secondary"
+                  style={{ width: '100%', marginTop: '1rem' }}
+                >
+                  Open Chart Settings
+                </button>
               </div>
             </div>
             </div>
@@ -814,6 +533,318 @@ export default function Profile() {
               </div>
             </div>
             </div>
+          </div>
+        )}
+
+        {/* Chart Settings Drawer */}
+        {showChartSettingsDrawer && (
+          <div className="profile-drawer-overlay" onClick={() => setShowChartSettingsDrawer(false)}>
+            <aside
+              className="profile-drawer"
+              onClick={(e) => e.stopPropagation()}
+              aria-label="Chart Settings"
+            >
+              <div className="profile-drawer-header">
+                <h2 className="profile-modal-title">Chart Settings</h2>
+                <button
+                  className="profile-modal-close"
+                  onClick={() => setShowChartSettingsDrawer(false)}
+                  aria-label="Close chart settings"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="profile-drawer-body">
+                <form onSubmit={onSaveViz} style={{ display: 'grid', gap: 8 }}>
+                  <label className="profile-form-row">
+                    <span>Background</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.layout?.background?.color, '#0b1020')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        layout: {
+                          ...(p.layout || {}),
+                          background: {
+                            ...(p.layout?.background || {}),
+                            color: e.target.value,
+                          },
+                        },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Text color</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.layout?.textColor, '#d1d4dc')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        layout: { ...(p.layout || {}), textColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Gridline (vertical)</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.grid?.vertLines?.color, '#252b36')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        grid: {
+                          ...(p.grid || {}),
+                          vertLines: { ...(p.grid?.vertLines || {}), color: e.target.value },
+                        },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Gridline (horizontal)</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.grid?.horzLines?.color, '#252b36')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        grid: {
+                          ...(p.grid || {}),
+                          horzLines: { ...(p.grid?.horzLines || {}), color: e.target.value },
+                        },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Candle up</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.candlestick?.upColor, '#22c55e')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        candlestick: { ...(p.candlestick || {}), upColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Candle down</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.candlestick?.downColor, '#ef4444')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        candlestick: { ...(p.candlestick || {}), downColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Wick up</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.candlestick?.wickUpColor, '#22c55e')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        candlestick: { ...(p.candlestick || {}), wickUpColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Wick down</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.candlestick?.wickDownColor, '#ef4444')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        candlestick: { ...(p.candlestick || {}), wickDownColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair mode</span>
+                    <select
+                      className="profile-input"
+                      value={String(vizForm?.crosshair?.mode ?? 1)}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        crosshair: { ...(p.crosshair || {}), mode: Number(e.target.value) },
+                      }))}
+                    >
+                      <option value="1">Magnet</option>
+                      <option value="0">Normal</option>
+                    </select>
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair vertical color</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.crosshair?.vertLine?.color, '#58b7ff')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        crosshair: {
+                          ...(p.crosshair || {}),
+                          vertLine: { ...(p.crosshair?.vertLine || {}), color: e.target.value },
+                        },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair vertical width</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="6"
+                      step="1"
+                      className="profile-input"
+                      value={vizForm?.crosshair?.vertLine?.width ?? 1}
+                      onChange={(e) => {
+                        const nextWidth = Number.parseInt(e.target.value, 10);
+                        updateVizForm((p) => ({
+                          ...p,
+                          crosshair: {
+                            ...(p.crosshair || {}),
+                            vertLine: {
+                              ...(p.crosshair?.vertLine || {}),
+                              width: Number.isFinite(nextWidth) ? nextWidth : 1,
+                            },
+                          },
+                        }));
+                      }}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair vertical line style</span>
+                    <select
+                      className="profile-input"
+                      value={String(vizForm?.crosshair?.vertLine?.style ?? 0)}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        crosshair: {
+                          ...(p.crosshair || {}),
+                          vertLine: { ...(p.crosshair?.vertLine || {}), style: Number(e.target.value) },
+                        },
+                      }))}
+                    >
+                      <option value="0">Solid</option>
+                      <option value="1">Dotted</option>
+                      <option value="2">Dashed</option>
+                      <option value="3">Large dashed</option>
+                      <option value="4">Sparse dotted</option>
+                    </select>
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair horizontal color</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.crosshair?.horzLine?.color, '#58b7ff')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        crosshair: {
+                          ...(p.crosshair || {}),
+                          horzLine: { ...(p.crosshair?.horzLine || {}), color: e.target.value },
+                        },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair horizontal width</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="6"
+                      step="1"
+                      className="profile-input"
+                      value={vizForm?.crosshair?.horzLine?.width ?? 1}
+                      onChange={(e) => {
+                        const nextWidth = Number.parseInt(e.target.value, 10);
+                        updateVizForm((p) => ({
+                          ...p,
+                          crosshair: {
+                            ...(p.crosshair || {}),
+                            horzLine: {
+                              ...(p.crosshair?.horzLine || {}),
+                              width: Number.isFinite(nextWidth) ? nextWidth : 1,
+                            },
+                          },
+                        }));
+                      }}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Crosshair horizontal line style</span>
+                    <select
+                      className="profile-input"
+                      value={String(vizForm?.crosshair?.horzLine?.style ?? 0)}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        crosshair: {
+                          ...(p.crosshair || {}),
+                          horzLine: { ...(p.crosshair?.horzLine || {}), style: Number(e.target.value) },
+                        },
+                      }))}
+                    >
+                      <option value="0">Solid</option>
+                      <option value="1">Dotted</option>
+                      <option value="2">Dashed</option>
+                      <option value="3">Large dashed</option>
+                      <option value="4">Sparse dotted</option>
+                    </select>
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Area line color</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.area?.lineColor, '#4ade80')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        area: { ...(p.area || {}), lineColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Area top fill</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.area?.topColor, '#4ade80')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        area: { ...(p.area || {}), topColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <label className="profile-form-row">
+                    <span>Area bottom fill</span>
+                    <input
+                      type="color"
+                      value={safeColorInput(vizForm?.area?.bottomColor, '#11253b')}
+                      onChange={(e) => updateVizForm((p) => ({
+                        ...p,
+                        area: { ...(p.area || {}), bottomColor: e.target.value },
+                      }))}
+                    />
+                  </label>
+
+                  <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                    <button className="profile-btn profile-btn-primary" type="submit">Save</button>
+                    <button type="button" className="profile-btn profile-btn-secondary" onClick={onResetViz}>Reset</button>
+                  </div>
+                </form>
+              </div>
+            </aside>
           </div>
         )}
 
