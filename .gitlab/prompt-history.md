@@ -2463,3 +2463,32 @@ HTML Element: <div class="register-partner-billing-card" data-cursor-element-id=
 **Changes:** Updated `.gitlab-ci.yml` so the frontend build now fails early when required `VITE_STRIPE_*` variables are missing and the Azure deploy job validates then exports both runtime `STRIPE_*` settings and client-facing `VITE_STRIPE_*` settings to the web app. This keeps Stripe configuration aligned between GitLab CI, the built client bundle, and Azure App Service so partner signup billing does not silently deploy without Stripe config.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
 ---
+
+### 20/3/2026 - Add course update backend
+**Prompt:** yea implement the backend code
+**Changes:** Added a full update flow for community courses in `server/routes/create-course.mjs`, including ownership checks, course field validation, and replace-all handling for lessons/sections/exercises with proper counts.
+**Files Modified:** server/routes/create-course.mjs
+---
+
+### 20/3/2026 - Add course edit frontend flow
+**Prompt:** ok so implement the frontend now
+**Changes:** Added an edit route and UI flow that reuses the CreateCourse page, including owner-only edit links, edit-mode loading, submit handling for PATCH, and a new authoring GET endpoint to hydrate edit data.
+**Files Modified:** client/src/App.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/CreateCourse.jsx, server/routes/create-course.mjs
+---
+
+### 20/3/2026 - Add course editing tests
+**Prompt:** alright now can you add unit tests for course editing
+**Changes:** Added tests for course editing routes, including PATCH validation, course-only updates, and the authoring GET payload.
+**Files Modified:** server/test/create-course.test.js
+---
+
+### 25/3/2026 - Fix partner authorization middleware scoping causing test failures
+
+**Prompt:** help fix these tests failing:
+
+Partner authorization check failed Cannot read properties of undefined (reading 'select')
+
+**Changes:** Removed the global `ensurePartner` middleware registration and attached `ensurePartner` only to routes that require partner privileges. This prevents partner-profile DB lookups from being invoked for routes that should short-circuit (for example input validation) or are owner-scoped. The change resolves tests that were failing due to `supabase.from` being stubbed without a configured return value.
+
+**Files Modified:** server/routes/create-course.mjs
+---
