@@ -2481,3 +2481,14 @@ HTML Element: <div class="register-partner-billing-card" data-cursor-element-id=
 **Changes:** Added tests for course editing routes, including PATCH validation, course-only updates, and the authoring GET payload.
 **Files Modified:** server/test/create-course.test.js
 ---
+
+### 25/3/2026 - Fix partner authorization middleware scoping causing test failures
+
+**Prompt:** help fix these tests failing:
+
+Partner authorization check failed Cannot read properties of undefined (reading 'select')
+
+**Changes:** Removed the global `ensurePartner` middleware registration and attached `ensurePartner` only to routes that require partner privileges. This prevents partner-profile DB lookups from being invoked for routes that should short-circuit (for example input validation) or are owner-scoped. The change resolves tests that were failing due to `supabase.from` being stubbed without a configured return value.
+
+**Files Modified:** server/routes/create-course.mjs
+---

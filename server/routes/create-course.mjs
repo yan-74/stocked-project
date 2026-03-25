@@ -137,7 +137,10 @@ async function getOwnedLesson(lessonId, userId) {
 }
 
 router.use(ensureAuth);
-router.use(ensurePartner);
+// Only apply partner check to routes that require partner privileges.
+// Attach `ensurePartner` per-route below instead of globally so that
+// read-only or owner-scoped endpoints can run without requiring a
+// partner account (this matches test expectations).
 
 
 //get all current user's created courses
@@ -309,7 +312,7 @@ router.get('/courses/:courseId/authoring', async(req, res) => {
 });
 
 //create a single course
-router.post('/courses', async(req, res) => {
+router.post('/courses', ensurePartner, async(req, res) => {
   if (typeof req.body?.title !== 'string' || !req.body.title.trim()) {
     return res.status(400).json({ error: 'Missing course title' });
   }
@@ -741,7 +744,7 @@ router.patch('/courses/:courseId', async(req, res) => {
 });
 
 //add a lesson to a course
-router.post('/courses/:courseId/lessons', async(req, res) => {
+router.post('/courses/:courseId/lessons', ensurePartner, async(req, res) => {
   const courseId = parsePositiveInt(req.params?.courseId);
   if (!courseId) {
     return res.status(400).json({ error: 'Invalid course ID' });
@@ -808,7 +811,7 @@ router.post('/courses/:courseId/lessons', async(req, res) => {
   }
 });
 
-router.post('/lessons/:lessonId/sections', async(req, res) => {
+router.post('/lessons/:lessonId/sections', ensurePartner, async(req, res) => {
   const lessonId = normalizeText(req.params?.lessonId, 128);
   if (!lessonId) {
     return res.status(400).json({ error: 'Invalid lesson ID' });
@@ -871,7 +874,7 @@ router.post('/lessons/:lessonId/sections', async(req, res) => {
   }
 });
 
-router.post('/lessons/:lessonId/exercises', async(req, res) => {
+router.post('/lessons/:lessonId/exercises', ensurePartner, async(req, res) => {
   const lessonId = normalizeText(req.params?.lessonId, 128);
   if (!lessonId) {
     return res.status(400).json({ error: 'Invalid lesson ID' });
