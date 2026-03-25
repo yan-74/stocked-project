@@ -55,6 +55,58 @@ function normalizeArrayOfStrings(input) {
     .filter(Boolean);
 }
 
+function normalizeAccountType(input) {
+  return typeof input === 'string' ? input.trim().toLowerCase() : '';
+}
+
+function isTruthyPartnerFlag(input) {
+  return input === true || (typeof input === 'string' && input.trim().toLowerCase() === 'true');
+}
+
+function userLooksLikePartner(user) {
+  const accountType = normalizeAccountType(
+    user?.user_metadata?.account_type ?? user?.app_metadata?.account_type
+  );
+
+  if (accountType === 'partner') {
+    return true;
+  }
+
+  return isTruthyPartnerFlag(
+    user?.user_metadata?.is_partner ?? user?.app_metadata?.is_partner
+  );
+}
+
+async function ensurePartner(req, res, next) {
+  try {
+    if (userLooksLikePartner(req.user)) {
+      return next();
+    }
+
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('account_type, is_partner')
+      .eq('id', req.user.id)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    const profileAccountType = normalizeAccountType(profile?.account_type);
+    const profileIsPartner = isTruthyPartnerFlag(profile?.is_partner);
+
+    if (profileAccountType === 'partner' || profileIsPartner) {
+      return next();
+    }
+
+    return res.status(403).json({ error: 'Partner account required' });
+  } catch (err) {
+    console.error('Partner authorization check failed', err.message || err);
+    return res.status(500).json({ error: 'Failed to authorize partner account' });
+  }
+}
+
 async function getOwnedCommunityCourse(courseId, userId) {
   const { data, error } = await supabase
     .from('courses')
@@ -85,6 +137,7 @@ async function getOwnedLesson(lessonId, userId) {
 }
 
 router.use(ensureAuth);
+router.use(ensurePartner);
 
 
 //get all current user's created courses

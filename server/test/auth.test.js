@@ -325,6 +325,61 @@ describe("Auth routes", () => {
     expect(res.status).to.equal(500);
     expect(res.body).to.deep.equal({ error: "db exploded" });
   });
+
+  it("GET /api/auth/public-profile/:userId -> 200 returns limited public profile fields", async () => {
+    sinon.stub(supabaseAdmin, "from").withArgs("profiles").returns({
+      select() {
+        return {
+          eq() {
+            return {
+              maybeSingle: async () => ({
+                data: {
+                  id: "user-2",
+                  username: "regular_user",
+                  avatar_url: "https://example.com/avatar.png",
+                  badges: ["start", "bronze"],
+                  account_type: "regular",
+                  is_partner: false,
+                },
+                error: null,
+              }),
+            };
+          },
+        };
+      },
+    });
+
+    const res = await request(app).get("/api/auth/public-profile/user-2");
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal({
+      id: "user-2",
+      username: "regular_user",
+      avatar_url: "https://example.com/avatar.png",
+      badges: ["start", "bronze"],
+      account_type: "regular",
+      is_partner: false,
+    });
+  });
+
+  it("GET /api/auth/public-profile/:userId -> 404 when profile is missing", async () => {
+    sinon.stub(supabaseAdmin, "from").withArgs("profiles").returns({
+      select() {
+        return {
+          eq() {
+            return {
+              maybeSingle: async () => ({ data: null, error: null }),
+            };
+          },
+        };
+      },
+    });
+
+    const res = await request(app).get("/api/auth/public-profile/unknown-user");
+
+    expect(res.status).to.equal(404);
+    expect(res.body).to.deep.equal({ error: "Profile not found" });
+  });
 });
 
 /**

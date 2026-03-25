@@ -23,7 +23,7 @@ function formatDifficultyLabel(value) {
  * @returns {JSX.Element} Learn/Courses page UI.
  */
 function Courses() {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, isPartner, roleLoaded } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
   const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
@@ -195,7 +195,7 @@ function Courses() {
               <h2 className="courses-title">Learn</h2>
               <p className="courses-subtitle">Continue your path or jump into any course.</p>
             </div>
-            {isLoggedIn ? (
+            {isLoggedIn && roleLoaded && isPartner ? (
               <Link to="/courses/create" className="courses-primary-btn courses-author-btn">
                 Create Course
               </Link>
