@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
+import { useAuth } from '../../auth/useAuth';
 
 
 function CourseLoadingSkeleton() {
@@ -51,6 +52,8 @@ function Course() {
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [courseLoading, setCourseLoading] = useState(true);
+  const [canEdit, setCanEdit] = useState(false);
+  const { session, isLoggedIn } = useAuth();
 
   //fetch courses data when courseId changes
   useEffect(() => {
@@ -88,6 +91,48 @@ function Course() {
     };
   }, [courseId]);
 
+  //fetch course ownership to determine if user can edit this course (if they are the author)
+  useEffect(() => {
+    if (!isLoggedIn || !session?.access_token || !courseId) {
+      setCanEdit(false);
+      return;
+    }
+
+    let isMounted = true;
+
+    async function fetchOwnership() {
+      try {
+        const res = await fetch('/api/create-course/my-courses', {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+        if (!res.ok) {
+          throw new Error('Failed to fetch authored courses');
+        }
+        //checks if current course is in the list of courses returned from the API (courses authored by the user)
+        const json = await res.json();
+        const ownsCourse = (json.courses ?? []).some(
+          (ownedCourse) => Number(ownedCourse.id) === Number(courseId)
+        );
+
+        if (isMounted) {
+          setCanEdit(ownsCourse);
+        }
+      } catch (error) {
+        console.error('Failed to check course ownership', error);
+        if (isMounted) {
+          setCanEdit(false);
+        }
+      } 
+    }
+    fetchOwnership();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [courseId, isLoggedIn, session?.access_token]);
+
   //progress functions for this course
   const { courseProgress, loading } = useProgress(courseId);
 
@@ -102,7 +147,14 @@ function Course() {
   return (
     <section className="course-page" aria-label="Course page">
       <header className="course-header">
-        <Link className="course-back-link" to="/courses">← Back to Courses</Link>
+        <div className="course-header-actions">
+          <Link className="course-back-link" to="/courses">← Back to Courses</Link>
+          {canEdit ? (
+            <Link className="course-edit-link" to={`/courses/${courseId}/edit`}>
+              Edit Course
+            </Link>
+          ) : null}
+        </div>
         <h1 className="course-title">{course.title}</h1>
         {course.source && (
           <p className="course-source-label">
