@@ -165,4 +165,4 @@
     
 
 ![Claude Graph](image.png)
-Credit: Claude AI
+Image Credit: Claude AI
