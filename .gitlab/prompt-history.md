@@ -2585,3 +2585,7 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** Implement a profanity filter for the bio.
 **Changes:** Created client/src/auth/bioValidator.js using the same `bad-words` library and obfuscation-check pattern as usernameValidator.js. Imported it in Profile.jsx and added a validation gate in onSaveBio that blocks saving and shows an error if the bio contains inappropriate language.
 **Files Modified:** client/src/auth/bioValidator.js (new), client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+
+**Prompt:** The profanity popup appears above the profile heading — make it appear near the input area.
+**Changes:** Replaced the global `setStatus` error for bio validation with a local `bioErrorMsg` state. The error now renders inline between the textarea and the action buttons. The error clears when the user starts typing, cancels editing, or re-enters edit mode.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md

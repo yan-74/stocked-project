@@ -191,6 +191,7 @@ export default function Profile() {
   const [editingBio, setEditingBio] = useState(false);
   const [tempBio, setTempBio] = useState("");
   const [savingBio, setSavingBio] = useState(false);
+  const [bioErrorMsg, setBioErrorMsg] = useState("");
   
   const [showResetModal, setShowResetModal] = useState(false);
   const [resettingBalance, setResettingBalance] = useState(false);
@@ -512,12 +513,13 @@ export default function Profile() {
     }
 
     // Profanity check before saving
-    const bioError = validateBio(trimmed);
-    if (bioError) {
-      setStatus({ type: "error", text: bioError });
+    const profanityError = validateBio(trimmed);
+    if (profanityError) {
+      setBioErrorMsg(profanityError);
       return;
     }
 
+    setBioErrorMsg("");
     setSavingBio(true);
     setStatus({ type: "", text: "" });
 
@@ -531,11 +533,12 @@ export default function Profile() {
     setSavingBio(false);
 
     if (error) {
-      setStatus({ type: "error", text: error.message });
+      setBioErrorMsg(error.message);
       return;
     }
 
     setProfile(data);
+    setBioErrorMsg("");
     setEditingBio(false);
     setStatus({ type: "success", text: "Bio updated successfully!" });
   };
@@ -752,6 +755,7 @@ export default function Profile() {
                           onChange={(e) => {
                             if (e.target.value.length <= BIO_MAX_LENGTH) {
                               setTempBio(e.target.value);
+                              if (bioErrorMsg) setBioErrorMsg("");
                             }
                           }}
                           placeholder="Describe yourself in a sentence or two…"
@@ -759,6 +763,9 @@ export default function Profile() {
                           maxLength={BIO_MAX_LENGTH}
                           disabled={savingBio}
                         />
+                        {bioErrorMsg && (
+                          <p className="profile-bio-error">{bioErrorMsg}</p>
+                        )}
                         <div className="profile-bio-footer">
                           <span className="profile-bio-charcount">
                             {tempBio.length}/{BIO_MAX_LENGTH}
@@ -767,7 +774,7 @@ export default function Profile() {
                             <button
                               type="button"
                               className="profile-btn profile-btn-secondary profile-bio-btn"
-                              onClick={() => setEditingBio(false)}
+                              onClick={() => { setBioErrorMsg(""); setEditingBio(false); }}
                               disabled={savingBio}
                             >
                               Cancel
@@ -796,6 +803,7 @@ export default function Profile() {
                             className="profile-btn profile-btn-secondary profile-bio-edit-btn"
                             onClick={() => {
                               setTempBio(profile?.bio || "");
+                              setBioErrorMsg("");
                               setEditingBio(true);
                             }}
                           >

@@ -249,6 +249,13 @@
   color: #6b7280;
 }
 
+.profile-bio-error {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: #ef4444;
+  line-height: 1.4;
+}
+
 .profile-bio-footer {
   display: flex;
   align-items: center;
