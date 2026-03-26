@@ -334,6 +334,47 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 **Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor course lesson data schema
+
+**Prompt:** Can you refactor this file so every lesson entry is an object array with an object following these fields:
+{
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		}
+	]
+}?
+the full course object would be something like this:
+{
+  title: <title>
+  lessons: 
+  [
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		etc.
+	]
+  ]
+}
+
+**Changes:** Refactored `client/src/data/course-data.js` so every lesson now uses `id`, `title`, and a normalized `sections` array where each section item follows `{ heading, type, content }`. Converted all paragraph/list/image data and moved exercise payloads into `type: "exercise"` section entries.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
+---
+
 ### 2/18/2026 - Add user info API routes for balance, shares, and net worth
 
 **Prompt:** create routes to get a user's information in user-info.mjs
