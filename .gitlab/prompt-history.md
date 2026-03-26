@@ -2581,3 +2581,7 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** Let's make it so that every type of user can set their bio.
 **Changes:** Widened the bio section gate condition in Profile.jsx from partner-only to all users. Owners always see the section (with edit/add button), visitors see it if a bio is set.
 **Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+
+**Prompt:** Implement a profanity filter for the bio.
+**Changes:** Created client/src/auth/bioValidator.js using the same `bad-words` library and obfuscation-check pattern as usernameValidator.js. Imported it in Profile.jsx and added a validation gate in onSaveBio that blocks saving and shows an error if the bio contains inappropriate language.
+**Files Modified:** client/src/auth/bioValidator.js (new), client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md

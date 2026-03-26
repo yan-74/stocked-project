@@ -5,6 +5,7 @@ import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
 import { validateUsername } from "../../auth/usernameValidator";
+import { validateBio } from "../../auth/bioValidator";
 import Skeleton from "../common/Skeleton";
 import GlareHover from "../common/GlareHover";
 import "./Profile.css";
@@ -507,6 +508,13 @@ export default function Profile() {
     const trimmed = tempBio.trim();
     if (trimmed === (profile?.bio || "")) {
       setEditingBio(false);
+      return;
+    }
+
+    // Profanity check before saving
+    const bioError = validateBio(trimmed);
+    if (bioError) {
+      setStatus({ type: "error", text: bioError });
       return;
     }
 
