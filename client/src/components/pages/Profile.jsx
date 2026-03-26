@@ -5,6 +5,7 @@ import { supabase } from "../../supabaseClient";
 import { useAuth } from "../../auth/useAuth";
 import { BADGES } from "../../auth/badges";
 import { validateUsername } from "../../auth/usernameValidator";
+import { validateBio } from "../../auth/bioValidator";
 import Skeleton from "../common/Skeleton";
 import GlareHover from "../common/GlareHover";
 import "./Profile.css";
@@ -186,6 +187,11 @@ export default function Profile() {
   
   const [showUsernameModal, setShowUsernameModal] = useState(false);
   const [tempUsername, setTempUsername] = useState("");
+
+  const [editingBio, setEditingBio] = useState(false);
+  const [tempBio, setTempBio] = useState("");
+  const [savingBio, setSavingBio] = useState(false);
+  const [bioErrorMsg, setBioErrorMsg] = useState("");
   
   const [showResetModal, setShowResetModal] = useState(false);
   const [resettingBalance, setResettingBalance] = useState(false);
@@ -280,7 +286,7 @@ export default function Profile() {
       .from("profiles")
       .update({ avatar_url: publicUrl })
       .eq("id", user.id)
-      .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+      .select("id, username, avatar_url, created_at, badges, account_type, is_partner, bio")
       .single();
 
     setUploadingAvatar(false);
@@ -329,7 +335,7 @@ export default function Profile() {
         if (isOwner && user) {
           const profileResult = await supabase
             .from("profiles")
-            .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+            .select("id, username, avatar_url, created_at, badges, account_type, is_partner, bio")
             .eq("id", targetUserId)
             .maybeSingle();
 
@@ -479,7 +485,7 @@ export default function Profile() {
       .from("profiles")
       .update(updates)
       .eq("id", user.id)
-      .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+      .select("id, username, avatar_url, created_at, badges, account_type, is_partner, bio")
       .single();
 
     if (error) {
@@ -493,6 +499,48 @@ export default function Profile() {
     setLoadingProfile(false);
     setShowUsernameModal(false);
     setTempUsername("");
+  };
+
+  const BIO_MAX_LENGTH = 160;
+
+  const onSaveBio = async () => {
+    if (!user || !isOwner) return;
+
+    const trimmed = tempBio.trim();
+    if (trimmed === (profile?.bio || "")) {
+      setEditingBio(false);
+      return;
+    }
+
+    // Profanity check before saving
+    const profanityError = validateBio(trimmed);
+    if (profanityError) {
+      setBioErrorMsg(profanityError);
+      return;
+    }
+
+    setBioErrorMsg("");
+    setSavingBio(true);
+    setStatus({ type: "", text: "" });
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ bio: trimmed || null })
+      .eq("id", user.id)
+      .select("id, username, avatar_url, created_at, badges, account_type, is_partner, bio")
+      .single();
+
+    setSavingBio(false);
+
+    if (error) {
+      setBioErrorMsg(error.message);
+      return;
+    }
+
+    setProfile(data);
+    setBioErrorMsg("");
+    setEditingBio(false);
+    setStatus({ type: "success", text: "Bio updated successfully!" });
   };
 
   // Viz options save
@@ -603,7 +651,7 @@ export default function Profile() {
       // Reload profile to reflect badge changes
       const { data: profileData } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url, created_at, badges, account_type, is_partner")
+        .select("id, username, avatar_url, created_at, badges, account_type, is_partner, bio")
         .eq("id", user.id)
         .single();
 
@@ -691,6 +739,81 @@ export default function Profile() {
                     </div>
                   )}
                 </div>
+
+                {/* Bio section — owners can edit, visitors see it if set */}
+                {(isOwner || profile?.bio) && (
+                  <div className="profile-bio-section">
+                    {editingBio && isOwner ? (
+                      <div className="profile-bio-edit">
+                        <label htmlFor="profile-bio-input" className="profile-bio-label">
+                          Bio / Tagline
+                        </label>
+                        <textarea
+                          id="profile-bio-input"
+                          className="profile-bio-textarea"
+                          value={tempBio}
+                          onChange={(e) => {
+                            if (e.target.value.length <= BIO_MAX_LENGTH) {
+                              setTempBio(e.target.value);
+                              if (bioErrorMsg) setBioErrorMsg("");
+                            }
+                          }}
+                          placeholder="Describe yourself in a sentence or two…"
+                          rows={3}
+                          maxLength={BIO_MAX_LENGTH}
+                          disabled={savingBio}
+                        />
+                        {bioErrorMsg && (
+                          <p className="profile-bio-error">{bioErrorMsg}</p>
+                        )}
+                        <div className="profile-bio-footer">
+                          <span className="profile-bio-charcount">
+                            {tempBio.length}/{BIO_MAX_LENGTH}
+                          </span>
+                          <div className="profile-bio-actions">
+                            <button
+                              type="button"
+                              className="profile-btn profile-btn-secondary profile-bio-btn"
+                              onClick={() => { setBioErrorMsg(""); setEditingBio(false); }}
+                              disabled={savingBio}
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              className="profile-btn profile-btn-primary profile-bio-btn"
+                              onClick={onSaveBio}
+                              disabled={savingBio}
+                            >
+                              {savingBio ? "Saving…" : "Save"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="profile-bio-display">
+                        {profile?.bio ? (
+                          <p className="profile-bio-text">{profile.bio}</p>
+                        ) : isOwner ? (
+                          <p className="profile-bio-placeholder">No bio set yet.</p>
+                        ) : null}
+                        {isOwner && (
+                          <button
+                            type="button"
+                            className="profile-btn profile-btn-secondary profile-bio-edit-btn"
+                            onClick={() => {
+                              setTempBio(profile?.bio || "");
+                              setBioErrorMsg("");
+                              setEditingBio(true);
+                            }}
+                          >
+                            {profile?.bio ? "Edit bio" : "Add bio"}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {isOwner && (
                   <button

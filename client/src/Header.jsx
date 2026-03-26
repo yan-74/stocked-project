@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: "/courses", label: "Learn" },
   { to: "/portfolio", label: "Portfolio" },
   { to: "/sandbox", label: "Sandbox" },
+  { to: "/partners", label: "Partners" },
   { to: "/about", label: "About Us" },
 ];
 
