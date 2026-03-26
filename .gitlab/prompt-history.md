@@ -2492,3 +2492,51 @@ Partner authorization check failed Cannot read properties of undefined (reading 
 
 **Files Modified:** server/routes/create-course.mjs
 ---
+### 23/3/2026 - Add vizOptions context and persist visualization settings
+
+**Prompt:** Implement a single place (profile settings) to customize chart visuals and persist changes so charts (candlestick and baseline) use the same theme. Use Supabase profiles.settings JSON for logged-in users and localStorage as a fallback for anonymous users.
+**Changes:**
+- Added database migration `supabase/migrations/022_profiles_settings.sql` to add `profiles.settings` (jsonb).
+- Added React context `client/src/context/vizOptionsContext.js` with defaults, localStorage fallback, and Supabase persistence.
+- Updated `client/src/components/Visualizers/BT-Visualizer.jsx` and `client/src/components/Visualizers/Irt-Visualizer.jsx` to consume `vizOptions` from the context and apply chart/series options.
+**Files Modified:** supabase/migrations/022_profiles_settings.sql, client/src/context/vizOptionsContext.js, client/src/components/Visualizers/BT-Visualizer.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx
+---
+
+### 3/24/2026 - Complete chart customization controls in Profile
+
+**Prompt:** Right now we have partial implementation of chart customization implemented, but I need all the following to be added:
+
+Change colors of candle bodies and wicks
+Change background, text, and gridline colors
+Change crosshair width, color, line style, mode (magnet or not)
+Change color of area series
+**Changes:** Expanded chart settings in Profile to include gridline colors, wick colors, crosshair mode/line color/width/style controls, and area series colors; added robust nested viz form updates with safe color handling for legacy saved values; added defaults for new crosshair and area settings; updated realtime visualizer to render an AreaSeries using saved area options.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/context/vizDefaults.js, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Move chart settings into separate drawer
+
+**Prompt:** lets implement this step by step, do the first step only
+**Changes:** Implemented only step 1 of chart-settings UX improvement by moving chart customization controls out of the main profile card and into a separate right-side drawer. Added an `Open Chart Settings` trigger button in Profile and introduced drawer overlay/panel/header/body styles for desktop and mobile widths. Functionality of existing chart controls is unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Group chart settings drawer into sections
+
+**Prompt:** step 2
+**Changes:** Implemented step 2 of the chart settings UX by grouping controls in the chart settings drawer into collapsible sections: Theme, Candles, Crosshair, and Area. Added lightweight accordion styling and kept all existing control behaviors unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Disable unchanged chart save and discard draft on close
+
+**Prompt:** disable Save until something changes, also make it so when u click off the menu on the left it doesnt save ur changes
+**Changes:** Added dirty-state detection for chart settings in Profile so Save is disabled until draft values differ from stored options. Added explicit open/close drawer handlers that initialize the form from persisted settings on open and discard unsaved draft changes on close (including overlay click and close button).
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Add profile chart preview with type toggle
+
+**Prompt:** add the preview of the chart as step 4... should be able to toggle between candlestick and area charts, you can use different data for both, dont touch the visualizers.
+**Changes:** Added a live chart preview block inside the Profile chart settings drawer with a local toggle between Area and Candlestick modes. The preview uses separate sample datasets per mode and applies current draft chart style settings (layout, grid, crosshair, and series colors) without changing runtime visualizer components.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
