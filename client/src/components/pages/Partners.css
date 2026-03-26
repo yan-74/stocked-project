@@ -1,0 +1,7 @@
+/* Partners.css — Partner Hub page styles. Populated in Step 9. */
+
+.partners-page {
+  min-height: calc(100vh - 170px);
+  padding: 2rem;
+  color: #f3f4f6;
+}
