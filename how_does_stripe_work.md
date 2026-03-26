@@ -161,3 +161,8 @@
     - hits same endpoint as above
     - persistPartnerSignupBilling runs 
         - re-fetches from Stripe and writes records
+        - we call it twice because we want to confirm the payment is real before creating the user -> stops us from creating empty auth users
+    
+
+![Claude Graph](image.png)
+Credit: Claude AI
