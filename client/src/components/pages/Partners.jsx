@@ -57,6 +57,13 @@ export default function Partners() {
       })
     : partners;
 
+  // Collapse the expanded card if it gets filtered out by a search change.
+  useEffect(() => {
+    if (expandedId && !filtered.some((p) => p.id === expandedId)) {
+      setExpandedId(null);
+    }
+  }, [filtered, expandedId]);
+
   // Toggle a card open/closed; only one can be expanded at a time.
   function toggleExpand(partnerId) {
     setExpandedId((prev) => (prev === partnerId ? null : partnerId));
