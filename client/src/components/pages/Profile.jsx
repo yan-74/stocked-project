@@ -729,8 +729,8 @@ export default function Profile() {
                   )}
                 </div>
 
-                {/* Bio section — visible to everyone on partner profiles, editable by owner */}
-                {(isPartnerProfile || (isOwner && profile?.account_type === "partner")) && (
+                {/* Bio section — owners can edit, visitors see it if set */}
+                {(isOwner || profile?.bio) && (
                   <div className="profile-bio-section">
                     {editingBio && isOwner ? (
                       <div className="profile-bio-edit">

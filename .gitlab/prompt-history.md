@@ -2577,3 +2577,7 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Changes:** Added explicit email validation feedback to `Register.jsx` for regular signup by introducing `getEmailValidationError(...)` with the same minimum local-part rule (>=3 characters before `@`). The form now shows inline email errors while typing and blocks submission with a specific message when the email local part is too short.
 **Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
 ---
+
+**Prompt:** Let's make it so that every type of user can set their bio.
+**Changes:** Widened the bio section gate condition in Profile.jsx from partner-only to all users. Owners always see the section (with edit/add button), visitors see it if a bio is set.
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
