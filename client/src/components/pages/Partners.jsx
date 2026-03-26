@@ -4,8 +4,16 @@ import { useAuth } from "../../auth/useAuth";
 import Skeleton from "../common/Skeleton";
 import "./Partners.css";
 
+// Derives 1–2 character initials from a username for the avatar fallback.
+function getInitials(username) {
+  if (!username) return "?";
+  const words = username.split(/[\s._-]+/).filter(Boolean);
+  if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  return username.slice(0, 2).toUpperCase();
+}
+
 export default function Partners() {
-  const { isLoggedIn, isPartner, session } = useAuth();
+  const { isLoggedIn, isPartner } = useAuth();
 
   const [partners, setPartners] = useState([]);
   const [stats, setStats] = useState({ partner_count: 0, course_count: 0, lesson_count: 0 });
@@ -171,12 +179,77 @@ export default function Partners() {
 
         {!loading && !error && filtered.length > 0 && (
           <div className="partners-grid">
-            {/* Card grid rendered here — Step 6 replaces this placeholder */}
-            {filtered.map((partner) => (
-              <div key={partner.id} className="partners-card">
-                <p style={{ color: "#f3f4f6" }}>{partner.username}</p>
-              </div>
-            ))}
+            {filtered.map((partner) => {
+              const isExpanded = expandedId === partner.id;
+              const courseCount = partner.courses?.length ?? 0;
+
+              return (
+                <article
+                  key={partner.id}
+                  className={`partners-card${isExpanded ? " partners-card--expanded" : ""}`}
+                >
+                  {/* Clickable card header — toggles the accordion */}
+                  <button
+                    type="button"
+                    className="partners-card-toggle"
+                    onClick={() => toggleExpand(partner.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={`partner-detail-${partner.id}`}
+                  >
+                    <div className="partners-card-header">
+                      {/* Avatar: profile image with initials fallback */}
+                      <div className="partners-avatar">
+                        {partner.avatar_url ? (
+                          <img
+                            src={partner.avatar_url}
+                            alt=""
+                            className="partners-avatar-img"
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                              e.target.nextElementSibling.style.display = "grid";
+                            }}
+                          />
+                        ) : null}
+                        <span
+                          className="partners-avatar-initials"
+                          style={partner.avatar_url ? { display: "none" } : undefined}
+                          aria-hidden="true"
+                        >
+                          {getInitials(partner.username)}
+                        </span>
+                      </div>
+
+                      <div className="partners-card-info">
+                        <h2 className="partners-card-name">{partner.username}</h2>
+                        <p className="partners-card-count">
+                          {courseCount} {courseCount === 1 ? "course" : "courses"}
+                        </p>
+                      </div>
+
+                      {/* Chevron indicates expand/collapse state */}
+                      <span className="partners-card-chevron" aria-hidden="true">
+                        {isExpanded ? "▲" : "▼"}
+                      </span>
+                    </div>
+
+                    {/* Bio shown below the header in collapsed state */}
+                    {partner.bio && (
+                      <p className="partners-card-bio">{partner.bio}</p>
+                    )}
+                  </button>
+
+                  {/* Expandable detail area — rendered in Step 7 */}
+                  {isExpanded && (
+                    <div
+                      id={`partner-detail-${partner.id}`}
+                      className="partners-card-detail"
+                    >
+                      {/* Course list + View Full Profile link will go here */}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
