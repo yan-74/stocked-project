@@ -31,6 +31,10 @@ dist-ssr
 .env.production.local
 
 # Coverage
-/server/coverage
+coverage/
+**/coverage/
+.nyc_output/
+lcov.info
+*.lcov
 
 *.stryker-tmp

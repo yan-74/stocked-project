@@ -55,6 +55,7 @@ build-frontend:
   script:
     - '[ -n "$VITE_SUPABASE_URL" ] || (echo "Missing VITE_SUPABASE_URL CI variable" && exit 1)'
     - '[ -n "$VITE_SUPABASE_ANON_KEY" ] || (echo "Missing VITE_SUPABASE_ANON_KEY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
     - cd client && npm run build
   artifacts:
     expire_in: 1 days
@@ -120,8 +121,17 @@ deploy:
     - '[ -n "$SUPABASE_URL" ] || (echo "Missing SUPABASE_URL CI variable" && exit 1)'
     - '[ -n "$SUPABASE_SERVICE_KEY" ] || (echo "Missing SUPABASE_SERVICE_KEY CI variable" && exit 1)'
     - '[ -n "$FINNHUB_API_KEY" ] || (echo "Missing FINNHUB_API_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_SECRET_KEY" ] || (echo "Missing STRIPE_SECRET_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_PRICE_ID_MONTHLY" ] || (echo "Missing STRIPE_PRICE_ID_MONTHLY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
     #set env variables on Azure
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS"
+    - |
+      APP_SETTINGS="WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRICE_ID_MONTHLY=$STRIPE_PRICE_ID_MONTHLY VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY"
+      [ -n "$VITE_STRIPE_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_RETURN_PATH" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_RETURN_PATH=$VITE_STRIPE_RETURN_PATH"
+      [ -n "$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT=$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT"
+      az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --settings $APP_SETTINGS
     # VITE_* variables are build-time only and are read during build-frontend.
     # ensure the web app is running before deploying
     - "az webapp start --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME"

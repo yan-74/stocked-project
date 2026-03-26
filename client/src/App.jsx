@@ -10,6 +10,7 @@ import Portfolio from "./components/pages/Portfolio";
 import Sandbox from "./components/pages/Sandbox";
 import About from "./components/pages/About";
 import Profile from "./components/pages/Profile";
+import Billing from "./components/pages/Billing";
 import CreateCourse from "./components/pages/CreateCourse";
 import ResetPasswordRequest from "./components/pages/ResetPasswordRequest";
 import ResetPassword from "./components/pages/ResetPassword";
@@ -42,9 +43,11 @@ export default function App() {
             )}
           />
 
-          <Route path="courses" element={<Courses />} />
-          <Route path="courses/:courseId" element={<Course />} />
-          <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+          <Route element={<ProtectedRoute requireAuth={false} denyPartner partnerRedirectTo="/profile" />}>
+            <Route path="courses" element={<Courses />} />
+            <Route path="courses/:courseId" element={<Course />} />
+            <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
+          </Route>
 
           <Route path="portfolio" element={<Portfolio />} />
           <Route
@@ -56,16 +59,18 @@ export default function App() {
             )}
           />
           <Route path="about" element={<About />} />
+          <Route path="profile/:userId" element={<Profile />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="reset-password-request" element={<ResetPasswordRequest />} />
           <Route path="reset-password" element={<ResetPassword />} />
 
           {/* Protected routes */}
-          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute requireAuth />}>
             <Route path="courses/create" element={<CreateCourse />} />
             <Route path="courses/:courseId/edit" element={<CreateCourse />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="billing" element={<Billing />} />
           </Route>
         </Route>
       </Routes>

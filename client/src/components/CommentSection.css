@@ -249,6 +249,28 @@
   min-width: 0;
 }
 
+.comment-card-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.comment-card-profile-link:hover .comment-card-username,
+.comment-card-profile-link:focus-visible .comment-card-username {
+  color: #86efac;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.comment-card-profile-link:focus-visible {
+  outline: 2px solid rgba(74, 222, 128, 0.65);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
 .comment-card-avatar {
   width: 60px;
   height: 60px;
