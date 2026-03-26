@@ -61,7 +61,6 @@
     - calls upsert methods
 
 ## Route Handlers
-//TODO EXPLAIN
 - POST /create-partner-signup-intent
     - Partner Signup Flow
     - Bills before account is created
