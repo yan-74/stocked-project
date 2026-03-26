@@ -21,7 +21,14 @@ const PARTNER_ROLLBACK_ACCOUNT_ENDPOINT =
 const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const normalized = String(email || "").trim().toLowerCase();
+  const match = normalized.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/);
+  if (!match) {
+    return false;
+  }
+
+  const localPart = match[1];
+  return localPart.length >= 3;
 }
 
 function PartnerBillingForm({ intentType, onReady, onElementChange }) {
@@ -108,6 +115,9 @@ export default function Register() {
   const [isPartnerPaymentComplete, setIsPartnerPaymentComplete] = useState(false);
   const [confirmPartnerPaymentFn, setConfirmPartnerPaymentFn] = useState(null);
   const partnerEmailRef = useRef("");
+  const lastPartnerBillingEmailRef = useRef("");
+  const partnerBillingDebounceTimerRef = useRef(null);
+  const emailExistsCacheRef = useRef(new Map());
 
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -198,6 +208,29 @@ export default function Register() {
     partnerEmailRef.current = email;
   }, [email]);
 
+  const checkEmailExists = useCallback(async (rawEmail, { useCache = false } = {}) => {
+    const normalizedEmail = String(rawEmail || "").trim().toLowerCase();
+
+    if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
+      throw new Error("Please enter a valid email before payment.");
+    }
+
+    if (useCache && emailExistsCacheRef.current.has(normalizedEmail)) {
+      return emailExistsCacheRef.current.get(normalizedEmail);
+    }
+
+    const res = await fetch(`/api/auth/email-exists?email=${encodeURIComponent(normalizedEmail)}`);
+    const json = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(json?.error || "Failed to verify email.");
+    }
+
+    const exists = Boolean(json?.exists);
+    emailExistsCacheRef.current.set(normalizedEmail, exists);
+    return exists;
+  }, []);
+
   const initializePartnerBilling = useCallback(async (emailForIntent = null) => {
     if (!STRIPE_PUBLISHABLE_KEY) {
       setPartnerBillingError("Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY to the client environment.");
@@ -215,6 +248,16 @@ export default function Register() {
     try {
       const rawEmail = typeof emailForIntent === "string" ? emailForIntent : partnerEmailRef.current;
       const trimmedEmail = rawEmail.trim().toLowerCase();
+
+      if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+        throw new Error("Enter a valid email to set up partner billing.");
+      }
+
+      const exists = await checkEmailExists(trimmedEmail, { useCache: true });
+      if (exists) {
+        throw new Error("This email is already registered. Please log in instead.");
+      }
+
       const response = await fetch(PARTNER_CREATE_INTENT_ENDPOINT, {
         method: "POST",
         headers: {
@@ -250,15 +293,54 @@ export default function Register() {
     } finally {
       setLoadingPartnerBilling(false);
     }
-  }, []);
+  }, [checkEmailExists]);
 
   useEffect(() => {
     if (accountType !== "partner") {
+      lastPartnerBillingEmailRef.current = "";
+      if (partnerBillingDebounceTimerRef.current) {
+        clearTimeout(partnerBillingDebounceTimerRef.current);
+        partnerBillingDebounceTimerRef.current = null;
+      }
       return;
     }
 
-    void initializePartnerBilling();
-  }, [accountType, initializePartnerBilling]);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail || !isValidEmail(normalizedEmail)) {
+      if (partnerBillingDebounceTimerRef.current) {
+        clearTimeout(partnerBillingDebounceTimerRef.current);
+        partnerBillingDebounceTimerRef.current = null;
+      }
+      setPartnerClientSecret("");
+      setPartnerPaymentVerified(false);
+      setIsPartnerPaymentComplete(false);
+      setConfirmPartnerPaymentFn(null);
+      setPartnerBillingError("Enter a valid email (at least 3 characters before @) to set up partner billing.");
+      return;
+    }
+
+    if (lastPartnerBillingEmailRef.current === normalizedEmail) {
+      return;
+    }
+
+    if (partnerBillingDebounceTimerRef.current) {
+      clearTimeout(partnerBillingDebounceTimerRef.current);
+      partnerBillingDebounceTimerRef.current = null;
+    }
+
+    partnerBillingDebounceTimerRef.current = setTimeout(() => {
+      lastPartnerBillingEmailRef.current = normalizedEmail;
+      void initializePartnerBilling(normalizedEmail);
+    }, 450);
+
+    return () => {
+      if (partnerBillingDebounceTimerRef.current) {
+        clearTimeout(partnerBillingDebounceTimerRef.current);
+        partnerBillingDebounceTimerRef.current = null;
+      }
+    };
+  }, [accountType, email, initializePartnerBilling]);
 
   useEffect(() => {
     const oauthAccountType = new URLSearchParams(window.location.search).get("oauthAccountType");
@@ -342,7 +424,7 @@ export default function Register() {
     setShowPartnerModal(false);
   };
 
-  const verifyPartnerPayment = useCallback(async ({ paymentIntentId, setupIntentId }) => {
+  const verifyPartnerPayment = useCallback(async ({ paymentIntentId, setupIntentId, userId, email }) => {
     try {
       setPartnerBillingError("");
       const response = await fetch(PARTNER_VERIFY_PAYMENT_ENDPOINT, {
@@ -354,6 +436,8 @@ export default function Register() {
           paymentIntentId,
           setupIntentId,
           subscriptionId: partnerSubscriptionId || null,
+          userId: userId || null,
+          email: email || null,
         }),
       });
 
@@ -411,7 +495,7 @@ export default function Register() {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
-      setMsg("Please enter a valid email.");
+      setMsg("Please enter a valid email (at least 3 characters before @).");
       return;
     }
     if (!pw || !confirm) {
@@ -440,14 +524,9 @@ export default function Register() {
         return;
       }
       // 1) precheck email exists (server-side, reliable)
-      const res = await fetch(`/api/auth/email-exists?email=${encodeURIComponent(trimmedEmail)}`);
-      const json = await res.json();
+      const emailExists = await checkEmailExists(trimmedEmail);
 
-      if (!res.ok) {
-        throw new Error(json?.error || "Failed to verify email.");
-      }
-
-      if (json.exists) {
+      if (emailExists) {
         // Redirect to login with helpful message + prefilled email
         navigate("/login", {
           replace: true,
@@ -463,35 +542,54 @@ export default function Register() {
         throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
       }
 
-      // 2) create account first for partner flow, then charge.
+      let paymentResult = null;
+
+      // 2) For partner accounts: confirm/verify billing first so no auth user is created when payment fails.
+      if (accountType === "partner" && !partnerPaymentVerified) {
+        if (typeof confirmPartnerPaymentFn !== "function") {
+          throw new Error("Payment form is not ready yet. Please wait a moment and try again.");
+        }
+
+        const existsBeforePayment = await checkEmailExists(trimmedEmail);
+        if (existsBeforePayment) {
+          navigate("/login", {
+            replace: true,
+            state: {
+              prefillEmail: trimmedEmail,
+              msg: "This email is already registered. Please log in instead.",
+            },
+          });
+          return;
+        }
+
+        setPartnerPaymentMessage("Processing payment...");
+        paymentResult = await confirmPartnerPaymentFn();
+        const verifiedBeforeSignup = await verifyPartnerPayment({
+          ...paymentResult,
+          userId: null,
+          email: trimmedEmail,
+        });
+
+        if (!verifiedBeforeSignup) {
+          throw new Error("Payment verification failed. Signup was cancelled.");
+        }
+      }
+
+      // 3) Create account only after payment has been confirmed for partner flow.
       const registrationData = await register(trimmedEmail, pw, username.trim(), accountType);
 
-      if (accountType === "partner" && !partnerPaymentVerified) {
+      // 4) Persist billing mappings/rows now that we have a user id.
+      if (accountType === "partner") {
         const createdUserId = registrationData?.user?.id || null;
+        const verifiedAfterSignup = await verifyPartnerPayment({
+          paymentIntentId: paymentResult?.paymentIntentId || null,
+          setupIntentId: paymentResult?.setupIntentId || null,
+          userId: createdUserId,
+          email: trimmedEmail,
+        });
 
-        try {
-          setPartnerPaymentMessage("Processing payment...");
-          const paymentResult = await confirmPartnerPaymentFn();
-          const verified = await verifyPartnerPayment(paymentResult);
-
-          if (!verified) {
-            throw new Error("Payment verification failed. Signup was cancelled.");
-          }
-        } catch (paymentError) {
-          if (createdUserId) {
-            setPartnerPaymentMessage("Payment failed. Rolling back account...");
-            try {
-              await rollbackPartnerSignupAccount({
-                userId: createdUserId,
-                email: trimmedEmail,
-                password: pw,
-              });
-            } catch (rollbackError) {
-              throw new Error(`${paymentError?.message || "Payment failed."} Account rollback failed: ${rollbackError?.message || "unknown error"}`);
-            }
-          }
-
-          throw paymentError;
+        if (!verifiedAfterSignup) {
+          throw new Error("Partner billing could not be verified after account creation.");
         }
       }
 

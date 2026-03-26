@@ -261,14 +261,9 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 
 ### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
 
-**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?**Changes:** Designed environment-based switching strategy using: 
-.env for cloud, 
-.env.local for local, 
-dotenv.config({ path: process.env.ENV_FILE || '.env' }),
-dev and dev:local scripts in root/server/client
-Enabled clean environment separation without manual file editing.
+**Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
+**Changes:** Designed environment-based switching strategy using `.env` for cloud, `.env.local` for local, `dotenv.config({ path: process.env.ENV_FILE || '.env' })`, and `dev`/`dev:local` scripts in root/server/client. Enabled clean environment separation without manual file editing.
 **Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
-
 
 ---
 
@@ -2540,3 +2535,38 @@ Change color of area series
 **Prompt:** add the preview of the chart as step 4... should be able to toggle between candlestick and area charts, you can use different data for both, dont touch the visualizers.
 **Changes:** Added a live chart preview block inside the Profile chart settings drawer with a local toggle between Area and Candlestick modes. The preview uses separate sample datasets per mode and applies current draft chart style settings (layout, grid, crosshair, and series colors) without changing runtime visualizer components.
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+
+---
+
+### 3/26/2026 - Persist partner signup billing records
+
+**Prompt:** stripe_customer_id isn't being stored in the db,
+the payments table isn't being updated,
+and the subscriptions table isn't being updated,
+can we make it so that whenever someone creates a partner account those tables are updated accordingly?
+**Changes:** Updated `server/routes/payments.mjs` to persist verified partner-signup billing data by saving `profiles.stripe_customer_id`, upserting `subscriptions` records from Stripe subscription lifecycle fields, and upserting `payments` records from PaymentIntent/SetupIntent outcomes. Added retry logic for profile mapping to handle profile-trigger timing races after auth signup. Updated partner register flow in `client/src/components/pages/Register.jsx` so verification always runs after account creation (including already-verified checkout paths) and sends `userId` context for persistence. Added and updated route tests in `server/test/payments.test.js` to cover the new persistence behavior and new profile update query chain.
+**Files Modified:** server/routes/payments.mjs, client/src/components/pages/Register.jsx, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Fix partner checkout conflict and signup ordering
+
+**Prompt:** Got the bug in the joined image:
+the account was still added to supabase auth.
+let's first make the checkout work and look at why it was still allowed to pass afterwards
+**Changes:** Fixed partner checkout persistence by replacing `payments` upsert-on-partial-unique-index logic in `server/routes/payments.mjs` with explicit `select -> update/insert`, eliminating the `ON CONFLICT` runtime error. Updated partner registration ordering in `client/src/components/pages/Register.jsx` to confirm/verify payment before creating the auth account, then run a second verification call after signup with `userId` to persist `profiles.stripe_customer_id`, `subscriptions`, and `payments` rows. Updated `server/test/payments.test.js` to match the new payment persistence flow and re-ran payments route tests successfully.
+**Files Modified:** server/routes/payments.mjs, client/src/components/pages/Register.jsx, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Validate email before partner payment flow
+
+**Prompt:** Is there a way to validate the email before letting the payment go through?
+**Changes:** Updated partner registration flow in `client/src/components/pages/Register.jsx` to gate partner billing setup and payment confirmation behind email validation. The flow now requires a valid email format and checks `/api/auth/email-exists` before initializing Stripe partner billing intent; it also blocks payment confirmation if the email becomes invalid or already-registered and redirects to login for existing emails.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Tighten email validation and debounce partner email checks
+
+**Prompt:** please implement that, and the debounce for email checking
+**Changes:** Tightened email validation in both client and server auth flow to require at least 3 characters before `@` (so addresses like `a@gmail.com` are rejected). Added debounced partner email checking in `Register.jsx` (450ms) to avoid firing `/api/auth/email-exists` on every keystroke, added a small client cache for repeated checks, and reused the same email-exists helper in submit prechecks.
+**Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
+---
