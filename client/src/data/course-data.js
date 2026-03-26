@@ -172,6 +172,48 @@ const courses = [
       }
     ]
   },
+  {
+    id: 2,
+    title: "What is investing?",
+    lessons: [
+      {
+        title: "What is an investor?",
+        sections: [
+          {
+            heading: "What is an investor?",
+            paragraphs: [
+              "You often hear about people saying they're investors... But what does that mean? Investors are simply people who loan money to other people/companies in the hopes of getting a positive return called profit. The most traded item is usually stocks but it shifts with the market, though, in terms of long-term investments, people tend to go for ETFs and index funds. When you invest you can invest in many things:"
+            ],
+            list: [
+              "Stocks",
+              "ETFs",
+              "Mutual Funds",
+              "Bonds",
+              "GIs/CDs",
+              "Index Funds",
+              "Real estate investment trusts (REITs)",
+              "Options",
+              "Crypto",
+              "Commodities",
+              "Cash equivalents"
+            ],
+          },
+        ],
+        exercises: [
+          {
+            title: "What's the most popular investing medium?",
+            type: "multiple-choice",
+            options: [
+              { value: "Stocks", label: "Stocks" },
+              { value: "Bonds", label: "Bonds" },
+              { value: "Options", label: "Options" },
+            ],
+            correctAnswer: "Stocks",
+          },
+        ],
+      },
+    ]
+  },
 ];
 
 export default courses;
