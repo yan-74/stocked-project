@@ -208,6 +208,94 @@
   opacity: 1;
 }
 
+/* Bio Section */
+.profile-bio-section {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.profile-bio-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #9ca3af;
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+.profile-bio-textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.35rem;
+  color: #f3f4f6;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 0.55rem 0.65rem;
+  resize: vertical;
+  min-height: 3.5rem;
+  transition: border-color 200ms ease;
+  box-sizing: border-box;
+}
+
+.profile-bio-textarea:focus {
+  outline: none;
+  border-color: #34d399;
+}
+
+.profile-bio-textarea::placeholder {
+  color: #6b7280;
+}
+
+.profile-bio-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  gap: 0.5rem;
+}
+
+.profile-bio-charcount {
+  font-size: 0.72rem;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-bio-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.profile-bio-btn {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.profile-bio-display {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.profile-bio-text {
+  font-size: 0.88rem;
+  color: #d1d5db;
+  line-height: 1.5;
+  margin: 0;
+  font-style: italic;
+}
+
+.profile-bio-placeholder {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.profile-bio-edit-btn {
+  width: 100%;
+}
+
 /* Form Section */
 .profile-form {
   display: grid;
