@@ -491,28 +491,6 @@ export default function Register() {
     setConfirmPartnerPaymentFn(() => fn);
   }, []);
 
-  const rollbackPartnerSignupAccount = useCallback(async ({ userId, email, password }) => {
-    const response = await fetch(PARTNER_ROLLBACK_ACCOUNT_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        userId,
-        email,
-        password,
-      }),
-    });
-
-    const payload = await response.json().catch(() => ({}));
-
-    if (!response.ok || !payload?.deleted) {
-      throw new Error(payload?.error || "Failed to roll back partner account.");
-    }
-
-    return true;
-  }, []);
-
   const onSubmit = async (e) => {
     e.preventDefault();
     setMsg("");
