@@ -2570,3 +2570,10 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Changes:** Tightened email validation in both client and server auth flow to require at least 3 characters before `@` (so addresses like `a@gmail.com` are rejected). Added debounced partner email checking in `Register.jsx` (450ms) to avoid firing `/api/auth/email-exists` on every keystroke, added a small client cache for repeated checks, and reused the same email-exists helper in submit prechecks.
 **Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
 ---
+
+### 3/26/2026 - Add regular signup email length validation feedback
+
+**Prompt:** Can we add the email length check to the current regular user signup form?
+**Changes:** Added explicit email validation feedback to `Register.jsx` for regular signup by introducing `getEmailValidationError(...)` with the same minimum local-part rule (>=3 characters before `@`). The form now shows inline email errors while typing and blocks submission with a specific message when the email local part is too short.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---

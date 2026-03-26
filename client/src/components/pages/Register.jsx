@@ -31,6 +31,25 @@ function isValidEmail(email) {
   return localPart.length >= 3;
 }
 
+function getEmailValidationError(email) {
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized) {
+    return "Email is required.";
+  }
+
+  const match = normalized.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/);
+  if (!match) {
+    return "Please enter a valid email.";
+  }
+
+  const localPart = match[1];
+  if (localPart.length < 3) {
+    return "Email must have at least 3 characters before @.";
+  }
+
+  return null;
+}
+
 function PartnerBillingForm({ intentType, onReady, onElementChange }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -129,10 +148,15 @@ export default function Register() {
     if (!username.trim()) return null;
     return validateUsername(username);
   }, [username]);
+  const emailError = useMemo(() => {
+    if (!email.trim()) return null;
+    return getEmailValidationError(email);
+  }, [email]);
 
   const canSubmit = useMemo(() => {
     const e = email.trim();
     if (!e || !isValidEmail(e)) return false;
+    if (emailError) return false;
     if (!pw || !confirm) return false;
     if (pw !== confirm) return false;
     if (pwError) return false;
@@ -148,6 +172,7 @@ export default function Register() {
     confirm,
     pwError,
     usernameError,
+    emailError,
     accountType,
     partnerPaymentVerified,
     loadingPartnerBilling,
@@ -494,8 +519,9 @@ export default function Register() {
 
     const trimmedEmail = email.trim().toLowerCase();
 
-    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
-      setMsg("Please enter a valid email (at least 3 characters before @).");
+    const validationMessage = getEmailValidationError(trimmedEmail);
+    if (validationMessage) {
+      setMsg(validationMessage);
       return;
     }
     if (!pw || !confirm) {
@@ -652,6 +678,12 @@ export default function Register() {
               autoComplete="email"
               disabled={loading}
             />
+
+            {emailError && (
+              <div className="register-field-error">
+                {emailError}
+              </div>
+            )}
 
             <PasswordField
               placeholder="Password"
