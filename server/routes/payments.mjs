@@ -8,6 +8,71 @@ const router = express.Router();
 
 let stripeClientFactoryOverride = null;
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+
+function normalizeSubscriptionStatus(status) {
+  const normalized = String(status || '').trim().toLowerCase();
+  const allowed = new Set([
+    'incomplete',
+    'incomplete_expired',
+    'trialing',
+    'active',
+    'past_due',
+    'canceled',
+    'unpaid',
+    'paused',
+  ]);
+
+  if (allowed.has(normalized)) {
+    return normalized;
+  }
+
+  return 'incomplete';
+}
+
+function normalizePaymentStatus(status) {
+  const normalized = String(status || '').trim().toLowerCase();
+
+  if (normalized === 'succeeded') return 'succeeded';
+  if (normalized === 'failed') return 'failed';
+  if (normalized === 'processing') return 'processing';
+  if (normalized === 'requires_action') return 'requires_action';
+  if (normalized === 'canceled') return 'canceled';
+  if (normalized === 'refunded') return 'refunded';
+
+  // Map Stripe intermediate/unknown states into the supported schema enum.
+  return 'pending';
+}
+
+function toIsoTimestamp(unixSeconds) {
+  if (!Number.isFinite(unixSeconds)) {
+    return null;
+  }
+
+  return new Date(Number(unixSeconds) * 1000).toISOString();
+}
+
+function safeInteger(value, fallback = 0) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) {
+    return fallback;
+  }
+
+  return Math.max(0, Math.round(numeric));
+}
+
+function normalizeCurrency(value) {
+  const normalized = String(value || 'usd').trim().toLowerCase();
+  if (normalized.length === 3) {
+    return normalized;
+  }
+
+  return 'usd';
+}
+
 
 function getStripeClient() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -55,14 +120,27 @@ async function getProfileStripeCustomerId(userId) {
 }
 
 async function saveProfileStripeCustomerId(userId, stripeCustomerId) {
-  const { error } = await supabase
-    .from('profiles')
-    .update({ stripe_customer_id: stripeCustomerId })
-    .eq('id', userId);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ stripe_customer_id: stripeCustomerId })
+      .eq('id', userId)
+      .select('id')
+      .maybeSingle();
 
-  if (error) {
-    throw new Error(`Failed to save Stripe customer mapping: ${error.message}`);
+    if (error) {
+      throw new Error(`Failed to save Stripe customer mapping: ${error.message}`);
+    }
+
+    if (data?.id) {
+      return;
+    }
+
+    // Newly created auth users can race profile-trigger materialization.
+    await sleep(150 * attempt);
   }
+
+  throw new Error('Failed to save Stripe customer mapping: profile not found for this user');
 }
 
 async function getOrCreateStripeCustomer({ stripe, userId, email }) {
@@ -141,6 +219,183 @@ async function createSubscriptionCheckout({ stripe, customerId, userId = null })
   };
 }
 
+async function upsertSubscriptionRecord({ userId, stripeCustomerId, subscription }) {
+  if (!userId || !subscription?.id) {
+    return null;
+  }
+
+  const subscriptionItem = Array.isArray(subscription.items?.data) ? subscription.items.data[0] : null;
+  const stripePriceId = subscriptionItem?.price?.id || null;
+
+  const payload = {
+    user_id: userId,
+    stripe_customer_id: stripeCustomerId || String(subscription.customer || ''),
+    stripe_subscription_id: subscription.id,
+    stripe_price_id: stripePriceId,
+    status: normalizeSubscriptionStatus(subscription.status),
+    cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
+    current_period_start: toIsoTimestamp(subscription.current_period_start),
+    current_period_end: toIsoTimestamp(subscription.current_period_end),
+    canceled_at: toIsoTimestamp(subscription.canceled_at),
+    trial_start: toIsoTimestamp(subscription.trial_start),
+    trial_end: toIsoTimestamp(subscription.trial_end),
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .upsert(payload, {
+      onConflict: 'stripe_subscription_id',
+    })
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to upsert subscription record: ${error.message}`);
+  }
+
+  return data?.id || null;
+}
+
+async function upsertPaymentRecord({
+  userId,
+  subscriptionRecordId,
+  stripeCustomerId,
+  stripeSubscriptionId,
+  paymentIntent,
+  setupIntentId,
+}) {
+  if (!userId) {
+    return null;
+  }
+
+  const amountCents = safeInteger(paymentIntent?.amount_received ?? paymentIntent?.amount ?? 0);
+  const currency = normalizeCurrency(paymentIntent?.currency || 'usd');
+  const rawPaidAt = paymentIntent?.created;
+  const status = paymentIntent
+    ? normalizePaymentStatus(paymentIntent.status)
+    : normalizePaymentStatus(setupIntentId ? 'processing' : 'pending');
+
+  const payload = {
+    user_id: userId,
+    subscription_id: subscriptionRecordId,
+    stripe_customer_id: stripeCustomerId || null,
+    stripe_subscription_id: stripeSubscriptionId || null,
+    stripe_invoice_id: paymentIntent?.invoice || null,
+    stripe_payment_intent_id: paymentIntent?.id || null,
+    amount_cents: amountCents,
+    currency,
+    status,
+    failure_code: paymentIntent?.last_payment_error?.code || null,
+    failure_message: paymentIntent?.last_payment_error?.message || null,
+    paid_at: paymentIntent?.status === 'succeeded' ? toIsoTimestamp(rawPaidAt) : null,
+    metadata: {
+      supabase_user_id: userId,
+      partner_signup: true,
+      setup_intent_id: setupIntentId || null,
+    },
+    updated_at: new Date().toISOString(),
+  };
+
+  // PostgREST upsert cannot target our partial unique indexes reliably.
+  // Use explicit lookup+update for payment intents, insert otherwise.
+  if (paymentIntent?.id) {
+    const { data: existing, error: findError } = await supabase
+      .from('payments')
+      .select('id')
+      .eq('stripe_payment_intent_id', paymentIntent.id)
+      .maybeSingle();
+
+    if (findError) {
+      throw new Error(`Failed to lookup existing payment record: ${findError.message}`);
+    }
+
+    if (existing?.id) {
+      const { data, error } = await supabase
+        .from('payments')
+        .update(payload)
+        .eq('id', existing.id)
+        .select('id')
+        .maybeSingle();
+
+      if (error) {
+        throw new Error(`Failed to update payment record: ${error.message}`);
+      }
+
+      return data?.id || null;
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('payments')
+    .insert(payload)
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to insert payment record: ${error.message}`);
+  }
+
+  return data?.id || null;
+}
+
+async function persistPartnerSignupBilling({
+  stripe,
+  userId,
+  subscriptionId,
+  paymentIntentId,
+  setupIntentId,
+}) {
+  if (!userId) {
+    return null;
+  }
+
+  let subscription = null;
+  if (subscriptionId) {
+    subscription = await stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ['latest_invoice.payment_intent'],
+    });
+  }
+
+  let paymentIntent = null;
+  if (paymentIntentId) {
+    paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+  } else if (subscription?.latest_invoice?.payment_intent) {
+    paymentIntent = subscription.latest_invoice.payment_intent;
+  }
+
+  const stripeCustomerId = String(
+    paymentIntent?.customer
+      || subscription?.customer
+      || ''
+  ).trim() || null;
+
+  if (stripeCustomerId) {
+    await saveProfileStripeCustomerId(userId, stripeCustomerId);
+  }
+
+  const subscriptionRecordId = await upsertSubscriptionRecord({
+    userId,
+    stripeCustomerId,
+    subscription,
+  });
+
+  const paymentRecordId = await upsertPaymentRecord({
+    userId,
+    subscriptionRecordId,
+    stripeCustomerId,
+    stripeSubscriptionId: subscription?.id || subscriptionId || null,
+    paymentIntent,
+    setupIntentId,
+  });
+
+  return {
+    stripeCustomerId,
+    subscriptionRecordId,
+    paymentRecordId,
+  };
+}
+
 // Public endpoint used before account creation to initialize partner signup billing.
 router.post('/create-partner-signup-intent', async (req, res) => {
   try {
@@ -172,44 +427,62 @@ router.post('/verify-partner-signup-payment', async (req, res) => {
     const paymentIntentId = typeof req.body?.paymentIntentId === 'string' ? req.body.paymentIntentId.trim() : '';
     const setupIntentId = typeof req.body?.setupIntentId === 'string' ? req.body.setupIntentId.trim() : '';
     const subscriptionId = typeof req.body?.subscriptionId === 'string' ? req.body.subscriptionId.trim() : '';
+    const userId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
 
     if (!paymentIntentId && !setupIntentId && !subscriptionId) {
       return res.status(400).json({ error: 'A paymentIntentId, setupIntentId, or subscriptionId is required.' });
     }
 
+    let payload;
+
     if (paymentIntentId) {
       const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
       const verified = paymentIntent?.status === 'succeeded';
-      return res.status(200).json({
+      payload = {
         verified,
         type: 'payment_intent',
         id: paymentIntentId,
         status: paymentIntent?.status || null,
         message: verified ? 'Partner signup payment verified.' : 'Payment intent is not succeeded.',
-      });
-    }
-
-    if (setupIntentId) {
+      };
+    } else if (setupIntentId) {
       const setupIntent = await stripe.setupIntents.retrieve(setupIntentId);
       const verified = setupIntent?.status === 'succeeded';
-      return res.status(200).json({
+      payload = {
         verified,
         type: 'setup_intent',
         id: setupIntentId,
         status: setupIntent?.status || null,
         message: verified ? 'Partner signup payment method verified.' : 'Setup intent is not succeeded.',
-      });
+      };
+    } else {
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      const verified = ['active', 'trialing'].includes(subscription?.status || '');
+      payload = {
+        verified,
+        type: 'subscription',
+        id: subscriptionId,
+        status: subscription?.status || null,
+        message: verified ? 'Partner signup subscription verified.' : 'Subscription is not active yet.',
+      };
     }
 
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-    const verified = ['active', 'trialing'].includes(subscription?.status || '');
-    return res.status(200).json({
-      verified,
-      type: 'subscription',
-      id: subscriptionId,
-      status: subscription?.status || null,
-      message: verified ? 'Partner signup subscription verified.' : 'Subscription is not active yet.',
-    });
+    if (payload.verified && userId) {
+      const persistence = await persistPartnerSignupBilling({
+        stripe,
+        userId,
+        subscriptionId,
+        paymentIntentId,
+        setupIntentId,
+      });
+
+      payload = {
+        ...payload,
+        persistence,
+      };
+    }
+
+    return res.status(200).json(payload);
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Failed to verify partner signup payment' });
   }

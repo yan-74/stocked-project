@@ -33,6 +33,7 @@ function buildStripeStub() {
       }),
       retrieve: sinon.stub().resolves({
         id: 'sub_test_123',
+        customer: 'cus_test_123',
         status: 'active',
       }),
     },
@@ -43,6 +44,10 @@ function buildStripeStub() {
       }),
       retrieve: sinon.stub().resolves({
         id: 'pi_test_123',
+        customer: 'cus_test_123',
+        amount: 0,
+        amount_received: 0,
+        currency: 'usd',
         status: 'succeeded',
       }),
     },
@@ -85,13 +90,27 @@ function stubProfilesStripeCustomerId(initialValues = {}) {
         };
       },
       update: (values) => ({
-        eq: async (field, userId) => {
+        eq: (field, userId) => {
           if (field !== 'id') {
             throw new Error(`Unexpected update filter field in test: ${field}`);
           }
 
           store.set(userId, values.stripe_customer_id);
-          return { error: null };
+
+          return {
+            select: (selectColumns) => {
+              if (selectColumns !== 'id') {
+                throw new Error(`Unexpected update select columns in test: ${selectColumns}`);
+              }
+
+              return {
+                maybeSingle: async () => ({
+                  data: { id: userId },
+                  error: null,
+                }),
+              };
+            },
+          };
         },
       }),
     };
@@ -173,6 +192,108 @@ describe('Payments routes', () => {
       message: 'Partner signup payment verified.',
     });
     expect(stripeStub.paymentIntents.retrieve.calledOnceWithExactly('pi_test_123')).to.equal(true);
+  });
+
+  it('POST /api/payments/verify-partner-signup-payment -> persists partner billing records when userId is provided', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.callsFake((tableName) => {
+      if (tableName === 'profiles') {
+        return {
+          update: (values) => ({
+            eq: (field, userId) => {
+              expect(field).to.equal('id');
+              expect(userId).to.equal('user-1');
+              expect(values).to.deep.equal({ stripe_customer_id: 'cus_test_123' });
+              return {
+                select: (columns) => {
+                  expect(columns).to.equal('id');
+                  return {
+                    maybeSingle: async () => ({ data: { id: 'user-1' }, error: null }),
+                  };
+                },
+              };
+            },
+          }),
+        };
+      }
+
+      if (tableName === 'subscriptions') {
+        return {
+          upsert: (values, options) => {
+            expect(options).to.deep.equal({ onConflict: 'stripe_subscription_id' });
+            expect(values).to.include({
+              user_id: 'user-1',
+              stripe_customer_id: 'cus_test_123',
+              stripe_subscription_id: 'sub_test_123',
+              status: 'active',
+            });
+            return {
+              select: (columns) => {
+                expect(columns).to.equal('id');
+                return {
+                  maybeSingle: async () => ({ data: { id: 99 }, error: null }),
+                };
+              },
+            };
+          },
+        };
+      }
+
+      if (tableName === 'payments') {
+        return {
+          select: (columns) => {
+            expect(columns).to.equal('id');
+            return {
+              eq: (field, value) => {
+                expect(field).to.equal('stripe_payment_intent_id');
+                expect(value).to.equal('pi_test_123');
+                return {
+                  maybeSingle: async () => ({ data: null, error: null }),
+                };
+              },
+            };
+          },
+          insert: (values) => {
+            expect(values).to.include({
+              user_id: 'user-1',
+              subscription_id: 99,
+              stripe_customer_id: 'cus_test_123',
+              stripe_subscription_id: 'sub_test_123',
+              stripe_payment_intent_id: 'pi_test_123',
+              amount_cents: 0,
+              currency: 'usd',
+              status: 'succeeded',
+            });
+            return {
+              select: (columns) => {
+                expect(columns).to.equal('id');
+                return {
+                  maybeSingle: async () => ({ data: { id: 123 }, error: null }),
+                };
+              },
+            };
+          },
+        };
+      }
+
+      throw new Error(`Unexpected table requested in test: ${tableName}`);
+    });
+
+    const res = await request(app)
+      .post('/api/payments/verify-partner-signup-payment')
+      .send({ paymentIntentId: 'pi_test_123', subscriptionId: 'sub_test_123', userId: 'user-1' });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.include({
+      verified: true,
+      type: 'payment_intent',
+      id: 'pi_test_123',
+      status: 'succeeded',
+    });
+    expect(res.body).to.have.nested.property('persistence.stripeCustomerId', 'cus_test_123');
+    expect(res.body).to.have.nested.property('persistence.subscriptionRecordId', 99);
+    expect(res.body).to.have.nested.property('persistence.paymentRecordId', 123);
   });
 
   it('POST /api/payments/create-intent -> returns 401 when auth header is missing', async () => {

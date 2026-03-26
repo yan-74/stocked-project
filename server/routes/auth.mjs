@@ -28,7 +28,14 @@ export const supabaseAdmin = process.env.NODE_ENV === "test"
   : makeSupabaseAdmin();
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const normalized = String(email || "").trim().toLowerCase();
+  const match = normalized.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/);
+  if (!match) {
+    return false;
+  }
+
+  const localPart = match[1];
+  return localPart.length >= 3;
 }
 
 // route test: http://localhost:3000/auth/email-exists?email=test@gmail.com
