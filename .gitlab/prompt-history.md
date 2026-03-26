@@ -2646,3 +2646,20 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** Can we simulate prod deployment from our prod-deployment branch? If i make the branch protected.
 **Changes:** Updated `.gitlab-ci.yml` `deploy-prod` rules to allow a manual run when branch is `prod-deployment`, while keeping automatic production deployment from the default branch (`main`). This enables safe production deployment testing without merging all dev work into main.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor seed-courses for typed lesson blocks
+
+**Prompt:** help refactor seed-courses first then
+**Changes:** Refactored `server/scripts/seed-courses.mjs` to support the new lesson section format (`{ heading, type, content }`) while keeping backward compatibility with legacy section/exercise shapes. Added typed block mapping for paragraph/list/image sections and extracted exercises from `type: "exercise"` section blocks when `lesson.exercises` is absent. Updated `server/test/seed-courses.test.js` to validate the new mapping behavior and exercise extraction flow.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Enforce strict typed section mapping in seed-courses
+
+**Prompt:** remove legacy stuff from seed-courses
+**Changes:** Tightened `server/scripts/seed-courses.mjs` section mapping to strict typed-format behavior only. `mapTypedSectionToSectionRow` now accepts only supported `type` values (`paragraph`, `list`, `image`, `exercise`), drops unsupported/invalid entries, and removes the implicit fallback path that treated unknown section types as paragraphs.
+**Files Modified:** server/scripts/seed-courses.mjs, .gitlab/prompt-history.md
+---
+
+
