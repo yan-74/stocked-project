@@ -238,13 +238,50 @@ export default function Partners() {
                     )}
                   </button>
 
-                  {/* Expandable detail area — rendered in Step 7 */}
+                  {/* Expandable detail: course list + profile link */}
                   {isExpanded && (
                     <div
                       id={`partner-detail-${partner.id}`}
                       className="partners-card-detail"
                     >
-                      {/* Course list + View Full Profile link will go here */}
+                      {courseCount === 0 ? (
+                        <p className="partners-card-no-courses">
+                          This partner hasn&apos;t published any courses yet.
+                        </p>
+                      ) : (
+                        <div className="partners-course-grid">
+                          {partner.courses.map((course) => (
+                            <Link
+                              key={course.id}
+                              to={`/courses/${course.id}`}
+                              className="partners-course-row"
+                            >
+                              <div className="partners-course-info">
+                                <span className="partners-course-title">{course.title}</span>
+                                <span className="partners-course-meta">
+                                  {course.lesson_count} {course.lesson_count === 1 ? "lesson" : "lessons"}
+                                  {" · "}
+                                  <span className={`partners-difficulty partners-difficulty--${course.difficulty}`}>
+                                    {course.difficulty
+                                      ? course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)
+                                      : ""}
+                                  </span>
+                                </span>
+                              </div>
+                              <span className="partners-course-arrow" aria-hidden="true">→</span>
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="partners-card-footer">
+                        <Link
+                          to={`/profile/${partner.id}`}
+                          className="partners-profile-link"
+                        >
+                          View Full Profile →
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </article>
