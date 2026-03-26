@@ -290,11 +290,12 @@
   flex-shrink: 0;
   font-size: 0.75rem;
   color: #6b7280;
-  transition: color 220ms ease;
+  transition: color 220ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .partners-card--expanded .partners-card-chevron {
   color: #34d399;
+  transform: rotate(180deg);
 }
 
 /* ---- Bio ---- */
@@ -305,6 +306,33 @@
   font-size: 0.82rem;
   line-height: 1.4;
   color: #b9c8d7;
+}
+
+/* ---- Accordion animation wrapper ---- */
+/* Uses grid-template-rows to animate from 0fr → 1fr (0 → auto height). */
+
+.partners-card-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.partners-card-expand--open {
+  grid-template-rows: 1fr;
+}
+
+.partners-card-expand-inner {
+  overflow: hidden;
+}
+
+/* Fade-in for the detail content when expanding */
+.partners-card-expand--open .partners-card-detail {
+  animation: partnerDetailFadeIn 280ms ease 80ms both;
+}
+
+@keyframes partnerDetailFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ---- Expanded detail section ---- */
@@ -598,6 +626,18 @@
 @media (prefers-reduced-motion: reduce) {
   .partners-card {
     animation: none;
+  }
+
+  .partners-card-expand {
+    transition: none;
+  }
+
+  .partners-card-expand--open .partners-card-detail {
+    animation: none;
+  }
+
+  .partners-card-chevron {
+    transition: color 220ms ease;
   }
 
   .partners-cta-button:hover {

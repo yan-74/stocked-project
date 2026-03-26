@@ -233,10 +233,8 @@ export default function Partners() {
                         </p>
                       </div>
 
-                      {/* Chevron indicates expand/collapse state */}
-                      <span className="partners-card-chevron" aria-hidden="true">
-                        {isExpanded ? "▲" : "▼"}
-                      </span>
+                      {/* Chevron rotates 180° via CSS when expanded */}
+                      <span className="partners-card-chevron" aria-hidden="true">▼</span>
                     </div>
 
                     {/* Bio shown below the header in collapsed state */}
@@ -245,52 +243,58 @@ export default function Partners() {
                     )}
                   </button>
 
-                  {/* Expandable detail: course list + profile link */}
-                  {isExpanded && (
-                    <div
-                      id={`partner-detail-${partner.id}`}
-                      className="partners-card-detail"
-                    >
-                      {courseCount === 0 ? (
-                        <p className="partners-card-no-courses">
-                          This partner hasn&apos;t published any courses yet.
-                        </p>
-                      ) : (
-                        <div className="partners-course-grid">
-                          {partner.courses.map((course) => (
-                            <Link
-                              key={course.id}
-                              to={`/courses/${course.id}`}
-                              className="partners-course-row"
-                            >
-                              <div className="partners-course-info">
-                                <span className="partners-course-title">{course.title}</span>
-                                <span className="partners-course-meta">
-                                  {course.lesson_count} {course.lesson_count === 1 ? "lesson" : "lessons"}
-                                  {" · "}
-                                  <span className={`partners-difficulty partners-difficulty--${course.difficulty}`}>
-                                    {course.difficulty
-                                      ? course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)
-                                      : ""}
+                  {/* Animated accordion wrapper: grid-template-rows transitions from 0fr to 1fr */}
+                  <div
+                    className={`partners-card-expand${isExpanded ? " partners-card-expand--open" : ""}`}
+                    id={`partner-detail-${partner.id}`}
+                    role="region"
+                    aria-hidden={!isExpanded}
+                  >
+                    <div className="partners-card-expand-inner">
+                      <div className="partners-card-detail">
+                        {courseCount === 0 ? (
+                          <p className="partners-card-no-courses">
+                            This partner hasn&apos;t published any courses yet.
+                          </p>
+                        ) : (
+                          <div className="partners-course-grid">
+                            {partner.courses.map((course) => (
+                              <Link
+                                key={course.id}
+                                to={`/courses/${course.id}`}
+                                className="partners-course-row"
+                                tabIndex={isExpanded ? 0 : -1}
+                              >
+                                <div className="partners-course-info">
+                                  <span className="partners-course-title">{course.title}</span>
+                                  <span className="partners-course-meta">
+                                    {course.lesson_count} {course.lesson_count === 1 ? "lesson" : "lessons"}
+                                    {" · "}
+                                    <span className={`partners-difficulty partners-difficulty--${course.difficulty}`}>
+                                      {course.difficulty
+                                        ? course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)
+                                        : ""}
+                                    </span>
                                   </span>
-                                </span>
-                              </div>
-                              <span className="partners-course-arrow" aria-hidden="true">→</span>
-                            </Link>
-                          ))}
-                        </div>
-                      )}
+                                </div>
+                                <span className="partners-course-arrow" aria-hidden="true">→</span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
 
-                      <div className="partners-card-footer">
-                        <Link
-                          to={`/profile/${partner.id}`}
-                          className="partners-profile-link"
-                        >
-                          View Full Profile →
-                        </Link>
+                        <div className="partners-card-footer">
+                          <Link
+                            to={`/profile/${partner.id}`}
+                            className="partners-profile-link"
+                            tabIndex={isExpanded ? 0 : -1}
+                          >
+                            View Full Profile →
+                          </Link>
+                        </div>
                       </div>
                     </div>
-                  )}
+                  </div>
                 </article>
               );
             })}
