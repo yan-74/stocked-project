@@ -181,7 +181,7 @@ router.get('/public-profile/:userId', async (req, res) => {
 
     const { data, error } = await supabaseAdmin
       .from('profiles')
-      .select('id, username, avatar_url, badges, account_type, is_partner')
+      .select('id, username, avatar_url, badges, account_type, is_partner, bio')
       .eq('id', userId)
       .maybeSingle();
 

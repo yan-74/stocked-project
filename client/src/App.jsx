@@ -8,6 +8,7 @@ import Course from "./components/pages/Course";
 import Lesson from "./components/pages/Lesson";
 import Portfolio from "./components/pages/Portfolio";
 import Sandbox from "./components/pages/Sandbox";
+import Partners from "./components/pages/Partners";
 import About from "./components/pages/About";
 import Profile from "./components/pages/Profile";
 import Billing from "./components/pages/Billing";
@@ -58,6 +59,7 @@ export default function App() {
               </StockDataProvider>
             )}
           />
+          <Route path="partners" element={<Partners />} />
           <Route path="about" element={<About />} />
           <Route path="profile/:userId" element={<Profile />} />
           <Route path="login" element={<Login />} />
