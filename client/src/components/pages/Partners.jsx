@@ -296,6 +296,15 @@ export default function Partners() {
             })}
           </div>
         )}
+        {/* Mobile-only CTA appears below the card list at narrow breakpoints */}
+        {!loading && ctaProps && (
+          <div className="partners-cta-mobile">
+            <p className="partners-cta-text">Want to share your trading knowledge?</p>
+            <Link className="partners-cta-button" to={ctaProps.to}>
+              {ctaProps.label}
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
