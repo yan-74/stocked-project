@@ -123,6 +123,10 @@ function Courses() {
   const { course: continueCourse, lesson: continueLesson, allComplete } = getContinueLearning();
   const officialCourses = courses.filter((course) => course.source === 'official');
   const communityCourses = courses.filter((course) => course.source === 'community');
+  const isRegularLearnerView = isLoggedIn && roleLoaded && !isPartner;
+  const communityCoursesToRender = isRegularLearnerView
+    ? communityCourses.filter((course) => hasApprovedAccess(communityAccessByCourse[Number(course.id)]))
+    : communityCourses;
 
   useEffect(() => {
     if (!accessFeatureEnabled) {
@@ -391,9 +395,11 @@ function Courses() {
                 })}
                 {renderCourseGroup({
                   source: 'community',
-                  title: 'Community Courses',
-                  description: 'Explore user-made lessons, fresh perspectives, and experimental topics shared by the community.',
-                  coursesToRender: communityCourses,
+                  title: isRegularLearnerView ? "Partner's Courses" : 'Community Courses',
+                  description: isRegularLearnerView
+                    ? 'Courses created by partners that you requested and were approved to access.'
+                    : 'Explore user-made lessons, fresh perspectives, and experimental topics shared by the community.',
+                  coursesToRender: communityCoursesToRender,
                 })}
               </div>
             )}
