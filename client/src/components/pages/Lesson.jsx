@@ -7,6 +7,7 @@ import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
 import { useBadges } from '../../context/BadgeContext';
 import Skeleton from '../common/Skeleton';
+import { useAuth } from '../../auth/useAuth';
 
 function LessonLoadingSkeleton() {
   return (
@@ -53,6 +54,7 @@ function Lesson() {
   const [lesson, setLesson] = useState(null);
   const [courseTitle, setCourseTitle] = useState('Course');
   const [lessonLoading, setLessonLoading] = useState(true);
+  const [lessonError, setLessonError] = useState('');
 
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
@@ -60,6 +62,7 @@ function Lesson() {
 
   const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
   const { checkAndAwardBadges } = useBadges();
+  const { session } = useAuth();
 
   //fetch lesson data when courseId and lessonId change
   useEffect(() => {
@@ -68,14 +71,28 @@ function Lesson() {
     async function fetchLesson(){
       setLessonLoading(true);
       try{
-        const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`);
-        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+        const headers = {};
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`;
+        }
+
+        const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`, { headers });
+        if(!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Sign in and request access to open this partner lesson.');
+          }
+          if (res.status === 403) {
+            throw new Error('Preview only: your access request must be approved before opening this lesson.');
+          }
+          throw new Error (`${res.status} ${res.statusText}`)
+        };
 
         const json = await res.json();
         //only setLesson if component is currently mounted
         if(isMounted){
           setLesson(json.lesson ?? null);
           setCourseTitle(json.lesson.course_title ?? 'Course');
+          setLessonError('');
         }
       }
       catch(error){
@@ -83,6 +100,7 @@ function Lesson() {
         if (isMounted) {
           setLesson(null);
           setCourseTitle('Course');
+          setLessonError(error.message || 'Lesson not found');
         }
       }
       finally {
@@ -97,7 +115,7 @@ function Lesson() {
     return () => {
       isMounted = false;
     };
-  }, [courseId, lessonId]);
+  }, [courseId, lessonId, session?.access_token]);
 
   // Mark lesson as visited when successfully loaded (for course progress)
   // Only for specific lessons that use visit-based tracking:
@@ -129,7 +147,15 @@ function Lesson() {
   }
 
   if (!lesson) {
-    return <h2>Lesson not found</h2>;
+    return (
+      <section className="lesson-page" aria-label="Lesson unavailable">
+        <header className="lesson-header">
+          <Link className="lesson-back-link" to={`/courses/${courseId}`}>← Back to Course</Link>
+          <h1 className="lesson-title">Lesson unavailable</h1>
+        </header>
+        <p>{lessonError || 'Lesson not found'}</p>
+      </section>
+    );
   }
 
   //all other answers unchanged, just update answer based on exercise id
