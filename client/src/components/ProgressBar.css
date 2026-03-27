@@ -15,7 +15,8 @@
 .progress-bar-track {
   flex: 1;
   height: 10px;
-  background: var(--color-bg-tertiary);
+  /* Lighter than the card background so the track is clearly visible. */
+  background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
