@@ -6,6 +6,12 @@ import LoginPrompt from '../common/LoginPrompt'
 import Skeleton from '../common/Skeleton'
 import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
+import {
+  fetchCourseAccessStatus,
+  getAccessStatusLabel,
+  hasApprovedAccess,
+  isPartnerCourseAccessEnabled,
+} from '../../utils/courseAccess';
 
 function formatDifficultyLabel(value) {
   if (typeof value !== 'string' || !value.trim()) {
@@ -23,12 +29,14 @@ function formatDifficultyLabel(value) {
  * @returns {JSX.Element} Learn/Courses page UI.
  */
 function Courses() {
-  const { isLoggedIn, isPartner, roleLoaded } = useAuth();
+  const { isLoggedIn, isPartner, roleLoaded, session } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
   const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
   const [courses, setCourses] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [communityAccessByCourse, setCommunityAccessByCourse] = useState({});
+  const accessFeatureEnabled = isPartnerCourseAccessEnabled();
 
   //fetch courses data once on mount
   useEffect(() => {
@@ -115,6 +123,94 @@ function Courses() {
   const { course: continueCourse, lesson: continueLesson, allComplete } = getContinueLearning();
   const officialCourses = courses.filter((course) => course.source === 'official');
   const communityCourses = courses.filter((course) => course.source === 'community');
+  const isRegularLearnerView = isLoggedIn && roleLoaded && !isPartner;
+  const communityCoursesToRender = isRegularLearnerView
+    ? communityCourses.filter((course) => hasApprovedAccess(communityAccessByCourse[Number(course.id)]))
+    : communityCourses;
+
+  useEffect(() => {
+    if (!accessFeatureEnabled) {
+      setCommunityAccessByCourse({});
+      return;
+    }
+
+    const communityCourseIds = courses
+      .filter((course) => course.source === 'community')
+      .map((course) => Number(course.id));
+
+    if (communityCourseIds.length === 0) {
+      setCommunityAccessByCourse({});
+      return;
+    }
+
+    if (!isLoggedIn || !session?.access_token) {
+      const lockedMap = Object.fromEntries(
+        communityCourseIds.map((courseId) => [courseId, 'not_requested'])
+      );
+      setCommunityAccessByCourse(lockedMap);
+      return;
+    }
+
+    let active = true;
+
+    async function fetchCommunityAccess() {
+      try {
+        const results = await Promise.all(
+          communityCourseIds.map(async (courseId) => {
+            try {
+              const access = await fetchCourseAccessStatus({
+                courseId,
+                accessToken: session.access_token,
+              });
+
+              return [courseId, access.status];
+            } catch (error) {
+              console.error(`Failed to fetch community access for course ${courseId}`, error);
+              return [courseId, 'not_requested'];
+            }
+          })
+        );
+
+        if (active) {
+          setCommunityAccessByCourse(Object.fromEntries(results));
+        }
+      } catch (error) {
+        console.error('Failed to fetch community course access map', error);
+      }
+    }
+
+    fetchCommunityAccess();
+
+    return () => {
+      active = false;
+    };
+  }, [accessFeatureEnabled, courses, isLoggedIn, session?.access_token]);
+
+  function canOpenLessonsForCourse(course) {
+    if (!accessFeatureEnabled) {
+      return true;
+    }
+
+    if (course.source !== 'community') {
+      return true;
+    }
+
+    return hasApprovedAccess(communityAccessByCourse[Number(course.id)]);
+  }
+
+  function getCommunityAccessStatus(course) {
+    if (!accessFeatureEnabled) {
+      return 'approved';
+    }
+
+    if (course.source !== 'community') {
+      return 'approved';
+    }
+
+    return communityAccessByCourse[Number(course.id)] ?? 'not_requested';
+  }
+
+  const canResumeContinue = continueCourse ? canOpenLessonsForCourse(continueCourse) : false;
 
   const renderCourseGroup = ({
     source,
@@ -151,9 +247,16 @@ function Courses() {
             >
               <div className="courses-card-meta">
                 <p className="courses-panel-label">{formatDifficultyLabel(course.difficulty)}</p>
-                <p className={`courses-source-label courses-source-label--${source}`}>
-                  {source === 'community' ? 'Community' : 'Official'}
-                </p>
+                <div className="courses-card-meta-badges">
+                  <p className={`courses-source-label courses-source-label--${source}`}>
+                    {source === 'community' ? 'Community' : 'Official'}
+                  </p>
+                  {accessFeatureEnabled && source === 'community' ? (
+                    <p className={`courses-access-label courses-access-label--${getCommunityAccessStatus(course)}`}>
+                      {getAccessStatusLabel(getCommunityAccessStatus(course))}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               <Link className="courses-course-link" to={`/courses/${course.id}`}>
@@ -168,15 +271,28 @@ function Courses() {
               </div>
 
               <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
-                {course.lessons.map((lesson) => (
-                  <Link
-                    key={lesson.id}
-                    className="courses-lesson-link"
-                    to={`/courses/${course.id}/${lesson.id}`}
-                  >
-                    {lesson.title}
-                  </Link>
-                ))}
+                {canOpenLessonsForCourse(course)
+                  ? course.lessons.map((lesson) => (
+                      <Link
+                        key={lesson.id}
+                        className="courses-lesson-link"
+                        to={`/courses/${course.id}/${lesson.id}`}
+                      >
+                        {lesson.title}
+                      </Link>
+                    ))
+                  : (
+                    <>
+                      {course.lessons.map((lesson) => (
+                        <span key={lesson.id} className="courses-lesson-link courses-lesson-link--locked">
+                          {lesson.title}
+                        </span>
+                      ))}
+                      <p className="courses-lesson-lock-note">
+                        Preview only until access is approved ({getAccessStatusLabel(getCommunityAccessStatus(course))}).
+                      </p>
+                    </>
+                  )}
               </div>
             </article>
           ))}
@@ -229,10 +345,21 @@ function Courses() {
                 )}
                 <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
                 <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
+                {continueCourse?.source === 'community' && !canResumeContinue ? (
+                  <p className="courses-lesson-lock-note" style={{ marginBottom: '0.45rem' }}>
+                    Access Status: {getAccessStatusLabel(getCommunityAccessStatus(continueCourse))}
+                  </p>
+                ) : null}
                 <div className="courses-continue-actions">
-                  <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
-                    ▶ Resume
-                  </Link>
+                  {canResumeContinue ? (
+                    <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
+                      ▶ Resume
+                    </Link>
+                  ) : (
+                    <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-primary-btn">
+                      Preview Course
+                    </Link>
+                  )}
                   <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
                     View Course
                   </Link>
@@ -268,9 +395,11 @@ function Courses() {
                 })}
                 {renderCourseGroup({
                   source: 'community',
-                  title: 'Community Courses',
-                  description: 'Explore user-made lessons, fresh perspectives, and experimental topics shared by the community.',
-                  coursesToRender: communityCourses,
+                  title: isRegularLearnerView ? "Partner's Courses" : 'Community Courses',
+                  description: isRegularLearnerView
+                    ? 'Courses created by partners that you requested and were approved to access.'
+                    : 'Explore user-made lessons, fresh perspectives, and experimental topics shared by the community.',
+                  coursesToRender: communityCoursesToRender,
                 })}
               </div>
             )}

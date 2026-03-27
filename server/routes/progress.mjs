@@ -2,6 +2,12 @@ import express from 'express';
 import supabase from '../config/supabase.mjs';
 import { ensureAuth } from '../middleware/ensure-auth.mjs';
 import { streakService } from '../services/streak.mjs';
+import {
+    hasApprovedCourseAccess,
+    resolveCourseIdFromExerciseId,
+    resolveCourseIdFromLessonId,
+} from '../services/course-access-guard.mjs';
+import { isPartnerCourseAccessEnabled } from '../config/feature-flags.mjs';
 
 const router = express.Router();
 
@@ -12,6 +18,31 @@ function recordLessonActivity(userId) {
     void streakService.recordUserActivity(userId, 'lesson').catch((error) => {
         console.error(`[progress] Failed to record lesson activity for user=${userId}: ${error.message}`);
     });
+}
+
+async function enforceWriteAccessForCourse(userId, courseId) {
+    if (!isPartnerCourseAccessEnabled()) {
+        return null;
+    }
+
+    const access = await hasApprovedCourseAccess(userId, Number(courseId));
+
+    if (access.allowed) {
+        return null;
+    }
+
+    if (access.reason === 'course_not_found') {
+        return { status: 400, body: { error: 'Course not found' } };
+    }
+
+    if (access.reason === 'auth_required') {
+        return { status: 401, body: { error: 'Unauthorized' } };
+    }
+
+    return {
+        status: 403,
+        body: { error: 'Access request must be approved before updating progress for this course' },
+    };
 }
 
 // Helper: compute course progress based on lesson visits (for course 1)
@@ -372,6 +403,16 @@ router.post('/exercise/:exerciseId', async (req, res) => {
     const userId = req.user.id;
 
     try {
+        const courseId = await resolveCourseIdFromExerciseId(exerciseId);
+        if (!courseId) {
+            return res.status(400).json({ error: 'Exercise not found' });
+        }
+
+        const accessError = await enforceWriteAccessForCourse(userId, courseId);
+        if (accessError) {
+            return res.status(accessError.status).json(accessError.body);
+        }
+
         const { data, error } = await supabase
             .from('users_exercises')
             .upsert({
@@ -396,6 +437,11 @@ router.post('/course/:courseId', async (req, res) => {
     const userId = req.user.id;
 
     try {
+        const accessError = await enforceWriteAccessForCourse(userId, courseId);
+        if (accessError) {
+            return res.status(accessError.status).json(accessError.body);
+        }
+
         const { data, error } = await supabase
             .from('users_courses')
             .upsert({
@@ -418,6 +464,16 @@ router.post('/lesson/:lessonId/visit', async (req, res) => {
     const userId = req.user.id;
 
     try {
+        const courseId = await resolveCourseIdFromLessonId(lessonId);
+        if (!courseId) {
+            return res.status(400).json({ error: 'Lesson not found' });
+        }
+
+        const accessError = await enforceWriteAccessForCourse(userId, courseId);
+        if (accessError) {
+            return res.status(accessError.status).json(accessError.body);
+        }
+
         const { data, error } = await supabase
             .from('users_lessons')
             .upsert({
