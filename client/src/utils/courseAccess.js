@@ -30,6 +30,52 @@ export async function fetchCourseAccessStatus({ courseId, accessToken }) {
   };
 }
 
+export async function requestCourseAccess({ courseId, accessToken }) {
+  if (!courseId || !accessToken) {
+    throw new Error('Missing courseId or access token');
+  }
+
+  const response = await fetch(`/api/course-access/${courseId}/request`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    let message = `Failed to request access (${response.status})`;
+    try {
+      const payload = await response.json();
+      if (payload?.error) {
+        message = payload.error;
+      }
+    } catch {
+      // no-op: fallback message above is enough
+    }
+
+    throw new Error(message);
+  }
+
+  const payload = await response.json();
+  return payload?.request ?? null;
+}
+
+export function getAccessStatusLabel(status) {
+  switch (status) {
+    case 'approved':
+      return 'Approved';
+    case 'requested':
+      return 'Pending Approval';
+    case 'denied':
+      return 'Denied';
+    case 'revoked':
+      return 'Revoked';
+    default:
+      return 'Not Requested';
+  }
+}
+
 export function hasApprovedAccess(status) {
   return status === 'approved';
 }
