@@ -543,12 +543,27 @@
 }
 
 .profile-partner-dashboard {
-  border: 1px solid #2a2a3e;
-  border-radius: 0.45rem;
-  background: rgba(24, 24, 30, 0.6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    170deg,
+    rgba(20, 30, 42, 0.85),
+    rgba(13, 21, 31, 0.92)
+  );
+  box-shadow: var(--shadow-sm);
   padding: 1rem;
   display: grid;
   gap: 1rem;
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-fast);
+}
+
+.profile-partner-dashboard:hover {
+  border-color: rgba(196, 214, 231, 0.28);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .profile-partner-dashboard-header {
@@ -561,23 +576,42 @@
 
 .profile-partner-dashboard-title {
   margin: 0;
-  font-size: 1.05rem;
-  color: #f3f4f6;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  color: var(--color-text-primary);
 }
 
 .profile-partner-dashboard-course {
   display: grid;
   gap: 0.35rem;
-  color: #d1d5db;
+  color: var(--color-text-secondary);
   font-size: 0.85rem;
 }
 
+.profile-partner-dashboard-course span {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
 .profile-partner-dashboard-course select {
-  border: 1px solid #2a2a3e;
-  border-radius: 0.45rem;
-  background: #151521;
-  color: #f3f4f6;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 20, 25, 0.72);
+  color: var(--color-text-primary);
   padding: 0.45rem 0.65rem;
+  font-family: var(--font-body);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.profile-partner-dashboard-course select:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
 }
 
 .profile-partner-dashboard-totals {
@@ -589,10 +623,12 @@
 .profile-partner-dashboard-totals p {
   margin: 0;
   padding: 0.5rem 0.65rem;
-  border: 1px solid #2a2a3e;
-  border-radius: 0.45rem;
-  background: rgba(17, 17, 24, 0.55);
-  color: #d1d5db;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
   font-size: 0.82rem;
 }
 
@@ -608,8 +644,9 @@
 
 .profile-partner-dashboard-block h3 {
   margin: 0;
-  color: #f3f4f6;
-  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
 }
 
 .profile-partner-request-list {
@@ -621,27 +658,35 @@
 }
 
 .profile-partner-request-item {
-  border: 1px solid #2a2a3e;
-  border-radius: 0.45rem;
-  background: rgba(17, 17, 24, 0.55);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
   padding: 0.7rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.7rem;
   flex-wrap: wrap;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base);
+}
+
+.profile-partner-request-item:hover {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .profile-partner-request-name {
   margin: 0;
-  color: #f3f4f6;
+  color: var(--color-text-primary);
   font-weight: 600;
   font-size: 0.9rem;
 }
 
 .profile-partner-request-meta {
   margin: 0.2rem 0 0;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   font-size: 0.78rem;
 }
 
@@ -665,19 +710,28 @@
 
 .profile-partner-progress-table th,
 .profile-partner-progress-table td {
-  border-bottom: 1px solid #2a2a3e;
+  border-bottom: 1px solid var(--color-border);
   padding: 0.55rem 0.4rem;
   text-align: left;
+  font-family: var(--font-body);
   font-size: 0.84rem;
 }
 
 .profile-partner-progress-table th {
-  color: #d1d5db;
+  color: var(--color-text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
 .profile-partner-progress-table td {
-  color: #e5e7eb;
+  color: var(--color-text-primary);
+}
+
+.profile-partner-progress-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .profile-badges-grid {
