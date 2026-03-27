@@ -390,4 +390,30 @@ describe('Course access routes', () => {
     expect(res.status).to.equal(403);
     expect(res.body).to.deep.equal({ error: 'You can only view learners for your own courses' });
   });
+
+  it('GET /partner/courses/:courseId/learners-progress returns 403 for non-partner user', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'regular-1', user_metadata: { account_type: 'regular', is_partner: false } } },
+      error: null,
+    });
+
+    const profileMaybeSingle = sinon.stub().resolves({
+      data: { account_type: 'regular', is_partner: false },
+      error: null,
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('account_type, is_partner').returns({
+        eq: sinon.stub().withArgs('id', 'regular-1').returns({ maybeSingle: profileMaybeSingle }),
+      }),
+    });
+
+    const res = await request(app)
+      .get('/course-access/partner/courses/7/learners-progress')
+      .set('Authorization', 'Bearer token-1');
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ error: 'Partner account required' });
+  });
 });

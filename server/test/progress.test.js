@@ -438,6 +438,40 @@ describe('Progress routes', () => {
     expect(res.body).to.deep.equal({ error: 'Access request must be approved before updating progress for this course' });
   });
 
+  it('POST /course/:courseId -> bypasses partner access enforcement when feature flag is disabled', async () => {
+    const previousFlag = process.env.ENABLE_PARTNER_COURSE_ACCESS;
+    process.env.ENABLE_PARTNER_COURSE_ACCESS = 'false';
+
+    try {
+      sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+      const fromStub = sinon.stub(supabase, 'from');
+      fromStub.callsFake((table) => {
+        if (table === 'users_courses') {
+          return {
+            upsert: async () => ({ data: [null], error: null }),
+          };
+        }
+
+        throw new Error(`Unexpected table ${table}`);
+      });
+
+      const res = await request(app)
+        .post('/progress/course/9')
+        .set('Authorization', 'Bearer test-token')
+        .send({ progress: 88 });
+
+      expect(res.status).to.equal(200);
+      expect(res.body.message).to.equal('Course progress updated');
+    } finally {
+      if (typeof previousFlag === 'undefined') {
+        delete process.env.ENABLE_PARTNER_COURSE_ACCESS;
+      } else {
+        process.env.ENABLE_PARTNER_COURSE_ACCESS = previousFlag;
+      }
+    }
+  });
+
   it('GET /courses -> returns progress for all courses', async () => {
     // Stub auth to return a user
     sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });

@@ -431,6 +431,63 @@ describe('Courses API', () => {
     expect(res.body).to.deep.equal({ error: 'Authentication required for this lesson' });
   });
 
+  it('GET /courses/:courseId/lessons/:lessonId -> bypasses partner gating when feature flag is disabled', async () => {
+    const previousFlag = process.env.ENABLE_PARTNER_COURSE_ACCESS;
+    process.env.ENABLE_PARTNER_COURSE_ACCESS = 'false';
+
+    try {
+      const fromStub = sinon.stub(supabase, 'from');
+
+      fromStub.onFirstCall().returns({
+        select: sinon.stub().returns({
+          eq: sinon.stub().returns({
+            single: async () => ({
+              data: { id: 7, title: 'Partner Course', source: 'community', created_by: 'partner-1' },
+              error: null,
+            })
+          })
+        })
+      });
+
+      fromStub.onSecondCall().returns({
+        select: sinon.stub().returns({
+          eq: sinon.stub().returns({
+            eq: sinon.stub().returns({
+              single: async () => ({ data: { id: '7-1', title: 'Lesson 1', course_id: 7 }, error: null })
+            })
+          })
+        })
+      });
+
+      fromStub.onThirdCall().returns({
+        select: sinon.stub().returns({
+          eq: sinon.stub().returns({
+            order: async () => ({ data: [], error: null })
+          })
+        })
+      });
+
+      fromStub.onCall(3).returns({
+        select: sinon.stub().returns({
+          eq: sinon.stub().returns({
+            order: async () => ({ data: [], error: null })
+          })
+        })
+      });
+
+      const res = await request(app).get('/courses/7/lessons/7-1');
+
+      expect(res.status).to.equal(200);
+      expect(res.body).to.have.property('lesson');
+    } finally {
+      if (typeof previousFlag === 'undefined') {
+        delete process.env.ENABLE_PARTNER_COURSE_ACCESS;
+      } else {
+        process.env.ENABLE_PARTNER_COURSE_ACCESS = previousFlag;
+      }
+    }
+  });
+
   it('GET /courses/:courseId/lessons/:lessonId -> returns 500 when exercises options query fails', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
