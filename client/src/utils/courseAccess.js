@@ -171,3 +171,21 @@ export function getAccessStatusLabel(status) {
 export function hasApprovedAccess(status) {
   return status === 'approved';
 }
+
+export function isPartnerCourseAccessEnabled() {
+  const raw = import.meta.env.VITE_ENABLE_PARTNER_COURSE_ACCESS;
+  if (typeof raw !== 'string') {
+    return true;
+  }
+
+  const normalized = raw.trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) {
+    return true;
+  }
+
+  if (['0', 'false', 'no', 'off'].includes(normalized)) {
+    return false;
+  }
+
+  return true;
+}

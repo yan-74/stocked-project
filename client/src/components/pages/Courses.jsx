@@ -10,6 +10,7 @@ import {
   fetchCourseAccessStatus,
   getAccessStatusLabel,
   hasApprovedAccess,
+  isPartnerCourseAccessEnabled,
 } from '../../utils/courseAccess';
 
 function formatDifficultyLabel(value) {
@@ -35,6 +36,7 @@ function Courses() {
   const [courses, setCourses] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [communityAccessByCourse, setCommunityAccessByCourse] = useState({});
+  const accessFeatureEnabled = isPartnerCourseAccessEnabled();
 
   //fetch courses data once on mount
   useEffect(() => {
@@ -123,6 +125,11 @@ function Courses() {
   const communityCourses = courses.filter((course) => course.source === 'community');
 
   useEffect(() => {
+    if (!accessFeatureEnabled) {
+      setCommunityAccessByCourse({});
+      return;
+    }
+
     const communityCourseIds = courses
       .filter((course) => course.source === 'community')
       .map((course) => Number(course.id));
@@ -173,9 +180,13 @@ function Courses() {
     return () => {
       active = false;
     };
-  }, [courses, isLoggedIn, session?.access_token]);
+  }, [accessFeatureEnabled, courses, isLoggedIn, session?.access_token]);
 
   function canOpenLessonsForCourse(course) {
+    if (!accessFeatureEnabled) {
+      return true;
+    }
+
     if (course.source !== 'community') {
       return true;
     }
@@ -184,6 +195,10 @@ function Courses() {
   }
 
   function getCommunityAccessStatus(course) {
+    if (!accessFeatureEnabled) {
+      return 'approved';
+    }
+
     if (course.source !== 'community') {
       return 'approved';
     }
@@ -232,7 +247,7 @@ function Courses() {
                   <p className={`courses-source-label courses-source-label--${source}`}>
                     {source === 'community' ? 'Community' : 'Official'}
                   </p>
-                  {source === 'community' ? (
+                  {accessFeatureEnabled && source === 'community' ? (
                     <p className={`courses-access-label courses-access-label--${getCommunityAccessStatus(course)}`}>
                       {getAccessStatusLabel(getCommunityAccessStatus(course))}
                     </p>

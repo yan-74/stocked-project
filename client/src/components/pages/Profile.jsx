@@ -19,6 +19,7 @@ import {
   fetchPartnerCourseLearnerProgress,
   fetchPartnerCourseRequests,
   getAccessStatusLabel,
+  isPartnerCourseAccessEnabled,
 } from "../../utils/courseAccess";
 
 const PREVIEW_AREA_DATA = [
@@ -219,6 +220,7 @@ export default function Profile() {
   const [loadingPartnerDashboard, setLoadingPartnerDashboard] = useState(false);
   const [partnerDashboardError, setPartnerDashboardError] = useState("");
   const [requestActionById, setRequestActionById] = useState({});
+  const accessFeatureEnabled = isPartnerCourseAccessEnabled();
 
   const viewedUserId = useMemo(() => {
     if (typeof routeUserId !== "string") return null;
@@ -557,7 +559,7 @@ export default function Profile() {
   }, [isOwner, isPartnerProfile, profile, session?.access_token, targetUserId]);
 
   useEffect(() => {
-    if (!isOwner || !isPartnerProfile) {
+    if (!accessFeatureEnabled || !isOwner || !isPartnerProfile) {
       setSelectedPartnerCourseId("");
       setPartnerRequests([]);
       setPartnerLearners([]);
@@ -579,10 +581,10 @@ export default function Profile() {
 
       return normalizePartnerCourseId(partnerCourses[0]?.id);
     });
-  }, [isOwner, isPartnerProfile, partnerCourses]);
+  }, [accessFeatureEnabled, isOwner, isPartnerProfile, partnerCourses]);
 
   useEffect(() => {
-    if (!isOwner || !isPartnerProfile || !selectedPartnerCourseId) {
+    if (!accessFeatureEnabled || !isOwner || !isPartnerProfile || !selectedPartnerCourseId) {
       setLoadingPartnerDashboard(false);
       setPartnerDashboardError("");
       setPartnerRequests([]);
@@ -628,7 +630,7 @@ export default function Profile() {
     return () => {
       active = false;
     };
-  }, [isOwner, isPartnerProfile, selectedPartnerCourseId, session?.access_token]);
+  }, [accessFeatureEnabled, isOwner, isPartnerProfile, selectedPartnerCourseId, session?.access_token]);
 
   // Save profile changes
   const onSave = async (e) => {
@@ -1083,7 +1085,7 @@ export default function Profile() {
                       </div>
                     )}
 
-                    {isOwner && partnerCourses.length > 0 && (
+                    {accessFeatureEnabled && isOwner && partnerCourses.length > 0 && (
                       <section className="profile-partner-dashboard" aria-label="Learner access dashboard">
                         <div className="profile-partner-dashboard-header">
                           <h2 className="profile-partner-dashboard-title">Learner Access Dashboard</h2>

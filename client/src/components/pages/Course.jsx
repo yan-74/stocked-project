@@ -9,6 +9,7 @@ import {
   fetchCourseAccessStatus,
   getAccessStatusLabel,
   hasApprovedAccess,
+  isPartnerCourseAccessEnabled,
   requestCourseAccess,
 } from '../../utils/courseAccess';
 
@@ -147,10 +148,11 @@ function Course() {
   const { courseProgress, loading } = useProgress(courseId);
 
   const isCommunityCourse = course?.source === 'community';
-  const canOpenLessons = canEdit || !isCommunityCourse || hasApprovedAccess(accessStatus);
+  const accessFeatureEnabled = isPartnerCourseAccessEnabled();
+  const canOpenLessons = !accessFeatureEnabled || canEdit || !isCommunityCourse || hasApprovedAccess(accessStatus);
 
   useEffect(() => {
-    if (!course || !isCommunityCourse || canEdit) {
+    if (!accessFeatureEnabled || !course || !isCommunityCourse || canEdit) {
       setAccessStatus('approved');
       setAccessLoading(false);
       return;
@@ -193,7 +195,7 @@ function Course() {
     return () => {
       active = false;
     };
-  }, [canEdit, course, courseId, isCommunityCourse, isLoggedIn, session?.access_token]);
+  }, [accessFeatureEnabled, canEdit, course, courseId, isCommunityCourse, isLoggedIn, session?.access_token]);
 
   async function handleRequestAccess() {
     if (!session?.access_token) {
@@ -246,7 +248,7 @@ function Course() {
           </p>
         )}
 
-        {isCommunityCourse && !canOpenLessons ? (
+        {accessFeatureEnabled && isCommunityCourse && !canOpenLessons ? (
           <div className="course-access-panel" role="status" aria-live="polite">
             <p className="course-access-note">
               Preview only — request access from this partner to unlock lessons and progress tracking.
