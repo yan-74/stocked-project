@@ -49,10 +49,15 @@ function Layout() {
   return (
     <div className={`app-shell${isLandingRoute ? ' app-shell-landing' : ''}`}>
       <Header/>
-      <main className={`app-main${isLandingRoute ? ' app-main-landing' : ''}`}>
+      {/* key={pathname} forces React to remount on route change, re-triggering the fade. */}
+      <main
+        key={location.pathname}
+        className={`app-main page-fade${isLandingRoute ? ' app-main-landing' : ''}`}
+      >
         <Outlet/>
       </main>
-      <Footer/>
+      {/* Only show the global footer on the marketing landing page */}
+      {isLandingRoute && <Footer/>}
 
       {/* Badge Notifications - show on any page */}
       {displayedNotifications.map((badge, index) => (

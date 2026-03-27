@@ -243,7 +243,7 @@ function Courses() {
           {coursesToRender.map((course) => (
             <article
               key={course.id}
-              className={`courses-panel courses-card courses-card--${source}`}
+              className={`courses-card courses-card--${source}`}
             >
               <div className="courses-card-meta">
                 <p className="courses-panel-label">{formatDifficultyLabel(course.difficulty)}</p>
@@ -304,20 +304,22 @@ function Courses() {
   return (
     <section className="courses-page" aria-label="Courses page">
       {!isLoggedIn && <LoginPrompt pageName="the courses" />}
+
+      {/* Header sits above the two-column grid so main + sidebar align horizontally. */}
+      <header className="courses-header">
+        <div>
+          <h2 className="courses-title">Learn</h2>
+          <p className="courses-subtitle">Continue your path or jump into any course.</p>
+        </div>
+        {isLoggedIn && roleLoaded && isPartner ? (
+          <Link to="/courses/create" className="courses-primary-btn courses-author-btn">
+            Create Course
+          </Link>
+        ) : null}
+      </header>
+
       <div className="courses-layout">
         <main className="courses-main" aria-label="Course content">
-          <header className="courses-header">
-            <div>
-              <h2 className="courses-title">Learn</h2>
-              <p className="courses-subtitle">Continue your path or jump into any course.</p>
-            </div>
-            {isLoggedIn && roleLoaded && isPartner ? (
-              <Link to="/courses/create" className="courses-primary-btn courses-author-btn">
-                Create Course
-              </Link>
-            ) : null}
-          </header>
-
           <section className="courses-panel courses-continue" aria-label="Continue learning">
             <p className="courses-panel-label">Continue Learning</p>
             {allComplete ? (
@@ -339,9 +341,9 @@ function Courses() {
               <>
                 <p className="courses-status" style={{ color: '#fbbf24' }}>● IN PROGRESS</p>
                 {continueCourse?.source && (
-                  <p className="courses-source-label">
-                    {continueCourse.source === 'community' ? 'Community Course' : 'Official Course'}
-                  </p>
+                  <span className={`courses-source-label courses-source-label--${continueCourse.source}`}>
+                    {continueCourse.source === 'community' ? 'Community' : 'Official'}
+                  </span>
                 )}
                 <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
                 <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
@@ -373,7 +375,7 @@ function Courses() {
             {catalogLoading || isLoggedIn && loading ? (
               <div className="courses-grid">
                 {courseSkeletonCards.map((index) => (
-                  <article key={`courses-skeleton-${index}`} className="courses-panel courses-card">
+                  <article key={`courses-skeleton-${index}`} className="courses-card">
                     <Skeleton className="courses-skeleton-label" height={12} width="5rem" />
                     <Skeleton className="courses-skeleton-title" height={28} width="58%" />
                     <Skeleton className="courses-skeleton-progress" height={10} width="100%" rounded="999px" />
