@@ -334,6 +334,47 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 **Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor course lesson data schema
+
+**Prompt:** Can you refactor this file so every lesson entry is an object array with an object following these fields:
+{
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		}
+	]
+}?
+the full course object would be something like this:
+{
+  title: <title>
+  lessons: 
+  [
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		etc.
+	]
+  ]
+}
+
+**Changes:** Refactored `client/src/data/course-data.js` so every lesson now uses `id`, `title`, and a normalized `sections` array where each section item follows `{ heading, type, content }`. Converted all paragraph/list/image data and moved exercise payloads into `type: "exercise"` section entries.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
+---
+
 ### 2/18/2026 - Add user info API routes for balance, shares, and net worth
 
 **Prompt:** create routes to get a user's information in user-info.mjs
@@ -2605,3 +2646,45 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** Can we simulate prod deployment from our prod-deployment branch? If i make the branch protected.
 **Changes:** Updated `.gitlab-ci.yml` `deploy-prod` rules to allow a manual run when branch is `prod-deployment`, while keeping automatic production deployment from the default branch (`main`). This enables safe production deployment testing without merging all dev work into main.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor seed-courses for typed lesson blocks
+
+**Prompt:** help refactor seed-courses first then
+**Changes:** Refactored `server/scripts/seed-courses.mjs` to support the new lesson section format (`{ heading, type, content }`) while keeping backward compatibility with legacy section/exercise shapes. Added typed block mapping for paragraph/list/image sections and extracted exercises from `type: "exercise"` section blocks when `lesson.exercises` is absent. Updated `server/test/seed-courses.test.js` to validate the new mapping behavior and exercise extraction flow.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Enforce strict typed section mapping in seed-courses
+
+**Prompt:** remove legacy stuff from seed-courses
+**Changes:** Tightened `server/scripts/seed-courses.mjs` section mapping to strict typed-format behavior only. `mapTypedSectionToSectionRow` now accepts only supported `type` values (`paragraph`, `list`, `image`, `exercise`), drops unsupported/invalid entries, and removes the implicit fallback path that treated unknown section types as paragraphs.
+**Files Modified:** server/scripts/seed-courses.mjs, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor lesson payload to mixed ordered content
+
+**Prompt:** refactor courses now
+**Changes:** Refactored `server/routes/courses.mjs` lesson endpoint (`GET /courses/:courseId/lessons/:lessonId`) to build a new `lesson.content` array that merges section-derived blocks (`paragraph`, `list`, `image`) and exercise blocks into one ordered stream. Preserved existing `lesson.sections` and `lesson.exercises` fields for compatibility while adding deterministic merge ordering and fixing `lesson.course_id` to use the resolved course id. Updated `server/test/courses.test.js` to assert the new `lesson.content` behavior and verified all courses route tests pass.
+**Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor frontend lesson rendering to mixed content flow
+
+**Prompt:** refactor the frontend lessons then
+**Changes:** Updated `client/src/components/pages/Lesson.jsx` to render lessons from `lesson.content` (mixed ordered blocks) so display order now matches authored content order. Exercise cards are now rendered inline within the block stream.
+**Files Modified:** client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor CreateCourse ordering to mixed content model
+
+**Prompt:** now update the create course component
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to support explicit interleaving order between lesson sections and exercises. Added per-item `sortOrder` fields and `Display Order` inputs for both section and exercise editors, carried `sort_order` through normalization/validation, updated create/update payload mapping to use user-defined order values, and changed preview generation to render a merged ordered `content` stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Convert CreateCourse to block-first authoring
+
+**Prompt:** i think i want users to be able to create blocks instead of sections/exercises, and just the order they add them in is the sort order instead of having them manually input it
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to use an ordered `lesson.blocks` editor instead of separate section/exercise lists. Removed manual sort order inputs, added `Add Content Block` and `Add Exercise Block` actions, and now derive section/exercise `sort_order` from block index automatically during validation and submit payload mapping. Updated edit-mode normalization to merge backend sections/exercises into a single ordered block stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
