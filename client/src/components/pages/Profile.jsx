@@ -14,6 +14,12 @@ import defaultAvatar from "../../assets/react.svg";
 import lockIcon from "../../assets/Icons/unlock.png";
 import { useVizOptions } from "../../context/vizContext";
 import defaultVizOptions from "../../context/vizDefaults";
+import {
+  decideCourseAccessRequest,
+  fetchPartnerCourseLearnerProgress,
+  fetchPartnerCourseRequests,
+  getAccessStatusLabel,
+} from "../../utils/courseAccess";
 
 const PREVIEW_AREA_DATA = [
   { time: "2024-01-01", value: 100 },
@@ -201,6 +207,18 @@ export default function Profile() {
   const [partnerCourses, setPartnerCourses] = useState([]);
   const [loadingPartnerCourses, setLoadingPartnerCourses] = useState(false);
   const [partnerCoursesError, setPartnerCoursesError] = useState("");
+  const [selectedPartnerCourseId, setSelectedPartnerCourseId] = useState("");
+  const [partnerRequests, setPartnerRequests] = useState([]);
+  const [partnerLearners, setPartnerLearners] = useState([]);
+  const [partnerDashboardTotals, setPartnerDashboardTotals] = useState({
+    requested: 0,
+    approved: 0,
+    denied: 0,
+    revoked: 0,
+  });
+  const [loadingPartnerDashboard, setLoadingPartnerDashboard] = useState(false);
+  const [partnerDashboardError, setPartnerDashboardError] = useState("");
+  const [requestActionById, setRequestActionById] = useState({});
 
   const viewedUserId = useMemo(() => {
     if (typeof routeUserId !== "string") return null;
@@ -250,6 +268,86 @@ export default function Profile() {
     const partnerFlag = profile.is_partner === true || String(profile.is_partner).toLowerCase() === "true";
     return accountType === "partner" || partnerFlag;
   }, [profile]);
+
+  const pendingPartnerRequests = useMemo(
+    () => partnerRequests.filter((request) => request.status === "requested"),
+    [partnerRequests]
+  );
+
+  const learnerProgressRows = useMemo(
+    () => partnerLearners.filter((learner) => learner.status === "approved"),
+    [partnerLearners]
+  );
+
+  const normalizePartnerCourseId = (courseId) => {
+    if (courseId === null || courseId === undefined) return "";
+    return String(courseId);
+  };
+
+  const loadPartnerDashboardData = async (courseId, accessToken) => {
+    const normalizedCourseId = normalizePartnerCourseId(courseId);
+    if (!normalizedCourseId || !accessToken) {
+      setPartnerRequests([]);
+      setPartnerLearners([]);
+      setPartnerDashboardTotals({ requested: 0, approved: 0, denied: 0, revoked: 0 });
+      return;
+    }
+
+    const [requests, learnersPayload] = await Promise.all([
+      fetchPartnerCourseRequests({
+        courseId: normalizedCourseId,
+        accessToken,
+      }),
+      fetchPartnerCourseLearnerProgress({
+        courseId: normalizedCourseId,
+        accessToken,
+      }),
+    ]);
+
+    setPartnerRequests(requests);
+    setPartnerLearners(learnersPayload?.learners ?? []);
+    setPartnerDashboardTotals(
+      learnersPayload?.totals ?? { requested: 0, approved: 0, denied: 0, revoked: 0 }
+    );
+  };
+
+  const handlePartnerRequestDecision = async (requestId, decision) => {
+    const accessToken = session?.access_token;
+    if (!accessToken || !selectedPartnerCourseId) {
+      setPartnerDashboardError("Authentication required to manage requests");
+      return;
+    }
+
+    const normalizedRequestId = Number(requestId);
+    if (!Number.isInteger(normalizedRequestId) || normalizedRequestId <= 0) {
+      setPartnerDashboardError("Invalid request id");
+      return;
+    }
+
+    setPartnerDashboardError("");
+    setRequestActionById((previous) => ({
+      ...previous,
+      [normalizedRequestId]: decision,
+    }));
+
+    try {
+      await decideCourseAccessRequest({
+        requestId: normalizedRequestId,
+        decision,
+        accessToken,
+      });
+
+      await loadPartnerDashboardData(selectedPartnerCourseId, accessToken);
+    } catch (error) {
+      setPartnerDashboardError(error.message || "Failed to update access request");
+    } finally {
+      setRequestActionById((previous) => {
+        const next = { ...previous };
+        delete next[normalizedRequestId];
+        return next;
+      });
+    }
+  };
 
   const getPublicAvatarUrl = (path) => {
     const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
@@ -457,6 +555,80 @@ export default function Profile() {
       active = false;
     };
   }, [isOwner, isPartnerProfile, profile, session?.access_token, targetUserId]);
+
+  useEffect(() => {
+    if (!isOwner || !isPartnerProfile) {
+      setSelectedPartnerCourseId("");
+      setPartnerRequests([]);
+      setPartnerLearners([]);
+      setPartnerDashboardTotals({ requested: 0, approved: 0, denied: 0, revoked: 0 });
+      setLoadingPartnerDashboard(false);
+      setPartnerDashboardError("");
+      setRequestActionById({});
+      return;
+    }
+
+    setSelectedPartnerCourseId((previous) => {
+      const hasPrevious = partnerCourses.some(
+        (course) => normalizePartnerCourseId(course.id) === normalizePartnerCourseId(previous)
+      );
+
+      if (hasPrevious) {
+        return normalizePartnerCourseId(previous);
+      }
+
+      return normalizePartnerCourseId(partnerCourses[0]?.id);
+    });
+  }, [isOwner, isPartnerProfile, partnerCourses]);
+
+  useEffect(() => {
+    if (!isOwner || !isPartnerProfile || !selectedPartnerCourseId) {
+      setLoadingPartnerDashboard(false);
+      setPartnerDashboardError("");
+      setPartnerRequests([]);
+      setPartnerLearners([]);
+      setPartnerDashboardTotals({ requested: 0, approved: 0, denied: 0, revoked: 0 });
+      return;
+    }
+
+    let active = true;
+
+    const load = async () => {
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        if (!active) return;
+        setPartnerDashboardError("Authentication required to load learner dashboard");
+        setPartnerRequests([]);
+        setPartnerLearners([]);
+        setPartnerDashboardTotals({ requested: 0, approved: 0, denied: 0, revoked: 0 });
+        setLoadingPartnerDashboard(false);
+        return;
+      }
+
+      setLoadingPartnerDashboard(true);
+      setPartnerDashboardError("");
+
+      try {
+        await loadPartnerDashboardData(selectedPartnerCourseId, accessToken);
+      } catch (error) {
+        if (!active) return;
+        setPartnerDashboardError(error.message || "Failed to load learner dashboard");
+        setPartnerRequests([]);
+        setPartnerLearners([]);
+        setPartnerDashboardTotals({ requested: 0, approved: 0, denied: 0, revoked: 0 });
+      } finally {
+        if (active) {
+          setLoadingPartnerDashboard(false);
+        }
+      }
+    };
+
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, [isOwner, isPartnerProfile, selectedPartnerCourseId, session?.access_token]);
 
   // Save profile changes
   const onSave = async (e) => {
@@ -909,6 +1081,123 @@ export default function Profile() {
                           </article>
                         ))}
                       </div>
+                    )}
+
+                    {isOwner && partnerCourses.length > 0 && (
+                      <section className="profile-partner-dashboard" aria-label="Learner access dashboard">
+                        <div className="profile-partner-dashboard-header">
+                          <h2 className="profile-partner-dashboard-title">Learner Access Dashboard</h2>
+                          <label className="profile-partner-dashboard-course">
+                            <span>Course</span>
+                            <select
+                              value={selectedPartnerCourseId}
+                              onChange={(event) => setSelectedPartnerCourseId(event.target.value)}
+                            >
+                              {partnerCourses.map((course) => (
+                                <option key={course.id} value={String(course.id)}>
+                                  {course.title}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="profile-partner-dashboard-totals">
+                          <p>Pending: {partnerDashboardTotals.requested || 0}</p>
+                          <p>Approved: {partnerDashboardTotals.approved || 0}</p>
+                          <p>Denied: {partnerDashboardTotals.denied || 0}</p>
+                          <p>Revoked: {partnerDashboardTotals.revoked || 0}</p>
+                        </div>
+
+                        {loadingPartnerDashboard ? (
+                          <div className="profile-partner-dashboard-loading" aria-hidden="true">
+                            <Skeleton height={14} width="35%" />
+                            <Skeleton height={12} width="95%" />
+                            <Skeleton height={12} width="88%" />
+                            <Skeleton height={12} width="92%" />
+                          </div>
+                        ) : partnerDashboardError ? (
+                          <div className="profile-status error">{partnerDashboardError}</div>
+                        ) : (
+                          <>
+                            <div className="profile-partner-dashboard-block">
+                              <h3>Pending requests</h3>
+                              {pendingPartnerRequests.length === 0 ? (
+                                <p className="profile-courses-empty">No pending access requests.</p>
+                              ) : (
+                                <ul className="profile-partner-request-list">
+                                  {pendingPartnerRequests.map((request) => {
+                                    const isApproving = requestActionById[request.id] === "approve";
+                                    const isDenying = requestActionById[request.id] === "deny";
+                                    const isActing = Boolean(requestActionById[request.id]);
+
+                                    return (
+                                      <li key={request.id} className="profile-partner-request-item">
+                                        <div>
+                                          <p className="profile-partner-request-name">
+                                            {request.learner?.username || "Unknown learner"}
+                                          </p>
+                                          <p className="profile-partner-request-meta">
+                                            Status: {getAccessStatusLabel(request.status)}
+                                          </p>
+                                        </div>
+                                        <div className="profile-partner-request-actions">
+                                          <button
+                                            type="button"
+                                            className="profile-btn profile-btn-primary"
+                                            disabled={isActing}
+                                            onClick={() => handlePartnerRequestDecision(request.id, "approve")}
+                                          >
+                                            {isApproving ? "Approving..." : "Approve"}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="profile-btn profile-btn-danger"
+                                            disabled={isActing}
+                                            onClick={() => handlePartnerRequestDecision(request.id, "deny")}
+                                          >
+                                            {isDenying ? "Denying..." : "Deny"}
+                                          </button>
+                                        </div>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              )}
+                            </div>
+
+                            <div className="profile-partner-dashboard-block">
+                              <h3>Approved learner progress</h3>
+                              {learnerProgressRows.length === 0 ? (
+                                <p className="profile-courses-empty">No approved learners yet.</p>
+                              ) : (
+                                <div className="profile-partner-progress-table-wrap">
+                                  <table className="profile-partner-progress-table">
+                                    <thead>
+                                      <tr>
+                                        <th>Learner</th>
+                                        <th>Progress</th>
+                                        <th>Completed</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {learnerProgressRows.map((row) => (
+                                        <tr key={row.learner_id}>
+                                          <td>{row.learner?.username || "Unknown learner"}</td>
+                                          <td>{row.progress?.progress_pct ?? 0}%</td>
+                                          <td>
+                                            {row.progress?.completed_items ?? 0} / {row.progress?.total_items ?? 0}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </section>
                     )}
                   </div>
                 </>
