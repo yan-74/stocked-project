@@ -89,14 +89,27 @@
 }
 
 .courses-status {
-    margin: 0.5rem 0 0.4rem;
+    margin: 0.5rem 0 0.55rem;
     color: var(--color-accent);
     font-size: 0.8rem;
     font-weight: 700;
 }
 
+/* Inside the continue-learning card, the source label pill
+   needs bottom margin to separate it from the course name below. */
+.courses-continue .courses-source-label {
+    margin-bottom: 0.5rem;
+}
+
+/* The course name sits between the pill and the lesson title. */
+.courses-continue .courses-small-copy {
+    margin-bottom: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+}
+
 .courses-continue-title {
-    margin: 0.15rem 0 0.65rem;
+    margin: 0 0 0.75rem;
     font-size: 1.4rem;
 }
 
