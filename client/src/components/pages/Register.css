@@ -562,3 +562,192 @@
   width: 20px;
   height: 20px;
 }
+
+/* Sprint 3 auth visual refresh: map register UI to design tokens. */
+.register-page {
+  background:
+    radial-gradient(120% 120% at 8% 2%, rgba(96, 165, 250, 0.08) 0%, transparent 45%),
+    radial-gradient(120% 120% at 92% 100%, rgba(52, 211, 153, 0.08) 0%, transparent 45%),
+    var(--color-bg-primary);
+  padding: var(--space-xl) var(--space-md);
+}
+
+.register-card,
+.register-partner-billing-card,
+.register-partner-modal {
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.register-card {
+  background: linear-gradient(170deg, rgba(31, 43, 61, 0.72) 0%, rgba(15, 20, 25, 0.92) 100%);
+  padding: var(--space-xl);
+}
+
+.register-title,
+.register-title-partner-billing,
+.register-partner-modal-header h3 {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+}
+
+.register-form input {
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    background-color var(--transition-base);
+}
+
+.register-form input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.register-form input:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-glow-green);
+}
+
+.register-char-counter {
+  color: var(--color-text-muted);
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.register-submit-btn {
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-family: var(--font-body);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-base),
+    filter var(--transition-base);
+}
+
+.register-submit-btn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-glow-green);
+}
+
+.register-field-error,
+.register-message.error,
+.register-partner-billing-error-block,
+.register-partner-modal-warning {
+  background: var(--color-red-muted);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--color-red);
+}
+
+.register-message.success,
+.register-password-match,
+.register-partner-billing-info.success {
+  background: var(--color-accent-muted);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--color-accent-hover);
+}
+
+.register-message.warning {
+  background: var(--color-amber-muted);
+  border-color: rgba(246, 196, 85, 0.35);
+  color: var(--color-amber);
+}
+
+.register-partner-btn,
+.register-partner-billing-retry,
+.register-partner-modal-btn-secondary,
+.register-partner-modal-close {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--transition-base),
+    transform var(--transition-fast),
+    background-color var(--transition-base);
+}
+
+.register-partner-btn:hover:not(:disabled),
+.register-partner-billing-retry:hover,
+.register-partner-modal-btn-secondary:hover,
+.register-partner-modal-close:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.register-partner-modal-btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
+}
+
+.register-partner-modal-btn-primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.register-partner-status,
+.register-link,
+.register-divider-text,
+.register-partner-billing-copy,
+.register-partner-modal-content,
+.register-partner-billing-info {
+  color: var(--color-text-secondary);
+}
+
+.register-divider {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.register-link a {
+  color: var(--color-accent);
+  transition: color var(--transition-base);
+}
+
+.register-link a:hover {
+  color: var(--color-accent-hover);
+}
+
+.register-google-btn {
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-base),
+    background-color var(--transition-base);
+}
+
+.register-google-btn:hover:not(:disabled) {
+  box-shadow: var(--shadow-sm);
+}
+
+.register-rate-limit-tip {
+  margin-top: 0.75rem;
+  padding: 0.5rem;
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.register-rate-limit-tip-title {
+  color: var(--color-accent);
+}
+
+.register-rate-limit-tip-copy {
+  font-size: 0.875em;
+}
+
+.register-submit-btn:focus-visible,
+.register-google-btn:focus-visible,
+.register-partner-btn:focus-visible,
+.register-partner-billing-retry:focus-visible,
+.register-link a:focus-visible,
+.register-form input:focus-visible,
+.register-partner-modal-btn:focus-visible,
+.register-partner-modal-close:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}

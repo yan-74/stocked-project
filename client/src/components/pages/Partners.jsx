@@ -90,7 +90,7 @@ export default function Partners() {
 
         {/* Search input */}
         <div className="partners-search-wrap">
-          <span className="partners-search-icon" aria-hidden="true">🔍</span>
+          <div className="partners-search-icon" aria-hidden="true" />
           <input
             className="partners-search-input"
             type="text"

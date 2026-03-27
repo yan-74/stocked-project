@@ -1,7 +1,11 @@
+/* ============================================================
+   Portfolio — Visual refresh (design-token migration)
+   ============================================================ */
+
 .portfolio-page {
   min-height: 100%;
-  background-color: #121212;
-  color: #f3f4f6;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
   padding: 1.5rem 1.25rem 2rem;
 }
 
@@ -14,8 +18,10 @@
   margin-bottom: 1rem;
 }
 
+/* Editorial display font for the page heading. */
 .portfolio-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.2;
@@ -23,10 +29,11 @@
 
 .portfolio-subtitle {
   margin: 0.4rem 0 0;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   font-size: 0.92rem;
 }
 
+/* ── Summary cards grid ── */
 .portfolio-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -34,16 +41,17 @@
   margin-bottom: 1rem;
 }
 
+/* Shared card base — warm translucent gradient matching Dashboard panels. */
 .portfolio-summary-card,
 .portfolio-gain-card,
 .portfolio-holdings-card,
 .portfolio-empty-state {
-  border: 1px solid #2a2a3e;
-  border-radius: 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: linear-gradient(
     180deg,
-    rgba(30, 30, 47, 0.55) 0%,
-    rgba(18, 18, 18, 0.85) 100%
+    rgba(26, 35, 50, 0.55) 0%,
+    rgba(15, 20, 25, 0.85) 100%
   );
 }
 
@@ -58,12 +66,14 @@
 
 .portfolio-summary-label {
   margin: 0;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
 }
 
+/* Large metric values use the display font for visual weight. */
 .portfolio-summary-value {
   margin: 0.45rem 0 0;
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 700;
   line-height: 1;
@@ -76,6 +86,7 @@
 
 .portfolio-gain-value {
   margin: 0.45rem 0 0;
+  font-family: var(--font-display);
   font-size: 1.7rem;
   font-weight: 700;
   line-height: 1;
@@ -86,28 +97,32 @@
   max-width: 10rem;
 }
 
+/* Gain/loss colours from design tokens. */
 .portfolio-gain-value.positive {
-  color: #22c55e;
+  color: var(--color-accent);
 }
 
 .portfolio-gain-value.negative {
-  color: #ef4444;
+  color: var(--color-red);
 }
 
 .portfolio-summary-note {
   margin: 0.45rem 0 0;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   font-size: 0.82rem;
 }
 
+/* ── Holdings table card ── */
 .portfolio-holdings-card {
   padding: 0.95rem 0;
 }
 
+/* Section title inside the holdings card. */
 .portfolio-holdings-title {
   margin: 0;
   padding: 0 0.95rem 0.75rem;
-  color: #9ca3af;
+  font-family: var(--font-display);
+  color: var(--color-text-secondary);
   font-size: 0.82rem;
   font-weight: 500;
 }
@@ -128,18 +143,30 @@
 .portfolio-table td {
   text-align: left;
   padding: 0.85rem 0.95rem;
-  border-top: 1px solid rgba(156, 163, 175, 0.12);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
+/* Column headers — muted, small-caps feel. */
 .portfolio-table th {
-  color: #9ca3af;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 .portfolio-table td {
   font-size: 0.95rem;
-  color: #e5e7eb;
+  color: var(--color-text-primary);
+}
+
+/* Subtle highlight on row hover for scannability. */
+.portfolio-table tbody tr:hover td {
+  background-color: rgba(26, 35, 50, 0.45);
+}
+
+/* Very subtle alternating row tint for readability. */
+.portfolio-table tbody tr:nth-child(even) td {
+  background-color: rgba(26, 35, 50, 0.18);
 }
 
 .portfolio-row-skeleton td {
@@ -148,7 +175,7 @@
 
 .portfolio-cell-symbol {
   font-weight: 600;
-  color: #f9fafb;
+  color: var(--color-text-primary);
 }
 
 .portfolio-cell-gain {
@@ -156,27 +183,59 @@
 }
 
 .portfolio-cell-gain.positive {
-  color: #22c55e;
+  color: var(--color-accent);
 }
 
 .portfolio-cell-gain.negative {
-  color: #ef4444;
+  color: var(--color-red);
 }
 
 .portfolio-table-message {
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
 .portfolio-table-error {
-  color: #ef4444;
+  color: var(--color-red);
 }
 
 .portfolio-empty-state {
   padding: 1.15rem;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
 }
 
+/* ── Staggered entrance animations ── */
+@keyframes portfolioFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.portfolio-header {
+  animation: portfolioFadeInUp 400ms ease both;
+}
+
+.portfolio-summary-grid {
+  animation: portfolioFadeInUp 400ms ease both;
+  animation-delay: 80ms;
+}
+
+.portfolio-gain-card {
+  animation: portfolioFadeInUp 400ms ease both;
+  animation-delay: 160ms;
+}
+
+.portfolio-holdings-card {
+  animation: portfolioFadeInUp 400ms ease both;
+  animation-delay: 240ms;
+}
+
+/* ── Responsive ── */
 @media (max-width: 768px) {
   .portfolio-page {
     padding: 1rem 0.75rem 1.35rem;
