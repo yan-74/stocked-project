@@ -47,14 +47,27 @@ function createEmptyExercise() {
 	};
 }
 
+function createSectionBlock() {
+	return {
+		kind: 'section',
+		value: createEmptySection(),
+	};
+}
+
+function createExerciseBlock() {
+	return {
+		kind: 'exercise',
+		value: createEmptyExercise(),
+	};
+}
+
 // Build the default shape for a lesson, including one blank section
 // and one blank exercise so the author has a visible starting point.
 function createEmptyLesson() {
 	return {
 		title: '',
 		description: '',
-		sections: [createEmptySection()],
-		exercises: [createEmptyExercise()],
+		blocks: [createSectionBlock()],
 	};
 }
 
@@ -94,8 +107,12 @@ function hasLessonContent(lesson) {
 	return Boolean(
 		lesson.title.trim() ||
 		lesson.description.trim() ||
-		lesson.sections.some(hasSectionContent) ||
-		lesson.exercises.some(hasExerciseContent)
+		lesson.blocks.some((block) => {
+			if (block.kind === 'section') {
+				return hasSectionContent(block.value);
+			}
+			return hasExerciseContent(block.value);
+		})
 	);
 }
 
@@ -247,8 +264,12 @@ function validateCreateCourseForm(formData) {
 				errors[`lesson.${lessonIndex}.title`] = 'Lesson title is required when the lesson has content.';
 			}
 
-			const sections = lesson.sections
-				.map((section, sectionIndex) => {
+			const sections = [];
+			const exercises = [];
+
+			lesson.blocks.forEach((block, blockIndex) => {
+				if (block.kind === 'section') {
+					const section = block.value;
 					const heading = section.heading.trim();
 					const image = section.image.trim();
 					const paragraphs = section.paragraphs
@@ -262,35 +283,35 @@ function validateCreateCourseForm(formData) {
 
 					addMaxLengthError(
 						errors,
-						`section.${lessonIndex}.${sectionIndex}.heading`,
+						`block.${lessonIndex}.${blockIndex}.heading`,
 						heading,
 						MAX_LENGTH.sectionHeading,
 						'Section heading'
 					);
 					addMaxLengthError(
 						errors,
-						`section.${lessonIndex}.${sectionIndex}.image`,
+						`block.${lessonIndex}.${blockIndex}.image`,
 						image,
 						MAX_LENGTH.sectionImage,
 						'Section image URL'
 					);
 
 					if (image && !isValidHttpUrl(image)) {
-						errors[`section.${lessonIndex}.${sectionIndex}.image`] = 'Use a valid http:// or https:// image URL.';
+						errors[`block.${lessonIndex}.${blockIndex}.image`] = 'Use a valid http:// or https:// image URL.';
 					}
 
-					return { heading, image, paragraphs, list };
-				})
-				.filter(
-					(section) =>
-						section.heading ||
-						section.image ||
-						section.paragraphs.length > 0 ||
-						section.list.length > 0
-				);
+					if (
+						heading ||
+						image ||
+						paragraphs.length > 0 ||
+						list.length > 0
+					) {
+						sections.push({ heading, image, paragraphs, list, sortOrder: blockIndex });
+					}
+					return;
+				}
 
-			const exercises = lesson.exercises
-				.map((exercise, exerciseIndex) => {
+				const exercise = block.value;
 					// Parse textarea-driven authoring into the array/object payloads that
 					// the backend exercise route already expects.
 					const exerciseHasContent = hasExerciseContent(exercise);
@@ -304,97 +325,97 @@ function validateCreateCourseForm(formData) {
 
 					addMaxLengthError(
 						errors,
-						`exercise.${lessonIndex}.${exerciseIndex}.title`,
+						`block.${lessonIndex}.${blockIndex}.title`,
 						title,
 						MAX_LENGTH.exerciseTitle,
 						'Exercise title'
 					);
 					addMaxLengthError(
 						errors,
-						`exercise.${lessonIndex}.${exerciseIndex}.type`,
+						`block.${lessonIndex}.${blockIndex}.type`,
 						type,
 						MAX_LENGTH.exerciseType,
 						'Exercise type'
 					);
 					addMaxLengthError(
 						errors,
-						`exercise.${lessonIndex}.${exerciseIndex}.legend`,
+						`block.${lessonIndex}.${blockIndex}.legend`,
 						legend,
 						MAX_LENGTH.exerciseLegend,
 						'Exercise legend'
 					);
 					addMaxLengthError(
 						errors,
-						`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`,
+						`block.${lessonIndex}.${blockIndex}.correctAnswer`,
 						correctAnswer,
 						MAX_LENGTH.correctAnswer,
 						'Correct answer'
 					);
 
 					if (exerciseHasContent && !title) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.title`] = 'Exercise title is required.';
+						errors[`block.${lessonIndex}.${blockIndex}.title`] = 'Exercise title is required.';
 					}
 
 					if (exerciseHasContent && !type) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.type`] = 'Exercise type is required.';
+						errors[`block.${lessonIndex}.${blockIndex}.type`] = 'Exercise type is required.';
 					} else if (exerciseHasContent && !ALLOWED_EXERCISE_TYPES.has(normalizedType)) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.type`] = 'Exercise type is invalid.';
+						errors[`block.${lessonIndex}.${blockIndex}.type`] = 'Exercise type is invalid.';
 					}
 
 					if (exerciseHasContent && !correctAnswer) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer is required.';
+						errors[`block.${lessonIndex}.${blockIndex}.correctAnswer`] = 'Correct answer is required.';
 					}
 
 					if (invalidOptionLines.length > 0) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = `Invalid option format on line(s): ${invalidOptionLines.join(', ')}.`;
+						errors[`block.${lessonIndex}.${blockIndex}.options`] = `Invalid option format on line(s): ${invalidOptionLines.join(', ')}.`;
 					}
 
 					if (invalidDataLines.length > 0) {
-						errors[`exercise.${lessonIndex}.${exerciseIndex}.data`] = `Invalid candle data on line(s): ${invalidDataLines.join(', ')}. Use time, open, high, low, close.`;
+						errors[`block.${lessonIndex}.${blockIndex}.data`] = `Invalid candle data on line(s): ${invalidDataLines.join(', ')}. Use time, open, high, low, close.`;
 					}
 
 					if (exerciseHasContent && normalizedType === 'multiple-choice') {
 						if (options.length < 2) {
-							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Multiple-choice exercises need at least 2 valid options.';
+							errors[`block.${lessonIndex}.${blockIndex}.options`] = 'Multiple-choice exercises need at least 2 valid options.';
 						}
 
 						const duplicateValues = findDuplicateOptionValues(options);
 						if (duplicateValues.length > 0) {
-							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Option values must be unique.';
+							errors[`block.${lessonIndex}.${blockIndex}.options`] = 'Option values must be unique.';
 						}
 
 						if (exerciseHasContent && normalizedType === 'short-answer') {
 							if (options.length > 0) {
-								errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'Short-answer exercises must not include options.';
+								errors[`block.${lessonIndex}.${blockIndex}.options`] = 'Short-answer exercises must not include options.';
 							}
 						}
 
 						if (correctAnswer && !options.some((option) => option.value === correctAnswer)) {
-							errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer must match one option value exactly.';
+							errors[`block.${lessonIndex}.${blockIndex}.correctAnswer`] = 'Correct answer must match one option value exactly.';
 						}
 					}
 
 					if (exerciseHasContent && normalizedType === 'true-false') {
 						if (options.length > 0) {
-							errors[`exercise.${lessonIndex}.${exerciseIndex}.options`] = 'True/false exercises must not include options.';
+							errors[`block.${lessonIndex}.${blockIndex}.options`] = 'True/false exercises must not include options.';
 						}
 
 						const ca = correctAnswer.toLowerCase();
 						if (correctAnswer && ca !== 'true' && ca !== 'false') {
-							errors[`exercise.${lessonIndex}.${exerciseIndex}.correctAnswer`] = 'Correct answer must be "true" or "false".';
+							errors[`block.${lessonIndex}.${blockIndex}.correctAnswer`] = 'Correct answer must be "true" or "false".';
 						}
 					}
 
-					return { title, type: normalizedType, legend, correctAnswer, options, data };
-				})
-				.filter(
-					(exercise) =>
-						exercise.title ||
-						exercise.legend ||
-						exercise.correctAnswer ||
-						exercise.options.length > 0 ||
-						exercise.data.length > 0
-				);
+					if (
+						title ||
+						legend ||
+						correctAnswer ||
+						options.length > 0 ||
+						data.length > 0
+					) {
+						exercises.push({ title, type: normalizedType, legend, correctAnswer, options, data, sortOrder: blockIndex });
+					}
+			});
 
 			return { title, description, sections, exercises };
 		})
@@ -419,32 +440,36 @@ function validateCreateCourseForm(formData) {
 function buildPreviewLesson(lesson, lessonIndex) {
 	const title = lesson.title.trim() || `Lesson ${lessonIndex + 1}`;
 	const description = lesson.description.trim();
-	const sections = lesson.sections
-		.map((section) => {
-			if (!hasSectionContent(section)) {
-				return null;
+	const content = lesson.blocks
+		.map((block, index) => {
+			if (block.kind === 'section') {
+				const section = block.value;
+				if (!hasSectionContent(section)) {
+					return null;
+				}
+
+				const paragraphs = section.paragraphs
+					.split('\n')
+					.map((paragraph) => paragraph.trim())
+					.filter(Boolean);
+				const list = section.list
+					.split('\n')
+					.map((item) => item.trim())
+					.filter(Boolean);
+
+				return {
+					kind: 'section',
+					value: {
+						heading: section.heading.trim(),
+						image: section.image.trim(),
+						paragraphs,
+						list,
+					},
+					index,
+				};
 			}
 
-			const paragraphs = section.paragraphs
-				.split('\n')
-				.map((paragraph) => paragraph.trim())
-				.filter(Boolean);
-			const list = section.list
-				.split('\n')
-				.map((item) => item.trim())
-				.filter(Boolean);
-
-			return {
-				heading: section.heading.trim(),
-				image: section.image.trim(),
-				paragraphs,
-				list,
-			};
-		})
-		.filter(Boolean);
-
-	const exercises = lesson.exercises
-		.map((exercise) => {
+			const exercise = block.value;
 			if (!hasExerciseContent(exercise) && !exercise.title.trim()) {
 				return null;
 			}
@@ -453,11 +478,15 @@ function buildPreviewLesson(lesson, lessonIndex) {
 			const { data } = parseDataLines(exercise.data);
 
 			return {
-				title: exercise.title.trim() || 'Untitled Exercise',
-				type: exercise.type,
-				legend: exercise.legend.trim(),
-				options,
-				data,
+				kind: 'exercise',
+				value: {
+					title: exercise.title.trim() || 'Untitled Exercise',
+					type: exercise.type,
+					legend: exercise.legend.trim(),
+					options,
+					data,
+				},
+				index,
 			};
 		})
 		.filter(Boolean);
@@ -465,13 +494,11 @@ function buildPreviewLesson(lesson, lessonIndex) {
 	return {
 		title,
 		description,
-		sections,
-		exercises,
+		content,
 		hasContent: Boolean(
 			lesson.title.trim() ||
 			description ||
-			sections.length > 0 ||
-			exercises.length > 0
+			content.length > 0
 		),
 	};
 }
@@ -511,31 +538,37 @@ function normalizeLessonForForm(lesson) {
 	const sections = Array.isArray(lesson?.sections) ? lesson.sections : [];
 	const exercises = Array.isArray(lesson?.exercises) ? lesson.exercises : [];
 
-	const normalizedSections = sections.length > 0
-		? sections.map((section) => ({
-			heading: section?.heading ?? '',
-			image: section?.image ?? '',
-			paragraphs: Array.isArray(section?.paragraphs) ? section.paragraphs.join('\n') : '',
-			list: Array.isArray(section?.list) ? section.list.join('\n') : '',
-		}))
-		: [createEmptySection()];
-
-	const normalizedExercises = exercises.length > 0
-		? exercises.map((exercise) => ({
-			title: exercise?.title ?? '',
-			type: exercise?.type ?? 'multiple-choice',
-			legend: exercise?.legend ?? '',
-			correctAnswer: exercise?.correct_answer ?? '',
-			options: formatOptionLines(exercise?.options),
-			data: formatCandleLines(exercise?.data),
-		}))
-		: [createEmptyExercise()];
+	const blocks = [
+		...sections.map((section, sectionIndex) => ({
+			kind: 'section',
+			sortOrder: Number.isInteger(section?.sort_order) ? section.sort_order : sectionIndex,
+			value: {
+				heading: section?.heading ?? '',
+				image: section?.image ?? '',
+				paragraphs: Array.isArray(section?.paragraphs) ? section.paragraphs.join('\n') : '',
+				list: Array.isArray(section?.list) ? section.list.join('\n') : '',
+			},
+		})),
+		...exercises.map((exercise, exerciseIndex) => ({
+			kind: 'exercise',
+			sortOrder: Number.isInteger(exercise?.sort_order) ? exercise.sort_order : sections.length + exerciseIndex,
+			value: {
+				title: exercise?.title ?? '',
+				type: exercise?.type ?? 'multiple-choice',
+				legend: exercise?.legend ?? '',
+				correctAnswer: exercise?.correct_answer ?? '',
+				options: formatOptionLines(exercise?.options),
+				data: formatCandleLines(exercise?.data),
+			},
+		})),
+	]
+		.sort((a, b) => a.sortOrder - b.sortOrder)
+		.map(({ kind, value }) => ({ kind, value }));
 
 	return {
 		title: lesson?.title ?? '',
 		description: lesson?.description ?? '',
-		sections: normalizedSections,
-		exercises: normalizedExercises,
+		blocks: blocks.length > 0 ? blocks : [createSectionBlock()],
 	};
 }
 
@@ -691,106 +724,110 @@ function CreateCourse() {
 						<h1 className="lesson-title">{previewLesson.title}</h1>
 					</header>
 
-					{previewLesson.sections.length > 0 ? (
+					{previewLesson.content.length > 0 ? (
 						<section className="lesson-content" aria-label="Lesson content">
-							{previewLesson.sections.map((section, sectionIndex) => (
-								<article key={`preview-section-${lessonIndex}-${sectionIndex}`} className="lesson-section-card">
-									<h2 className="lesson-section-heading">{section.heading}</h2>
+							{previewLesson.content.map((entry, entryIndex) => {
+								if (entry.kind === 'section') {
+									const section = entry.value;
+									return (
+										<article key={`preview-section-${lessonIndex}-${entryIndex}`} className="lesson-section-card">
+											<h2 className="lesson-section-heading">{section.heading}</h2>
 
-									{section.image ? (
-										<img
-											className="lesson-section-image"
-											src={section.image}
-											alt={section.heading || 'Lesson section image'}
-										/>
-									) : null}
-									{section.paragraphs.map((paragraph, paragraphIndex) => (
-										<p
-											key={`preview-paragraph-${lessonIndex}-${sectionIndex}-${paragraphIndex}`}
-											className="lesson-section-paragraph"
-										>
-											{parse(paragraph)}
-										</p>
-									))}
-									{section.list.length > 0 ? (
-										<ul className="lesson-section-list">
-											{section.list.map((item, itemIndex) => (
-												<li key={`preview-list-${lessonIndex}-${sectionIndex}-${itemIndex}`}>{parse(item)}</li>
+											{section.image ? (
+												<img
+													className="lesson-section-image"
+													src={section.image}
+													alt={section.heading || 'Lesson section image'}
+												/>
+											) : null}
+											{section.paragraphs.map((paragraph, paragraphIndex) => (
+												<p
+													key={`preview-paragraph-${lessonIndex}-${entryIndex}-${paragraphIndex}`}
+													className="lesson-section-paragraph"
+												>
+													{parse(paragraph)}
+												</p>
 											))}
-										</ul>
-									) : null}
-								</article>
-							))}
+											{section.list.length > 0 ? (
+												<ul className="lesson-section-list">
+													{section.list.map((item, itemIndex) => (
+														<li key={`preview-list-${lessonIndex}-${entryIndex}-${itemIndex}`}>{parse(item)}</li>
+													))}
+												</ul>
+											) : null}
+										</article>
+									);
+								}
+
+								const exercise = entry.value;
+								return (
+									<section
+										key={`preview-exercise-${lessonIndex}-${entryIndex}`}
+										className="lesson-exercise-card"
+									>
+										<h3 className="lesson-exercise-title">{exercise.title}</h3>
+										{exercise.data.length > 0 ? <BTViz data={exercise.data} /> : null}
+										<form
+											className="lesson-exercise-form"
+											onSubmit={(event) => event.preventDefault()}
+										>
+											<fieldset className="lesson-exercise-fieldset" disabled>
+												<legend>{parse(exercise.legend || '')}</legend>
+												{exercise.type === 'multiple-choice' ? (
+													<ul className="lesson-options-list">
+														{exercise.options.map((option, optionIndex) => (
+															<li
+																key={`preview-option-${lessonIndex}-${entryIndex}-${optionIndex}`}
+																className="lesson-option-item"
+															>
+																<input
+																	type="radio"
+																	name={`preview-exercise-${lessonIndex}-${entryIndex}`}
+																	value={option.value}
+																	readOnly
+																/>
+																<label>{option.label}</label>
+															</li>
+														))}
+													</ul>
+												) : exercise.type === 'true-false' ? (
+													<ul className="lesson-options-list">
+														{['true', 'false'].map((value) => (
+															<li key={value} className="lesson-option-item">
+																<input
+																	type="radio"
+																	name={`preview-exercise-${lessonIndex}-${entryIndex}`}
+																	value={value}
+																	readOnly
+																/>
+																<label>{value === 'true' ? 'True' : 'False'}</label>
+															</li>
+														))}
+													</ul>
+												) : (
+													<div className="lesson-short-answer">
+														<label htmlFor={`preview-short-${lessonIndex}-${entryIndex}`} className="sr-only">
+															Answer
+														</label>
+														<input
+															id={`preview-short-${lessonIndex}-${entryIndex}`}
+															type="text"
+															className="create-course-input"
+															placeholder="Type your answer here"
+															readOnly
+														/>
+													</div>
+												)}
+												<button className="lesson-submit-btn" type="button" disabled>
+													Answer
+												</button>
+											</fieldset>
+										</form>
+									</section>
+								);
+							})}
 						</section>
 					) : null}
-
-					{previewLesson.exercises.length > 0
-						? previewLesson.exercises.map((exercise, exerciseIndex) => (
-								<section
-									key={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
-									className="lesson-exercise-card"
-								>
-									<h3 className="lesson-exercise-title">{exercise.title}</h3>
-									{exercise.data.length > 0 ? <BTViz data={exercise.data} /> : null}
-									<form
-										className="lesson-exercise-form"
-										onSubmit={(event) => event.preventDefault()}
-									>
-										<fieldset className="lesson-exercise-fieldset" disabled>
-											<legend>{parse(exercise.legend || '')}</legend>
-											{exercise.type === 'multiple-choice' ? (
-												<ul className="lesson-options-list">
-													{exercise.options.map((option, optionIndex) => (
-														<li
-															key={`preview-option-${lessonIndex}-${exerciseIndex}-${optionIndex}`}
-															className="lesson-option-item"
-														>
-															<input
-																type="radio"
-																name={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
-																value={option.value}
-																readOnly
-															/>
-															<label>{option.label}</label>
-														</li>
-													))}
-												</ul>
-											) : exercise.type === 'true-false' ? (
-												<ul className="lesson-options-list">
-													{['true', 'false'].map((value) => (
-														<li key={value} className="lesson-option-item">
-															<input
-																type="radio"
-																name={`preview-exercise-${lessonIndex}-${exerciseIndex}`}
-																value={value}
-																readOnly
-															/>
-															<label>{value === 'true' ? 'True' : 'False'}</label>
-														</li>
-													))}
-												</ul>
-											) : (
-												<div className="lesson-short-answer">
-													<label htmlFor={`preview-short-${lessonIndex}-${exerciseIndex}`} className="sr-only">
-														Answer
-													</label>
-													<input
-														id={`preview-short-${lessonIndex}-${exerciseIndex}`}
-														type="text"
-														className="create-course-input"
-														placeholder="Type your answer here"
-														readOnly
-													/>
-												</div>
-											)}
-											<button className="lesson-submit-btn" type="button" disabled>
-												Answer
-											</button>
-										</fieldset>
-									</form>
-								</section>
-							))
-							: null}
 				</section>
 			</div>
 		);
@@ -842,11 +879,11 @@ function CreateCourse() {
 		}));
 	}
 
-	// Update one nested exercise field inside a specific lesson.
-	function handleExerciseChange(lessonIndex, exerciseIndex, event) {
+	// Update a field on one block (section or exercise) inside a specific lesson.
+	function handleBlockChange(lessonIndex, blockIndex, event) {
 		const { name, value } = event.target;
 		setSubmitError('');
-		const fieldPath = `exercise.${lessonIndex}.${exerciseIndex}.${name}`;
+		const fieldPath = `block.${lessonIndex}.${blockIndex}.${name}`;
 		markFieldTouched(fieldPath);
 		clearValidationError(fieldPath);
 		setFormData((current) => ({
@@ -858,14 +895,17 @@ function CreateCourse() {
 
 				return {
 					...lesson,
-					exercises: lesson.exercises.map((exercise, currentExerciseIndex) => {
-						if (currentExerciseIndex !== exerciseIndex) {
-							return exercise;
+					blocks: lesson.blocks.map((block, currentBlockIndex) => {
+						if (currentBlockIndex !== blockIndex) {
+							return block;
 						}
 
 						return {
-							...exercise,
-							[name]: value,
+							...block,
+							value: {
+								...block.value,
+								[name]: value,
+							},
 						};
 					}),
 				};
@@ -873,8 +913,7 @@ function CreateCourse() {
 		}));
 	}
 
-	// Append a new blank exercise to a specific lesson.
-	function handleAddExercise(lessonIndex) {
+	function handleAddSectionBlock(lessonIndex) {
 		setSubmitError('');
 		setValidationErrors({});
 		setFormData((current) => ({
@@ -886,14 +925,13 @@ function CreateCourse() {
 
 				return {
 					...lesson,
-					exercises: [...lesson.exercises, createEmptyExercise()],
+					blocks: [...lesson.blocks, createSectionBlock()],
 				};
 			}),
 		}));
 	}
 
-	// Remove one exercise from a lesson while always leaving at least one visible row.
-	function handleRemoveExercise(lessonIndex, exerciseIndex) {
+	function handleAddExerciseBlock(lessonIndex) {
 		setSubmitError('');
 		setValidationErrors({});
 		setFormData((current) => ({
@@ -903,92 +941,35 @@ function CreateCourse() {
 					return lesson;
 				}
 
-				if (lesson.exercises.length === 1) {
+				return {
+					...lesson,
+					blocks: [...lesson.blocks, createExerciseBlock()],
+				};
+			}),
+		}));
+	}
+
+	// Remove one block from a lesson while always leaving at least one visible row.
+	function handleRemoveBlock(lessonIndex, blockIndex) {
+		setSubmitError('');
+		setValidationErrors({});
+		setFormData((current) => ({
+			...current,
+			lessons: current.lessons.map((lesson, currentLessonIndex) => {
+				if (currentLessonIndex !== lessonIndex) {
+					return lesson;
+				}
+
+				if (lesson.blocks.length === 1) {
 					return {
 						...lesson,
-						exercises: [createEmptyExercise()],
+						blocks: [createSectionBlock()],
 					};
 				}
 
 				return {
 					...lesson,
-					exercises: lesson.exercises.filter((_, currentExerciseIndex) => currentExerciseIndex !== exerciseIndex),
-				};
-			}),
-		}));
-	}
-
-	// Update one nested section field inside a specific lesson.
-	function handleSectionChange(lessonIndex, sectionIndex, event) {
-		const { name, value } = event.target;
-		setSubmitError('');
-		const fieldPath = `section.${lessonIndex}.${sectionIndex}.${name}`;
-		markFieldTouched(fieldPath);
-		clearValidationError(fieldPath);
-		setFormData((current) => ({
-			...current,
-			lessons: current.lessons.map((lesson, currentLessonIndex) => {
-				if (currentLessonIndex !== lessonIndex) {
-					return lesson;
-				}
-
-				return {
-					...lesson,
-					sections: lesson.sections.map((section, currentSectionIndex) => {
-						if (currentSectionIndex !== sectionIndex) {
-							return section;
-						}
-
-						return {
-							...section,
-							[name]: value,
-						};
-					}),
-				};
-			}),
-		}));
-	}
-
-	// Append a new blank section to a specific lesson.
-	function handleAddSection(lessonIndex) {
-		setSubmitError('');
-		setValidationErrors({});
-		setFormData((current) => ({
-			...current,
-			lessons: current.lessons.map((lesson, currentLessonIndex) => {
-				if (currentLessonIndex !== lessonIndex) {
-					return lesson;
-				}
-
-				return {
-					...lesson,
-					sections: [...lesson.sections, createEmptySection()],
-				};
-			}),
-		}));
-	}
-
-	// Remove one section from a lesson while always leaving at least one visible row.
-	function handleRemoveSection(lessonIndex, sectionIndex) {
-		setSubmitError('');
-		setValidationErrors({});
-		setFormData((current) => ({
-			...current,
-			lessons: current.lessons.map((lesson, currentLessonIndex) => {
-				if (currentLessonIndex !== lessonIndex) {
-					return lesson;
-				}
-
-				if (lesson.sections.length === 1) {
-					return {
-						...lesson,
-						sections: [createEmptySection()],
-					};
-				}
-
-				return {
-					...lesson,
-					sections: lesson.sections.filter((_, currentSectionIndex) => currentSectionIndex !== sectionIndex),
+					blocks: lesson.blocks.filter((_, currentBlockIndex) => currentBlockIndex !== blockIndex),
 				};
 			}),
 		}));
@@ -1059,21 +1040,21 @@ function CreateCourse() {
 							title: lesson.title,
 							description: lesson.description,
 							sort_order: index,
-							sections: lesson.sections.map((section, sectionIndex) => ({
+							sections: lesson.sections.map((section) => ({
 								heading: section.heading,
 								image: section.image,
 								paragraphs: section.paragraphs,
 								list: section.list,
-								sort_order: sectionIndex,
+								sort_order: section.sortOrder,
 							})),
-							exercises: lesson.exercises.map((exercise, exerciseIndex) => ({
+							exercises: lesson.exercises.map((exercise) => ({
 								title: exercise.title,
 								type: exercise.type,
 								legend: exercise.legend,
 								correct_answer: exercise.correctAnswer,
 								options: exercise.options,
 								data: exercise.data,
-								sort_order: exerciseIndex,
+								sort_order: exercise.sortOrder,
 							})),
 						})),
 					}),
@@ -1129,7 +1110,7 @@ function CreateCourse() {
 					throw new Error(lessonPayload.error || 'Failed to create one of the lessons.');
 				}
 
-				for (const [sectionIndex, section] of lesson.sections.entries()) {
+				for (const section of lesson.sections) {
 					const sectionResponse = await fetch(`/api/create-course/lessons/${lessonPayload.lesson.id}/sections`, {
 						method: 'POST',
 						headers: {
@@ -1141,7 +1122,7 @@ function CreateCourse() {
 							image: section.image,
 							paragraphs: section.paragraphs,
 							list: section.list,
-							sort_order: sectionIndex,
+							sort_order: section.sortOrder,
 						}),
 					});
 
@@ -1151,7 +1132,7 @@ function CreateCourse() {
 					}
 				}
 
-				for (const [exerciseIndex, exercise] of lesson.exercises.entries()) {
+				for (const exercise of lesson.exercises) {
 					const exerciseResponse = await fetch(`/api/create-course/lessons/${lessonPayload.lesson.id}/exercises`, {
 						method: 'POST',
 						headers: {
@@ -1165,7 +1146,7 @@ function CreateCourse() {
 							correct_answer: exercise.correctAnswer,
 							options: exercise.options,
 							data: exercise.data,
-							sort_order: exerciseIndex,
+							sort_order: exercise.sortOrder,
 						}),
 					});
 
@@ -1237,8 +1218,8 @@ function CreateCourse() {
 					</h1>
 					<p className="create-course-subtitle">
 						{isEditMode
-							? 'Update your course details, lessons, sections, and exercises.'
-							: 'Add course details, lesson details, sections, and exercises.'}
+							? 'Update your course details, lessons, and ordered lesson blocks.'
+							: 'Add course details, lesson details, and lesson blocks in order.'}
 					</p>
 				</header>
 
@@ -1387,226 +1368,212 @@ function CreateCourse() {
 								
 								{renderLessonPreview(previewLesson, index, isPreviewOpen)}
 
-								<section className="create-course-sections" aria-label={`Sections for lesson ${index + 1}`}>
+								<section className="create-course-exercises" aria-label={`Blocks for lesson ${index + 1}`}>
 									<div className="create-course-section-heading">
 										<div>
-											<p className="create-course-eyebrow">Sections</p>
-											<h4 className="create-course-section-title">Add Lesson Sections</h4>
+											<p className="create-course-eyebrow">Blocks</p>
+											<h4 className="create-course-section-title">Add Lesson Blocks</h4>
+											<p className="create-course-helper-text">Blocks appear in the same order they are added.</p>
 										</div>
-										<button
-											type="button"
-											className="create-course-secondary-btn"
-											onClick={() => handleAddSection(index)}
-										>
-											Add Section
-										</button>
+										<div className="create-course-lesson-actions">
+											<button
+												type="button"
+												className="create-course-secondary-btn"
+												onClick={() => handleAddSectionBlock(index)}
+											>
+												Add Content Block
+											</button>
+											<button
+												type="button"
+												className="create-course-secondary-btn"
+												onClick={() => handleAddExerciseBlock(index)}
+											>
+												Add Exercise Block
+											</button>
+										</div>
 									</div>
 
-									{lesson.sections.map((section, sectionIndex) => (
-										<div key={`lesson-${index}-section-${sectionIndex}`} className="create-course-section-card">
+									{lesson.blocks.map((block, blockIndex) => (
+										<div key={`lesson-${index}-block-${blockIndex}`} className="create-course-section-card">
 											<div className="create-course-lesson-header">
-												<h4 className="create-course-lesson-title">Section {sectionIndex + 1}</h4>
+												<h4 className="create-course-lesson-title">
+													{block.kind === 'section' ? 'Content' : 'Exercise'} Block {blockIndex + 1}
+												</h4>
 												<button
 													type="button"
 													className="create-course-remove-btn"
-													onClick={() => handleRemoveSection(index, sectionIndex)}
+													onClick={() => handleRemoveBlock(index, blockIndex)}
 												>
 													Remove
 												</button>
 											</div>
 
-											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`section-heading-${index}-${sectionIndex}`}>
-													Heading
-												</label>
-												<input
-													id={`section-heading-${index}-${sectionIndex}`}
-													name="heading"
-													type="text"
-													className="create-course-input"
-													value={section.heading}
-													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
-													placeholder="Section heading"
-												/>
-											</div>
+											{block.kind === 'section' ? (
+												<>
+													<div className="create-course-field-group">
+														<label className="create-course-label" htmlFor={`block-heading-${index}-${blockIndex}`}>
+															Heading
+														</label>
+														<input
+															id={`block-heading-${index}-${blockIndex}`}
+															name="heading"
+															type="text"
+															className="create-course-input"
+															value={block.value.heading}
+															onChange={(event) => handleBlockChange(index, blockIndex, event)}
+															placeholder="Section heading"
+														/>
+													</div>
+
+													<div className="create-course-field-group">
+														<label className="create-course-label" htmlFor={`block-image-${index}-${blockIndex}`}>
+															Image URL
+														</label>
+														<input
+															id={`block-image-${index}-${blockIndex}`}
+															name="image"
+															type="text"
+															className={`create-course-input${getFieldError(`block.${index}.${blockIndex}.image`) ? ' create-course-input-error' : ''}`}
+															aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.image`))}
+															value={block.value.image}
+															onChange={(event) => handleBlockChange(index, blockIndex, event)}
+															placeholder="Optional image URL"
+														/>
+														<p className="create-course-helper-text">Optional. Paste a full image URL starting with `http://` or `https://`.</p>
+														{getFieldError(`block.${index}.${blockIndex}.image`) ? (
+															<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.image`)}</p>
+														) : null}
+													</div>
+
+													<div className="create-course-field-group">
+														<label className="create-course-label" htmlFor={`block-paragraphs-${index}-${blockIndex}`}>
+															Paragraphs
+														</label>
+														<textarea
+															id={`block-paragraphs-${index}-${blockIndex}`}
+															name="paragraphs"
+															className="create-course-textarea"
+															rows="4"
+															value={block.value.paragraphs}
+															onChange={(event) => handleBlockChange(index, blockIndex, event)}
+															placeholder="One paragraph per line"
+														/>
+														<p className="create-course-helper-text">Write one paragraph per line. Empty lines are ignored.</p>
+													</div>
+
+													<div className="create-course-field-group">
+														<label className="create-course-label" htmlFor={`block-list-${index}-${blockIndex}`}>
+															List Items
+														</label>
+														<textarea
+															id={`block-list-${index}-${blockIndex}`}
+															name="list"
+															className="create-course-textarea"
+															rows="4"
+															value={block.value.list}
+															onChange={(event) => handleBlockChange(index, blockIndex, event)}
+															placeholder="One bullet item per line"
+														/>
+														<p className="create-course-helper-text">Enter one bullet item per line. No dashes needed.</p>
+													</div>
+												</>
+											) : (
+												<>
 
 											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`section-image-${index}-${sectionIndex}`}>
-													Image URL
-												</label>
-												<input
-													id={`section-image-${index}-${sectionIndex}`}
-													name="image"
-													type="text"
-													className={`create-course-input${getFieldError(`section.${index}.${sectionIndex}.image`) ? ' create-course-input-error' : ''}`}
-													aria-invalid={Boolean(getFieldError(`section.${index}.${sectionIndex}.image`))}
-													value={section.image}
-													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
-													placeholder="Optional image URL"
-												/>
-												<p className="create-course-helper-text">Optional. Paste a full image URL starting with `http://` or `https://`.</p>
-												{getFieldError(`section.${index}.${sectionIndex}.image`) ? (
-													<p className="create-course-field-error">{getFieldError(`section.${index}.${sectionIndex}.image`)}</p>
-												) : null}
-											</div>
-
-											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`section-paragraphs-${index}-${sectionIndex}`}>
-													Paragraphs
-												</label>
-												<textarea
-													id={`section-paragraphs-${index}-${sectionIndex}`}
-													name="paragraphs"
-													className="create-course-textarea"
-													rows="4"
-													value={section.paragraphs}
-													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
-													placeholder="One paragraph per line"
-												/>
-												<p className="create-course-helper-text">Write one paragraph per line. Empty lines are ignored.</p>
-											</div>
-
-											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`section-list-${index}-${sectionIndex}`}>
-													List Items
-												</label>
-												<textarea
-													id={`section-list-${index}-${sectionIndex}`}
-													name="list"
-													className="create-course-textarea"
-													rows="4"
-													value={section.list}
-													onChange={(event) => handleSectionChange(index, sectionIndex, event)}
-													placeholder="One bullet item per line"
-												/>
-												<p className="create-course-helper-text">Enter one bullet item per line. No dashes needed.</p>
-											</div>
-										</div>
-									))}
-								</section>
-
-								<section className="create-course-exercises" aria-label={`Exercises for lesson ${index + 1}`}>
-									<div className="create-course-section-heading">
-										<div>
-											<p className="create-course-eyebrow">Exercises</p>
-											<h4 className="create-course-section-title">Add Lesson Exercises</h4>
-										</div>
-										<button
-											type="button"
-											className="create-course-secondary-btn"
-											onClick={() => handleAddExercise(index)}
-										>
-											Add Exercise
-										</button>
-									</div>
-
-									{lesson.exercises.map((exercise, exerciseIndex) => (
-										<div key={`lesson-${index}-exercise-${exerciseIndex}`} className="create-course-section-card">
-											<div className="create-course-lesson-header">
-												<h4 className="create-course-lesson-title">Exercise {exerciseIndex + 1}</h4>
-												<button
-													type="button"
-													className="create-course-remove-btn"
-													onClick={() => handleRemoveExercise(index, exerciseIndex)}
-												>
-													Remove
-												</button>
-											</div>
-
-											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`exercise-title-${index}-${exerciseIndex}`}>
+												<label className="create-course-label" htmlFor={`exercise-title-${index}-${blockIndex}`}>
 													Exercise Title
 												</label>
 												<input
-													id={`exercise-title-${index}-${exerciseIndex}`}
+													id={`exercise-title-${index}-${blockIndex}`}
 													name="title"
 													type="text"
-													className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.title`) ? ' create-course-input-error' : ''}`}
-													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.title`))}
-													value={exercise.title}
-													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+													className={`create-course-input${getFieldError(`block.${index}.${blockIndex}.title`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.title`))}
+													value={block.value.title}
+													onChange={(event) => handleBlockChange(index, blockIndex, event)}
 													placeholder="Enter an exercise title"
 												/>
-												{getFieldError(`exercise.${index}.${exerciseIndex}.title`) ? (
-													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.title`)}</p>
+												{getFieldError(`block.${index}.${blockIndex}.title`) ? (
+													<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.title`)}</p>
 												) : null}
 											</div>
 
 											<div className="create-course-form-row">
 												<div className="create-course-field-group">
-													<label className="create-course-label" htmlFor={`exercise-type-${index}-${exerciseIndex}`}>
+													<label className="create-course-label" htmlFor={`exercise-type-${index}-${blockIndex}`}>
 														Type
 													</label>
 													<select
-														id={`exercise-type-${index}-${exerciseIndex}`}
+														id={`exercise-type-${index}-${blockIndex}`}
 														name="type"
-														className={`create-course-select${getFieldError(`exercise.${index}.${exerciseIndex}.type`) ? ' create-course-input-error' : ''}`}
-														aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.type`))}
-														value={exercise.type}
-														onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+														className={`create-course-select${getFieldError(`block.${index}.${blockIndex}.type`) ? ' create-course-input-error' : ''}`}
+														aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.type`))}
+														value={block.value.type}
+														onChange={(event) => handleBlockChange(index, blockIndex, event)}
 													>
 														<option value="multiple-choice">Multiple Choice</option>
 														<option value="true-false">True / False</option>
 														<option value="short-answer">Short Answer</option>
 													</select>
-													{getFieldError(`exercise.${index}.${exerciseIndex}.type`) ? (
-														<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.type`)}</p>
+													{getFieldError(`block.${index}.${blockIndex}.type`) ? (
+														<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.type`)}</p>
 													) : null}
 												</div>
 
 												<div className="create-course-field-group">
-													<label className="create-course-label" htmlFor={`exercise-answer-${index}-${exerciseIndex}`}>
+													<label className="create-course-label" htmlFor={`exercise-answer-${index}-${blockIndex}`}>
 														Correct Answer
 													</label>
-													{exercise.type === 'true-false' ? (
+													{block.value.type === 'true-false' ? (
 														<>
 															<select
-																id={`exercise-answer-${index}-${exerciseIndex}`}
+																id={`exercise-answer-${index}-${blockIndex}`}
 																name="correctAnswer"
-																className={`create-course-select${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
-																aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
-																value={exercise.correctAnswer}
-																onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+																className={`create-course-select${getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+																aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.correctAnswer`))}
+																value={block.value.correctAnswer}
+																onChange={(event) => handleBlockChange(index, blockIndex, event)}
 															>
 																<option value="" disabled>Select correct answer</option>
 																<option value="true">True</option>
 																<option value="false">False</option>
 															</select>
-															{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
-																<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+															{getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? (
+																<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.correctAnswer`)}</p>
 															) : null}
 														</>
-													) : exercise.type === 'short-answer' ? (
+													) : block.value.type === 'short-answer' ? (
 														<>
 															<input
-																id={`exercise-answer-${index}-${exerciseIndex}`}
+																id={`exercise-answer-${index}-${blockIndex}`}
 																name="correctAnswer"
 																type="text"
-																className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
-																aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
-																value={exercise.correctAnswer}
-																onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+																className={`create-course-input${getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+																aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.correctAnswer`))}
+																value={block.value.correctAnswer}
+																onChange={(event) => handleBlockChange(index, blockIndex, event)}
 																placeholder="Enter expected short answer"
 															/>
 															<p className="create-course-helper-text">Short answers are compared case-insensitively.</p>
-															{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
-																<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+															{getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? (
+																<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.correctAnswer`)}</p>
 															) : null}
 														</>
 													) : (
 														<>
 															<input
-																id={`exercise-answer-${index}-${exerciseIndex}`}
+																id={`exercise-answer-${index}-${blockIndex}`}
 																name="correctAnswer"
 																type="text"
-																className={`create-course-input${getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
-																aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`))}
-																value={exercise.correctAnswer}
-																onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+																className={`create-course-input${getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? ' create-course-input-error' : ''}`}
+																aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.correctAnswer`))}
+																value={block.value.correctAnswer}
+																onChange={(event) => handleBlockChange(index, blockIndex, event)}
 																placeholder="Must match one option value"
 															/>
-															{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`) ? (
-																<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.correctAnswer`)}</p>
+															{getFieldError(`block.${index}.${blockIndex}.correctAnswer`) ? (
+																<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.correctAnswer`)}</p>
 															) : null}
 														</>
 													)}
@@ -1614,62 +1581,64 @@ function CreateCourse() {
 											</div>
 
 											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`exercise-legend-${index}-${exerciseIndex}`}>
+												<label className="create-course-label" htmlFor={`exercise-legend-${index}-${blockIndex}`}>
 													Legend / Prompt
 												</label>
 												<textarea
-													id={`exercise-legend-${index}-${exerciseIndex}`}
+													id={`exercise-legend-${index}-${blockIndex}`}
 													name="legend"
 													className="create-course-textarea"
 													rows="4"
-													value={exercise.legend}
-													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+													value={block.value.legend}
+													onChange={(event) => handleBlockChange(index, blockIndex, event)}
 													placeholder="Question text or chart instructions"
 												/>
 												<p className="create-course-helper-text">This is the prompt students will read before answering.</p>
 											</div>
 
-											{exercise.type === 'multiple-choice' && (
+											{block.value.type === 'multiple-choice' && (
 												<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`exercise-options-${index}-${exerciseIndex}`}>
+												<label className="create-course-label" htmlFor={`exercise-options-${index}-${blockIndex}`}>
 													Options
 												</label>
 												<textarea
-													id={`exercise-options-${index}-${exerciseIndex}`}
+													id={`exercise-options-${index}-${blockIndex}`}
 													name="options"
-													className={`create-course-textarea${getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? ' create-course-input-error' : ''}`}
-													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.options`))}
+													className={`create-course-textarea${getFieldError(`block.${index}.${blockIndex}.options`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.options`))}
 													rows="4"
-													value={exercise.options}
-													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+													value={block.value.options}
+													onChange={(event) => handleBlockChange(index, blockIndex, event)}
 													placeholder={'One option per line. Use value | label, or just value.'}
 												/>
 												<p className="create-course-helper-text">Example: `A | Bullish breakout` or just `A` on its own line.</p>
-												{getFieldError(`exercise.${index}.${exerciseIndex}.options`) ? (
-													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.options`)}</p>
+												{getFieldError(`block.${index}.${blockIndex}.options`) ? (
+													<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.options`)}</p>
 												) : null}
 												</div>
 											)}
 
 											<div className="create-course-field-group">
-												<label className="create-course-label" htmlFor={`exercise-data-${index}-${exerciseIndex}`}>
+												<label className="create-course-label" htmlFor={`exercise-data-${index}-${blockIndex}`}>
 													Candlestick Data
 												</label>
 												<textarea
-													id={`exercise-data-${index}-${exerciseIndex}`}
+													id={`exercise-data-${index}-${blockIndex}`}
 													name="data"
-													className={`create-course-textarea${getFieldError(`exercise.${index}.${exerciseIndex}.data`) ? ' create-course-input-error' : ''}`}
-													aria-invalid={Boolean(getFieldError(`exercise.${index}.${exerciseIndex}.data`))}
+													className={`create-course-textarea${getFieldError(`block.${index}.${blockIndex}.data`) ? ' create-course-input-error' : ''}`}
+													aria-invalid={Boolean(getFieldError(`block.${index}.${blockIndex}.data`))}
 													rows="5"
-													value={exercise.data}
-													onChange={(event) => handleExerciseChange(index, exerciseIndex, event)}
+													value={block.value.data}
+													onChange={(event) => handleBlockChange(index, blockIndex, event)}
 													placeholder={'One row per line: time, open, high, low, close'}
 												/>
 												<p className="create-course-helper-text">Example: `2024-01-01, 100, 105, 98, 104`.</p>
-												{getFieldError(`exercise.${index}.${exerciseIndex}.data`) ? (
-													<p className="create-course-field-error">{getFieldError(`exercise.${index}.${exerciseIndex}.data`)}</p>
+												{getFieldError(`block.${index}.${blockIndex}.data`) ? (
+													<p className="create-course-field-error">{getFieldError(`block.${index}.${blockIndex}.data`)}</p>
 												) : null}
 											</div>
+												</>
+											)}
 										</div>
 									))}
 								</section>

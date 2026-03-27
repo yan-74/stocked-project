@@ -351,6 +351,30 @@ describe('Courses API', () => {
     expect(res.body.lesson).to.include({ id: '1-1', title: 'Lesson 1', course_title: 'Course 1' });
     expect(res.body.lesson.sections).to.have.length(1);
     expect(res.body.lesson.exercises).to.have.length(1);
+    expect(res.body.lesson.content).to.have.length(3);
+    expect(res.body.lesson.content[0]).to.deep.equal({ type: 'paragraph', heading: 'What is BOS?', content: 'p1' });
+    expect(res.body.lesson.content[1]).to.deep.equal({ type: 'list', heading: 'What is BOS?', content: ['l1'] });
+    expect(res.body.lesson.content[2].type).to.equal('exercise');
+    expect(res.body.lesson.content[2].heading).to.equal('Exercise 1');
+    expect(res.body.lesson.content[2].content).to.include({
+      id: 10,
+      title: 'Exercise 1',
+      type: 'multi_choice',
+      legend: 'Pick best answer'
+    });
+    expect(res.body.lesson.content[2].content.options).to.deep.equal([
+      { value: 'A', label: 'Correct' },
+      { value: 'B', label: 'Wrong' }
+    ]);
+    expect(res.body.lesson.content[2].content.data).to.deep.equal([
+      {
+        time: '2026-01-01',
+        open: 100.5,
+        close: 102.2,
+        high: 105,
+        low: 99.8
+      }
+    ]);
     expect(res.body.lesson.exercises[0]).to.include({
       id: 10,
       title: 'Exercise 1',
@@ -692,6 +716,7 @@ describe('Courses API', () => {
     expect(res.status).to.equal(200);
     expect(res.body.lesson).to.include({ id: '1-1', title: 'Lesson 1', course_title: 'Course 1' });
     expect(res.body.lesson.exercises).to.deep.equal([]);
+    expect(res.body.lesson.content).to.deep.equal([]);
   });
 
   it('GET /courses -> returns empty courses array when no courses exist', async () => {

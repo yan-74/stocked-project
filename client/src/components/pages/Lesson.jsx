@@ -195,6 +195,8 @@ function Lesson() {
     }
   };
 
+  const contentBlocks = Array.isArray(lesson.content) ? lesson.content : [];
+
   return (
     <section className="lesson-page" aria-label="Lesson page">
       <header className="lesson-header">
@@ -203,33 +205,12 @@ function Lesson() {
       </header>
 
       <section className="lesson-content" aria-label="Lesson content">
-      {(lesson.sections ?? []).map((section, index) => (
-        <article key={index} className="lesson-section-card">
-          <h2 className="lesson-section-heading">{section.heading}</h2>
+        {contentBlocks.map((block, index) => {
+          const blockType = String(block?.type ?? '').toLowerCase();
 
-          {/*Only display image if section has one*/}
-          {section.image && <img className="lesson-section-image" src={section.image} alt={section.heading}></img>}
-          {section.paragraphs.map((paragraph, pIndex) => (
-            <p className="lesson-section-paragraph" key={pIndex}>{parse(paragraph)}</p>
-          ))}
-
-          {section.list && (
-            <ul className="lesson-section-list">
-              {section.list.map((item, lIndex) => (
-                <li key={lIndex}>{parse(item)}</li>
-              ))}
-            </ul>
-          )}
-
-        </article>
-      ))}
-      </section>
-
-      {lesson.exercises && lesson.exercises.map((exercise) => (
-        <section key={exercise.id} className="lesson-exercise-card">
-          <h3 className="lesson-exercise-title">{exercise.title}</h3>
-
-          {(() => {
+          if (blockType === 'exercise') {
+            const exercise = block?.content ?? {};
+            const exerciseType = String(exercise.type ?? '').toLowerCase().replaceAll('_', '-');
             const resultMessage = results?.[exercise.id];
             const normalizedResult = String(resultMessage || '').toLowerCase();
             const resultState = normalizedResult.includes('incorrect')
@@ -239,81 +220,123 @@ function Lesson() {
                 : '';
 
             return (
-              <>
+              <section key={`exercise-${exercise.id ?? index}`} className="lesson-exercise-card">
+                <h3 className="lesson-exercise-title">{exercise.title}</h3>
 
-          {exercise.data && <BTViz data={exercise.data}/>}
+                {Array.isArray(exercise.data) && exercise.data.length > 0 && <BTViz data={exercise.data} />}
 
-          <form className="lesson-exercise-form" onSubmit={(e) => {
-            e.preventDefault();
-            handleExerciseSubmit(exercise.id);
-          }}>
-            <fieldset className="lesson-exercise-fieldset">
-              <legend>{parse(exercise.legend || '')}</legend>
+                <form className="lesson-exercise-form" onSubmit={(e) => {
+                  e.preventDefault();
+                  handleExerciseSubmit(exercise.id);
+                }}>
+                  <fieldset className="lesson-exercise-fieldset">
+                    <legend>{parse(exercise.legend || '')}</legend>
 
-              {/* MULTIPLE CHOICE QUESTION */}
-              {exercise.type === 'multiple-choice' && (
-                <ul className="lesson-options-list">
-                  {(exercise.options ?? []).map((option, oIndex) => (
-                    <li key={oIndex} className="lesson-option-item">
-                      <input
-                        type="radio"
-                        name={`exercise-${exercise.id}`}
-                        value={option.value}
-                        onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
-                        checked={answers[exercise.id] === option.value}
-                      />
-                      <label>{option.label}</label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {/* TRUE / FALSE QUESTION */}
-              {exercise.type === 'true-false' && (
-                <ul className="lesson-options-list">
-                  {['true', 'false'].map((val) => (
-                    <li key={val} className="lesson-option-item">
-                      <input
-                        type="radio"
-                        name={`exercise-${exercise.id}`}
-                        value={val}
-                        onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
-                        checked={answers[exercise.id] === val}
-                        aria-checked={answers[exercise.id] === val}
-                      />
-                      <label>{val === 'true' ? 'True' : 'False'}</label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {/* SHORT ANSWER QUESTION */}
-              {exercise.type === 'short-answer' && (
-                <div className="lesson-short-answer">
-                  <label htmlFor={`exercise-${exercise.id}-short`} className="sr-only">Answer</label>
-                  <input
-                    id={`exercise-${exercise.id}-short`}
-                    type="text"
-                    value={answers[exercise.id] || ''}
-                    onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
-                    className="create-course-input"
-                    placeholder="Type your answer here"
-                  />
-                </div>
-              )}
-              <button className="lesson-submit-btn" type="submit">Answer</button>
-            </fieldset>
-          </form>
+                    {(exerciseType === 'multiple-choice' || exerciseType === 'multi-choice') && (
+                      <ul className="lesson-options-list">
+                        {(exercise.options ?? []).map((option, oIndex) => (
+                          <li key={oIndex} className="lesson-option-item">
+                            <input
+                              type="radio"
+                              name={`exercise-${exercise.id}`}
+                              value={option.value}
+                              onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                              checked={answers[exercise.id] === option.value}
+                            />
+                            <label>{option.label}</label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-          {/* Display result message */}
-          {resultMessage && (
-            <p className={`lesson-result-message${resultState ? ` ${resultState}` : ''}`}>
-              {resultMessage}
-            </p>
-          )}
-              </>
+                    {exerciseType === 'true-false' && (
+                      <ul className="lesson-options-list">
+                        {['true', 'false'].map((val) => (
+                          <li key={val} className="lesson-option-item">
+                            <input
+                              type="radio"
+                              name={`exercise-${exercise.id}`}
+                              value={val}
+                              onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                              checked={answers[exercise.id] === val}
+                              aria-checked={answers[exercise.id] === val}
+                            />
+                            <label>{val === 'true' ? 'True' : 'False'}</label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {exerciseType === 'short-answer' && (
+                      <div className="lesson-short-answer">
+                        <label htmlFor={`exercise-${exercise.id}-short`} className="sr-only">Answer</label>
+                        <input
+                          id={`exercise-${exercise.id}-short`}
+                          type="text"
+                          value={answers[exercise.id] || ''}
+                          onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
+                          className="create-course-input"
+                          placeholder="Type your answer here"
+                        />
+                      </div>
+                    )}
+
+                    <button className="lesson-submit-btn" type="submit">Answer</button>
+                  </fieldset>
+                </form>
+
+                {resultMessage && (
+                  <p className={`lesson-result-message${resultState ? ` ${resultState}` : ''}`}>
+                    {resultMessage}
+                  </p>
+                )}
+              </section>
             );
-          })()}
-        </section>
-      ))}
+          }
+
+          if (blockType === 'image') {
+            const heading = block?.heading ?? 'Lesson image';
+            if (typeof block?.content !== 'string' || !block.content.trim()) return null;
+
+            return (
+              <article key={`image-${index}`} className="lesson-section-card">
+                {heading ? <h2 className="lesson-section-heading">{heading}</h2> : null}
+                <img className="lesson-section-image" src={block.content} alt={heading}></img>
+              </article>
+            );
+          }
+
+          if (blockType === 'paragraph') {
+            if (typeof block?.content !== 'string' || !block.content.trim()) return null;
+
+            return (
+              <article key={`paragraph-${index}`} className="lesson-section-card">
+                {block?.heading ? <h2 className="lesson-section-heading">{block.heading}</h2> : null}
+                <p className="lesson-section-paragraph">{parse(block.content)}</p>
+              </article>
+            );
+          }
+
+          if (blockType === 'list') {
+            const items = Array.isArray(block?.content) ? block.content : [];
+            if (items.length === 0) return null;
+
+            return (
+              <article key={`list-${index}`} className="lesson-section-card">
+                {block?.heading ? <h2 className="lesson-section-heading">{block.heading}</h2> : null}
+                <ul className="lesson-section-list">
+                  {items.map((item, itemIndex) => (
+                    <li key={itemIndex}>{parse(item)}</li>
+                  ))}
+                </ul>
+              </article>
+            );
+          }
+
+          return null;
+        })}
+      </section>
+
       <div className="lesson-comments-wrap">
       {/* Pass lesson.id so each lesson renders an isolated comment thread. */}
       <CommentSection lessonId={lesson.id} />

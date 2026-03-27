@@ -32,6 +32,74 @@ export function getDifficultyByIndex(index) {
   return 'advanced';
 }
 
+function toTrimmedStringOrNull(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function toStringArray(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item) => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function getLessonExerciseEntries(lesson) {
+  return (lesson.sections ?? [])
+    .filter((section) => String(section?.type ?? '').toLowerCase() === 'exercise')
+    .map((section) => section?.content)
+    .filter((content) => content && typeof content === 'object');
+}
+
+function mapTypedSectionToSectionRow(section) {
+  const type = String(section?.type ?? '').toLowerCase();
+  const heading = toTrimmedStringOrNull(section?.heading);
+
+  if (type === 'exercise') {
+    return null;
+  }
+
+  if (type === 'image') {
+    const image = toTrimmedStringOrNull(section?.content);
+    if (!image) return null;
+
+    return {
+      heading,
+      image,
+      paragraphs: [],
+      list: [],
+    };
+  }
+
+  if (type === 'paragraph') {
+    const paragraph = toTrimmedStringOrNull(section?.content);
+    if (!paragraph) return null;
+
+    return {
+      heading,
+      image: null,
+      paragraphs: [paragraph],
+      list: [],
+    };
+  }
+
+  if (type === 'list') {
+    const list = toStringArray(section?.content);
+    if (list.length === 0) return null;
+
+    return {
+      heading,
+      image: null,
+      paragraphs: [],
+      list,
+    };
+  }
+
+  return null;
+}
+
 /**
  * Maps raw course objects into rows for the `courses` table.
  *
@@ -67,7 +135,7 @@ export function buildLessonRows(courses, titleToCourseId) {
       course_id: courseId,
       title: lesson.title,
       description: null,
-      exercise_count: lesson.exercises?.length ?? 0,
+      exercise_count: getLessonExerciseEntries(lesson).length,
     }));
   });
 }
@@ -139,7 +207,10 @@ export function isSeedableExercise(exercise) {
 export function buildSectionRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson, lessonIndex) =>
-      (lesson.sections ?? []).map((section) => ({
+      (lesson.sections ?? [])
+        .map((section) => mapTypedSectionToSectionRow(section))
+        .filter(Boolean)
+        .map((section) => ({
         lesson_id: getLessonId(course, lesson, lessonIndex),
         heading: section.heading ?? null,
         image: section.image ?? null,
@@ -159,7 +230,7 @@ export function buildSectionRows(courses) {
 export function buildExerciseRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson, lessonIndex) =>
-      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+      getLessonExerciseEntries(lesson).flatMap((exercise, exerciseIndex) => {
         if (!isSeedableExercise(exercise)) return [];
 
         return [{
@@ -184,7 +255,7 @@ export function buildExerciseRows(courses) {
 export function buildExerciseDataRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+      getLessonExerciseEntries(lesson).flatMap((exercise, exerciseIndex) => {
         if (!isSeedableExercise(exercise)) return [];
 
         return (exercise.data ?? []).map((candle) => ({
@@ -209,7 +280,7 @@ export function buildExerciseDataRows(courses) {
 export function buildExerciseOptionRows(courses) {
   return courses.flatMap((course) =>
     (course.lessons ?? []).flatMap((lesson) =>
-      (lesson.exercises ?? []).flatMap((exercise, exerciseIndex) => {
+      getLessonExerciseEntries(lesson).flatMap((exercise, exerciseIndex) => {
         if (!isSeedableExercise(exercise)) return [];
 
         return (exercise.options ?? []).map((option) => ({
