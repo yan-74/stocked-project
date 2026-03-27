@@ -2669,4 +2669,11 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor frontend lesson rendering to mixed content flow
+
+**Prompt:** refactor the frontend lessons then
+**Changes:** Updated `client/src/components/pages/Lesson.jsx` to render lessons from `lesson.content` (mixed ordered blocks) so display order now matches authored content order. Exercise cards are now rendered inline within the block stream.
+**Files Modified:** client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
 
