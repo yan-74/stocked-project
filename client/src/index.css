@@ -54,16 +54,59 @@ button {
   font-weight: 500;
   font-family: inherit;
   background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
   cursor: pointer;
-  transition: border-color var(--transition-base);
+  /* Animate border, transform, box-shadow, and filter together
+     so hover/active changes all feel smooth. */
+  transition:
+    border-color var(--transition-base),
+    transform   var(--transition-fast),
+    box-shadow  var(--transition-base),
+    filter      var(--transition-fast);
 }
 
 button:hover {
   border-color: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+  filter: brightness(1.05);
+}
+
+/* Subtle press-down on click — reverses the hover lift. */
+button:active {
+  transform: translateY(0.5px);
+  box-shadow: none;
+  filter: brightness(0.97);
 }
 
 button:focus,
 button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Disabled buttons should not react to interaction. */
+button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* -------------------------------------------------------
+   Global link focus ring — extends keyboard accessibility
+   beyond buttons to all anchor elements.
+   ------------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* -------------------------------------------------------
+   Global input / textarea / select focus ring
+   ------------------------------------------------------- */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
