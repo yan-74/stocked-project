@@ -10,6 +10,86 @@ function toNumber(value) {
   return Number.isFinite(num) ? num : value;
 }
 
+function toSortOrder(value, fallback) {
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 0 ? num : fallback;
+}
+
+function buildSectionContentEntries(sectionRows) {
+  const entries = [];
+
+  (sectionRows ?? []).forEach((section, index) => {
+    const heading = typeof section.heading === 'string' ? section.heading : null;
+    const baseSortOrder = toSortOrder(section.sort_order, index);
+    let segmentIndex = 0;
+
+    if (typeof section.image === 'string' && section.image.trim()) {
+      entries.push({
+        type: 'image',
+        heading,
+        content: section.image,
+        sortOrder: baseSortOrder,
+        rowIndex: index,
+        segmentIndex,
+      });
+      segmentIndex += 1;
+    }
+
+    const paragraphs = Array.isArray(section.paragraphs) ? section.paragraphs : [];
+    paragraphs.forEach((paragraph) => {
+      if (typeof paragraph !== 'string' || !paragraph.trim()) return;
+      entries.push({
+        type: 'paragraph',
+        heading,
+        content: paragraph,
+        sortOrder: baseSortOrder,
+        rowIndex: index,
+        segmentIndex,
+      });
+      segmentIndex += 1;
+    });
+
+    const list = Array.isArray(section.list) ? section.list.filter((item) => typeof item === 'string' && item.trim()) : [];
+    if (list.length > 0) {
+      entries.push({
+        type: 'list',
+        heading,
+        content: list,
+        sortOrder: baseSortOrder,
+        rowIndex: index,
+        segmentIndex,
+      });
+    }
+  });
+
+  return entries;
+}
+
+function buildExerciseContentEntries(exercises) {
+  return (exercises ?? []).map((exercise, index) => ({
+    type: 'exercise',
+    heading: exercise.title,
+    content: exercise,
+    sortOrder: toSortOrder(exercise.sort_order, index),
+    rowIndex: index,
+    segmentIndex: 0,
+  }));
+}
+
+function buildLessonContent(sectionRows, exercises) {
+  const sectionEntries = buildSectionContentEntries(sectionRows).map((entry) => ({ ...entry, entityRank: 0 }));
+  const exerciseEntries = buildExerciseContentEntries(exercises).map((entry) => ({ ...entry, entityRank: 1 }));
+
+  return [...sectionEntries, ...exerciseEntries]
+    .sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      if (a.entityRank !== b.entityRank) return a.entityRank - b.entityRank;
+      if (a.rowIndex !== b.rowIndex) return a.rowIndex - b.rowIndex;
+      return a.segmentIndex - b.segmentIndex;
+    })
+    .map(({ type, heading, content }) => ({ type, heading, content }));
+}
+
 function normalizeAccountType(input) {
   return typeof input === 'string' ? input.trim().toLowerCase() : '';
 }
@@ -185,12 +265,12 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
     const [{ data: sectionRows, error: sectionsError }, { data: exerciseRows, error: exercisesError }] = await Promise.all([
       supabase
         .from('sections')
-        .select('heading, image, paragraphs, list')
+        .select('id, heading, image, paragraphs, list, sort_order')
         .eq('lesson_id', lessonId)
         .order('id', { ascending: true }),
       supabase
         .from('exercises')
-        .select('id, title, type, legend')
+        .select('id, title, type, legend, sort_order')
         .eq('lesson_id', lessonId)
         .order('id', { ascending: true })
     ]);
@@ -255,18 +335,22 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
       title: exercise.title,
       type: exercise.type,
       legend: exercise.legend,
+      sort_order: exercise.sort_order,
       options: optionsByExerciseId.get(exercise.id) ?? [],
       data: dataByExerciseId.get(exercise.id) ?? []
     }));
+
+    const content = buildLessonContent(sectionRows ?? [], exercises);
 
     //construct lesson object with exercise data and options included
     const lesson = {
       id: lessonRow.id,
       title: lessonRow.title,
-      course_id: courseRow.course_id,
+      course_id: courseRow.id,
       course_title: courseRow.title,
       sections: sectionRows ?? [],
-      exercises: exercises
+      exercises,
+      content,
     };
 
     return res.status(200).json({ lesson: lesson });

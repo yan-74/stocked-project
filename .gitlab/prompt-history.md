@@ -2662,4 +2662,11 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Files Modified:** server/scripts/seed-courses.mjs, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor lesson payload to mixed ordered content
+
+**Prompt:** refactor courses now
+**Changes:** Refactored `server/routes/courses.mjs` lesson endpoint (`GET /courses/:courseId/lessons/:lessonId`) to build a new `lesson.content` array that merges section-derived blocks (`paragraph`, `list`, `image`) and exercise blocks into one ordered stream. Preserved existing `lesson.sections` and `lesson.exercises` fields for compatibility while adding deterministic merge ordering and fixing `lesson.course_id` to use the resolved course id. Updated `server/test/courses.test.js` to assert the new `lesson.content` behavior and verified all courses route tests pass.
+**Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, .gitlab/prompt-history.md
+---
+
 
