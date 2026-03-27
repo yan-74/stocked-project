@@ -105,6 +105,11 @@
   padding: 0.58rem 0.72rem 0.58rem 0;
 }
 
+/* Avoid double focus rings: wrapper owns the visible focus treatment. */
+.partners-search-input:focus-visible {
+  outline: none;
+}
+
 .partners-search-input::placeholder {
   color: var(--color-text-secondary);
 }
