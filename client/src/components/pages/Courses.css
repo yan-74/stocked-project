@@ -61,6 +61,8 @@
 }
 
 .courses-source-label {
+    /* Inline pill badge — should never stretch to full width. */
+    display: inline-block;
     padding: 0.22rem 0.55rem;
     border: 1px solid rgba(139, 149, 165, 0.22);
     border-radius: var(--radius-full);
@@ -235,20 +237,40 @@
     width: 100%;
 }
 
+/* Card styling inspired by the Partners page cards —
+   rounded, gradient background, hover border transition. */
 .courses-card {
     display: grid;
     gap: 0.55rem;
     min-height: 100%;
+    border-radius: 14px;
+    padding: 1.1rem;
+    background: linear-gradient(170deg, rgba(20, 30, 42, 0.85), rgba(13, 21, 31, 0.92));
+    border: 1px solid rgba(196, 214, 231, 0.14);
+    transition:
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
+}
+
+.courses-card:hover {
+    border-color: rgba(196, 214, 231, 0.28);
+    box-shadow: var(--shadow-md);
 }
 
 .courses-card--official {
     border-color: rgba(52, 211, 153, 0.22);
-    background: linear-gradient(180deg, rgba(20, 35, 30, 0.55) 0%, rgba(15, 20, 25, 0.92) 100%);
+}
+
+.courses-card--official:hover {
+    border-color: rgba(52, 211, 153, 0.42);
 }
 
 .courses-card--community {
     border-color: rgba(96, 165, 250, 0.22);
-    background: linear-gradient(180deg, rgba(20, 28, 42, 0.55) 0%, rgba(15, 20, 25, 0.92) 100%);
+}
+
+.courses-card--community:hover {
+    border-color: rgba(96, 165, 250, 0.4);
 }
 
 .courses-card-meta {
@@ -337,23 +359,26 @@
 }
 
 .courses-lesson-link {
-    display: block;
-    border: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-left: 3px solid var(--color-accent);
-    border-radius: var(--radius-sm);
-    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
     color: var(--color-text-secondary);
     text-decoration: none;
-    background-color: rgba(15, 20, 25, 0.55);
+    background: rgba(255, 255, 255, 0.04);
     transition:
-        border-color var(--transition-fast),
-        background-color var(--transition-fast),
-        color var(--transition-fast);
+        border-color var(--transition-base),
+        background var(--transition-base),
+        color var(--transition-base);
 }
 
 .courses-lesson-link:hover {
     color: var(--color-text-primary);
-    background-color: rgba(26, 35, 50, 0.65);
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 /* Community lessons use the blue accent for left-border distinction. */
