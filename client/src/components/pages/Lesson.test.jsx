@@ -16,6 +16,12 @@ vi.mock('../../hooks/useProgress', () => ({
   })
 }));
 
+vi.mock('../../auth/useAuth', () => ({
+  useAuth: () => ({
+    session: null,
+  }),
+}));
+
 vi.mock('../../context/BadgeContext', () => ({
   useBadges: () => ({
     checkAndAwardBadge: vi.fn()

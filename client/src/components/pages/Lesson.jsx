@@ -7,6 +7,7 @@ import CommentSection from '../CommentSection.jsx'
 import { useProgress } from '../../hooks/useProgress';
 import { useBadges } from '../../context/BadgeContext';
 import Skeleton from '../common/Skeleton';
+import { useAuth } from '../../auth/useAuth';
 
 function LessonLoadingSkeleton() {
   return (
@@ -61,6 +62,7 @@ function Lesson() {
 
   const { markExerciseComplete, markLessonVisited } = useProgress(courseId);
   const { checkAndAwardBadges } = useBadges();
+  const { session } = useAuth();
 
   //fetch lesson data when courseId and lessonId change
   useEffect(() => {
@@ -69,7 +71,12 @@ function Lesson() {
     async function fetchLesson(){
       setLessonLoading(true);
       try{
-        const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`);
+        const headers = {};
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`;
+        }
+
+        const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`, { headers });
         if(!res.ok) {
           if (res.status === 401) {
             throw new Error('Sign in and request access to open this partner lesson.');
@@ -108,7 +115,7 @@ function Lesson() {
     return () => {
       isMounted = false;
     };
-  }, [courseId, lessonId]);
+  }, [courseId, lessonId, session?.access_token]);
 
   // Mark lesson as visited when successfully loaded (for course progress)
   // Only for specific lessons that use visit-based tracking:
