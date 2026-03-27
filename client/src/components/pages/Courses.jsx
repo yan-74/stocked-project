@@ -6,6 +6,7 @@ import LoginPrompt from '../common/LoginPrompt'
 import Skeleton from '../common/Skeleton'
 import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
+import { fetchCourseAccessStatus, hasApprovedAccess } from '../../utils/courseAccess';
 
 function formatDifficultyLabel(value) {
   if (typeof value !== 'string' || !value.trim()) {
@@ -23,12 +24,13 @@ function formatDifficultyLabel(value) {
  * @returns {JSX.Element} Learn/Courses page UI.
  */
 function Courses() {
-  const { isLoggedIn, isPartner, roleLoaded } = useAuth();
+  const { isLoggedIn, isPartner, roleLoaded, session } = useAuth();
   const { allCourseProgress, loading } = useProgress(null);
   const courseSkeletonCards = Array.from({ length: 4 }, (_, index) => index);
 
   const [courses, setCourses] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [communityAccessByCourse, setCommunityAccessByCourse] = useState({});
 
   //fetch courses data once on mount
   useEffect(() => {
@@ -116,6 +118,69 @@ function Courses() {
   const officialCourses = courses.filter((course) => course.source === 'official');
   const communityCourses = courses.filter((course) => course.source === 'community');
 
+  useEffect(() => {
+    const communityCourseIds = courses
+      .filter((course) => course.source === 'community')
+      .map((course) => Number(course.id));
+
+    if (communityCourseIds.length === 0) {
+      setCommunityAccessByCourse({});
+      return;
+    }
+
+    if (!isLoggedIn || !session?.access_token) {
+      const lockedMap = Object.fromEntries(
+        communityCourseIds.map((courseId) => [courseId, 'not_requested'])
+      );
+      setCommunityAccessByCourse(lockedMap);
+      return;
+    }
+
+    let active = true;
+
+    async function fetchCommunityAccess() {
+      try {
+        const results = await Promise.all(
+          communityCourseIds.map(async (courseId) => {
+            try {
+              const access = await fetchCourseAccessStatus({
+                courseId,
+                accessToken: session.access_token,
+              });
+
+              return [courseId, access.status];
+            } catch (error) {
+              console.error(`Failed to fetch community access for course ${courseId}`, error);
+              return [courseId, 'not_requested'];
+            }
+          })
+        );
+
+        if (active) {
+          setCommunityAccessByCourse(Object.fromEntries(results));
+        }
+      } catch (error) {
+        console.error('Failed to fetch community course access map', error);
+      }
+    }
+
+    fetchCommunityAccess();
+
+    return () => {
+      active = false;
+    };
+  }, [courses, isLoggedIn, session?.access_token]);
+
+  function canOpenLessonsForCourse(course) {
+    if (course.source !== 'community') {
+      return true;
+    }
+
+    return hasApprovedAccess(communityAccessByCourse[Number(course.id)]);
+  }
+
+  const canResumeContinue = continueCourse ? canOpenLessonsForCourse(continueCourse) : false;
+
   const renderCourseGroup = ({
     source,
     title,
@@ -168,15 +233,26 @@ function Courses() {
               </div>
 
               <div className="courses-lesson-shortcuts" aria-label={`${course.title} lesson shortcuts`}>
-                {course.lessons.map((lesson) => (
-                  <Link
-                    key={lesson.id}
-                    className="courses-lesson-link"
-                    to={`/courses/${course.id}/${lesson.id}`}
-                  >
-                    {lesson.title}
-                  </Link>
-                ))}
+                {canOpenLessonsForCourse(course)
+                  ? course.lessons.map((lesson) => (
+                      <Link
+                        key={lesson.id}
+                        className="courses-lesson-link"
+                        to={`/courses/${course.id}/${lesson.id}`}
+                      >
+                        {lesson.title}
+                      </Link>
+                    ))
+                  : (
+                    <>
+                      {course.lessons.map((lesson) => (
+                        <span key={lesson.id} className="courses-lesson-link courses-lesson-link--locked">
+                          {lesson.title}
+                        </span>
+                      ))}
+                      <p className="courses-lesson-lock-note">Preview only until access is approved.</p>
+                    </>
+                  )}
               </div>
             </article>
           ))}
@@ -230,9 +306,15 @@ function Courses() {
                 <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
                 <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
                 <div className="courses-continue-actions">
-                  <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
-                    ▶ Resume
-                  </Link>
+                  {canResumeContinue ? (
+                    <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">
+                      ▶ Resume
+                    </Link>
+                  ) : (
+                    <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-primary-btn">
+                      Preview Course
+                    </Link>
+                  )}
                   <Link to={`/courses/${continueCourse?.id || 0}`} className="courses-secondary-btn">
                     View Course
                   </Link>

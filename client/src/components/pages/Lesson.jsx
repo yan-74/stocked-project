@@ -53,6 +53,7 @@ function Lesson() {
   const [lesson, setLesson] = useState(null);
   const [courseTitle, setCourseTitle] = useState('Course');
   const [lessonLoading, setLessonLoading] = useState(true);
+  const [lessonError, setLessonError] = useState('');
 
   //list useState that represents list of answers
   const [answers, setAnswers] = useState({})
@@ -69,13 +70,22 @@ function Lesson() {
       setLessonLoading(true);
       try{
         const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`);
-        if(!res.ok) { throw new Error (`${res.status} ${res.statusText}`)};
+        if(!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Sign in and request access to open this partner lesson.');
+          }
+          if (res.status === 403) {
+            throw new Error('Preview only: your access request must be approved before opening this lesson.');
+          }
+          throw new Error (`${res.status} ${res.statusText}`)
+        };
 
         const json = await res.json();
         //only setLesson if component is currently mounted
         if(isMounted){
           setLesson(json.lesson ?? null);
           setCourseTitle(json.lesson.course_title ?? 'Course');
+          setLessonError('');
         }
       }
       catch(error){
@@ -83,6 +93,7 @@ function Lesson() {
         if (isMounted) {
           setLesson(null);
           setCourseTitle('Course');
+          setLessonError(error.message || 'Lesson not found');
         }
       }
       finally {
@@ -129,7 +140,15 @@ function Lesson() {
   }
 
   if (!lesson) {
-    return <h2>Lesson not found</h2>;
+    return (
+      <section className="lesson-page" aria-label="Lesson unavailable">
+        <header className="lesson-header">
+          <Link className="lesson-back-link" to={`/courses/${courseId}`}>← Back to Course</Link>
+          <h1 className="lesson-title">Lesson unavailable</h1>
+        </header>
+        <p>{lessonError || 'Lesson not found'}</p>
+      </section>
+    );
   }
 
   //all other answers unchanged, just update answer based on exercise id

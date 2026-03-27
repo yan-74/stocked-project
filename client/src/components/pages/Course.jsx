@@ -5,6 +5,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
 import { useAuth } from '../../auth/useAuth';
+import { fetchCourseAccessStatus, hasApprovedAccess } from '../../utils/courseAccess';
 
 
 function CourseLoadingSkeleton() {
@@ -53,6 +54,8 @@ function Course() {
   const [course, setCourse] = useState(null);
   const [courseLoading, setCourseLoading] = useState(true);
   const [canEdit, setCanEdit] = useState(false);
+  const [accessStatus, setAccessStatus] = useState('not_requested');
+  const [accessLoading, setAccessLoading] = useState(false);
   const { session, isLoggedIn } = useAuth();
 
   //fetch courses data when courseId changes
@@ -136,6 +139,54 @@ function Course() {
   //progress functions for this course
   const { courseProgress, loading } = useProgress(courseId);
 
+  const isCommunityCourse = course?.source === 'community';
+  const canOpenLessons = canEdit || !isCommunityCourse || hasApprovedAccess(accessStatus);
+
+  useEffect(() => {
+    if (!course || !isCommunityCourse || canEdit) {
+      setAccessStatus('approved');
+      setAccessLoading(false);
+      return;
+    }
+
+    if (!isLoggedIn || !session?.access_token) {
+      setAccessStatus('not_requested');
+      setAccessLoading(false);
+      return;
+    }
+
+    let active = true;
+    setAccessLoading(true);
+
+    async function loadStatus() {
+      try {
+        const statusPayload = await fetchCourseAccessStatus({
+          courseId,
+          accessToken: session.access_token,
+        });
+
+        if (active) {
+          setAccessStatus(statusPayload.status);
+        }
+      } catch (error) {
+        console.error('Failed to fetch course access status', error);
+        if (active) {
+          setAccessStatus('not_requested');
+        }
+      } finally {
+        if (active) {
+          setAccessLoading(false);
+        }
+      }
+    }
+
+    loadStatus();
+
+    return () => {
+      active = false;
+    };
+  }, [canEdit, course, courseId, isCommunityCourse, isLoggedIn, session?.access_token]);
+
   if (courseLoading) {
     return <CourseLoadingSkeleton />;
   }
@@ -162,6 +213,12 @@ function Course() {
           </p>
         )}
 
+        {isCommunityCourse && !canOpenLessons ? (
+          <p className="course-access-note" role="status" aria-live="polite">
+            Preview only — request access from this partner to unlock lessons and progress tracking.
+          </p>
+        ) : null}
+
         <div style={{ margin: '1rem 0' }}>
           {loading ? (
             <div className="course-progress-loading" role="status" aria-live="polite">
@@ -184,11 +241,21 @@ function Course() {
                   <span className="course-lesson-index">{index + 1}</span>
                   <div className="course-lesson-content">
                     <h3 className="course-lesson-title">{lesson.title}</h3>
-                    <Link className="course-lesson-link" to={`/courses/${courseId}/${lesson.id}`}>
-                      Open lesson →
-                    </Link>
+                    {canOpenLessons ? (
+                      <Link className="course-lesson-link" to={`/courses/${courseId}/${lesson.id}`}>
+                        Open lesson →
+                      </Link>
+                    ) : (
+                      <span className="course-lesson-link course-lesson-link--locked">
+                        Preview only
+                      </span>
+                    )}
                     <div style={{ margin: '0.5rem 0' }}>
-                      {loading ? (
+                      {accessLoading ? (
+                        <p className="course-access-inline-note">Checking access...</p>
+                      ) : !canOpenLessons ? (
+                        <p className="course-access-inline-note">Progress unlocks after approval.</p>
+                      ) : loading ? (
                         <div className="course-lesson-progress-loading" role="status" aria-live="polite">
                           <span className="course-loading-sr-only">
                             Loading lesson progress for {lesson.title}...

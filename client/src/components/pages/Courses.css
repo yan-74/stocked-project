@@ -405,3 +405,14 @@
         flex-direction: column;
     }
 }
+
+.courses-lesson-link--locked {
+    color: #9ca3af;
+    cursor: default;
+}
+
+.courses-lesson-lock-note {
+    margin: 0.1rem 0 0;
+    font-size: 0.76rem;
+    color: #93c5fd;
+}
