@@ -1,5 +1,10 @@
+/* ============================================================
+   Global base styles — uses design tokens from design-tokens.css
+   ============================================================ */
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  /* Body font is the default; headings override to display font. */
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
   font-synthesis: none;
@@ -19,16 +24,17 @@ body {
   width: 100%;
   min-height: 100%;
   margin: 0;
-  background-color: #121212;
-  color: #f3f4f6;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
 }
 
 #root {
   min-height: 100%;
 }
 
-a {
-  text-decoration: none;
+/* Headings use the editorial display font by default. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
 }
 
 h1 {
@@ -36,21 +42,28 @@ h1 {
   line-height: 1.1;
 }
 
+a {
+  text-decoration: none;
+}
+
 button {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
+  background-color: var(--color-bg-secondary);
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: border-color var(--transition-base);
 }
+
 button:hover {
-  border-color: #646cff;
+  border-color: var(--color-accent);
 }
+
 button:focus,
 button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
