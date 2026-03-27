@@ -104,11 +104,10 @@ build-app-archive:
     paths:
       - $RELEASE_FILE
 
-deploy:
+deploy-dev:
   stage: deploy
   image:  mcr.microsoft.com/azure-cli
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev"
   variables:
     #the zip file that was created
@@ -141,3 +140,36 @@ deploy:
     - sleep 30
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
+
+deploy-prod:
+  stage: deploy
+  image:  mcr.microsoft.com/azure-cli
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
+  dependencies:
+    - build-app-archive
+  before_script:
+    - "az login --allow-no-subscriptions --service-principal -u $PROD_AZ_SP_ID -p $PROD_AZ_SP_SECRET --tenant $PROD_AZ_TENANT"
+    - '[ -n "$PROD_AZ_SUBSCRIPTION_ID" ] && az account set --subscription "$PROD_AZ_SUBSCRIPTION_ID" || true'
+  script:
+    - '[ -n "$PROD_APP_NAME" ] || (echo "Missing PROD_APP_NAME CI variable" && exit 1)'
+    - '[ -n "$PROD_RESOURCE_GROUP_NAME" ] || (echo "Missing PROD_RESOURCE_GROUP_NAME CI variable" && exit 1)'
+    - '[ -n "$SUPABASE_URL" ] || (echo "Missing SUPABASE_URL CI variable" && exit 1)'
+    - '[ -n "$SUPABASE_SERVICE_KEY" ] || (echo "Missing SUPABASE_SERVICE_KEY CI variable" && exit 1)'
+    - '[ -n "$FINNHUB_API_KEY" ] || (echo "Missing FINNHUB_API_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_SECRET_KEY" ] || (echo "Missing STRIPE_SECRET_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_PRICE_ID_MONTHLY" ] || (echo "Missing STRIPE_PRICE_ID_MONTHLY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
+    - |
+      APP_SETTINGS="WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$PROD_APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRICE_ID_MONTHLY=$STRIPE_PRICE_ID_MONTHLY VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY"
+      [ -n "$VITE_STRIPE_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_RETURN_PATH" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_RETURN_PATH=$VITE_STRIPE_RETURN_PATH"
+      [ -n "$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT=$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT"
+      az webapp config appsettings set --resource-group "$PROD_RESOURCE_GROUP_NAME" --name "$PROD_APP_NAME" --settings $APP_SETTINGS
+    - "az webapp start --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME"
+    - "az webapp show --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME --query state -o tsv"
+    - sleep 30
+    - "az webapp deploy --type zip --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME --src-path $RELEASE_FILE"
