@@ -18,6 +18,11 @@ function isTruthyPartnerFlag(input) {
   return input === true || (typeof input === 'string' && input.trim().toLowerCase() === 'true');
 }
 
+function isPartnerProfile(profile) {
+  return normalizeAccountType(profile?.account_type) === 'partner'
+    || isTruthyPartnerFlag(profile?.is_partner);
+}
+
 // Public preview endpoint used by profile viewer mode for partner accounts.
 router.get('/partners/:userId/previews', async (req, res) => {
   const userId = typeof req.params.userId === 'string' ? req.params.userId.trim() : '';
@@ -169,10 +174,63 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
     // without depending on lesson query behavior.
     const { data: courseRow, error: courseError } = await supabase
       .from('courses')
-      .select('id, title')
+      .select('id, title, source, created_by')
       .eq('id', courseId)
       .single();
     if (courseError || !courseRow) return res.status(400).json({ error: 'Course not found' });
+
+    let requesterUserId = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+      if (!authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Missing or invalid Authorization header' });
+      }
+
+      const token = authHeader.split(' ')[1];
+      const { data: authData, error: authError } = await supabase.auth.getUser(token);
+      if (authError || !authData?.user) {
+        return res.status(401).json({ error: 'Invalid auth token' });
+      }
+
+      requesterUserId = authData.user.id;
+    }
+
+    const isCommunityCourse = courseRow.source === 'community';
+    const courseOwnerId = courseRow.created_by;
+
+    if (isCommunityCourse && courseOwnerId) {
+      const { data: ownerProfile, error: ownerError } = await supabase
+        .from('profiles')
+        .select('id, account_type, is_partner')
+        .eq('id', courseOwnerId)
+        .maybeSingle();
+
+      if (ownerError) {
+        throw ownerError;
+      }
+
+      const ownerIsPartner = isPartnerProfile(ownerProfile);
+      if (ownerIsPartner && requesterUserId !== courseOwnerId) {
+        if (!requesterUserId) {
+          return res.status(401).json({ error: 'Authentication required for this lesson' });
+        }
+
+        const { data: accessRow, error: accessError } = await supabase
+          .from('course_access_requests')
+          .select('status')
+          .eq('course_id', courseId)
+          .eq('learner_id', requesterUserId)
+          .maybeSingle();
+
+        if (accessError) {
+          throw accessError;
+        }
+
+        if (accessRow?.status !== 'approved') {
+          return res.status(403).json({ error: 'Access request must be approved before viewing this lesson' });
+        }
+      }
+    }
 
     const { data: lessonRow, error: lessonError } = await supabase
       .from('lessons')
@@ -263,7 +321,7 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
     const lesson = {
       id: lessonRow.id,
       title: lessonRow.title,
-      course_id: courseRow.course_id,
+      course_id: courseRow.id,
       course_title: courseRow.title,
       sections: sectionRows ?? [],
       exercises: exercises
