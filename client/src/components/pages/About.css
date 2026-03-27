@@ -1,10 +1,15 @@
+/* ==========================================================================
+   About.css — About Us page
+   Centered single-card layout with team member chips
+   ========================================================================== */
+
 .about-page {
   min-height: calc(100vh - 120px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
-  background-color: #121212;
+  padding: var(--space-xl) var(--space-md);
+  background-color: var(--color-bg-primary);
 }
 
 .about-container {
@@ -13,45 +18,53 @@
 }
 
 .about-card {
-  border: 1px solid #374151;
-  border-radius: 0.5rem;
-  background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.85) 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 35, 50, 0.55) 0%,
+    rgba(15, 20, 25, 0.85) 100%
+  );
   padding: 3rem 2.5rem;
   text-align: center;
+  animation: aboutCardReveal 500ms ease both;
 }
 
 .about-title {
   margin: 0 0 2rem 0;
+  font-family: var(--font-display);
   font-size: 2.5rem;
   font-weight: 700;
-  color: #f3f4f6;
+  color: var(--color-text-primary);
 }
 
 .about-description {
-  color: #d1d5db;
+  font-family: var(--font-body);
+  color: var(--color-text-secondary);
   font-size: 1.125rem;
   line-height: 1.8;
   margin: 0 0 2rem 0;
 }
 
 .about-section {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid #374151;
+  margin-top: var(--space-xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-border);
 }
 
 .about-section-title {
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 var(--space-lg) 0;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  color: #4ade80;
+  color: var(--color-accent);
 }
 
 .about-team-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -59,21 +72,59 @@
 
 .about-team-member {
   padding: 0.75rem 1.5rem;
-  background: rgba(74, 222, 128, 0.1);
-  border: 1px solid rgba(74, 222, 128, 0.3);
-  border-radius: 2rem;
-  color: #86efac;
+  background: var(--color-accent-muted);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  color: var(--color-accent-hover);
   font-weight: 500;
   font-size: 1rem;
-  transition: transform 0.2s, background-color 0.2s;
+  transition: transform var(--transition-base), background var(--transition-base);
 }
 
 .about-team-member:hover {
   transform: translateY(-2px);
-  background: rgba(74, 222, 128, 0.15);
+  background: rgba(52, 211, 153, 0.22);
 }
 
 .about-highlight {
-  color: #4ade80;
+  color: var(--color-accent);
   font-weight: 600;
+}
+
+/* Entrance animation */
+@keyframes aboutCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-card {
+    animation: none;
+  }
+
+  .about-team-member:hover {
+    transform: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .about-card {
+    padding: var(--space-xl) var(--space-lg);
+  }
+
+  .about-title {
+    font-size: 2rem;
+  }
+
+  .about-description {
+    font-size: 1rem;
+  }
 }
