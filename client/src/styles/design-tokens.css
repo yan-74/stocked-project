@@ -92,4 +92,105 @@
   --transition-fast: 150ms ease;
   --transition-base: 250ms ease;
   --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ----------------------------------------------------------
+     Animation defaults — overridable per-element via inline
+     custom properties (e.g. style="--anim-delay: 120ms").
+     ---------------------------------------------------------- */
+  --anim-duration: 420ms;
+  --anim-delay: 0ms;
+  --anim-easing: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   Shared Keyframes
+   ============================================================
+   Reusable across every page — individual page CSS should NOT
+   duplicate these.  Use the utility classes below, or reference
+   the keyframe name directly when staggered delays are needed.
+   ============================================================ */
+
+/* Fade in while sliding up — the standard entrance. */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Simple opacity reveal — for page transitions and overlays. */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Pop in from slightly smaller — for modals, toasts, badges. */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Skeleton / placeholder shimmer — shared loading indicator. */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ============================================================
+   Animation Utility Classes
+   ============================================================
+   Apply these directly in JSX.  Override timing per-element:
+     <div className="animate-fade-in-up" style={{ '--anim-delay': '80ms' }}>
+   ============================================================ */
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+/* ============================================================
+   Page Transition
+   ============================================================
+   Applied to the <main> outlet wrapper on every route change
+   for a quick, uniform page-level fade.
+   ============================================================ */
+
+.page-fade {
+  animation: fadeIn 280ms ease both;
+}
+
+/* ============================================================
+   Global prefers-reduced-motion
+   ============================================================
+   Respects the OS-level accessibility setting.  Disables all
+   animations and transitions site-wide in a single rule so
+   individual page CSS never needs its own @media block.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
