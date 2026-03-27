@@ -94,12 +94,16 @@
 	padding: 0.9rem;
 	display: grid;
 	gap: 0.6rem;
-	transition: border-color var(--transition-base), background var(--transition-base);
+	transition:
+		border-color var(--transition-base),
+		background   var(--transition-base),
+		transform    var(--transition-fast);
 }
 
 .lesson-section-card:hover {
 	border-color: rgba(52, 211, 153, 0.3);
 	background: rgba(255, 255, 255, 0.06);
+	transform: translateY(-1px);
 }
 
 .lesson-section-heading {

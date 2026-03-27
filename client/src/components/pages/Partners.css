@@ -207,11 +207,16 @@
     linear-gradient(170deg, rgba(20, 30, 42, 0.85), rgba(13, 21, 31, 0.92));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  transition:
+    border-color var(--transition-base),
+    box-shadow   var(--transition-base),
+    transform    var(--transition-fast);
 }
 
 .partners-card:hover {
   border-color: rgba(196, 214, 231, 0.28);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .partners-card--expanded {

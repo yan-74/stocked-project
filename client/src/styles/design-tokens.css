@@ -166,6 +166,28 @@
 }
 
 /* ============================================================
+   Interactive Card Hover
+   ============================================================
+   Provides a consistent lift + shadow treatment for clickable
+   cards.  Apply via CSS alongside existing card selectors, e.g.:
+     .my-card { ...existing styles...; }
+     .my-card:hover { ...existing hover...; }
+   Or add the class in JSX for cards that lack any hover yet.
+   ============================================================ */
+
+.card-interactive {
+  transition:
+    border-color var(--transition-base),
+    box-shadow  var(--transition-base),
+    transform   var(--transition-fast);
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
    Page Transition
    ============================================================
    Applied to the <main> outlet wrapper on every route change

@@ -262,12 +262,14 @@
     border: 1px solid rgba(196, 214, 231, 0.14);
     transition:
         border-color var(--transition-base),
-        box-shadow var(--transition-base);
+        box-shadow   var(--transition-base),
+        transform    var(--transition-fast);
 }
 
 .courses-card:hover {
     border-color: rgba(196, 214, 231, 0.28);
     box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
 }
 
 .courses-card--official {
