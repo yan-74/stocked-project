@@ -1,5 +1,6 @@
 import express from 'express';
 import supabase from '../config/supabase.mjs';
+import { isPartnerCourseAccessEnabled } from '../config/feature-flags.mjs';
 
 const router = express.Router();
 
@@ -198,7 +199,7 @@ router.get('/:courseId/lessons/:lessonId', async(req, res) => {
     const isCommunityCourse = courseRow.source === 'community';
     const courseOwnerId = courseRow.created_by;
 
-    if (isCommunityCourse && courseOwnerId) {
+    if (isPartnerCourseAccessEnabled() && isCommunityCourse && courseOwnerId) {
       const { data: ownerProfile, error: ownerError } = await supabase
         .from('profiles')
         .select('id, account_type, is_partner')

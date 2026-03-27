@@ -7,6 +7,7 @@ import {
     resolveCourseIdFromExerciseId,
     resolveCourseIdFromLessonId,
 } from '../services/course-access-guard.mjs';
+import { isPartnerCourseAccessEnabled } from '../config/feature-flags.mjs';
 
 const router = express.Router();
 
@@ -20,6 +21,10 @@ function recordLessonActivity(userId) {
 }
 
 async function enforceWriteAccessForCourse(userId, courseId) {
+    if (!isPartnerCourseAccessEnabled()) {
+        return null;
+    }
+
     const access = await hasApprovedCourseAccess(userId, Number(courseId));
 
     if (access.allowed) {
