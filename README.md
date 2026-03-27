@@ -6,9 +6,13 @@
 
 Stocked is a real-time practice trading platform that provides backtrading courses using old stock data and real-time data. The real uniqueness to this platform is the free courses provided by Stocked Incorporated backed by real historical information allowing users to deepen their understanding of the stock market and how it fluctuates.
 
-## Development Deployment
+## Deployment
 
+### Development
 - Dev URL: [https://stocked-dev-ducsbjbqf9h7d7hw.eastus-01.azurewebsites.net/](https://stocked-dev-ducsbjbqf9h7d7hw.eastus-01.azurewebsites.net/)
+
+### Production
+- Prod URL: [https://stocked-production-d6hfhqduhmfmcbhg.eastus-01.azurewebsites.net/](https://stocked-production-d6hfhqduhmfmcbhg.eastus-01.azurewebsites.net/)
 
 ## Project Setup
 
