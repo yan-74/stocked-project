@@ -24,6 +24,38 @@ function isPartnerProfile(profile) {
     || isTruthyPartnerFlag(profile?.is_partner);
 }
 
+function userLooksLikePartner(user) {
+  const accountType = normalizeAccountType(
+    user?.user_metadata?.account_type ?? user?.app_metadata?.account_type
+  );
+
+  if (accountType === 'partner') {
+    return true;
+  }
+
+  return isTruthyPartnerFlag(
+    user?.user_metadata?.is_partner ?? user?.app_metadata?.is_partner
+  );
+}
+
+async function ensurePartnerUser(user) {
+  if (userLooksLikePartner(user)) {
+    return true;
+  }
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('account_type, is_partner')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return isPartnerProfile(profile);
+}
+
 async function getCommunityPartnerCourse(courseId) {
   const { data: course, error: courseError } = await supabase
     .from('courses')
@@ -207,6 +239,175 @@ router.get('/:courseId/status', async (req, res) => {
     console.error('Failed to fetch course access status', err.message || err);
     return res.status(500).json({ error: 'Failed to fetch course access status' });
   }
+});
+
+router.get('/partner/courses/:courseId/requests', async (req, res) => {
+  const courseId = parsePositiveInt(req.params.courseId);
+  const partnerUserId = req.user?.id;
+
+  if (!partnerUserId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  if (!courseId) {
+    return res.status(400).json({ error: 'Invalid courseId' });
+  }
+
+  try {
+    const isPartner = await ensurePartnerUser(req.user);
+    if (!isPartner) {
+      return res.status(403).json({ error: 'Partner account required' });
+    }
+
+    const { course, error, status } = await getCommunityPartnerCourse(courseId);
+    if (!course) {
+      return res.status(status).json({ error });
+    }
+
+    if (course.created_by !== partnerUserId) {
+      return res.status(403).json({ error: 'You can only manage requests for your own courses' });
+    }
+
+    const { data: requestRows, error: requestError } = await supabase
+      .from('course_access_requests')
+      .select('id, course_id, learner_id, partner_id, status, requested_at, reviewed_at, reviewed_by, decision_note, created_at, updated_at')
+      .eq('course_id', course.id)
+      .order('created_at', { ascending: false });
+
+    if (requestError) {
+      throw requestError;
+    }
+
+    const requests = requestRows ?? [];
+    if (requests.length === 0) {
+      return res.status(200).json({ requests: [] });
+    }
+
+    const learnerIds = [...new Set(requests.map((item) => item.learner_id))];
+
+    const { data: learnerProfiles, error: learnersError } = await supabase
+      .from('profiles')
+      .select('id, username, avatar_url')
+      .in('id', learnerIds);
+
+    if (learnersError) {
+      throw learnersError;
+    }
+
+    const learnersById = new Map((learnerProfiles ?? []).map((profile) => [profile.id, profile]));
+
+    const payload = requests.map((item) => ({
+      ...item,
+      learner: learnersById.get(item.learner_id) ?? null,
+    }));
+
+    return res.status(200).json({ requests: payload });
+  } catch (err) {
+    console.error('Failed to fetch partner course access requests', err.message || err);
+    return res.status(500).json({ error: 'Failed to fetch partner course access requests' });
+  }
+});
+
+async function getPartnerRequestRow(requestId) {
+  const { data: requestRow, error } = await supabase
+    .from('course_access_requests')
+    .select('id, course_id, learner_id, partner_id, status, requested_at, reviewed_at, reviewed_by, decision_note, created_at, updated_at')
+    .eq('id', requestId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return requestRow;
+}
+
+async function handlePartnerDecision(req, res, nextStatus, allowedCurrentStatuses) {
+  const requestId = parsePositiveInt(req.params.requestId);
+  const partnerUserId = req.user?.id;
+
+  if (!partnerUserId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  if (!requestId) {
+    return res.status(400).json({ error: 'Invalid requestId' });
+  }
+
+  try {
+    const isPartner = await ensurePartnerUser(req.user);
+    if (!isPartner) {
+      return res.status(403).json({ error: 'Partner account required' });
+    }
+
+    const requestRow = await getPartnerRequestRow(requestId);
+    if (!requestRow) {
+      return res.status(404).json({ error: 'Access request not found' });
+    }
+
+    if (requestRow.partner_id !== partnerUserId) {
+      return res.status(403).json({ error: 'You can only update requests for your own courses' });
+    }
+
+    if (!allowedCurrentStatuses.includes(requestRow.status)) {
+      return res.status(409).json({
+        error: `Cannot transition request from ${requestRow.status} to ${nextStatus}`,
+      });
+    }
+
+    const decisionNote = typeof req.body?.note === 'string' && req.body.note.trim()
+      ? req.body.note.trim().slice(0, 1000)
+      : null;
+
+    const { data: updatedRequest, error: updateError } = await supabase
+      .from('course_access_requests')
+      .update({
+        status: nextStatus,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: partnerUserId,
+        decision_note: decisionNote,
+      })
+      .eq('id', requestRow.id)
+      .select('id, course_id, learner_id, partner_id, status, requested_at, reviewed_at, reviewed_by, decision_note, created_at, updated_at')
+      .single();
+
+    if (updateError) {
+      throw updateError;
+    }
+
+    if (nextStatus === 'approved') {
+      const { error: enrollmentError } = await supabase
+        .from('users_courses')
+        .upsert(
+          {
+            user_id: requestRow.learner_id,
+            course_id: requestRow.course_id,
+          },
+          { onConflict: 'user_id,course_id' }
+        );
+
+      if (enrollmentError) {
+        throw enrollmentError;
+      }
+    }
+
+    return res.status(200).json({ request: updatedRequest });
+  } catch (err) {
+    console.error('Failed to update course access request', err.message || err);
+    return res.status(500).json({ error: 'Failed to update course access request' });
+  }
+}
+
+router.post('/:requestId/approve', async (req, res) => {
+  return handlePartnerDecision(req, res, 'approved', ['requested']);
+});
+
+router.post('/:requestId/deny', async (req, res) => {
+  return handlePartnerDecision(req, res, 'denied', ['requested']);
+});
+
+router.post('/:requestId/revoke', async (req, res) => {
+  return handlePartnerDecision(req, res, 'revoked', ['approved']);
 });
 
 export default router;
