@@ -1069,7 +1069,12 @@ export default function Profile() {
                     ) : (
                       <div className="profile-courses-grid">
                         {partnerCourses.map((course) => (
-                          <article key={course.id} className="profile-courses-card">
+                          <Link
+                            key={course.id}
+                            to={`/courses/${course.id}`}
+                            className="profile-courses-card profile-courses-card-link"
+                            aria-label={`Open ${course.title}`}
+                          >
                             <p className="profile-courses-card-meta">
                               {(course.difficulty || "Beginner").toString().toUpperCase()}
                             </p>
@@ -1080,7 +1085,7 @@ export default function Profile() {
                             <p className="profile-courses-card-lessons">
                               {Number(course.lesson_count) || 0} lessons
                             </p>
-                          </article>
+                          </Link>
                         ))}
                       </div>
                     )}

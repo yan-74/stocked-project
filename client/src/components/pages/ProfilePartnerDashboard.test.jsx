@@ -155,6 +155,7 @@ describe('Profile partner dashboard', () => {
     );
 
     expect(await screen.findByText('Learner Access Dashboard')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Open Partner Course' })).toHaveAttribute('href', '/courses/7');
     expect(await screen.findByText('learner_one')).toBeInTheDocument();
     expect(await screen.findByText('approved_learner')).toBeInTheDocument();
 

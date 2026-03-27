@@ -459,6 +459,18 @@
   gap: 0.55rem;
 }
 
+.profile-courses-card-link {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.profile-courses-card-link:hover,
+.profile-courses-card-link:focus-visible {
+  border-color: #3b3b56;
+  transform: translateY(-1px);
+}
+
 .profile-courses-card-meta {
   margin: 0;
   color: #9ca3af;

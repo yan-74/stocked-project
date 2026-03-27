@@ -46,6 +46,9 @@ export default function App() {
 
           <Route element={<ProtectedRoute requireAuth={false} denyPartner partnerRedirectTo="/profile" />}>
             <Route path="courses" element={<Courses />} />
+          </Route>
+
+          <Route element={<ProtectedRoute requireAuth={false} />}>
             <Route path="courses/:courseId" element={<Course />} />
             <Route path="courses/:courseId/:lessonId" element={<Lesson />} />
           </Route>
