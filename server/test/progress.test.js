@@ -295,10 +295,43 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_exercises');
-      return {
-        upsert: async () => ({ data: null, error: null }),
-      };
+      if (table === 'exercises') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '100', lesson_id: '1-2' }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'lessons') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '1-2', course_id: 7 }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_exercises') {
+        return {
+          upsert: async () => ({ data: null, error: null }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)
@@ -316,10 +349,23 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_courses');
-      return {
-        upsert: async () => ({ data: null, error: null }),
-      };
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_courses') {
+        return {
+          upsert: async () => ({ data: null, error: null }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)
@@ -329,6 +375,67 @@ describe('Progress routes', () => {
 
     expect(res.status).to.equal(200);
     expect(res.body).to.have.property('message', 'Course progress updated');
+  });
+
+  it('POST /course/:courseId -> returns 403 when partner course access is not approved', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { id: 9, source: 'community', created_by: 'partner-1' },
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'profiles') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { id: 'partner-1', account_type: 'partner', is_partner: true },
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'course_access_requests') {
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: { status: 'requested' }, error: null }),
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_courses') {
+        return {
+          upsert: async () => ({ data: null, error: null }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app)
+      .post('/progress/course/9')
+      .set('Authorization', 'Bearer test-token')
+      .send({ progress: 88 });
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ error: 'Access request must be approved before updating progress for this course' });
   });
 
   it('GET /courses -> returns progress for all courses', async () => {
@@ -567,10 +674,43 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_exercises');
-      return {
-        upsert: async () => ({ data: null, error: { message: 'upsert failed' } }),
-      };
+      if (table === 'exercises') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '100', lesson_id: '1-2' }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'lessons') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '1-2', course_id: 7 }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_exercises') {
+        return {
+          upsert: async () => ({ data: null, error: { message: 'upsert failed' } }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)
@@ -581,6 +721,87 @@ describe('Progress routes', () => {
     expect(res.status).to.equal(400);
     expect(res.body).to.have.property('error', 'upsert failed');
     expect(streakStub.called).to.equal(false);
+  });
+
+  it('POST /exercise/:exerciseId -> returns 403 when partner course access is not approved', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({ data: { user: { id: 'user-1' } }, error: null });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.callsFake((table) => {
+      if (table === 'exercises') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '100', lesson_id: '9-1' }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'lessons') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '9-1', course_id: 9 }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { id: 9, source: 'community', created_by: 'partner-1' },
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'profiles') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { id: 'partner-1', account_type: 'partner', is_partner: true },
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'course_access_requests') {
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: null, error: null }),
+              }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_exercises') {
+        return {
+          upsert: async () => ({ data: null, error: null }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
+    });
+
+    const res = await request(app)
+      .post('/progress/exercise/100')
+      .set('Authorization', 'Bearer test-token')
+      .send({ progress: 1 });
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ error: 'Access request must be approved before updating progress for this course' });
   });
 
   it('POST /exercise/:exerciseId -> 500 when upsert throws', async () => {
@@ -610,10 +831,23 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_courses');
-      return {
-        upsert: async () => ({ data: null, error: { message: 'course upsert failed' } }),
-      };
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_courses') {
+        return {
+          upsert: async () => ({ data: null, error: { message: 'course upsert failed' } }),
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)
@@ -654,10 +888,33 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_lessons');
-      return {
-        upsert: async () => ({ data: null, error: null })
-      };
+      if (table === 'lessons') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '1-2', course_id: 7 }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_lessons') {
+        return {
+          upsert: async () => ({ data: null, error: null })
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)
@@ -677,10 +934,33 @@ describe('Progress routes', () => {
 
     const fromStub = sinon.stub(supabase, 'from');
     fromStub.callsFake((table) => {
-      expect(table).to.equal('users_lessons');
-      return {
-        upsert: async () => ({ data: null, error: { message: 'upsert failed' } })
-      };
+      if (table === 'lessons') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: '1-2', course_id: 7 }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'courses') {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: { id: 7, source: 'official', created_by: null }, error: null }),
+            }),
+          }),
+        };
+      }
+
+      if (table === 'users_lessons') {
+        return {
+          upsert: async () => ({ data: null, error: { message: 'upsert failed' } })
+        };
+      }
+
+      throw new Error(`Unexpected table ${table}`);
     });
 
     const res = await request(app)

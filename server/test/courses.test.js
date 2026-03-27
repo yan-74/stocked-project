@@ -400,6 +400,37 @@ describe('Courses API', () => {
     expect(res.body).to.deep.equal({ error: 'Lesson not found' });
   });
 
+  it('GET /courses/:courseId/lessons/:lessonId -> requires auth for partner community course lessons', async () => {
+    const fromStub = sinon.stub(supabase, 'from');
+
+    fromStub.onFirstCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().returns({
+          single: async () => ({
+            data: { id: 7, title: 'Partner Course', source: 'community', created_by: 'partner-1' },
+            error: null,
+          })
+        })
+      })
+    });
+
+    fromStub.onSecondCall().returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().withArgs('id', 'partner-1').returns({
+          maybeSingle: async () => ({
+            data: { id: 'partner-1', account_type: 'partner', is_partner: true },
+            error: null,
+          })
+        })
+      })
+    });
+
+    const res = await request(app).get('/courses/7/lessons/7-1');
+
+    expect(res.status).to.equal(401);
+    expect(res.body).to.deep.equal({ error: 'Authentication required for this lesson' });
+  });
+
   it('GET /courses/:courseId/lessons/:lessonId -> returns 500 when exercises options query fails', async () => {
     const fromStub = sinon.stub(supabase, 'from');
 
