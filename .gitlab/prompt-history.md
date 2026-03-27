@@ -2676,4 +2676,15 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Files Modified:** client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor CreateCourse ordering to mixed content model
 
+**Prompt:** now update the create course component
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to support explicit interleaving order between lesson sections and exercises. Added per-item `sortOrder` fields and `Display Order` inputs for both section and exercise editors, carried `sort_order` through normalization/validation, updated create/update payload mapping to use user-defined order values, and changed preview generation to render a merged ordered `content` stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Convert CreateCourse to block-first authoring
+
+**Prompt:** i think i want users to be able to create blocks instead of sections/exercises, and just the order they add them in is the sort order instead of having them manually input it
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to use an ordered `lesson.blocks` editor instead of separate section/exercise lists. Removed manual sort order inputs, added `Add Content Block` and `Add Exercise Block` actions, and now derive section/exercise `sort_order` from block index automatically during validation and submit payload mapping. Updated edit-mode normalization to merge backend sections/exercises into a single ordered block stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
