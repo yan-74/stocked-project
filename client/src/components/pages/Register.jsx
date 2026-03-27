@@ -726,16 +726,10 @@ export default function Register() {
                     Our authentication service has reached its hourly email limit. 
                     Please check back in approximately 1 hour.
                     <br />
-                    <div style={{ 
-                      marginTop: '0.75rem', 
-                      padding: '0.5rem', 
-                      backgroundColor: 'rgba(74, 222, 128, 0.1)',
-                      borderRadius: '0.25rem',
-                      border: '1px solid rgba(74, 222, 128, 0.2)'
-                    }}>
-                      <strong style={{ color: '#4ade80' }}>💡 Instant alternative:</strong>
+                    <div className="register-rate-limit-tip">
+                      <strong className="register-rate-limit-tip-title">💡 Instant alternative:</strong>
                       <br />
-                      <span style={{ fontSize: '0.875em' }}>
+                      <span className="register-rate-limit-tip-copy">
                         Use <strong>"Continue with Google"</strong> button below — no email limit, instant signup!
                       </span>
                     </div>
