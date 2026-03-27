@@ -308,6 +308,168 @@ router.get('/partner/courses/:courseId/requests', async (req, res) => {
   }
 });
 
+router.get('/partner/courses/:courseId/learners-progress', async (req, res) => {
+  const courseId = parsePositiveInt(req.params.courseId);
+  const partnerUserId = req.user?.id;
+
+  if (!partnerUserId) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  if (!courseId) {
+    return res.status(400).json({ error: 'Invalid courseId' });
+  }
+
+  try {
+    const isPartner = await ensurePartnerUser(req.user);
+    if (!isPartner) {
+      return res.status(403).json({ error: 'Partner account required' });
+    }
+
+    const { course, error, status } = await getCommunityPartnerCourse(courseId);
+    if (!course) {
+      return res.status(status).json({ error });
+    }
+
+    if (course.created_by !== partnerUserId) {
+      return res.status(403).json({ error: 'You can only view learners for your own courses' });
+    }
+
+    const { data: requestRows, error: requestError } = await supabase
+      .from('course_access_requests')
+      .select('learner_id, status, reviewed_at')
+      .eq('course_id', course.id)
+      .order('updated_at', { ascending: false });
+
+    if (requestError) {
+      throw requestError;
+    }
+
+    const requests = requestRows ?? [];
+    const totals = {
+      requested: requests.filter((item) => item.status === 'requested').length,
+      approved: requests.filter((item) => item.status === 'approved').length,
+      denied: requests.filter((item) => item.status === 'denied').length,
+      revoked: requests.filter((item) => item.status === 'revoked').length,
+    };
+
+    if (requests.length === 0) {
+      return res.status(200).json({
+        course: {
+          id: course.id,
+          title: course.title,
+        },
+        totals,
+        learners: [],
+      });
+    }
+
+    const learnerIds = [...new Set(requests.map((item) => item.learner_id))];
+
+    const [{ data: learnerProfiles, error: learnerError }, { data: lessonRows, error: lessonError }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('id, username, avatar_url')
+        .in('id', learnerIds),
+      supabase
+        .from('lessons')
+        .select('id')
+        .eq('course_id', course.id),
+    ]);
+
+    if (learnerError || lessonError) {
+      throw learnerError || lessonError;
+    }
+
+    const learnerById = new Map((learnerProfiles ?? []).map((profile) => [profile.id, profile]));
+    const lessonIds = (lessonRows ?? []).map((lesson) => lesson.id);
+
+    let totalItems = 0;
+    const completedItemsByLearner = new Map();
+
+    if (lessonIds.length > 0) {
+      const { data: exerciseRows, error: exerciseError } = await supabase
+        .from('exercises')
+        .select('id, lesson_id')
+        .in('lesson_id', lessonIds);
+
+      if (exerciseError) {
+        throw exerciseError;
+      }
+
+      const exerciseIds = (exerciseRows ?? []).map((exercise) => exercise.id);
+
+      if (exerciseIds.length > 0) {
+        totalItems = exerciseIds.length;
+
+        const { data: progressRows, error: progressError } = await supabase
+          .from('users_exercises')
+          .select('user_id, exercise_id, progress')
+          .in('user_id', learnerIds)
+          .in('exercise_id', exerciseIds);
+
+        if (progressError) {
+          throw progressError;
+        }
+
+        for (const row of progressRows ?? []) {
+          if (Number(row.progress) > 0) {
+            const current = completedItemsByLearner.get(row.user_id) ?? 0;
+            completedItemsByLearner.set(row.user_id, current + 1);
+          }
+        }
+      } else {
+        totalItems = lessonIds.length;
+
+        const { data: visitRows, error: visitError } = await supabase
+          .from('users_lessons')
+          .select('user_id, lesson_id')
+          .in('user_id', learnerIds)
+          .in('lesson_id', lessonIds);
+
+        if (visitError) {
+          throw visitError;
+        }
+
+        for (const row of visitRows ?? []) {
+          const current = completedItemsByLearner.get(row.user_id) ?? 0;
+          completedItemsByLearner.set(row.user_id, current + 1);
+        }
+      }
+    }
+
+    const learners = requests.map((item) => {
+      const learnerProfile = learnerById.get(item.learner_id) ?? null;
+      const completedItems = completedItemsByLearner.get(item.learner_id) ?? 0;
+      const progressPct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+
+      return {
+        learner_id: item.learner_id,
+        learner: learnerProfile,
+        status: item.status,
+        approved_at: item.status === 'approved' ? item.reviewed_at : null,
+        progress: {
+          completed_items: completedItems,
+          total_items: totalItems,
+          progress_pct: progressPct,
+        },
+      };
+    });
+
+    return res.status(200).json({
+      course: {
+        id: course.id,
+        title: course.title,
+      },
+      totals,
+      learners,
+    });
+  } catch (err) {
+    console.error('Failed to fetch partner learners progress', err.message || err);
+    return res.status(500).json({ error: 'Failed to fetch partner learners progress' });
+  }
+});
+
 async function getPartnerRequestRow(requestId) {
   const { data: requestRow, error } = await supabase
     .from('course_access_requests')

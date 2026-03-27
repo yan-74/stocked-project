@@ -246,4 +246,148 @@ describe('Course access routes', () => {
     expect(res.status).to.equal(409);
     expect(res.body.error).to.equal('Cannot transition request from denied to approved');
   });
+
+  it('GET /partner/courses/:courseId/learners-progress returns learner progress snapshot', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'partner-1', user_metadata: { account_type: 'partner', is_partner: true } } },
+      error: null,
+    });
+
+    const courseMaybeSingle = sinon.stub().resolves({
+      data: { id: 7, title: 'Partner Course', source: 'community', created_by: 'partner-1' },
+      error: null,
+    });
+
+    const requestsOrder = sinon.stub().resolves({
+      data: [
+        { learner_id: 'learner-1', status: 'approved', reviewed_at: '2026-01-01T00:00:00Z' },
+        { learner_id: 'learner-2', status: 'requested', reviewed_at: null },
+      ],
+      error: null,
+    });
+
+    const profilesIn = sinon.stub().resolves({
+      data: [
+        { id: 'learner-1', username: 'L1', avatar_url: null },
+        { id: 'learner-2', username: 'L2', avatar_url: null },
+      ],
+      error: null,
+    });
+    const ownerMaybeSingle = sinon.stub().resolves({
+      data: { id: 'partner-1', account_type: 'partner', is_partner: true },
+      error: null,
+    });
+
+    const lessonsEq = sinon.stub().resolves({
+      data: [{ id: 'lesson-1' }, { id: 'lesson-2' }],
+      error: null,
+    });
+
+    const exercisesIn = sinon.stub().resolves({
+      data: [{ id: 'exercise-1' }, { id: 'exercise-2' }],
+      error: null,
+    });
+
+    const usersExercisesInExercise = sinon.stub().resolves({
+      data: [
+        { user_id: 'learner-1', exercise_id: 'exercise-1', progress: 1 },
+        { user_id: 'learner-1', exercise_id: 'exercise-2', progress: 1 },
+        { user_id: 'learner-2', exercise_id: 'exercise-1', progress: 0 },
+      ],
+      error: null,
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('courses').returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().withArgs('id', 7).returns({ maybeSingle: courseMaybeSingle }),
+      }),
+    });
+    fromStub.withArgs('course_access_requests').returns({
+      select: sinon.stub().withArgs('learner_id, status, reviewed_at').returns({
+        eq: sinon.stub().withArgs('course_id', 7).returns({
+          order: sinon.stub().withArgs('updated_at', { ascending: false }).callsFake(requestsOrder),
+        }),
+      }),
+    });
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().callsFake((fields) => {
+        if (fields === 'id, account_type, is_partner') {
+          return {
+            eq: sinon.stub().withArgs('id', 'partner-1').returns({ maybeSingle: ownerMaybeSingle }),
+          };
+        }
+
+        if (fields === 'id, username, avatar_url') {
+          return {
+            in: sinon.stub().withArgs('id', ['learner-1', 'learner-2']).callsFake(profilesIn),
+          };
+        }
+
+        return undefined;
+      }),
+    });
+    fromStub.withArgs('lessons').returns({
+      select: sinon.stub().withArgs('id').returns({
+        eq: sinon.stub().withArgs('course_id', 7).callsFake(lessonsEq),
+      }),
+    });
+    fromStub.withArgs('exercises').returns({
+      select: sinon.stub().withArgs('id, lesson_id').returns({
+        in: sinon.stub().withArgs('lesson_id', ['lesson-1', 'lesson-2']).callsFake(exercisesIn),
+      }),
+    });
+    fromStub.withArgs('users_exercises').returns({
+      select: sinon.stub().withArgs('user_id, exercise_id, progress').returns({
+        in: sinon.stub().withArgs('user_id', ['learner-1', 'learner-2']).returns({
+          in: sinon.stub().withArgs('exercise_id', ['exercise-1', 'exercise-2']).callsFake(usersExercisesInExercise),
+        }),
+      }),
+    });
+
+    const res = await request(app)
+      .get('/course-access/partner/courses/7/learners-progress')
+      .set('Authorization', 'Bearer token-1');
+
+    expect(res.status).to.equal(200);
+    expect(res.body.course).to.deep.equal({ id: 7, title: 'Partner Course' });
+    expect(res.body.totals).to.deep.equal({ requested: 1, approved: 1, denied: 0, revoked: 0 });
+    expect(res.body.learners).to.have.length(2);
+    expect(res.body.learners[0].progress).to.deep.equal({ completed_items: 2, total_items: 2, progress_pct: 100 });
+  });
+
+  it('GET /partner/courses/:courseId/learners-progress returns 403 when partner is not owner', async () => {
+    sinon.stub(supabase.auth, 'getUser').resolves({
+      data: { user: { id: 'partner-2', user_metadata: { account_type: 'partner', is_partner: true } } },
+      error: null,
+    });
+
+    const courseMaybeSingle = sinon.stub().resolves({
+      data: { id: 7, title: 'Partner Course', source: 'community', created_by: 'partner-1' },
+      error: null,
+    });
+    const ownerMaybeSingle = sinon.stub().resolves({
+      data: { id: 'partner-1', account_type: 'partner', is_partner: true },
+      error: null,
+    });
+
+    const fromStub = sinon.stub(supabase, 'from');
+    fromStub.withArgs('courses').returns({
+      select: sinon.stub().returns({
+        eq: sinon.stub().withArgs('id', 7).returns({ maybeSingle: courseMaybeSingle }),
+      }),
+    });
+    fromStub.withArgs('profiles').returns({
+      select: sinon.stub().withArgs('id, account_type, is_partner').returns({
+        eq: sinon.stub().withArgs('id', 'partner-1').returns({ maybeSingle: ownerMaybeSingle }),
+      }),
+    });
+
+    const res = await request(app)
+      .get('/course-access/partner/courses/7/learners-progress')
+      .set('Authorization', 'Bearer token-1');
+
+    expect(res.status).to.equal(403);
+    expect(res.body).to.deep.equal({ error: 'You can only view learners for your own courses' });
+  });
 });
