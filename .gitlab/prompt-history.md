@@ -2597,3 +2597,11 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** Can you add comments in the pipleine around deploy-prod job describing what we need and why, and what vars did we add for prod and where we get them from
 **Changes:** Added detailed inline documentation around `deploy-prod` in `.gitlab-ci.yml` explaining why prod deploy is separated from dev, which production CI/CD variables are required, where to obtain each value (Service Principal output, Azure Portal, subscription info), and notes on masking/protection and branch targeting.
 **Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+
+---
+
+### 3/26/2026 - Enable manual prod simulation from prod-deployment branch
+
+**Prompt:** Can we simulate prod deployment from our prod-deployment branch? If i make the branch protected.
+**Changes:** Updated `.gitlab-ci.yml` `deploy-prod` rules to allow a manual run when branch is `prod-deployment`, while keeping automatic production deployment from the default branch (`main`). This enables safe production deployment testing without merging all dev work into main.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
