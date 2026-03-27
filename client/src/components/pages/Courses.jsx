@@ -6,7 +6,11 @@ import LoginPrompt from '../common/LoginPrompt'
 import Skeleton from '../common/Skeleton'
 import { useProgress } from '../../hooks/useProgress';
 import { ProgressBar } from '../../components/ProgressBar';
-import { fetchCourseAccessStatus, hasApprovedAccess } from '../../utils/courseAccess';
+import {
+  fetchCourseAccessStatus,
+  getAccessStatusLabel,
+  hasApprovedAccess,
+} from '../../utils/courseAccess';
 
 function formatDifficultyLabel(value) {
   if (typeof value !== 'string' || !value.trim()) {
@@ -179,6 +183,14 @@ function Courses() {
     return hasApprovedAccess(communityAccessByCourse[Number(course.id)]);
   }
 
+  function getCommunityAccessStatus(course) {
+    if (course.source !== 'community') {
+      return 'approved';
+    }
+
+    return communityAccessByCourse[Number(course.id)] ?? 'not_requested';
+  }
+
   const canResumeContinue = continueCourse ? canOpenLessonsForCourse(continueCourse) : false;
 
   const renderCourseGroup = ({
@@ -216,9 +228,16 @@ function Courses() {
             >
               <div className="courses-card-meta">
                 <p className="courses-panel-label">{formatDifficultyLabel(course.difficulty)}</p>
-                <p className={`courses-source-label courses-source-label--${source}`}>
-                  {source === 'community' ? 'Community' : 'Official'}
-                </p>
+                <div className="courses-card-meta-badges">
+                  <p className={`courses-source-label courses-source-label--${source}`}>
+                    {source === 'community' ? 'Community' : 'Official'}
+                  </p>
+                  {source === 'community' ? (
+                    <p className={`courses-access-label courses-access-label--${getCommunityAccessStatus(course)}`}>
+                      {getAccessStatusLabel(getCommunityAccessStatus(course))}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               <Link className="courses-course-link" to={`/courses/${course.id}`}>
@@ -250,7 +269,9 @@ function Courses() {
                           {lesson.title}
                         </span>
                       ))}
-                      <p className="courses-lesson-lock-note">Preview only until access is approved.</p>
+                      <p className="courses-lesson-lock-note">
+                        Preview only until access is approved ({getAccessStatusLabel(getCommunityAccessStatus(course))}).
+                      </p>
                     </>
                   )}
               </div>
@@ -305,6 +326,11 @@ function Courses() {
                 )}
                 <p className="courses-small-copy">{continueCourse?.title || 'Course'} </p>
                 <h3 className="courses-continue-title">{continueLesson?.title || 'Lesson'}</h3>
+                {continueCourse?.source === 'community' && !canResumeContinue ? (
+                  <p className="courses-lesson-lock-note" style={{ marginBottom: '0.45rem' }}>
+                    Access Status: {getAccessStatusLabel(getCommunityAccessStatus(continueCourse))}
+                  </p>
+                ) : null}
                 <div className="courses-continue-actions">
                   {canResumeContinue ? (
                     <Link to={`/courses/${continueCourse?.id || 0}/${continueLesson?.id || '0-1'}`} className="courses-primary-btn">

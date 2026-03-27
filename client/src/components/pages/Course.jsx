@@ -5,7 +5,12 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
 import { useAuth } from '../../auth/useAuth';
-import { fetchCourseAccessStatus, hasApprovedAccess } from '../../utils/courseAccess';
+import {
+  fetchCourseAccessStatus,
+  getAccessStatusLabel,
+  hasApprovedAccess,
+  requestCourseAccess,
+} from '../../utils/courseAccess';
 
 
 function CourseLoadingSkeleton() {
@@ -56,6 +61,8 @@ function Course() {
   const [canEdit, setCanEdit] = useState(false);
   const [accessStatus, setAccessStatus] = useState('not_requested');
   const [accessLoading, setAccessLoading] = useState(false);
+  const [requestSubmitting, setRequestSubmitting] = useState(false);
+  const [accessMessage, setAccessMessage] = useState('');
   const { session, isLoggedIn } = useAuth();
 
   //fetch courses data when courseId changes
@@ -167,6 +174,7 @@ function Course() {
 
         if (active) {
           setAccessStatus(statusPayload.status);
+          setAccessMessage('');
         }
       } catch (error) {
         console.error('Failed to fetch course access status', error);
@@ -186,6 +194,31 @@ function Course() {
       active = false;
     };
   }, [canEdit, course, courseId, isCommunityCourse, isLoggedIn, session?.access_token]);
+
+  async function handleRequestAccess() {
+    if (!session?.access_token) {
+      setAccessMessage('Sign in to request access.');
+      return;
+    }
+
+    setRequestSubmitting(true);
+    setAccessMessage('');
+
+    try {
+      const request = await requestCourseAccess({
+        courseId,
+        accessToken: session.access_token,
+      });
+
+      setAccessStatus(request?.status ?? 'requested');
+      setAccessMessage('Access request submitted. Waiting for partner approval.');
+    } catch (error) {
+      console.error('Failed to request access', error);
+      setAccessMessage(error.message || 'Failed to request access. Please try again.');
+    } finally {
+      setRequestSubmitting(false);
+    }
+  }
 
   if (courseLoading) {
     return <CourseLoadingSkeleton />;
@@ -214,9 +247,35 @@ function Course() {
         )}
 
         {isCommunityCourse && !canOpenLessons ? (
-          <p className="course-access-note" role="status" aria-live="polite">
-            Preview only — request access from this partner to unlock lessons and progress tracking.
-          </p>
+          <div className="course-access-panel" role="status" aria-live="polite">
+            <p className="course-access-note">
+              Preview only — request access from this partner to unlock lessons and progress tracking.
+            </p>
+            <p className="course-access-status-label">
+              Access Status: <span>{getAccessStatusLabel(accessStatus)}</span>
+            </p>
+            {isLoggedIn ? (
+              (accessStatus === 'not_requested' || accessStatus === 'denied' || accessStatus === 'revoked') ? (
+                <button
+                  type="button"
+                  className="course-request-btn"
+                  onClick={handleRequestAccess}
+                  disabled={requestSubmitting}
+                >
+                  {requestSubmitting
+                    ? 'Submitting...'
+                    : accessStatus === 'not_requested'
+                      ? 'Request Access'
+                      : 'Request Again'}
+                </button>
+              ) : null
+            ) : (
+              <Link className="course-request-login-link" to="/login">
+                Sign in to request access
+              </Link>
+            )}
+            {accessMessage ? <p className="course-access-feedback">{accessMessage}</p> : null}
+          </div>
         ) : null}
 
         <div style={{ margin: '1rem 0' }}>
