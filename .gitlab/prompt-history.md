@@ -2655,6 +2655,13 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/27/2026 - Export Gemini CI variable to Azure deploy
+
+**Prompt:** Can you make it so the @.gitlab-ci.yml exports the Gemini api key to azure?
+**Changes:** Updated `.gitlab-ci.yml` so both `deploy-dev` and `deploy-prod` now fail fast when `GEMINI_API_KEY` is missing and include `GEMINI_API_KEY` in the Azure App Service app settings pushed during deployment. This keeps the deployed backend aligned with the server-side Gemini integration already expecting `process.env.GEMINI_API_KEY`.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
 ### 3/26/2026 - Enforce strict typed section mapping in seed-courses
 
 **Prompt:** remove legacy stuff from seed-courses
