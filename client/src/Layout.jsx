@@ -52,7 +52,8 @@ function Layout() {
       <main className={`app-main${isLandingRoute ? ' app-main-landing' : ''}`}>
         <Outlet/>
       </main>
-      <Footer/>
+      {/* Only show the global footer on the marketing landing page */}
+      {isLandingRoute && <Footer/>}
 
       {/* Badge Notifications - show on any page */}
       {displayedNotifications.map((badge, index) => (
