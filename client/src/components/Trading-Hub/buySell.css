@@ -1,40 +1,59 @@
+/* ============================================================
+   BuySell — Order form styles (design-token refresh)
+   ============================================================ */
+
 .buy-sell-card {
 	display: grid;
 	gap: 0.62rem;
 }
 
+/* ── Buy / Sell toggle row ── */
 .buy-sell-side-toggle {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0.4rem;
 }
 
+/* Inactive toggle button — muted panel look. */
 .buy-sell-side-button {
-	border: 1px solid rgba(156, 163, 175, 0.22);
-	border-radius: 0.35rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
 	padding: 0.58rem 0.72rem;
 	font-size: 0.82rem;
 	font-weight: 700;
 	cursor: pointer;
-	background-color: rgba(31, 41, 55, 0.5);
-	color: #9ca3af;
-	transition: filter 120ms ease, border-color 120ms ease;
+	background-color: rgba(15, 20, 25, 0.65);
+	color: var(--color-text-secondary);
+	transition:
+		filter var(--transition-fast),
+		border-color var(--transition-fast),
+		background-color var(--transition-fast),
+		color var(--transition-fast);
 }
 
+/* Active Buy — emerald gradient with glow, matching primary CTA style. */
 .buy-sell-side-button.active.buy {
-	background-color: #22c55e;
-	color: #04140a;
-	border-color: rgba(34, 197, 94, 0.48);
+	background: linear-gradient(180deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
+	color: var(--color-accent-contrast);
+	border-color: rgba(52, 211, 153, 0.48);
+	box-shadow: 0 4px 12px rgba(52, 211, 153, 0.18);
 }
 
+/* Active Sell — red with subtle glow. */
 .buy-sell-side-button.active.sell {
-	background-color: rgba(239, 68, 68, 0.85);
+	background: linear-gradient(180deg, #fb7185 0%, #ef4444 100%);
 	color: #fff;
-	border-color: rgba(239, 68, 68, 0.45);
+	border-color: rgba(248, 113, 113, 0.45);
+	box-shadow: 0 4px 12px rgba(248, 113, 113, 0.15);
 }
 
 .buy-sell-side-button:hover {
 	filter: brightness(1.05);
+}
+
+.buy-sell-side-button:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 1px;
 }
 
 .buy-sell-side-button:disabled {
@@ -43,35 +62,46 @@
 	filter: none;
 }
 
+/* ── Form label ── */
 .buy-sell-label {
 	font-size: 0.78rem;
-	color: #9ca3af;
+	color: var(--color-text-secondary);
 }
 
+/* ── Quantity input ── */
 .buy-sell-quantity {
 	width: 100%;
-	border: 1px solid rgba(156, 163, 175, 0.2);
-	background-color: rgba(2, 6, 23, 0.8);
-	color: #f3f4f6;
-	border-radius: 0.35rem;
+	border: 1px solid var(--color-border);
+	background-color: rgba(15, 20, 25, 0.72);
+	color: var(--color-text-primary);
+	border-radius: var(--radius-sm);
 	padding: 0.56rem 0.62rem;
+	transition:
+		border-color var(--transition-fast),
+		box-shadow var(--transition-fast);
 }
 
+/* Green focus ring consistent with all inputs site-wide. */
 .buy-sell-quantity:focus-visible {
-	outline: 2px solid #4ade80;
-	outline-offset: 1px;
+	outline: none;
+	border-color: var(--color-accent);
+	box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
 }
 
+/* ── Submit button (base) ── */
 .buy-sell-button {
-	border: 1px solid rgba(34, 197, 94, 0.45);
-	border-radius: 0.35rem;
-	color: #04140a;
+	border: 1px solid var(--color-accent);
+	border-radius: var(--radius-md);
+	color: var(--color-accent-contrast);
 	font-size: 0.84rem;
 	font-weight: 700;
 	padding: 0.62rem 0.9rem;
 	cursor: pointer;
 	width: 100%;
-	transition: transform 120ms ease, filter 120ms ease;
+	transition:
+		transform var(--transition-fast),
+		filter var(--transition-fast),
+		box-shadow var(--transition-fast);
 }
 
 .buy-sell-button:hover {
@@ -87,27 +117,36 @@
 }
 
 .buy-sell-button:focus-visible {
-	outline: 2px solid #e5e7eb;
+	outline: 2px solid var(--color-accent-hover);
 	outline-offset: 2px;
 }
 
+/* Buy submit — emerald gradient with glow, mirrors the Dashboard trade button. */
 .buy-sell-button.buy {
-	background-color: #22c55e;
-	border-color: rgba(74, 222, 128, 0.5);
+	background: linear-gradient(180deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
+	border-color: rgba(52, 211, 153, 0.5);
+	box-shadow:
+		0 6px 14px rgba(52, 211, 153, 0.2),
+		inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
+/* Sell submit — red gradient with glow. */
 .buy-sell-button.sell {
-	background-color: #ef4444;
-	border-color: rgba(239, 68, 68, 0.45);
+	background: linear-gradient(180deg, #fb7185 0%, #ef4444 100%);
+	border-color: rgba(248, 113, 113, 0.45);
 	color: #fff;
+	box-shadow:
+		0 6px 14px rgba(248, 113, 113, 0.18),
+		inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
+/* ── Order summary panel ── */
 .buy-sell-summary {
 	display: grid;
 	gap: 0.38rem;
-	border: 1px solid rgba(156, 163, 175, 0.2);
-	border-radius: 0.4rem;
-	background-color: rgba(2, 6, 23, 0.8);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	background-color: rgba(15, 20, 25, 0.72);
 	padding: 0.62rem;
 }
 
@@ -118,30 +157,32 @@
 	align-items: baseline;
 	gap: 0.5rem;
 	font-size: 0.82rem;
-	color: #9ca3af;
+	color: var(--color-text-secondary);
 	min-width: 0;
 }
 
 .buy-sell-summary-row strong {
-	color: #e5e7eb;
+	color: var(--color-text-primary);
 	font-size: 0.85rem;
 	overflow-wrap: anywhere;
 	word-break: break-word;
 }
 
+/* Total row — separated by a subtle border for hierarchy. */
 .buy-sell-summary-row.total {
 	padding-top: 0.2rem;
-	border-top: 1px solid rgba(156, 163, 175, 0.16);
+	border-top: 1px solid var(--color-border-subtle);
 	font-weight: 700;
-	color: #f3f4f6;
+	color: var(--color-text-primary);
 	overflow: hidden;
 }
 
 .buy-sell-summary-row.total strong {
-	color: #f3f4f6;
+	color: var(--color-text-primary);
 	font-size: 0.9rem;
 }
 
+/* ── Trade confirmation toast ── */
 .trade-toast {
 	position: fixed;
 	right: 1rem;
@@ -149,22 +190,24 @@
 	z-index: 1200;
 	min-width: 220px;
 	max-width: 360px;
-	border-radius: 0.45rem;
-	border: 1px solid rgba(156, 163, 175, 0.3);
+	border-radius: var(--radius-md);
+	border: 1px solid var(--color-border);
 	padding: 0.65rem 0.8rem;
 	font-size: 0.86rem;
 	font-weight: 600;
-	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+	box-shadow: var(--shadow-md);
 }
 
+/* Success toast — emerald tint. */
 .trade-toast.success {
-	background-color: rgba(34, 197, 94, 0.2);
-	color: #dcfce7;
-	border-color: rgba(34, 197, 94, 0.45);
+	background-color: var(--color-accent-muted);
+	color: #d1fae5;
+	border-color: rgba(52, 211, 153, 0.45);
 }
 
+/* Error toast — red tint. */
 .trade-toast.error {
-	background-color: rgba(239, 68, 68, 0.18);
+	background-color: var(--color-red-muted);
 	color: #fee2e2;
-	border-color: rgba(239, 68, 68, 0.42);
+	border-color: rgba(248, 113, 113, 0.42);
 }

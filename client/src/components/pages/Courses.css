@@ -1,8 +1,8 @@
 .courses-page {
     min-height: 100%;
     padding: 1rem 1.25rem;
-    background-color: #121212;
-    color: #f3f4f6;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
 }
 
 .courses-layout {
@@ -44,40 +44,44 @@
 
 .courses-subtitle {
     margin: 0.35rem 0 0;
-    color: #9ca3af;
+    color: var(--color-text-secondary);
 }
 
 .courses-panel {
-    border: 1px solid #374151;
-    border-radius: 0.45rem;
-    background: linear-gradient(180deg, rgba(30, 30, 47, 0.35) 0%, rgba(18, 18, 18, 0.85) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, rgba(26, 35, 50, 0.35) 0%, rgba(15, 20, 25, 0.85) 100%);
     padding: 0.8rem;
 }
 
 .courses-panel-label {
     margin: 0;
-    color: #9ca3af;
+    color: var(--color-text-secondary);
     font-size: 0.8rem;
 }
 
 .courses-source-label {
+    /* Inline pill badge — should never stretch to full width. */
+    display: inline-block;
     padding: 0.22rem 0.55rem;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 999px;
-    color: #dbeafe;
+    border: 1px solid rgba(139, 149, 165, 0.22);
+    border-radius: var(--radius-full);
+    color: var(--color-text-primary);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    background-color: rgba(15, 23, 42, 0.4);
+    background-color: rgba(15, 20, 25, 0.4);
 }
 
+/* Official courses get the emerald accent treatment. */
 .courses-source-label--official {
-    border-color: rgba(74, 222, 128, 0.32);
+    border-color: rgba(52, 211, 153, 0.32);
     color: #bbf7d0;
     background-color: rgba(20, 83, 45, 0.18);
 }
 
+/* Community courses use the informational blue accent. */
 .courses-source-label--community {
     border-color: rgba(96, 165, 250, 0.3);
     color: #bfdbfe;
@@ -85,14 +89,27 @@
 }
 
 .courses-status {
-    margin: 0.5rem 0 0.4rem;
-    color: #4ade80;
+    margin: 0.5rem 0 0.55rem;
+    color: var(--color-accent);
     font-size: 0.8rem;
     font-weight: 700;
 }
 
+/* Inside the continue-learning card, the source label pill
+   needs bottom margin to separate it from the course name below. */
+.courses-continue .courses-source-label {
+    margin-bottom: 0.5rem;
+}
+
+/* The course name sits between the pill and the lesson title. */
+.courses-continue .courses-small-copy {
+    margin-bottom: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+}
+
 .courses-continue-title {
-    margin: 0.15rem 0 0.65rem;
+    margin: 0 0 0.75rem;
     font-size: 1.4rem;
 }
 
@@ -106,23 +123,26 @@
 .courses-secondary-btn,
 .courses-sandbox-btn {
     text-decoration: none;
-    border-radius: 0.35rem;
+    border-radius: var(--radius-sm);
     padding: 0.45rem 0.8rem;
     font-size: 0.85rem;
     font-weight: 700;
     border: 1px solid transparent;
+    transition:
+        filter var(--transition-fast),
+        transform var(--transition-fast);
 }
 
 .courses-primary-btn {
-    background-color: #4ade80;
-    border-color: rgba(74, 222, 128, 0.55);
-    color: #0b1020;
+    background-color: var(--color-accent);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: var(--color-accent-contrast);
 }
 
 .courses-secondary-btn {
     background-color: transparent;
-    border-color: #374151;
-    color: #d1d5db;
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
 }
 
 .courses-section-title {
@@ -136,25 +156,27 @@
 }
 
 .courses-group {
-    border: 1px solid #2f3b45;
-    border-radius: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
     padding: 1rem;
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.94) 0%, rgba(10, 14, 24, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(20, 27, 37, 0.94) 0%, rgba(15, 20, 25, 0.92) 100%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
+/* Official group gets a subtle emerald radial glow in the corner. */
 .courses-group--official {
-    border-color: rgba(74, 222, 128, 0.24);
+    border-color: rgba(52, 211, 153, 0.24);
     background:
-        radial-gradient(circle at top right, rgba(74, 222, 128, 0.12), transparent 30%),
-        linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(10, 14, 24, 0.94) 100%);
+        radial-gradient(circle at top right, rgba(52, 211, 153, 0.10), transparent 30%),
+        linear-gradient(180deg, rgba(20, 27, 37, 0.96) 0%, rgba(15, 20, 25, 0.94) 100%);
 }
 
+/* Community group gets a subtle blue radial glow. */
 .courses-group--community {
     border-color: rgba(96, 165, 250, 0.22);
     background:
-        radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 32%),
-        linear-gradient(180deg, rgba(19, 24, 37, 0.96) 0%, rgba(11, 15, 27, 0.94) 100%);
+        radial-gradient(circle at top right, rgba(96, 165, 250, 0.10), transparent 32%),
+        linear-gradient(180deg, rgba(20, 27, 37, 0.96) 0%, rgba(15, 20, 25, 0.94) 100%);
 }
 
 .courses-group-header {
@@ -164,7 +186,7 @@
     gap: 1rem;
     margin-bottom: 0.85rem;
     padding-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .courses-group-title-row {
@@ -179,17 +201,17 @@
     align-items: center;
     justify-content: center;
     padding: 0.25rem 0.6rem;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 999px;
-    color: #cbd5e1;
+    border: 1px solid rgba(139, 149, 165, 0.2);
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
     font-size: 0.78rem;
-    background-color: rgba(15, 23, 42, 0.55);
+    background-color: rgba(15, 20, 25, 0.55);
 }
 
 .courses-group-copy {
     margin: 0.45rem 0 0;
     max-width: 60ch;
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -197,7 +219,7 @@
 .courses-section-subtitle {
     margin: 0;
     font-size: 1.1rem;
-    color: #f8fafc;
+    color: var(--color-text-primary);
 }
 
 .courses-grid {
@@ -228,20 +250,42 @@
     width: 100%;
 }
 
+/* Card styling inspired by the Partners page cards —
+   rounded, gradient background, hover border transition. */
 .courses-card {
     display: grid;
     gap: 0.55rem;
     min-height: 100%;
+    border-radius: 14px;
+    padding: 1.1rem;
+    background: linear-gradient(170deg, rgba(20, 30, 42, 0.85), rgba(13, 21, 31, 0.92));
+    border: 1px solid rgba(196, 214, 231, 0.14);
+    transition:
+        border-color var(--transition-base),
+        box-shadow   var(--transition-base),
+        transform    var(--transition-fast);
+}
+
+.courses-card:hover {
+    border-color: rgba(196, 214, 231, 0.28);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
 }
 
 .courses-card--official {
-    border-color: rgba(74, 222, 128, 0.26);
-    background: linear-gradient(180deg, rgba(22, 33, 28, 0.55) 0%, rgba(18, 18, 18, 0.92) 100%);
+    border-color: rgba(52, 211, 153, 0.22);
+}
+
+.courses-card--official:hover {
+    border-color: rgba(52, 211, 153, 0.42);
 }
 
 .courses-card--community {
-    border-color: rgba(96, 165, 250, 0.24);
-    background: linear-gradient(180deg, rgba(22, 30, 45, 0.55) 0%, rgba(18, 18, 18, 0.92) 100%);
+    border-color: rgba(96, 165, 250, 0.22);
+}
+
+.courses-card--community:hover {
+    border-color: rgba(96, 165, 250, 0.4);
 }
 
 .courses-card-meta {
@@ -291,29 +335,36 @@
 }
 
 .courses-course-link {
-    color: #f3f4f6;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
     font-size: 1.4rem;
     font-weight: 700;
     text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.courses-course-link:hover {
+    color: var(--color-accent);
 }
 
 .courses-progress-track {
     height: 0.36rem;
-    border-radius: 999px;
-    background-color: #2a2a2a;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-tertiary);
     overflow: hidden;
 }
 
 .courses-progress-fill {
     display: block;
     height: 100%;
-    border-radius: 999px;
-    background-color: #4ade80;
+    border-radius: var(--radius-full);
+    /* Emerald fill for official; community cards override below. */
+    background-color: var(--color-accent);
 }
 
 .courses-small-copy {
     margin: 0;
-    color: #9ca3af;
+    color: var(--color-text-secondary);
     font-size: 0.8rem;
 }
 
@@ -323,23 +374,37 @@
 }
 
 .courses-lesson-link {
-    display: block;
-    border: 1px solid #374151;
-    border-left: 3px solid #4ade80;
-    border-radius: 0.4rem;
-    padding: 0.45rem 0.55rem;
-    color: #d1d5db;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+    color: var(--color-text-secondary);
     text-decoration: none;
-    background-color: rgba(18, 18, 18, 0.55);
+    background: rgba(255, 255, 255, 0.04);
+    transition:
+        border-color var(--transition-base),
+        background var(--transition-base),
+        color var(--transition-base);
 }
 
+.courses-lesson-link:hover {
+    color: var(--color-text-primary);
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Community lessons use the blue accent for left-border distinction. */
 .courses-card--community .courses-lesson-link {
-    border-left-color: #60a5fa;
+    border-left-color: var(--color-blue);
 }
 
 .courses-progress-number {
     margin: 0.3rem 0;
-    color: #4ade80;
+    font-family: var(--font-display);
+    color: var(--color-accent);
     font-size: 2.2rem;
     font-weight: 800;
     text-align: center;
@@ -364,10 +429,10 @@
 .courses-achievements-row span {
     display: grid;
     place-items: center;
-    border: 1px solid #374151;
-    border-radius: 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
     min-height: 2rem;
-    background-color: rgba(18, 18, 18, 0.7);
+    background-color: rgba(15, 20, 25, 0.7);
 }
 
 .courses-achievement-skeleton {
@@ -378,33 +443,33 @@
     margin: 0.45rem 0 0;
     display: flex;
     justify-content: space-between;
-    color: #d1d5db;
+    color: var(--color-text-secondary);
 }
 
 .courses-sandbox-card {
-    border-color: rgba(74, 222, 128, 0.35);
-    background: linear-gradient(180deg, rgba(34, 197, 94, 0.12) 0%, rgba(18, 18, 18, 0.95) 100%);
+    border-color: rgba(52, 211, 153, 0.35);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.10) 0%, rgba(15, 20, 25, 0.95) 100%);
 }
 
 .courses-sandbox-title {
     margin: 0 0 0.7rem;
+    font-family: var(--font-display);
     font-weight: 700;
     color: #dcfce7;
 }
 
 .courses-sandbox-btn {
     display: inline-block;
-    background-color: #4ade80;
-    border-color: rgba(74, 222, 128, 0.55);
-    color: #0b1020;
+    background-color: var(--color-accent);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: var(--color-accent-contrast);
 }
 
 .courses-primary-btn:hover,
 .courses-sandbox-btn:hover,
-.courses-secondary-btn:hover,
-.courses-course-link:hover,
-.courses-lesson-link:hover {
+.courses-secondary-btn:hover {
     filter: brightness(1.06);
+    transform: translateY(-1px);
 }
 
 .courses-primary-btn:focus-visible,
@@ -412,9 +477,32 @@
 .courses-sandbox-btn:focus-visible,
 .courses-course-link:focus-visible,
 .courses-lesson-link:focus-visible {
-    outline: 2px solid #4ade80;
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
+
+/* Staggered entrance animation for course cards. */
+@keyframes coursesFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.courses-card {
+    animation: coursesFadeInUp 420ms ease both;
+}
+
+.courses-card:nth-child(1) { animation-delay: 60ms; }
+.courses-card:nth-child(2) { animation-delay: 140ms; }
+.courses-card:nth-child(3) { animation-delay: 220ms; }
+.courses-card:nth-child(4) { animation-delay: 300ms; }
+.courses-card:nth-child(5) { animation-delay: 380ms; }
+.courses-card:nth-child(6) { animation-delay: 460ms; }
 
 @media (max-width: 1020px) {
     .courses-layout {

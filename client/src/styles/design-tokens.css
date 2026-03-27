@@ -1,0 +1,218 @@
+/* ============================================================
+   Stocked — Design Tokens (Sprint 3)
+   ============================================================
+   Central source of truth for the site's visual identity.
+   Every component CSS file should reference these variables
+   instead of hard-coding colors, fonts, or spacing values.
+   ============================================================ */
+
+:root {
+  /* ----------------------------------------------------------
+     Typography
+     ----------------------------------------------------------
+     Newsreader  → editorial serif for headings & display text
+     Source Sans 3 → clean sans-serif for body copy & UI
+     Both loaded via Google Fonts <link> in index.html.
+     ---------------------------------------------------------- */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+
+  /* ----------------------------------------------------------
+     Color Palette — warm dark theme with educational accent
+     ----------------------------------------------------------
+     Navy-charcoal foundation keeps the dark feel but avoids
+     the cold, pure-black look of #121212.
+     ---------------------------------------------------------- */
+
+  /* Backgrounds — layered from deepest to surface */
+  --color-bg-primary: #0f1419;
+  --color-bg-secondary: #1a2332;
+  --color-bg-tertiary: #141b25;
+  --color-bg-elevated: #1f2b3d;
+
+  /* Borders */
+  --color-border: #243044;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --color-text-primary: #f0eee6;
+  --color-text-secondary: #8b95a5;
+  --color-text-muted: #5e6a7a;
+
+  /* Accent — emerald green (primary actions, positive values) */
+  --color-accent: #34d399;
+  --color-accent-hover: #5eead4;
+  --color-accent-muted: rgba(52, 211, 153, 0.15);
+  --color-accent-contrast: #0a0f0d;
+
+  /* Semantic — red (errors, negative values) */
+  --color-red: #f87171;
+  --color-red-muted: rgba(248, 113, 113, 0.12);
+
+  /* Semantic — amber (achievements, streaks, highlights) */
+  --color-amber: #f6c455;
+  --color-amber-muted: rgba(246, 196, 85, 0.12);
+
+  /* Semantic — blue (informational, progress, tips) */
+  --color-blue: #60a5fa;
+  --color-blue-muted: rgba(96, 165, 250, 0.12);
+
+  /* ----------------------------------------------------------
+     Spacing Scale
+     ----------------------------------------------------------
+     Consistent rhythm across the whole UI.
+     ---------------------------------------------------------- */
+  --space-xs: 0.25rem;   /* 4px  */
+  --space-sm: 0.5rem;    /* 8px  */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2.5rem;    /* 40px */
+  --space-2xl: 4rem;     /* 64px */
+
+  /* ----------------------------------------------------------
+     Border Radius
+     ---------------------------------------------------------- */
+  --radius-sm: 0.35rem;
+  --radius-md: 0.55rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 999px;
+
+  /* ----------------------------------------------------------
+     Shadows — layered elevation system
+     ---------------------------------------------------------- */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.38);
+  --shadow-glow-green: 0 0 20px rgba(52, 211, 153, 0.15);
+
+  /* ----------------------------------------------------------
+     Transitions — three speeds for consistent motion
+     ---------------------------------------------------------- */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ----------------------------------------------------------
+     Animation defaults — overridable per-element via inline
+     custom properties (e.g. style="--anim-delay: 120ms").
+     ---------------------------------------------------------- */
+  --anim-duration: 420ms;
+  --anim-delay: 0ms;
+  --anim-easing: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   Shared Keyframes
+   ============================================================
+   Reusable across every page — individual page CSS should NOT
+   duplicate these.  Use the utility classes below, or reference
+   the keyframe name directly when staggered delays are needed.
+   ============================================================ */
+
+/* Fade in while sliding up — the standard entrance. */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Simple opacity reveal — for page transitions and overlays. */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Pop in from slightly smaller — for modals, toasts, badges. */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Skeleton / placeholder shimmer — shared loading indicator. */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ============================================================
+   Animation Utility Classes
+   ============================================================
+   Apply these directly in JSX.  Override timing per-element:
+     <div className="animate-fade-in-up" style={{ '--anim-delay': '80ms' }}>
+   ============================================================ */
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn var(--anim-duration) var(--anim-easing) var(--anim-delay) both;
+}
+
+/* ============================================================
+   Interactive Card Hover
+   ============================================================
+   Provides a consistent lift + shadow treatment for clickable
+   cards.  Apply via CSS alongside existing card selectors, e.g.:
+     .my-card { ...existing styles...; }
+     .my-card:hover { ...existing hover...; }
+   Or add the class in JSX for cards that lack any hover yet.
+   ============================================================ */
+
+.card-interactive {
+  transition:
+    border-color var(--transition-base),
+    box-shadow  var(--transition-base),
+    transform   var(--transition-fast);
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
+   Page Transition
+   ============================================================
+   Applied to the <main> outlet wrapper on every route change
+   for a quick, uniform page-level fade.
+   ============================================================ */
+
+.page-fade {
+  animation: fadeIn 280ms ease both;
+}
+
+/* ============================================================
+   Global prefers-reduced-motion
+   ============================================================
+   Respects the OS-level accessibility setting.  Disables all
+   animations and transitions site-wide in a single rule so
+   individual page CSS never needs its own @media block.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
