@@ -211,9 +211,10 @@
   overflow: hidden;
 }
 
+/* Flex column lets us push the order form to the bottom via margin-top: auto. */
 .sandbox-order-card {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 0.65rem;
 }
 
@@ -283,9 +284,11 @@
   font-size: 0.76rem;
 }
 
-/* Section heading for the order form sidebar. */
+/* Section heading for the order form sidebar.
+   margin-top: auto pushes this and the form below it to the card bottom. */
 .sandbox-order-title {
   margin: 0;
+  margin-top: auto;
   font-family: var(--font-display);
   color: var(--color-text-secondary);
   font-size: 0.84rem;
