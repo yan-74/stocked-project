@@ -838,8 +838,8 @@
     padding: 1rem;
   }
 
-  .profile-title {
-    font-size: 1.5rem;
+  .profile-section-title {
+    font-size: 1.6rem;
   }
 
   .profile-card {
@@ -849,6 +849,16 @@
   .profile-avatar {
     width: 120px;
     height: 120px;
+  }
+
+  .profile-input,
+  .profile-bio-textarea,
+  .profile-form-row input[type='color'] {
+    font-size: 1rem;
+  }
+
+  .profile-btn {
+    width: 100%;
   }
 
   .profile-badges-grid {
