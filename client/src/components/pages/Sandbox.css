@@ -347,3 +347,23 @@
     min-height: 320px;
   }
 }
+
+@media (max-width: 768px) {
+  .sandbox-page {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+
+  .sandbox-page > .dashboard-sidebar {
+    order: 2;
+    min-height: 400px;
+  }
+
+  .sandbox-page > .sandbox-main {
+    order: 1;
+    overflow: visible;
+  }
+}

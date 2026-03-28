@@ -920,7 +920,21 @@
 
 @media (max-width: 768px) {
   .dashboard-page {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+
+  .dashboard-sidebar {
+    order: 2;
+    min-height: 400px;
+  }
+
+  .dashboard-main {
+    order: 1;
+    overflow: visible;
   }
 
   .stock-info-actions {
