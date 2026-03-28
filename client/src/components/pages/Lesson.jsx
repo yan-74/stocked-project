@@ -237,13 +237,14 @@ function Lesson() {
                         {(exercise.options ?? []).map((option, oIndex) => (
                           <li key={oIndex} className="lesson-option-item">
                             <input
+                              id={`exercise-${exercise.id}-opt-${oIndex}`}
                               type="radio"
                               name={`exercise-${exercise.id}`}
                               value={option.value}
                               onChange={(e) => handleExerciseChange(exercise.id, e.target.value)}
                               checked={answers[exercise.id] === option.value}
                             />
-                            <label>{option.label}</label>
+                            <label htmlFor={`exercise-${exercise.id}-opt-${oIndex}`}>{option.label}</label>
                           </li>
                         ))}
                       </ul>
@@ -254,6 +255,7 @@ function Lesson() {
                         {['true', 'false'].map((val) => (
                           <li key={val} className="lesson-option-item">
                             <input
+                              id={`exercise-${exercise.id}-tf-${val}`}
                               type="radio"
                               name={`exercise-${exercise.id}`}
                               value={val}
@@ -261,7 +263,7 @@ function Lesson() {
                               checked={answers[exercise.id] === val}
                               aria-checked={answers[exercise.id] === val}
                             />
-                            <label>{val === 'true' ? 'True' : 'False'}</label>
+                            <label htmlFor={`exercise-${exercise.id}-tf-${val}`}>{val === 'true' ? 'True' : 'False'}</label>
                           </li>
                         ))}
                       </ul>

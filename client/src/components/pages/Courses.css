@@ -506,10 +506,16 @@
 
 @media (max-width: 1020px) {
     .courses-layout {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .courses-main {
+        order: 2;
     }
 
     .courses-sidebar {
+        order: 1;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -521,8 +527,7 @@
     }
 
     .courses-grid,
-    .courses-group-grid,
-    .courses-sidebar {
+    .courses-group-grid {
         grid-template-columns: 1fr;
     }
 
@@ -530,6 +535,35 @@
     .courses-group-title-row {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    /* Shrink the sidebar cards on mobile and ensure they stay horizontally aligned */
+    .courses-sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .courses-sidebar .courses-panel {
+        padding: 0.6rem;
+    }
+
+    .courses-progress-number {
+        font-size: 1.5rem;
+        margin: 0.1rem 0;
+    }
+
+    .courses-sidebar .courses-small-copy {
+        font-size: 0.72rem;
+    }
+
+    .courses-sandbox-title {
+        font-size: 1rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .courses-sandbox-btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.76rem;
     }
 }
 
