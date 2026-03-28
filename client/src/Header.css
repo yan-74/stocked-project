@@ -358,19 +358,194 @@
   color: var(--color-accent-contrast);
 }
 
+/* Hide mobile drawer elements on desktop */
+.mobile-menu-toggle,
+.mobile-menu-backdrop,
+.mobile-menu-drawer {
+  display: none;
+}
+
 @media (max-width: 900px) {
-  .app-nav {
-    flex-wrap: wrap;
-  }
-
-  .app-nav-links {
-    order: 3;
-    width: 100%;
-    padding-top: 0.25rem;
-    overflow-x: auto;
-  }
-
+  .app-nav-links,
   .app-nav-actions {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    padding: 0.5rem;
     margin-left: auto;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+  }
+
+  .mobile-menu-toggle:hover,
+  .mobile-menu-toggle:focus-visible {
+    background: var(--color-bg-secondary);
+    outline: none;
+  }
+
+  .mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 1050;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-base), visibility var(--transition-base);
+  }
+
+  .mobile-menu-drawer {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(85vw, 320px);
+    background: var(--color-bg-primary);
+    border-left: 1px solid var(--color-border);
+    z-index: 1100;
+    transform: translateX(100%);
+    transition: transform var(--transition-base) cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .mobile-menu-drawer.open {
+    transform: translateX(0);
+  }
+
+  .mobile-menu-drawer.open ~ .mobile-menu-backdrop,
+  .mobile-menu-backdrop:has(+ .mobile-menu-drawer.open) { /* fallback compatibility */
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  /* When the drawer is open, we can just apply the active style via the body class in react, 
+     but the backdrop CSS above handles visibility based on the component's render state anyway */
+
+  .mobile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobile-menu-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-text-primary);
+  }
+
+  .mobile-menu-close {
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .mobile-menu-close:hover,
+  .mobile-menu-close:focus-visible {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+  }
+
+  .mobile-menu-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mobile-nav-links .app-nav-link {
+    font-size: 1.1rem;
+    padding: 0.5rem 0;
+  }
+
+  /* Reset after state for mobile */
+  .mobile-nav-links .app-nav-link::after {
+    display: none;
+  }
+
+  .mobile-nav-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mobile-auth-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mobile-auth-buttons .btn-outline,
+  .mobile-auth-buttons .btn-primary,
+  .mobile-logout-btn {
+    width: 100%;
+    text-align: center;
+    padding: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .mobile-avatar-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    font-size: 1.05rem;
+    font-weight: 500;
+    padding: 0.5rem 0;
+  }
+
+  .mobile-avatar-link .avatar-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .mobile-nav-actions .streak-popover-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav-actions .streak-pill-button {
+    width: fit-content;
+  }
+
+  .mobile-last-active {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+    padding-left: 0.25rem;
   }
 }
+

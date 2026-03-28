@@ -72,6 +72,7 @@ export default function Header() {
   const [streak, setStreak] = useState(0);
   const [streakLoading, setStreakLoading] = useState(false);
   const [lastActiveDate, setLastActiveDate] = useState(null);
+  const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const streakPopoverRef = useRef(null);
   const showLearnLink = !isLoggedIn || (roleLoaded && !isPartner);
