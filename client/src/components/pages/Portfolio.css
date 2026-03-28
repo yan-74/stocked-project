@@ -252,4 +252,84 @@
   .portfolio-summary-value {
     font-size: 1.72rem;
   }
+
+  /* ── Mobile Table (Card Layout) ── */
+  .portfolio-table-wrap {
+    overflow-x: visible;
+  }
+
+  .portfolio-table,
+  .portfolio-table tbody,
+  .portfolio-table tr,
+  .portfolio-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .portfolio-table thead {
+    display: none;
+  }
+
+  .portfolio-table tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+      180deg,
+      rgba(26, 35, 50, 0.45) 0%,
+      rgba(15, 20, 25, 0.75) 100%
+    );
+    overflow: hidden;
+  }
+
+  .portfolio-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .portfolio-table tbody tr:hover td {
+    background-color: transparent;
+  }
+
+  .portfolio-table tbody tr:nth-child(even) td {
+    background-color: transparent;
+  }
+
+  .portfolio-table tbody tr:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(30, 42, 59, 0.55) 0%,
+      rgba(20, 28, 38, 0.85) 100%
+    );
+  }
+
+  .portfolio-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: 0.75rem 0.95rem;
+    text-align: right;
+  }
+
+  .portfolio-table td:last-child {
+    border-bottom: none;
+  }
+
+  .portfolio-table td::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.03em;
+    text-align: left;
+    margin-right: 1.2rem;
+  }
+
+  .portfolio-row-skeleton td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
