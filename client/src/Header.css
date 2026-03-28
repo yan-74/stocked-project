@@ -541,6 +541,14 @@
     width: fit-content;
   }
 
+  .streak-popover {
+    right: auto;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    top: calc(100% + 0.35rem);
+  }
+
   .mobile-last-active {
     font-size: 0.8rem;
     color: var(--color-text-secondary);
