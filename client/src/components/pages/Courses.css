@@ -137,12 +137,14 @@
     background-color: var(--color-accent);
     border-color: rgba(52, 211, 153, 0.55);
     color: var(--color-accent-contrast);
+    text-align: center;
 }
 
 .courses-secondary-btn {
     background-color: transparent;
     border-color: var(--color-border);
     color: var(--color-text-secondary);
+    text-align: center;
 }
 
 .courses-section-title {
@@ -526,6 +528,10 @@
         align-items: stretch;
     }
 
+    .courses-page {
+        padding: 0.75rem 0.5rem;
+    }
+
     .courses-grid,
     .courses-group-grid {
         grid-template-columns: 1fr;
@@ -534,6 +540,25 @@
     .courses-card-meta,
     .courses-group-title-row {
         align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .courses-card-meta-badges {
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+
+    .courses-continue-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .courses-course-link,
+    .courses-continue-title {
+        font-size: 1.25rem;
+    }
+
+    .courses-group-header {
         flex-direction: column;
     }
 
