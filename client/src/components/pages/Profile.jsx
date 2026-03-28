@@ -1002,16 +1002,16 @@ export default function Profile() {
                     Change username
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={openChartSettingsDrawer}
-                  className="profile-btn profile-btn-secondary"
-                  style={{ width: '100%', marginTop: '1rem' }}
-                >
-                  Open Chart Settings
-                </button>
-
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={openChartSettingsDrawer}
+                    className="profile-btn profile-btn-secondary"
+                    style={{ width: '100%', marginTop: '1rem' }}
+                  >
+                    Open Chart Settings
+                  </button>
+                )}
                 {isOwner && (
                   <button
                     type="button"
@@ -1023,14 +1023,16 @@ export default function Profile() {
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowResetLearningModal(true)}
-                  className="profile-btn profile-btn-danger"
-                  style={{ width: '100%', marginTop: '0.75rem' }}
-                >
-                  Reset Learning
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetLearningModal(true)}
+                    className="profile-btn profile-btn-danger"
+                    style={{ width: '100%', marginTop: '0.75rem' }}
+                  >
+                    Reset Learning
+                  </button>
+                )}
               </div>
             </div>
             </div>
@@ -1260,7 +1262,7 @@ export default function Profile() {
         )}
 
         {/* Chart Settings Drawer */}
-        {showChartSettingsDrawer && (
+        {showChartSettingsDrawer && isOwner && (
           <div className="profile-drawer-overlay" onClick={closeChartSettingsDrawer}>
             <aside
               className="profile-drawer"
