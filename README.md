@@ -23,6 +23,10 @@ To ensure product stability, we have integrated a diagnostic monitoring service.
 - **Free Tier:** It offers a generous free tier with 5-minute interval checks, which perfectly suits the requirements of our Proof of Concept without adding extra costs.
 - **Reliability:** It is an industry standard, proven tool for simple ping-based and HTTP endpoint health checks.
 
+**Live Status Page:**
+You can view the real-time uptime status for both Production and Development environments here:
+[https://stats.uptimerobot.com/fEbWCM8cbL](https://stats.uptimerobot.com/fEbWCM8cbL)
+
 ## Project Setup
 
 First, clone this git repository using HTTPS/SSH.
