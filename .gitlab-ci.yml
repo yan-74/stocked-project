@@ -15,10 +15,16 @@ stages:
   - release
   - deploy
 
-# Override the default before_script for SAST jobs so the npm install
-# doesn't run inside the semgrep scanner image (which has no npm).
+# Override the SAST job: clear the default npm before_script (scanner has
+# its own image), and add rules so it runs on merge-request pipelines too
+# (by default, SAST only runs on branch pipelines).
 semgrep-sast:
   before_script: []
+  rules:
+    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
 
 # Run these jobs only when commits are pushed to main and dev
 workflow:
