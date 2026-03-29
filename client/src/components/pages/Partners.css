@@ -650,6 +650,14 @@
   .partners-card-detail {
     padding: 0 0.9rem 0.9rem;
   }
+
+  .partners-search-input {
+    font-size: 1rem;
+  }
+
+  .partners-course-row {
+    padding: 0.85rem 0.95rem; /* Better touch target spacing */
+  }
 }
 
 /* ==========================================================================

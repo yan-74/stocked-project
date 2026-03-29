@@ -14,6 +14,19 @@ Stocked is a real-time practice trading platform that provides backtrading cours
 ### Production
 - Prod URL: [https://stocked-production-d6hfhqduhmfmcbhg.eastus-01.azurewebsites.net/](https://stocked-production-d6hfhqduhmfmcbhg.eastus-01.azurewebsites.net/)
 
+### Health Check Monitoring
+
+To ensure product stability, we have integrated a diagnostic monitoring service. We evaluated different downtime monitoring systems and chose **UptimeRobot**.
+
+**Reasoning for choosing UptimeRobot:**
+- **Ease of Use:** It is incredibly simple and quick to configure, providing instant email alerts out-of-the-box when the service goes down.
+- **Free Tier:** It offers a generous free tier with 5-minute interval checks, which perfectly suits the requirements of our Proof of Concept without adding extra costs.
+- **Reliability:** It is an industry standard, proven tool for simple ping-based and HTTP endpoint health checks.
+
+**Live Status Page:**
+You can view the real-time uptime status for both Production and Development environments here:
+[https://stats.uptimerobot.com/fEbWCM8cbL](https://stats.uptimerobot.com/fEbWCM8cbL)
+
 ## Project Setup
 
 First, clone this git repository using HTTPS/SSH.

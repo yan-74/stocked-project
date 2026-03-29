@@ -211,3 +211,15 @@
 	color: #fee2e2;
 	border-color: rgba(248, 113, 113, 0.42);
 }
+
+@media (max-width: 480px) {
+  .trade-toast {
+    bottom: auto;
+    top: 5rem;
+    right: 1rem;
+    left: 1rem;
+    min-width: 0;
+    max-width: none;
+    text-align: center;
+  }
+}

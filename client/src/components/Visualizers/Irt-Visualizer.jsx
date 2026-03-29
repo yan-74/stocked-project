@@ -90,7 +90,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
         const { width, height } = container.getBoundingClientRect();
 
         const chart = createChart(container, {
-            width: Math.max(Math.floor(width), 320),
+            width: Math.max(Math.floor(width), 1),
             height: Math.max(Math.floor(height), MIN_CHART_SIZE_PX),
             layout: vizOptions.layout || { background: { color: '#0b1020' }, textColor: '#d1d4dc' },
             grid: vizOptions.grid || { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
@@ -129,7 +129,7 @@ export default function IrtViz({ symbol = 'AAPL', timeframe = '1m', refreshInter
 
             const { width: nextWidth, height: nextHeight } = containerRef.current.getBoundingClientRect();
             chartRef.current.resize(
-                Math.max(Math.floor(nextWidth), 320),
+                Math.max(Math.floor(nextWidth), 1),
                 Math.max(Math.floor(nextHeight), MIN_CHART_SIZE_PX)
             );
         };

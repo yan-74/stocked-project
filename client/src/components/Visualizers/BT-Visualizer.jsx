@@ -8,15 +8,19 @@ import { useVizOptions } from '../../context/vizContext';
 export default function BTViz( { data } ) {
     const containerRef = useRef(null);
     const candlesRef = useRef(null);
+    const chartRef = useRef(null);
     const { vizOptions = {} } = useVizOptions();
 
     useEffect(() => {
+        if (!containerRef.current) return;
+        const { clientWidth, clientHeight } = containerRef.current;
+
         // Chart Creation
         const chart = createChart(containerRef.current, {
-        height: 500,
-        width: 800,
-        layout: vizOptions.layout || { background: { color: '#0b1020' }, textColor: '#d1d4dc' },
-        grid: vizOptions.grid || { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
+            height: Math.max(clientHeight || 500, 200),
+            width: Math.max(clientWidth || 800, 1),
+            layout: vizOptions.layout || { background: { color: '#0b1020' }, textColor: '#d1d4dc' },
+            grid: vizOptions.grid || { vertLines: { color: 'rgba(255,255,255,0.05)' }, horzLines: { color: 'rgba(255,255,255,0.05)' } },
         });
 
         if (vizOptions.crosshair) {
@@ -32,18 +36,35 @@ export default function BTViz( { data } ) {
             wickDownColor: '#ef4444',
         });
 
-
-        candlesRef.current.setData(data);
+        if (data) {
+            candlesRef.current.setData(data);
+        }
 
         chart.timeScale().fitContent();
+        chartRef.current = chart;
         
-        return () => chart.remove();
+        let resizeObserver;
+        if (typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(() => {
+                if (!containerRef.current || !chartRef.current) return;
+                const cw = containerRef.current.clientWidth;
+                const ch = containerRef.current.clientHeight;
+                chartRef.current.resize(Math.max(cw, 1), Math.max(ch, 200));
+            });
+            resizeObserver.observe(containerRef.current);
+        }
+
+        return () => {
+            if (resizeObserver && containerRef.current) resizeObserver.disconnect();
+            chart.remove();
+            chartRef.current = null;
+        };
     }, [data, vizOptions]);
 
     return (
         <div
-        ref={containerRef}
-        style={{ width: '100%', height: '500px' }}
+            ref={containerRef}
+            style={{ width: '100%', height: 'min(500px, 60vh)', minHeight: '260px' }}
         />
     );
 }
