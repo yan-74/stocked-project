@@ -1,6 +1,9 @@
 #inspiration: https://gist.github.com/rishitells/3c4536131819cff4eba2c8ab5bbb4570
 # build improvements from https://maciejz.dev/gitlab-ci-cd-series-building-angular-application/
 
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
 # Container image to use for all jobs.
 # Best-practice: use a specific version rather than "latest"
 image: node:24-bullseye
