@@ -24,26 +24,37 @@ describe('seed-courses helpers', () => {
           sections: [
             {
               heading: 'Section A',
-              image: '/images/example.png',
-              paragraphs: ['paragraph-1'],
-              list: ['item-1'],
+              type: 'paragraph',
+              content: 'paragraph-1',
             },
-          ],
-          exercises: [
             {
-              id: 'ex-a1',
-              title: 'Exercise A1',
-              type: 'multiple-choice',
-              legend: 'Choose one',
-              correctAnswer: 'A',
-              data: [
-                { time: '2024-01-01', open: 1, high: 2, low: 0, close: 1 },
-                { time: '2024-01-02', open: 2, high: 3, low: 1, close: 2 },
-              ],
-              options: [
-                { value: 'A', label: 'Option A' },
-                { value: 'B', label: 'Option B' },
-              ],
+              heading: 'Chart image',
+              type: 'image',
+              content: '/images/example.png',
+            },
+            {
+              heading: 'Checklist',
+              type: 'list',
+              content: ['item-1'],
+            },
+            {
+              heading: 'Exercise block',
+              type: 'exercise',
+              content: {
+                id: 'ex-a1',
+                title: 'Exercise A1',
+                type: 'multiple-choice',
+                legend: 'Choose one',
+                correctAnswer: 'A',
+                data: [
+                  { time: '2024-01-01', open: 1, high: 2, low: 0, close: 1 },
+                  { time: '2024-01-02', open: 2, high: 3, low: 1, close: 2 },
+                ],
+                options: [
+                  { value: 'A', label: 'Option A' },
+                  { value: 'B', label: 'Option B' },
+                ],
+              },
             },
           ],
         },
@@ -55,7 +66,7 @@ describe('seed-courses helpers', () => {
         {
           id: 'b-1',
           title: 'Lesson B1',
-          sections: [{}],
+          sections: [],
         },
       ],
     },
@@ -129,16 +140,23 @@ describe('seed-courses helpers', () => {
       {
         lesson_id: 'a-1',
         heading: 'Section A',
-        image: '/images/example.png',
+        image: null,
         paragraphs: ['paragraph-1'],
-        list: ['item-1'],
+        list: [],
       },
       {
-        lesson_id: 'b-1',
-        heading: null,
-        image: null,
+        lesson_id: 'a-1',
+        heading: 'Chart image',
+        image: '/images/example.png',
         paragraphs: [],
         list: [],
+      },
+      {
+        lesson_id: 'a-1',
+        heading: 'Checklist',
+        image: null,
+        paragraphs: [],
+        list: ['item-1'],
       },
     ]);
   });
@@ -199,12 +217,15 @@ describe('seed-courses helpers', () => {
         lessons: [
           {
             title: 'Lesson NA1',
-            exercises: [
+            sections: [
               {
-                title: 'Invalid Exercise',
-                type: 'multiple-choice',
-                options: [{ value: 'A', label: 'A' }],
-                data: [{ time: '2024-01-01', open: 1, high: 1, low: 1, close: 1 }],
+                type: 'exercise',
+                content: {
+                  title: 'Invalid Exercise',
+                  type: 'multiple-choice',
+                  options: [{ value: 'A', label: 'A' }],
+                  data: [{ time: '2024-01-01', open: 1, high: 1, low: 1, close: 1 }],
+                },
               },
             ],
           },

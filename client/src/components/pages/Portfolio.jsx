@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import Skeleton from "../common/Skeleton";
+import PortfolioValuationChart from "../Visualizers/PortfolioValuationChart";
 import "./Portfolio.css";
 
 function formatCurrency(value) {
@@ -36,15 +37,22 @@ async function fetchJson(url, extraHeaders = {}) {
 function Portfolio() {
   const { user, isLoggedIn, session } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState("");
-  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null });
+  const [historyError, setHistoryError] = useState("");
+  const [historyBucket, setHistoryBucket] = useState("month");
+  const [summary, setSummary] = useState({ totalValue: 0, cashBalance: 0, lastValuation: null, startingCapital: 100000 });
   const [holdings, setHoldings] = useState([]);
+  const [valuationHistory, setValuationHistory] = useState([]);
 
   useEffect(() => {
     if (!isLoggedIn || !user?.id) {
       setLoading(false);
+      setHistoryLoading(false);
       setError("");
+      setHistoryError("");
       setHoldings([]);
+      setValuationHistory([]);
       return;
     }
 
@@ -54,6 +62,7 @@ function Portfolio() {
       try {
         setLoading(true);
         setError("");
+        setHistoryError("");
 
         const authHeaders = session?.access_token
           ? { Authorization: `Bearer ${session.access_token}` }
@@ -71,6 +80,7 @@ function Portfolio() {
         setSummary({
           totalValue: Number(networthData?.net_worth) || 0,
           cashBalance: Number(balanceData?.balance) || 0,
+          startingCapital: Number(balanceData?.starting_capital) || 100000,
           lastValuation:
             lastValuationData?.last_valuation == null
               ? null
@@ -93,6 +103,50 @@ function Portfolio() {
       isActive = false;
     };
   }, [isLoggedIn, user?.id, session?.access_token]);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id) {
+      setHistoryLoading(false);
+      setHistoryError("");
+      setValuationHistory([]);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadHistory = async () => {
+      try {
+        setHistoryLoading(true);
+        setHistoryError("");
+
+        const authHeaders = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {};
+
+        const historyData = await fetchJson(
+          `/api/user-info/${encodeURIComponent(user.id)}/valuation-history?months=6&bucket=${encodeURIComponent(historyBucket)}`,
+          authHeaders,
+        );
+
+        if (!isActive) return;
+        setValuationHistory(Array.isArray(historyData?.points) ? historyData.points : []);
+      } catch (historyLoadError) {
+        if (!isActive) return;
+        setValuationHistory([]);
+        setHistoryError(historyLoadError?.message || "Unable to load valuation history");
+      } finally {
+        if (isActive) {
+          setHistoryLoading(false);
+        }
+      }
+    };
+
+    loadHistory();
+
+    return () => {
+      isActive = false;
+    };
+  }, [isLoggedIn, user?.id, session?.access_token, historyBucket]);
 
   const currentHoldingsValuation = holdings.reduce(
     (sum, holding) => sum + (Number(holding.total_valuation) || 0),
@@ -163,6 +217,15 @@ function Portfolio() {
               </p>
             </section>
 
+            <PortfolioValuationChart
+              points={valuationHistory}
+              loading={historyLoading}
+              error={historyError}
+              startingCapital={summary.startingCapital}
+              bucket={historyBucket}
+              onBucketChange={setHistoryBucket}
+            />
+
             <section className="portfolio-holdings-card">
               <h2 className="portfolio-holdings-title">Holdings</h2>
 
@@ -183,12 +246,12 @@ function Portfolio() {
                       <>
                         {portfolioSkeletonRows.map((rowIndex) => (
                           <tr key={`portfolio-skeleton-${rowIndex}`} className="portfolio-row-skeleton">
-                            <td><Skeleton height={14} width="3.2rem" /></td>
-                            <td><Skeleton height={14} width="2.4rem" /></td>
-                            <td><Skeleton height={14} width="5.8rem" /></td>
-                            <td><Skeleton height={14} width="6.7rem" /></td>
-                            <td><Skeleton height={14} width="4.1rem" /></td>
-                            <td><Skeleton height={14} width="8.6rem" /></td>
+                            <td data-label="Symbol"><Skeleton height={14} width="3.2rem" /></td>
+                            <td data-label="Shares"><Skeleton height={14} width="2.4rem" /></td>
+                            <td data-label="Current Price"><Skeleton height={14} width="5.8rem" /></td>
+                            <td data-label="Total Valuation"><Skeleton height={14} width="6.7rem" /></td>
+                            <td data-label="Portfolio %"><Skeleton height={14} width="4.1rem" /></td>
+                            <td data-label="Gain/Loss"><Skeleton height={14} width="8.6rem" /></td>
                           </tr>
                         ))}
                       </>
@@ -208,12 +271,12 @@ function Portfolio() {
 
                     {!loading && !error && holdingsWithMetrics.map((holding) => (
                       <tr key={holding.symbol}>
-                        <td className="portfolio-cell-symbol">{holding.symbol}</td>
-                        <td>{Number(holding.shares) || 0}</td>
-                        <td>{formatCurrency(holding.current_price)}</td>
-                        <td>{formatCurrency(holding.rowTotal)}</td>
-                        <td>{formatPercent(holding.rowPercent)}</td>
-                        <td className={holding.gain_loss >= 0 ? "portfolio-cell-gain positive" : "portfolio-cell-gain negative"}>
+                        <td data-label="Symbol" className="portfolio-cell-symbol">{holding.symbol}</td>
+                        <td data-label="Shares">{Number(holding.shares) || 0}</td>
+                        <td data-label="Current Price">{formatCurrency(holding.current_price)}</td>
+                        <td data-label="Total Valuation">{formatCurrency(holding.rowTotal)}</td>
+                        <td data-label="Portfolio %">{formatPercent(holding.rowPercent)}</td>
+                        <td data-label="Gain/Loss" className={holding.gain_loss >= 0 ? "portfolio-cell-gain positive" : "portfolio-cell-gain negative"}>
                           {formatSignedCurrency(holding.gain_loss)} ({formatPercent(holding.gain_loss_percent)})
                         </td>
                       </tr>

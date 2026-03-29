@@ -2,7 +2,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #121212 0%, #1a1a1a 100%);
+  background: linear-gradient(180deg, var(--color-bg-primary) 0%, var(--color-bg-tertiary) 100%);
 }
 
 .app-main {
@@ -18,4 +18,19 @@
 .app-main > * {
   flex: 1 0 auto;
   min-height: 100%;
+}
+
+/* On the landing route, use document scrolling so the footer sits below the fold. */
+.app-shell-landing {
+  height: auto;
+  min-height: 100dvh;
+}
+
+.app-main-landing {
+  overflow: visible;
+  min-height: auto;
+}
+
+.app-main-landing > * {
+  min-height: auto;
 }

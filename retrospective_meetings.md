@@ -61,3 +61,39 @@ What can we improve on:
 - **Antoine**: We should use health status for tasks.
 - **Riad**: Improve issue timeliness by working consistently over time rather than rushing features near deadlines.
 - **Yan Chi**: Collaborate more as a team to resolve shared issues (for example, local dev environment and Supabase issues).
+
+---
+
+## PoC Retrospective Meeting (March 6)
+
+### What went well this sprint
+
+- **Artem**: Great features added
+- **Antoine**: Clear what feature each person was working on, easier to keep track of issues
+- **Riad**: Quality of work, minimal debugging needed
+- **Yan Chi**: We cleared a lot of technical debt from last sprint
+
+### What can we improve on
+
+- **Artem**: Immune systems, better MR reviews
+- **Antoine**: Make (personal) issues at start of the sprint instead of when I start them
+- **Riad**: Also define issues earlier in the sprint development process
+- **Yan Chi**: Faster response time on merge requests, more involvement in code review as a team
+
+---
+
+## PoC Retrospective Meeting (March 27)
+
+### What went well this sprint
+
+- **Artem**: Everybody was able to complete their champion features
+- **Antoine**: Frequent code reviews and comments/replies on most merge requests, faster turnaround on approvals
+- **Riad**: Better time management than last sprint, still some cramming at the end but we shipped features early and worked on stuff during the break
+- **Yan Chi**: We were able to implement a lot of difficult features and add polishing while having a good balance with work, unlike Sprint 1 where we were rushing like crazy to get things done
+
+### What can we improve on
+
+- **Artem**: Buildup of merge requests, we had better reviews but took longer to review each as a result
+- **Antoine**: More frequent communication during the break/outside of school
+- **Riad**: Giving updates on the feature you are working on and what you've done, ask if you need help with implementation
+- **Yan Chi**: Rebasing was a pain, since by the end most of our features touched on most parts of the app, resulting in many conflicts

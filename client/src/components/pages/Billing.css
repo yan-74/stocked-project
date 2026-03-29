@@ -1,0 +1,238 @@
+.billing-page {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(74, 222, 128, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(96, 165, 250, 0.12) 0%, transparent 40%),
+    #121212;
+  color: #f3f4f6;
+  padding: 1.75rem 1.25rem 2rem;
+}
+
+.billing-shell {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.billing-header {
+  padding: 1.25rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.7rem;
+  background: linear-gradient(180deg, rgba(30, 30, 47, 0.52) 0%, rgba(18, 18, 18, 0.8) 100%);
+}
+
+.billing-kicker {
+  margin: 0 0 0.35rem;
+  color: #9ca3af;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.billing-header h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  line-height: 1.2;
+}
+
+.billing-subtitle {
+  margin: 0.6rem 0 0;
+  color: #cbd5e1;
+  max-width: 60ch;
+  line-height: 1.45;
+}
+
+.billing-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.25rem;
+}
+
+.billing-card {
+  border: 1px solid #2a2a3e;
+  border-radius: 0.7rem;
+  background-color: rgba(24, 24, 30, 0.7);
+  padding: 1.1rem;
+}
+
+.billing-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
+.billing-summary-card {
+  align-self: start;
+}
+
+.billing-plan-row {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid #2a2a3e;
+  background-color: rgba(18, 18, 18, 0.65);
+  margin-bottom: 0.75rem;
+}
+
+.billing-plan-row span {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.billing-plan-row strong {
+  color: #f3f4f6;
+  font-size: 0.93rem;
+}
+
+.billing-note {
+  margin: 0.9rem 0 0;
+  color: #9ca3af;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.billing-checkout-card {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.billing-loading {
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.5rem;
+  color: #9ca3af;
+  background-color: rgba(18, 18, 18, 0.6);
+}
+
+.billing-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.billing-element-shell {
+  padding: 0.95rem;
+  border: 1px solid #2a2a3e;
+  border-radius: 0.55rem;
+  background-color: rgba(18, 18, 18, 0.7);
+}
+
+.billing-submit-btn,
+.billing-retry-btn {
+  border: none;
+  border-radius: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.billing-submit-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.78rem 1rem;
+  background-color: #4ade80;
+  color: #050505;
+}
+
+.billing-submit-btn:hover:not(:disabled) {
+  background-color: #34d26f;
+}
+
+.billing-submit-btn:active:not(:disabled),
+.billing-retry-btn:active {
+  transform: translateY(1px);
+}
+
+.billing-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.billing-retry-btn {
+  padding: 0.58rem 0.85rem;
+  background-color: #2a2a3e;
+  color: #f3f4f6;
+  border: 1px solid #374151;
+  justify-self: start;
+}
+
+.billing-retry-btn:hover {
+  background-color: #353550;
+}
+
+.billing-message {
+  margin: 0;
+  padding: 0.78rem 0.85rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.billing-message p {
+  margin: 0 0 0.75rem;
+}
+
+.billing-message.error {
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+}
+
+.billing-message.success {
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background-color: rgba(74, 222, 128, 0.1);
+  color: #bbf7d0;
+}
+
+@media (max-width: 960px) {
+  .billing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-summary-card {
+    order: 2;
+  }
+
+  .billing-checkout-card {
+    order: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .billing-page {
+    padding: 1.1rem 0.8rem 1.3rem;
+  }
+
+  .billing-header,
+  .billing-card {
+    padding: 0.9rem;
+  }
+
+  .billing-header h1 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .billing-page {
+    padding: 1rem 0.5rem;
+  }
+
+  .billing-header,
+  .billing-card {
+    padding: 0.85rem;
+  }
+
+  .billing-element-shell {
+    padding: 0.5rem;
+  }
+
+  .billing-header h1 {
+    font-size: 1.25rem;
+  }
+}

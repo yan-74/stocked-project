@@ -7,10 +7,12 @@ import { STREAK_REFRESH_EVENT } from "./utils/streakRefresh";
 import "./Header.css";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", end: true },
+  // Dashboard now lives on its own route; root is the landing page.
+  { to: "/dashboard", label: "Dashboard", end: true },
   { to: "/courses", label: "Learn" },
   { to: "/portfolio", label: "Portfolio" },
   { to: "/sandbox", label: "Sandbox" },
+  { to: "/partners", label: "Partners" },
   { to: "/about", label: "About Us" },
 ];
 
@@ -64,14 +66,22 @@ function formatLastActiveDate(dateString) {
 }
 
 export default function Header() {
-  const { isLoggedIn, logout, user, session } = useAuth();
+  const { isLoggedIn, isPartner, roleLoaded, logout, user, session } = useAuth();
   const initials = getAvatarInitials(user);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [streak, setStreak] = useState(0);
   const [streakLoading, setStreakLoading] = useState(false);
   const [lastActiveDate, setLastActiveDate] = useState(null);
   const [isStreakPopoverOpen, setIsStreakPopoverOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const streakPopoverRef = useRef(null);
+  const showLearnLink = !isLoggedIn || (roleLoaded && !isPartner);
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.to === "/courses") {
+      return showLearnLink;
+    }
+    return true;
+  });
 
   useEffect(() => {
     let active = true;
@@ -211,6 +221,29 @@ export default function Header() {
     };
   }, [isStreakPopoverOpen]);
 
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+
   return (
     <header className="app-header">
       <nav className="app-nav" aria-label="Primary">
@@ -220,7 +253,7 @@ export default function Header() {
         </NavLink>
 
         <div className="app-nav-links">
-          {NAV_ITEMS.map((item) => (
+          {visibleNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -308,7 +341,125 @@ export default function Header() {
           </>
         )}
         </div>
+
+        <button
+          type="button"
+          className="mobile-menu-toggle"
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Open mobile menu"
+          aria-expanded={isMobileMenuOpen}
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </nav>
+
+      {isMobileMenuOpen && (
+        <div className="mobile-menu-backdrop" onClick={closeMobileMenu} aria-hidden="true" />
+      )}
+
+      <div 
+        className={`mobile-menu-drawer ${isMobileMenuOpen ? "open" : ""}`}
+        role="dialog"
+        aria-label="Navigation Menu"
+        aria-modal="true"
+      >
+        <div className="mobile-menu-header">
+          <span className="mobile-menu-title">Menu</span>
+          <button 
+            type="button" 
+            className="mobile-menu-close" 
+            onClick={closeMobileMenu}
+            aria-label="Close menu"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        
+        <div className="mobile-menu-content">
+          <div className="mobile-nav-links">
+            {visibleNavItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={navLinkClass}
+                onClick={closeMobileMenu}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="mobile-nav-actions">
+            {isLoggedIn ? (
+              <>
+                <div className="streak-popover-wrap">
+                  <button
+                    type="button"
+                    className="streak-pill streak-pill-button"
+                    aria-label="Current streak"
+                  >
+                    <span className="streak-pill-flame" aria-hidden="true">🔥</span>
+                    <span className="streak-pill-copy">
+                      <span className="streak-pill-label">Streak</span>
+                      {streakLoading ? (
+                        <span className="streak-pill-loading" aria-hidden="true" />
+                      ) : (
+                        <span className="streak-pill-value-group">
+                          <span className="streak-pill-value">{streak}</span>
+                          <span className="streak-pill-unit">{streak === 1 ? "DAY" : "DAYS"}</span>
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  <p className="mobile-last-active">
+                    Last active: {streakLoading ? "..." : formatLastActiveDate(lastActiveDate)}
+                  </p>
+                </div>
+
+                <NavLink
+                  to="/profile"
+                  className="mobile-avatar-link"
+                  onClick={closeMobileMenu}
+                >
+                  <div className="avatar-circle" aria-label={avatarUrl ? "User profile image" : "User avatar initials"}>
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt="Profile"
+                        className="avatar-image"
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </div>
+                  <span>Profile</span>
+                </NavLink>
+
+                <button type="button" className="btn-outline mobile-logout-btn" onClick={() => { logout(); closeMobileMenu(); }}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <div className="mobile-auth-buttons">
+                <NavLink to="/login" className={authLinkClass("btn-outline")} onClick={closeMobileMenu}>
+                  Log In
+                </NavLink>
+                <NavLink to="/register" className={authLinkClass("btn-primary")} onClick={closeMobileMenu}>
+                  Register
+                </NavLink>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

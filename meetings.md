@@ -140,3 +140,197 @@ We agreed to continue with the tasks that were assigned on Monday.
 - **Artem Brandt**: Finish password reset
 - **Riad Maaji**: Finish most frontend implementation, then start sandbox work
 - **Yan Chi Ng**: Start champion feature - candlestick customization
+
+---
+
+## Stand up Meeting (Sprint 2) - 23/02/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What are you working on
+
+- **Antoine Labbe**: Work on portfolio module
+- **Artem Brandt**: Improve authentication by checking server, fixing issues from last sprint with profile picture, sign up
+- **Riad Maaji**: Finish remaining issues from task 1 (filter tab, sign up page, fixing global CSS)
+- **Yan Chi Ng**: Add get all progress route to display progress on courses hub
+
+### What are you working on for next class
+
+- **Antoine Labbe**: Work on portfolio module
+- **Artem Brandt**: (with Yan Chi) Add create your own course function for teachers, badge progression
+- **Riad Maaji**: Implement replying to comments, mobile friendly UI, work on champion feature, streak feature
+- **Yan Chi Ng**: (with Artem) Add create your own course function for teachers, work on champion feature, add more courses
+
+---
+
+## Stand up Meeting - 25/02/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What are you working on
+
+- **Yan Chi Ng** (in-person): Displaying all courses progress in Courses Hub
+- **Antoine Labbe** (in-person): Portfolio implementation
+- **Artem Brandt**: Move middleware to shared file and fix auth issues
+- **Riad Maaji**: Finish sprint 1 issues
+
+---
+
+## Stand up Meeting - 27/02/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What are you working on right now
+
+- **Artem Brandt**: Fix more auth issues
+- **Antoine Labbe**: Review code, ensure time periods for sandbox works
+- **Riad Maaji**: Finishing sprint 1 issues
+- **Yan Chi Ng**: Fetching courses from db instead of json file
+
+### What are you working on for next class
+
+- **Artem Brandt**: Finish auth completely
+- **Antoine Labbe**: Research future courses
+- **Riad Maaji**: Have sprint one issues done, block fetching in off hours of stock market
+- **Yan Chi Ng**: Add more course types
+
+---
+
+## Stand up Meeting - 02/03/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What are you did since last meeting
+
+- **Artem Brandt**: Add validation for auth routes
+- **Antoine Labbe**: Found the topic of his course (shorting, longing)
+- **Riad Maaji**: Finished Sprint 1 issues
+- **Yan Chi Ng**: Finished connecting courses module to db (needs unit tests)
+
+### What are you working on for next class
+
+- **Artem Brandt**: Start work on create-your-own-course module with Artem & bug reports
+- **Antoine Labbe**: Work on creating new course, implement shorting/longing in sandbox (potentially)
+- **Riad Maaji**: Mobile layout responsiveness
+- **Yan Chi Ng**: Start work on create-your-own-course module with Artem
+
+---
+
+## Sprint 3 Planning/Standup Meeting - 09/03/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What features we want implemented during the sprint
+
+- Chart Customization
+- More Course Types
+- Upgrade Course Create
+- Have More Courses
+- Teacher Dashboard (monitoring students' progress)
+- Separating Custom Courses from Normal Courses
+- Add Teacher Type to DB
+- Proper Landing Page
+- AI Agent Chatbot (Modal Popup Whatever)
+- Little Redesign (Implement feedback from UI/UX)
+- Mobile Styling
+- Shorting/Longing
+- About Page Updating
+- Create Policies (Upgrade DB Security)
+- Add Ways to Obtain More Badges
+- Secret Badge for Unlocking All Badges
+- Comment Interactivity
+- **Dev Deployment** (IMPORTANT)
+
+*Assignment will be done in issues*
+
+---
+
+## Standup Meeting - 13/03/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What did you do since last meeting
+
+- **Antoine Labbe**: Add portfolio tracking chart
+- **Artem Brandt**: 💀
+- **Riad Maaji**: Added landing page with styling
+- **Yan Chi Ng**: Separated community courses from official courses
+
+### What are you working on for next meeting
+
+- **Antoine Labbe**: Payment processing / Add more courses
+- **Artem Brandt**: Add Partner user type
+- **Riad Maaji**: AI Bot feature
+- **Yan Chi Ng**: Add course preview/more validation to course creation
+
+---
+
+## Standup Meeting - 23/03/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What did you do since last meeting
+
+- **Antoine Labbe**: Implement payment processing system
+- **Artem Brandt**: Worked on partner sign-up and partner profiles
+- **Riad Maaji**: Implement AI chatbot
+- **Yan Chi Ng**: Improve create course form: more validation, preview feature, editing courses
+
+### What are you working on for next meeting
+
+- **Antoine Labbe**: Rebasing merge requests
+- **Artem Brandt**: Update cloud deployment
+- **Riad Maaji**: Partner Hub, styling redesign, mobile view
+- **Yan Chi Ng**: Work on champion feature & add more courses
+
+---
+
+## Standup Meeting - 25/03/2026
+
+### Attendees
+- Riad Maaji
+- Yan Chi Ng
+- Antoine Labbe
+- Artem Brandt
+
+### What did you do since last meeting
+
+- **Antoine Labbe**: Merged Git changes
+- **Artem Brandt**: Merged Git changes
+- **Riad Maaji**: 
+- **Yan Chi Ng**: Work on candlestick customization
+
+### What are you working on for next meeting
+
+- **Antoine Labbe**: Add more courses, updating portfolio evaluations
+- **Artem Brandt**: Add more courses, help on Partner dashboard
+- **Riad Maaji**: Partner Hub, styling redesign, mobile view
+- **Yan Chi Ng**: Add more courses, help on Partner dashboard

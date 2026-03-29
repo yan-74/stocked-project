@@ -1,6 +1,9 @@
 #inspiration: https://gist.github.com/rishitells/3c4536131819cff4eba2c8ab5bbb4570
 # build improvements from https://maciejz.dev/gitlab-ci-cd-series-building-angular-application/
 
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
 # Container image to use for all jobs.
 # Best-practice: use a specific version rather than "latest"
 image: node:24-bullseye
@@ -11,6 +14,17 @@ stages:
   - test
   - release
   - deploy
+
+# Override the SAST job: clear the default npm before_script (scanner has
+# its own image), and add rules so it runs on merge-request pipelines too
+# (by default, SAST only runs on branch pipelines).
+semgrep-sast:
+  before_script: []
+  rules:
+    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
 
 # Run these jobs only when commits are pushed to main and dev
 workflow:
@@ -55,6 +69,7 @@ build-frontend:
   script:
     - '[ -n "$VITE_SUPABASE_URL" ] || (echo "Missing VITE_SUPABASE_URL CI variable" && exit 1)'
     - '[ -n "$VITE_SUPABASE_ANON_KEY" ] || (echo "Missing VITE_SUPABASE_ANON_KEY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
     - cd client && npm run build
   artifacts:
     expire_in: 1 days
@@ -103,11 +118,10 @@ build-app-archive:
     paths:
       - $RELEASE_FILE
 
-deploy:
+deploy-dev:
   stage: deploy
   image:  mcr.microsoft.com/azure-cli
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "dev"
   variables:
     #the zip file that was created
@@ -120,8 +134,18 @@ deploy:
     - '[ -n "$SUPABASE_URL" ] || (echo "Missing SUPABASE_URL CI variable" && exit 1)'
     - '[ -n "$SUPABASE_SERVICE_KEY" ] || (echo "Missing SUPABASE_SERVICE_KEY CI variable" && exit 1)'
     - '[ -n "$FINNHUB_API_KEY" ] || (echo "Missing FINNHUB_API_KEY CI variable" && exit 1)'
+    - '[ -n "$GEMINI_API_KEY" ] || (echo "Missing GEMINI_API_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_SECRET_KEY" ] || (echo "Missing STRIPE_SECRET_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_PRICE_ID_MONTHLY" ] || (echo "Missing STRIPE_PRICE_ID_MONTHLY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
     #set env variables on Azure
-    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS"
+    - |
+      APP_SETTINGS="WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY GEMINI_API_KEY=$GEMINI_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRICE_ID_MONTHLY=$STRIPE_PRICE_ID_MONTHLY VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY"
+      [ -n "$VITE_STRIPE_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_RETURN_PATH" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_RETURN_PATH=$VITE_STRIPE_RETURN_PATH"
+      [ -n "$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT=$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT"
+      az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --settings $APP_SETTINGS
     # VITE_* variables are build-time only and are read during build-frontend.
     # ensure the web app is running before deploying
     - "az webapp start --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME"
@@ -131,3 +155,60 @@ deploy:
     - sleep 30
     #finally upload the zip file, add --verbose if desired with increased logging verbosity
     - "az webapp deploy --type zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src-path $RELEASE_FILE"
+
+# Production deployment job (main/default branch only).
+# Why this exists: dev and prod live in separate Azure resources/accounts, so prod must use
+# its own service principal and app target instead of reusing dev credentials.
+#
+# CI/CD variables used here and where to get them:
+# - PROD_AZ_SP_ID            -> Azure Service Principal appId (from `az ad sp create-for-rbac` output)
+# - PROD_AZ_SP_SECRET        -> Azure Service Principal password/secret (same command output)
+# - PROD_AZ_TENANT           -> Azure tenant id (same command output)
+# - PROD_AZ_SUBSCRIPTION_ID  -> Azure Subscription ID (Azure Portal -> Subscription or `az account show`)
+# - PROD_RESOURCE_GROUP_NAME -> Production resource group name (Azure Portal -> Resource groups)
+# - PROD_APP_NAME            -> Production Web App name (Azure Portal -> App Service)
+#
+# Notes:
+# - Keep PROD_AZ_SP_* masked/protected in GitLab.
+# - PROD_APP_NAME / PROD_RESOURCE_GROUP_NAME are not secrets, but should usually remain protected.
+deploy-prod:
+  stage: deploy
+  image:  mcr.microsoft.com/azure-cli
+  rules:
+    # Only deploy to production from the default branch (main).
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    # Artifact from build-app-archive that will be pushed to Azure Web App.
+    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
+  dependencies:
+    - build-app-archive
+  before_script:
+    # Log in with production service principal (separate from dev credentials).
+    - "az login --allow-no-subscriptions --service-principal -u $PROD_AZ_SP_ID -p $PROD_AZ_SP_SECRET --tenant $PROD_AZ_TENANT"
+    # Optional safety: pin the production subscription if variable is provided.
+    - '[ -n "$PROD_AZ_SUBSCRIPTION_ID" ] && az account set --subscription "$PROD_AZ_SUBSCRIPTION_ID" || true'
+  script:
+    # Required prod target variables.
+    - '[ -n "$PROD_APP_NAME" ] || (echo "Missing PROD_APP_NAME CI variable" && exit 1)'
+    - '[ -n "$PROD_RESOURCE_GROUP_NAME" ] || (echo "Missing PROD_RESOURCE_GROUP_NAME CI variable" && exit 1)'
+    # Shared runtime app secrets/settings (currently reused for both dev and prod).
+    - '[ -n "$SUPABASE_URL" ] || (echo "Missing SUPABASE_URL CI variable" && exit 1)'
+    - '[ -n "$SUPABASE_SERVICE_KEY" ] || (echo "Missing SUPABASE_SERVICE_KEY CI variable" && exit 1)'
+    - '[ -n "$FINNHUB_API_KEY" ] || (echo "Missing FINNHUB_API_KEY CI variable" && exit 1)'
+    - '[ -n "$GEMINI_API_KEY" ] || (echo "Missing GEMINI_API_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_SECRET_KEY" ] || (echo "Missing STRIPE_SECRET_KEY CI variable" && exit 1)'
+    - '[ -n "$STRIPE_PRICE_ID_MONTHLY" ] || (echo "Missing STRIPE_PRICE_ID_MONTHLY CI variable" && exit 1)'
+    - '[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ] || (echo "Missing VITE_STRIPE_PUBLISHABLE_KEY CI variable" && exit 1)'
+    # Configure production app settings on Azure before deploying package.
+    - |
+      APP_SETTINGS="WEBSITE_RUN_FROM_PACKAGE=1 SCM_MAX_ZIP_PACKAGE_COUNT=1 NODE_ENV=production CLIENT_URL=https://$PROD_APP_NAME.azurewebsites.net SUPABASE_URL=$SUPABASE_URL SUPABASE_SERVICE_KEY=$SUPABASE_SERVICE_KEY FINNHUB_API_KEY=$FINNHUB_API_KEY GEMINI_API_KEY=$GEMINI_API_KEY EDUCATIONAL_STOCK_SYMBOLS=$EDUCATIONAL_STOCK_SYMBOLS STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRICE_ID_MONTHLY=$STRIPE_PRICE_ID_MONTHLY VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY"
+      [ -n "$VITE_STRIPE_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_RETURN_PATH" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_RETURN_PATH=$VITE_STRIPE_RETURN_PATH"
+      [ -n "$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT=$VITE_STRIPE_PARTNER_CREATE_INTENT_ENDPOINT"
+      [ -n "$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT" ] && APP_SETTINGS="$APP_SETTINGS VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT=$VITE_STRIPE_PARTNER_VERIFY_PAYMENT_ENDPOINT"
+      az webapp config appsettings set --resource-group "$PROD_RESOURCE_GROUP_NAME" --name "$PROD_APP_NAME" --settings $APP_SETTINGS
+    # Ensure app is running, then deploy zipped artifact.
+    - "az webapp start --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME"
+    - "az webapp show --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME --query state -o tsv"
+    - sleep 30
+    - "az webapp deploy --type zip --resource-group $PROD_RESOURCE_GROUP_NAME --name $PROD_APP_NAME --src-path $RELEASE_FILE"

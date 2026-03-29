@@ -31,7 +31,111 @@ Each entry should follow this structure:
 ### 2/4/2026 - Generate example data for course 1
 **Prompt:** here is the structure of data we are using for our candlestick chart: const data = [ { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 }, { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 }, ]; give me data for an exercise relating to break of structure that has one candle that is the clear break of structure
 **Changes:** Added generated candlestick data to Course.jsx to be used for the Backtested Visualizer
-**Files Modified:** Course.jsx
+**Files Modified:** Course.jsx---
+### 13/3/2026 - Increase test coverage for `courses.mjs`
+
+**Prompt:** I ran coverage tests on courses.mjs and these were the results:
+
+```
+	courses.mjs              |   94.49 |    63.63 |     100 |   94.49 | 33-34,56-58,82-83,92-94,137-138  
+```
+
+Help make coverage 100% (See attachments above for file contents. You may not need to search or read the file again.)
+
+**Changes:** Added multiple unit tests in `server/test/courses.test.js` to exercise previously-uncovered error and edge branches (lessons query error, lessons fetch error for a single course, sections/exercises Promise errors, and the no-exercises path). These tests mock `supabase.from(...)` call sequences with Sinon to trigger the different code paths.
+
+**Files Modified:** server/test/courses.test.js
+---
+
+### 3/11/2026 - Polish landing mobile responsiveness
+
+**Prompt:** Perfect, lets work on Landing Page Mobile Responsiveness issue now.
+
+Use your best judgment, it still has to look and feel nice on mobile
+**Changes:** Applied a focused mobile responsiveness polish pass in `LandingPage.css` for 768px/640px/430px breakpoints. Tightened typography scale and spacing for hero, feature cards, and final CTA to improve readability at 375px/390px; ensured CTA controls remain full-width and comfortably tappable with >=44px height; added `overflow-x: clip` protection to prevent horizontal scrolling; and reduced visual effect cost on mobile by lowering glow blur intensity and shortening feature card transition durations while preserving the polished animated feel.
+**Files Modified:** client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Replace landing CTA arrow text with SVG icon
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=297px, left=339px, width=151px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/register" data-discover="true" data-cursor-element-id="cursor-el-27">Sign Up Free -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=396px, width=208px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/register" data-discover="true" data-cursor-element-id="cursor-el-72">Create Free Account -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-final-cta > a.landing-final-cta-button
+Position: top=331px, left=408px, width=184px, height=52px
+React Component: LinkWithRef
+HTML Element: <a class="landing-final-cta-button" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-73">Go to Dashboard -></a> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > div.landing-.hell > div.landing-action > a.landing-btn landing-btn-primary
+Position: top=408px, left=324px, width=180px, height=51px
+React Component: LinkWithRef
+HTML Element: <a class="landing-btn landing-btn-primary" href="/dashboard" data-discover="true" data-cursor-element-id="cursor-el-93">Go to Dashboard -></a>  Before moving on to the next issue, The -> doesn't look nice for these buttons, implement an SVG icon for these
+**Changes:** Replaced `->` text suffixes on landing primary CTAs with a reusable inline SVG arrow icon in `LandingPage.jsx` so the hero and final CTA buttons look cleaner. Updated labels to plain text (`Sign Up Free`, `Go to Dashboard`, `Create Free Account`) and appended the SVG icon in the button content. Updated `LandingPage.css` to add icon sizing, button content spacing, and a subtle arrow slide on hover.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Add landing final CTA section
+
+**Prompt:** Perfect, lets work on the "Landing Page Final CTA Section" issue now.
+
+1. Use your best judgment.
+
+Approved
+**Changes:** Added a dedicated final CTA section at the bottom of `LandingPage` with a strong closing headline, supporting sentence, and a single auth-conditional primary button (`Create Free Account ->` for logged-out users or `Go to Dashboard ->` for logged-in users). Styled the section in `LandingPage.css` with a visually distinct background treatment from the feature cards and ensured mobile responsiveness by making the CTA button full-width on small screens.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Replace landing feature abbreviations with SVG icons
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[0] > span.landing-feature-icon
+Position: top=432px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-1">CR</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[1] > span.landing-feature-icon
+Position: top=332px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-38">SB</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[2] > span.landing-feature-icon
+Position: top=546px, left=37px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-42">PF</span> DOM Path: div#root > div.app-.hell > main.app-main > section.landing-page > section.landing-feature > div.landing-feature.-grid > article.landing-feature-card i.-vi.ible[3] > span.landing-feature-icon
+Position: top=546px, left=375px, width=42px, height=42px
+React Component: LandingPage
+HTML Element: <span class="landing-feature-icon" aria-hidden="true" data-cursor-element-id="cursor-el-46">RT</span> Before we move to the next issue, can you use real SVG icons for these?
+**Changes:** Replaced the feature card abbreviation tokens (`CR`, `SB`, `PF`, `RT`) with real inline SVG icons in `LandingPage.jsx`. Added a small `FeatureIcon` helper switch for courses/sandbox/portfolio/realtime glyphs so no external icon library is required. Updated `LandingPage.css` with a dedicated `.landing-feature-svg` rule to standardize icon sizing in the existing circular icon container.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Add landing feature highlights section
+
+**Prompt:** Is issue "Landing Page Hero Section" done? If so, yes, lets work on issue "Landing Page Feature Highlights Section"
+
+Proceed
+**Changes:** Implemented a new Feature Highlights section below the landing hero in `LandingPage.jsx` and `LandingPage.css`. Added four cards covering courses, sandbox trading, portfolio tracking, and real-time market data with responsive behavior (1 column mobile, 2 columns tablet, 4 columns desktop). Added lightweight scroll-triggered reveal animation using `IntersectionObserver` and included reduced-motion handling so cards appear immediately when users prefer less motion.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Build landing hero section
+
+**Prompt:** Perfect, lets work on issue "Landing Page Hero Section" do you remember how I want you to work?
+
+Editorial/classroom premium, more of an educational vibe
+
+use https://fonts.google.com/specimen/Newsreader Newsreader instead of Fraunces
+
+Approved. Proceed
+**Changes:** Implemented the landing hero section using the approved editorial/classroom direction. Updated `LandingPage.jsx` with final hero copy, auth-conditional primary CTA labels (`Sign Up Free ->` or `Go to Dashboard ->`), and secondary `Explore Courses` CTA. Reworked `LandingPage.css` with a premium educational dark aesthetic (gradient mesh background, ambient glow layers, refined typography hierarchy), staggered load-in animation with delays, and mobile/responsive + reduced-motion behavior. Added Google Fonts loading in `client/index.html` for `Newsreader` and `Source Sans 3`.
+**Files Modified:** client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, client/index.html, .gitlab/prompt-history.md
+---
+
+### 3/11/2026 - Create landing page route and shell
+
+**Prompt:** I want to work on issue : Create Landing Page Route and Component Shell. Do you understand how I want you to work?
+
+1. use your best judgment
+2. use your best judgment
+3. yes
+**Changes:** Implemented the initial landing route shell for Sprint 3. Added a new `LandingPage` component with auth-conditional primary CTA (`/dashboard` for logged-in, `/register` for logged-out) and a secondary `Start Learning` CTA to `/courses`. Updated routing so `/` renders the new landing shell while the existing dashboard now renders at `/dashboard`. Updated the navbar Dashboard link to point to `/dashboard`.
+**Files Modified:** client/src/App.jsx, client/src/Header.jsx, client/src/components/pages/LandingPage.jsx, client/src/components/pages/LandingPage.css, .gitlab/prompt-history.md
 ---
 ### 3/6/2026 - Add course and lesson loading skeletons
 
@@ -127,6 +231,13 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 **Files Modified:** server/test/transactions.test.js (to be created)
 ---
 
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
 ### 2/14/2026 - Polish dashboard CSS to match mockup
 
 **Prompt:** Refine the CSS to match our mockups.
@@ -145,20 +256,15 @@ HTML Element: <div class="avatar-circle" aria-label="User avatar initials" data-
 ### 2/11/2026 - Fix CORS configuration review
 
 **Prompt:** Our teacher asked about our CORS usage. Is there an issue with how we configured it?
-**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.
-**Files Modified:** No files modified — Code review discussion
+**Changes:** Reviewed CORS configuration and clarified implications of using origin: process.env.CLIENT_URL || 'http://localhost:5173' with credentials: true. Confirmed environment-based origin handling is correct but noted risks if left too permissive in production.**Files Modified:** No files modified — Code review discussion
 ---
 
 ### 2/12/2026 - Switch between Supabase Cloud and Local dynamically
 
 **Prompt:** How can we dynamically switch between cloud and local Supabase using npm scripts (e.g. npm run dev vs npm run dev:local)?
-**Changes:** Designed environment-based switching strategy using: 
-.env for cloud, 
-.env.local for local, 
-dotenv.config({ path: process.env.ENV_FILE || '.env' }),
-dev and dev:local scripts in root/server/client
-Enabled clean environment separation without manual file editing.
+**Changes:** Designed environment-based switching strategy using `.env` for cloud, `.env.local` for local, `dotenv.config({ path: process.env.ENV_FILE || '.env' })`, and `dev`/`dev:local` scripts in root/server/client. Enabled clean environment separation without manual file editing.
 **Files Modified:** server/app.mjs, server/package.json, client/package.json, root package.json
+
 ---
 
 ### 2/12/2026 - Configure Vite modes for local Supabase
@@ -228,6 +334,47 @@ Enabled clean environment separation without manual file editing.
 **Files Modified:** server/test/transactions.test.js, .gitlab/prompt-history.md
 ---
 
+### 3/26/2026 - Refactor course lesson data schema
+
+**Prompt:** Can you refactor this file so every lesson entry is an object array with an object following these fields:
+{
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		}
+	]
+}?
+the full course object would be something like this:
+{
+  title: <title>
+  lessons: 
+  [
+	id: <id>
+	title: <title>
+	sections: [
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		{ 
+			heading: <heading>
+			type: paragrah or heading or list or exercise, etc.,
+			content: <content>
+		},
+		etc.
+	]
+  ]
+}
+
+**Changes:** Refactored `client/src/data/course-data.js` so every lesson now uses `id`, `title`, and a normalized `sections` array where each section item follows `{ heading, type, content }`. Converted all paragraph/list/image data and moved exercise payloads into `type: "exercise"` section entries.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
+---
+
 ### 2/18/2026 - Add user info API routes for balance, shares, and net worth
 
 **Prompt:** create routes to get a user's information in user-info.mjs
@@ -253,6 +400,13 @@ using mocked `fetch` and mocked `supabase.from(...)` chains. Added coverage for 
 - 1 for a user's networth (cumulative of their share's valuation + balance)
 **Changes:** Implemented `user-info` Express routes for `GET /:userId/balance`, `GET /:userId/shares/:symbol`, and `GET /:userId/networth` with input validation, Supabase queries, and stock-price-based holdings valuation. Registered the router in `server/app.mjs` at `/api/user-info`.
 **Files Modified:** server/routes/user-info.mjs, server/app.mjs, .gitlab/prompt-history.md
+---
+
+### 3/21/2026 - Rewire partner signup with account rollback on payment failure
+
+**Prompt:** Can we rewire the flow so we create an account with the information provided, process the payment and if the payment fails we delete the account.
+**Changes:** Updated partner registration flow in `Register.jsx` to create the account first, then confirm and verify payment, and automatically trigger rollback if payment fails. Added a new server endpoint `POST /api/auth/rollback-partner-signup` in `auth.mjs` that verifies rollback ownership with the provided credentials and deletes the just-created auth user via Supabase Admin.
+**Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
 ---
 
 ### 2/18/2026 - Add comments and unit tests for user-info route
@@ -959,11 +1113,12 @@ make sure to use green as that is our website's main contrast colour
 **Files Modified:** server/routes/auth.mjs, client/vite.config.js, client/src/components/auth/Login.jsx, .gitlab/prompt-history.md  
 ---
 
-### 2/19/2026 - Fix ESLint no-unused-vars errors in authentication pages
+### 3/9/2026 - Separate official and community courses
 
-**Prompt:** Can you fix 2 linting issues? Afterwards append this prompt and actions you took similar to other entries in our prompt-history.md  
-**Changes:** Fixed unused variable lint errors by changing `catch (_)` to `catch (err)` in Login.jsx (since `err` was referenced in the catch block) and removed unused `data` from destructuring in ResetPassword.jsx updateUser call (only `error` is checked).  
-**Files Modified:** client/src/components/pages/Login.jsx, client/src/components/pages/ResetPassword.jsx, .gitlab/prompt-history.md  
+**Prompt:** I want to separate official courses from community courses
+**Changes:** Added `source` handling everywhere courses are fetched. Backend `GET /courses` now includes `source` field and sorts by source (official first); single-course endpoint also returns source. Updated tests to expect the new property and support source-based ordering. Frontend `Courses.jsx` groups courses into "Official Courses" and "Community Courses" sections with labels, sorts fetched courses accordingly, and shows source badges on cards and continue-learning panel. Course detail pages now display a source label. Added corresponding CSS styles. Improved stub logic in tests to handle chained `.order()` calls.
+**Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, .gitlab/prompt-history.md
+---
 ---
 
 ### 2/19/2026 - Fix CI test job failing due to missing Supabase env vars
@@ -1604,6 +1759,7 @@ I think there's a bug with the new quote-price.mjs we implemented. Some charts h
 **Changes:** Increased badge images from 96px to 140px for better visibility. Replaced "Locked — complete more courses" text with 40px lock icon positioned below badge image. Implemented GlareHover component from react-bits.dev for animated hover effects on badges. Added rarity colors to badges.js (green, bronze, silver, gold, platinum, cyan, red) that power the glare effect. Each badge now displays its unique color on hover with smooth 800ms transition. Brought "Badges" section title to same level as "Profile" title for better visual hierarchy.
 
 **Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/components/common/GlareHover.jsx, client/src/components/common/GlareHover.css, client/src/auth/badges.js, .gitlab/prompt-history.md
+
 ---
 
 ### 5/3/2026 - Implement username profanity filtering with real-time validation
@@ -1941,3 +2097,601 @@ Want both confirmation and password reset emails to have our logo at the top.
 **Changes:** Ran full test and lint suite to verify all changes. Client lint passed with no errors, client tests passed (42 tests across 7 files), and server tests passed (145 tests covering all API routes, services, and utilities).
 **Files Modified:** No files modified - verification only
 ---
+
+### 3/9/2026 - Enhance separation between official and community courses
+
+**Prompt:** add more separation between community and official courses, make it look nice
+**Changes:** Refined the Learn page course grouping UI in `Courses.jsx` and `Courses.css`. Official and community courses now render inside distinct themed section containers with stronger spacing, descriptive headers, course counts, and separate visual treatments. Added source-specific badge pills, card accents, and community-specific lesson-link highlights so the two collections feel clearly separated while still matching the dark Stocked theme.
+**Files Modified:** client/src/components/pages/Courses.jsx, client/src/components/pages/Courses.css, .gitlab/prompt-history.md
+---
+
+### 3/9/2026 - Capitalize displayed difficulty labels
+
+**Prompt:** make difficulty capitalized like Beginner Intermediate Advanced instead of lowercase
+**Changes:** Updated `Courses.jsx` to format difficulty labels for display so backend values can remain lowercase while the Learn page now shows `Beginner`, `Intermediate`, and `Advanced` in the course cards.
+**Files Modified:** client/src/components/pages/Courses.jsx, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Configure Jest coverage for server ESM tests
+
+**Prompt:** Can you generate a config file so that jest --coverage works on server?
+
+**Changes:** Added a dedicated server Jest config (`jest.config.mjs`) with node test environment, explicit server test discovery, coverage collection targets, and v8 coverage output. Added a Jest setup compatibility file to alias Mocha-style `before`/`after` hooks to Jest equivalents so existing server tests can run under Jest without rewriting suites. Added `server/.npmrc` with Node VM module flag so `npx jest --coverage` in `server/` runs ESM tests.
+
+**Files Modified:** server/jest.config.mjs, server/test/jest-mocha-compat.js, server/.npmrc, .gitlab/prompt-history.md
+
+---
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add Stripe billing schema foundations
+
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Split billing migration into subscriptions and payments
+
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Add Stripe payment form frontend
+
+**Prompt:** Can you generate a payment form for the frontend matching the page's aesthetic and following Stripe documentation?
+**Changes:** Implemented a new protected `Billing` page using Stripe Elements + `PaymentElement` with `stripe.confirmPayment` flow (`redirect: if_required`) per Stripe docs. Added dark-theme styling to match the existing app aesthetic, wired `/billing` route under protected routes, and added a logged-in-only Billing nav item. Added Stripe dependencies in `client/package.json` and added Stripe-related client env vars in `client/.env.example`.
+**Files Modified:** client/src/components/pages/Billing.jsx, client/src/components/pages/Billing.css, client/src/App.jsx, client/src/Header.jsx, client/package.json, client/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Creating BackEnd Billing routes
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed unresolved Stripe import by checking `client/package.json` and installed dependency tree. Confirmed `@stripe/react-stripe-js` and `@stripe/stripe-js` were declared in dependencies but not installed locally (`npm ls` returned empty), identifying missing install as the root cause.
+**Files Modified:** No files modified - Troubleshooting and dependency diagnosis
+---
+
+### 3/18/2026 - Fix billing create-intent 404
+
+**Prompt:** getting a 404
+**Changes:** Diagnosed billing initialization `404` as a missing backend endpoint for `POST /api/payments/create-intent`. Added and wired a payments router so the frontend Billing page can request a Stripe client secret from `/api/payments/create-intent`.
+**Files Modified:** server/routes/payments.mjs, server/app.mjs, server/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Add billing-gated partner signup flow
+
+**Prompt:** Can we make a partner signup form, accessible through the "Continue as partner" button, once clicked, takes you to signup as a partner form (same inputs as regular user) but requires a billing form too. Only allow signup once payment goes through successfully.
+**Changes:** Implemented a dedicated partner signup mode in `Register` triggered from the existing `Continue as Partner` modal button (`/register?accountType=partner`). The partner flow now renders the same registration inputs plus embedded Stripe `PaymentElement` billing, initializes partner checkout via a new public API endpoint, verifies successful payment via a new public verification endpoint, and disables partner registration submit until payment is verified. Kept regular signup and Google auth flow unchanged for non-partner registration. Added corresponding client env keys for partner payment endpoint overrides.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, server/routes/payments.mjs, client/.env.example, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Merge partner payment and signup submit action
+
+**Prompt:** Can we make the payment submission and "Sign-up" button into one?
+- triggers payment
+	- If Fail, cancel sign-up
+	- If Pass, Allow
+- Sign up
+**Changes:** Refactored partner registration flow so the main signup submit button is now the single action that processes payment and registration in sequence. Removed the separate partner payment submit action, exposed Stripe confirmation from the embedded `PaymentElement` to the parent form, and updated submit logic to validate fields/email first, then attempt payment, verify payment server-side, and only create the partner account if payment succeeds. If payment fails, registration is cancelled and the user sees the payment error.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Enlarge partner signup with two-card layout
+
+**Prompt:** Can we make the partner signup larger?
+Ideally have Pasted Image one on the left (signup form)
+and the payment form in a large format on the right? two separate boxes
+**Changes:** Refactored partner registration layout into two separate cards in `Register`: left card for signup inputs/actions and right card for billing (`PaymentElement`) content. Kept the single-submit flow so the left signup button still triggers payment first and only creates the partner account on successful payment verification. Added responsive CSS for a larger desktop two-column partner view that collapses to a single column on smaller screens.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Move partner create button to checkout panel
+
+**Prompt:** That looks okay, but I was thinking we could move the "Create Account" button into the checkout form and restrict it until both the payment and the user info is filled in
+**Changes:** Updated partner registration so the `Create Partner Account` button lives in the right checkout panel instead of the left signup card. Added gating logic that keeps the partner button disabled until both sections are ready: valid signup fields (left) and completed Stripe payment element details (right). Kept the single-action flow where clicking the right-panel button runs payment first and only creates the account if payment succeeds.
+**Files Modified:** client/src/components/pages/Register.jsx, client/src/components/pages/Register.css, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Prevent partner billing form reset while typing email
+
+**Prompt:** The partner payment form reloads every new character in the email field, let's stop that
+**Changes:** Fixed partner checkout reinitialization behavior in `Register` by decoupling billing intent initialization from direct `email` state dependency. The billing initializer is now stable across renders and reads the latest email via a ref, so typing in the email field no longer re-creates the Stripe client secret/form on each keystroke.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/18/2026 - Fix partner billing maximum update depth loop
+
+**Prompt:** 494installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+overrideMethod @ installHook.js:1Understand this error
+539installHook.js:1 Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+this is what's happening, the update depth is overloading, can we fix that?
+**Changes:** Fixed a render loop in partner checkout by memoizing the `onReady` callback passed into `PartnerBillingForm`. Previously an inline callback changed identity on every render, causing the child `useEffect` to re-run and call parent state setters repeatedly. Replaced it with a stable `useCallback` (`handlePartnerBillingReady`) and passed that to `PartnerBillingForm`.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+---
+
+### 3/13/2026 - Add tests for portfolio valuation service
+
+**Prompt:** 123 x 41
+1 Hidden Terminal
+Can we generate tests for portfolio-valuations.mjs
+portfolio-valuations.mjs | 0 | 0 | 0 | 0 | 1-125
+so we hit at least 100% on the funcs
+**Changes:** Added a dedicated `portfolio-valuations` service test suite with exhaustive success and error-path coverage for `PortfolioValuationError`, `refreshUserPortfolioValuations`, and `refreshAllPortfolioValuations`. Implemented chainable Supabase stubs and mocked Finnhub quote fetches to cover profile lookup errors, portfolio query/update errors, profile update errors, not-found scenarios, partial batch refresh failures, and unknown failure fallback behavior.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/13/2026 - Patch portfolio valuations test expectations
+
+**Prompt:** please patch the portfolio-valutions tests
+**Changes:** Updated `server/test/portfolio-valuations.test.js` helper stub expectation for the `profiles` select call from `id` to `id, balance` so tests align with the current service query in `refreshUserPortfolioValuations`.
+**Files Modified:** server/test/portfolio-valuations.test.js, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Add Stripe billing schema foundations
+
+**Prompt:** I'm planning on implementing stripe, can you implement the necessary sql migrations so I may have a subscriptions table and a payments table if you deem it necessary: it'd be used to keep track of successful and unsuccessful payments. The app is still simple, I'm unsure of if it's necessary
+**Changes:** Added a new Supabase migration that introduces `public.subscriptions` (subscription lifecycle state) and `public.payments` (successful/unsuccessful payment outcomes), including Stripe identifier fields, status constraints, indexes, and RLS policies so users can read only their own billing rows while write operations remain service-role only.
+**Files Modified:** supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+---
+
+### 3/16/2026 - Split billing migration into subscriptions and payments
+
+**Prompt:** can you separate the migration into two, easier for organization:
+1 for the payments
+1 for the subscriptions
+**Changes:** Replaced the combined billing migration with two ordered migrations: `022_billing_subscriptions.sql` (subscriptions table + indexes + RLS policies) and `023_billing_payments.sql` (payments table + indexes + RLS policies), keeping the payments table foreign key dependency on `public.subscriptions`.
+**Files Modified:** supabase/migrations/022_billing_subscriptions.sql, supabase/migrations/023_billing_payments.sql, supabase/migrations/022_billing_subscriptions_payments.sql, .gitlab/prompt-history.md
+
+---
+
+### 3/19/2026 - Add Stripe payments route tests
+
+**Prompt:** Can I add unit tests for my stripe payments?
+**Changes:** Added a new `server/test/payments.test.js` suite with mocked Stripe client coverage for partner-signup intent creation, payment verification validation/success, and authenticated `create-intent` flows (401 missing auth, 400 invalid amount, 200 payment intent success). Updated `server/routes/payments.mjs` to enforce `ensureAuth` on `POST /create-intent` and introduced test-only Stripe client factory hooks so route tests can run without live Stripe calls.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/21/2026 - Add prompt-history entry on request
+
+**Prompt:** add an entry to prompt-history for the last prompt
+**Changes:** Added a new prompt-history entry documenting the request to append the latest prompt to `.gitlab/prompt-history.md`.
+**Files Modified:** .gitlab/prompt-history.md
+---
+
+### 3/22/2026 - Enforce integer payment amount validation
+
+**Prompt:** This validation says it has to be an integer but we accept decimals, can we add an isInteger check to validate it? or what you feel is right
+**Changes:** Updated `POST /api/payments/create-intent` validation in `server/routes/payments.mjs` to require `amountCents` be a finite positive integer (`Number.isInteger`) for `payment` mode. Updated `server/test/payments.test.js` to add explicit decimal-rejection coverage and adjusted the successful payment-intent test to use an integer amount.
+**Files Modified:** server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/22/2026 - Persist Stripe customer mapping in profiles
+
+**Prompt:** Can we add a migration to keep track of stripe customer id in the profiles table? This code isn't scalable for plan upgrades: we should add a way to check first if the account already exists and maybe bind the stripe account to it
+**Changes:** Added/fixed migration `supabase/migrations/025_stripe_id.sql` to store `profiles.stripe_customer_id` with a unique index for non-null values. Updated `POST /api/payments/create-intent` in `server/routes/payments.mjs` to validate payment amounts before any Stripe customer work, look up an existing `stripe_customer_id`, reuse it when available, and only create/save a new Stripe customer when missing. Extended `server/test/payments.test.js` to stub `profiles` reads/updates, verify mapping persistence on first payment intent, verify reuse of an existing Stripe customer id, and assert invalid payment amounts do not create Stripe customers.
+**Files Modified:** supabase/migrations/025_stripe_id.sql, server/routes/payments.mjs, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 17/3/2026 - Fix lesson preview syntax
+
+**Prompt:** fix syntax errors
+**Changes:** Extracted the lesson preview JSX into a helper to simplify nesting, fixed the closing braces for the lessons map return, and corrected preview paragraph JSX structure so the CreateCourse page parses cleanly.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 20/3/2026 - Add live validation for course authoring
+
+**Prompt:** is there a way to make course creation validation dynamic?
+
+ie. have the validation errors appear as you type in the fields rather than on submit
+**Changes:** Added touched-field tracking and a validation effect so Create Course shows field errors as the author types while preserving full validation on submit.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+### 3/12/2026 - Set up Gemini service foundation
+
+**Prompt:** Feature B in @INSTRUCTIONS-sprint3.md is not started yet. Lets start working on issue "Gemini API Integration Setup" Do you understand how I want you to work?
+
+1. Yes
+2. Thats correct
+3. Yes include it
+4. Plan for future extensibility
+**Changes:** Installed `@google/generative-ai` in the server package, created a new `server/services/gemini.mjs` service with `gemini-2.0-flash` setup, extensible `chat()` response shape, connection test helper, and structured error mapping for validation/auth/rate-limit/upstream failures. Added `server/test/gemini.test.js` to validate structured responses, validation behavior, missing key handling, rate-limit error mapping, and connection helper delegation. Added `GEMINI_API_KEY` placeholders to `server/.env.example` and `server/.env.local.example`.
+**Files Modified:** server/package.json, server/package-lock.json, server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add authenticated AI chat endpoint
+
+**Prompt:** Perfect, lets work on issue "Backend Chat Endpoint" Do you remember how I want you to work?
+
+1. Yes
+2. Lets do 5 messages/minute per user
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Added `POST /api/ai/chat` via a new `server/routes/ai-chat.mjs` route mounted in `server/app.mjs` as `/api/ai`. The endpoint requires `ensureAuth`, validates `message` and `conversationHistory`, applies per-user in-memory rate limiting at 5 messages per 60 seconds, calls the Gemini service, and returns `{ reply, disclaimer, meta }`. Added `server/test/ai-chat.test.js` covering auth guard (401), success response (200), validation failure (400), rate limit behavior (429), and upstream failure handling (500). Also fixed Gemini service option precedence in `server/services/gemini.mjs` so explicit empty `apiKey` values do not silently fall back to environment variables.
+**Files Modified:** server/routes/ai-chat.mjs, server/app.mjs, server/test/ai-chat.test.js, server/services/gemini.mjs, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add Stocky system prompt config
+
+**Prompt:** Perfect, lets work on issue "Trading Mentor System Prompt". Do you remember how I want you to work?
+
+1. Name him "Stocky"
+2. Use your best judgment
+3. Use your best judgment
+4. Move it.
+**Changes:** Created a dedicated prompt config file at `server/config/trading-mentor-prompt.mjs` and moved the mentor instructions there with the persona name "Stocky", educational tone, and financial-safety guardrails. Updated `server/services/gemini.mjs` to inject this prompt through Gemini `systemInstruction` on model creation, while keeping service behavior unchanged. Added tests in `server/test/gemini.test.js` to verify model configuration uses the Stocky system prompt and to assert the prompt includes key guardrail text.
+**Files Modified:** server/config/trading-mentor-prompt.mjs, server/services/gemini.mjs, server/test/gemini.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Inject portfolio-aware AI chat context
+
+**Prompt:** Perfect, lets work on Context-Aware Chat (Portfolio & Optional Trade History) now.
+
+1. Use your best judgment considering the model and the restriction of the free plan
+2. Yes
+3. Use your best judgment
+4. Confirmed
+**Changes:** Updated `server/routes/ai-chat.mjs` to fetch portfolio context server-side and prepend a compact summary message to each mentor request before calling Gemini. The summary is optimized for token budget (top holdings, cash balance, and optional last valuation) and falls back gracefully to "no holdings yet" guidance when context fetch fails or holdings are empty. Trade history remains intentionally omitted until transactions are persisted. Added tests in `server/test/ai-chat.test.js` to verify context injection, fallback behavior, and the summary formatter output for populated and empty portfolios.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add optional persisted trade chat context
+
+**Prompt:** Approved.
+**Changes:** Extended `server/routes/ai-chat.mjs` with `getTradeHistoryContextSummary` to fetch up to 10 recent persisted rows from the `transactions` table and add a compact trade summary to the server-side AI context only when rows exist. Updated chat context composition to combine portfolio and optional trade history into one concise system context string. Added tests in `server/test/ai-chat.test.js` to verify optional trade context injection, compact trade summary formatting, and empty-string behavior when no persisted trades are available.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Build AI mentor modal overlay shell
+
+**Prompt:** Perfect, let's work on issue "Chat UI Modal/Popup Overlay" now. Do you remember how I want you to work?
+
+1. Hidden on non pertinent pages
+2. Use your best judgment
+3. Use your best judgment
+4. Inline SVG
+**Changes:** Added frontend AI mentor shell components in `client/src/components/AiMentor/` with a fixed FAB (`AiMentorFAB.jsx/.css`) and modal overlay chat container (`AiMentorChat.jsx/.css`) using inline SVG iconography. Wired both in `client/src/Layout.jsx` so the FAB/modal are shown only for logged-in users on pertinent in-app routes (hidden on landing and auth/reset pages). Implemented modal open/close interactions via FAB click, close button, Escape key, and backdrop click, plus a responsive near-full-screen mobile layout and in-memory session chat state with a temporary mock reply flow.
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Align mentor controls and add Stocky avatar
+
+**Prompt:** Before we move on to the next issue, there are a few problems :
+
+1. The svg ... is not centered ... button
+2. The X is not centered ... close button
+3. Can you have a little animated avatar for Stocky instead of the avg?
+**Changes:** Polished mentor UI alignment and visuals by removing default button padding/line-height drift in `AiMentorFAB.css` so the FAB icon is perfectly centered, replacing the close glyph text with an inline SVG icon and centered button layout in `AiMentorChat.jsx/.css`, and introducing a small animated Stocky avatar for model messages in the chat message rows. The avatar now appears on mentor responses (including loading state) with a subtle floating animation and local SVG art.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Wire mentor chat conversation flow
+
+**Prompt:** Perfect, let's work on issue "Chat Message Handling & Conversation Flow".
+
+1. Use your best judgment with the best practices
+2. Perfect.
+3. You can tweak it if you think it's not good enough
+4. Use your best judgment.
+**Changes:** Replaced the temporary mock response flow in `AiMentorChat.jsx` with real API integration to `POST /api/ai/chat`, including Supabase access-token auth headers, optimistic user message rendering, loading state, input disabling during requests, response append on success, and graceful inline chat error messages on failure. Added a bounded conversation-history serializer (last 20 user/model messages, excluding error messages) to protect token usage, plus a fixed educational disclaimer line in the modal footer. Updated `AiMentorChat.css` with error message styling and disclaimer styling.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Add AI mentor rate-limit UI feedback
+
+**Prompt:** Perfect, lets work on issue "AI Mentor Rate Limit UI Feedback" now. Do you remember how I want you to work?
+
+1. Yes
+2. Yes
+3. Use your best judgment
+4. Use your best judgment
+**Changes:** Enhanced `AiMentorChat.jsx` error handling to provide explicit inline feedback by failure type: 429 rate-limit responses now show a dedicated message with a live cooldown countdown ("Try again in Xs"), 500 errors show a specific service issue message, and network failures show a connectivity message. Added retry support for server/network failures only, with a Retry button that resends the last user message without adding noisy extra chat lines. Input/send controls are disabled during active cooldown to prevent immediate re-failures. Updated `AiMentorChat.css` to style cooldown metadata and retry controls inside error bubbles.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Fix mentor 404 model deprecation
+
+**Prompt:** The ai mentor is not working, can you investigate? There is 7 404 api errors
+
+Proceed
+**Changes:** Investigated endpoint behavior and verified `/api/ai/chat` was reachable through both backend and Vite proxy. Root cause was Gemini model deprecation: `gemini-2.0-flash` returned upstream 404 ("model no longer available to new users"). Updated `server/services/gemini.mjs` default model to `gemini-2.5-flash` and added optional `GEMINI_MODEL` env override support. Updated `server/.env.example` and `server/.env.local.example` to document `GEMINI_MODEL`, and aligned `server/test/gemini.test.js` expectations to the new default.
+**Files Modified:** server/services/gemini.mjs, server/test/gemini.test.js, server/.env.example, server/.env.local.example, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Render mentor replies as markdown
+
+**Prompt:** Perfect, it works!
+
+Can you implement markdown formatting for when the bot answers? Look at the attached image it's hard to read.
+**Changes:** Added markdown rendering for AI mentor responses in `AiMentorChat.jsx` using `react-markdown` with `remark-gfm` so paragraphs, lists, emphasis, links, and code formatting render cleanly. Kept user messages as plain text while rendering model messages through a dedicated `MarkdownMessage` component with safe external-link behavior. Updated `AiMentorChat.css` with markdown typography styles for readable spacing, lists, inline/code blocks, blockquotes, and links inside chat bubbles.
+**Files Modified:** client/package.json, client/package-lock.json, client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Hotfix markdown crash on dashboard routes
+
+**Prompt:** The changes you just made broke the site. The only page that is accesible is the landing page. If you want to go any other, it just shows a blank page. The attached image show you the errors when trying to reach the Dashboard
+**Changes:** Fixed a runtime crash introduced by markdown rendering in `AiMentorChat.jsx`. `react-markdown` was receiving an unsupported `className` prop in this version, which triggered an assertion error and blanked route renders. Wrapped the markdown renderer in a `<div className="ai-mentor-markdown">` and removed the direct `className` prop from `ReactMarkdown`, preserving all markdown styling while restoring page rendering.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Hide Stocky on profile/about and retheme chat UI
+
+**Prompt:** Perfect, it works.
+
+1. Can you make it so that Stocky is not available on the About Us page, and Profile page?
+
+2. Can you change the color palette of the bot, so the actual FAB colors, and when you open it so that it matches the color palette of the site? It's currently mainly blue
+**Changes:** Updated `Layout.jsx` route gating so the AI mentor FAB/modal are now hidden on `/about` and `/profile` in addition to landing/auth routes. Rethemed mentor UI styles in `AiMentorFAB.css` and `AiMentorChat.css` from blue-dominant colors to a darker neutral + green accent palette aligned with the existing Stocked theme (FAB, modal surface, message bubbles, inputs, buttons, focus states, links, and avatar gradients).
+**Files Modified:** client/src/Layout.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Polish Stocky labels and green button hover outlines
+
+**Prompt:** Perfect.
+
+1. Can you change the hover outline for all the buttons for the AI bot to be green instead of blue? The FAB itself, and every single button on there
+2. Can you change the Ai Mentor Chat H2 from Stocked Mentor to Stocky
+3. Change the text that stocky says from "Hi! I'm Stocky, your trading mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals." to "Hi! I'm Stocky, your personal finance mentor. Ask me anything about stocks, risk management, or trading strategy fundamentals."
+**Changes:** Updated mentor UI copy and interaction polish: changed chat title to `Stocky` and updated the welcome message copy to use "personal finance mentor" in `AiMentorChat.jsx`. Updated hover/focus outlines for all AI mentor buttons to use green accents, including FAB, close, send, and retry controls by refining button hover/focus selectors across `AiMentorFAB.css` and `AiMentorChat.css`.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorFAB.css, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Redesign larger Stocky robot avatar
+
+**Prompt:** Can you change the DOM Path: ... stocky svg in the chat to be like the attached image but smiling and without the speech bubble? Use our color palette. But don't use orange. Make stocky's avatar big enough to be easily recognizable
+**Changes:** Replaced the in-chat `StockyAvatar` SVG with a larger smiling robot design inspired by the provided reference, removed speech bubble elements, and used the project's dark/green palette only (no orange). Increased avatar container and SVG size in `AiMentorChat.css` so Stocky is clearly recognizable at a glance, and adjusted model message width calculations to account for the larger avatar footprint without clipping text.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, client/src/components/AiMentor/AiMentorChat.css, .gitlab/prompt-history.md
+---
+
+### 3/12/2026 - Match FAB icon to Stocky avatar
+
+**Prompt:** I really like it!!
+
+Can you also replace this DOM Path: ... button.ai-mentor-fab > svg ... svg with the avatar you made?
+**Changes:** Replaced the FAB chat-bubble glyph in `AiMentorFAB.jsx` with the same smiling Stocky robot SVG style used in chat messages so iconography is consistent across mentor entry points. Increased `.ai-mentor-fab-icon` sizing in `AiMentorFAB.css` to keep the robot recognizable at button scale while preserving existing hover/focus behavior and layout.
+**Files Modified:** client/src/components/AiMentor/AiMentorFAB.jsx, client/src/components/AiMentor/AiMentorFAB.css, .gitlab/prompt-history.md
+---
+
+### 3/23/2026 - Secure AI mentor context queries with JWT-scoped Supabase client
+
+**Prompt:** /using-superpowers Can you investigate this issue that my teammate flagged?
+**Changes:** Investigated teammate-reported security concern in `server/routes/ai-chat.mjs` and confirmed context helpers were being invoked without a JWT-scoped Supabase client, causing them to default to the service-role client. Updated `createAiChatRouter` to build an authenticated Supabase client per request (`getJwtToken` + `createAuthenticatedClient`) and pass it into both context loaders so RLS is enforced for portfolio/trade context reads. Added regression coverage in `server/test/ai-chat.test.js` to assert the JWT-scoped client is created and supplied to both context loaders.
+**Files Modified:** server/routes/ai-chat.mjs, server/test/ai-chat.test.js, .gitlab/prompt-history.md
+---
+
+### 3/23/2026 - Disable AI mentor input autocomplete history
+
+**Prompt:** DOM Path: div#root > div.app-.hell > div.ai-mentor-overlay i.-open > section.ai-mentor-modal > form.ai-mentor-form > div.ai-mentor-input-row > input#ai-mentor-input
+Position: top=311px, left=724px, width=303px, height=42px
+React Component: AiMentorChat
+HTML Element: <input id="ai-mentor-input" placeholder="Ask about trading concepts..." class="ai-mentor-input" type="text" value="" data-cursor-element-id="cursor-el-1"></input> Can you make it so this input doesn't remember your previous messages to autocomplete?
+**Changes:** Updated `AiMentorChat.jsx` to disable browser suggestion/autofill memory for the chat message field by setting form-level autocomplete off and adding input-level anti-autofill attributes (`autocomplete="new-password"`, `autocorrect="off"`, `autocapitalize="off"`, `spellCheck={false}`) with an explicit input name.
+**Files Modified:** client/src/components/AiMentor/AiMentorChat.jsx, .gitlab/prompt-history.md
+---
+
+### 3/23/2026 - Export Stripe CI variables to Azure deploy
+
+**Prompt:** DOM Path: div#root > div.app-.hell > main.app-main > div.regi.ter-page > div.regi.ter-container regi.ter-container-partner > div.regi.ter-card regi.ter-card-partner-right > div.regi.ter-partner-billing-card
+Position: top=127px, left=557px, width=521px, height=528px
+React Component: Register
+HTML Element: <div class="register-partner-billing-card" data-cursor-element-id="cursor-el-1">Create Partner Account</div> The partner billing works on local but doesn't work on deployment. Can you make it so the CI exports any Stripe related variables to Azure?
+**Changes:** Updated `.gitlab-ci.yml` so the frontend build now fails early when required `VITE_STRIPE_*` variables are missing and the Azure deploy job validates then exports both runtime `STRIPE_*` settings and client-facing `VITE_STRIPE_*` settings to the web app. This keeps Stripe configuration aligned between GitLab CI, the built client bundle, and Azure App Service so partner signup billing does not silently deploy without Stripe config.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 20/3/2026 - Add course update backend
+**Prompt:** yea implement the backend code
+**Changes:** Added a full update flow for community courses in `server/routes/create-course.mjs`, including ownership checks, course field validation, and replace-all handling for lessons/sections/exercises with proper counts.
+**Files Modified:** server/routes/create-course.mjs
+---
+
+### 20/3/2026 - Add course edit frontend flow
+**Prompt:** ok so implement the frontend now
+**Changes:** Added an edit route and UI flow that reuses the CreateCourse page, including owner-only edit links, edit-mode loading, submit handling for PATCH, and a new authoring GET endpoint to hydrate edit data.
+**Files Modified:** client/src/App.jsx, client/src/components/pages/Course.jsx, client/src/components/pages/Course.css, client/src/components/pages/CreateCourse.jsx, server/routes/create-course.mjs
+---
+
+### 20/3/2026 - Add course editing tests
+**Prompt:** alright now can you add unit tests for course editing
+**Changes:** Added tests for course editing routes, including PATCH validation, course-only updates, and the authoring GET payload.
+**Files Modified:** server/test/create-course.test.js
+---
+
+### 25/3/2026 - Fix partner authorization middleware scoping causing test failures
+
+**Prompt:** help fix these tests failing:
+
+Partner authorization check failed Cannot read properties of undefined (reading 'select')
+
+**Changes:** Removed the global `ensurePartner` middleware registration and attached `ensurePartner` only to routes that require partner privileges. This prevents partner-profile DB lookups from being invoked for routes that should short-circuit (for example input validation) or are owner-scoped. The change resolves tests that were failing due to `supabase.from` being stubbed without a configured return value.
+
+**Files Modified:** server/routes/create-course.mjs
+---
+### 23/3/2026 - Add vizOptions context and persist visualization settings
+
+**Prompt:** Implement a single place (profile settings) to customize chart visuals and persist changes so charts (candlestick and baseline) use the same theme. Use Supabase profiles.settings JSON for logged-in users and localStorage as a fallback for anonymous users.
+**Changes:**
+- Added database migration `supabase/migrations/022_profiles_settings.sql` to add `profiles.settings` (jsonb).
+- Added React context `client/src/context/vizOptionsContext.js` with defaults, localStorage fallback, and Supabase persistence.
+- Updated `client/src/components/Visualizers/BT-Visualizer.jsx` and `client/src/components/Visualizers/Irt-Visualizer.jsx` to consume `vizOptions` from the context and apply chart/series options.
+**Files Modified:** supabase/migrations/022_profiles_settings.sql, client/src/context/vizOptionsContext.js, client/src/components/Visualizers/BT-Visualizer.jsx, client/src/components/Visualizers/Irt-Visualizer.jsx
+---
+
+### 3/24/2026 - Complete chart customization controls in Profile
+
+**Prompt:** Right now we have partial implementation of chart customization implemented, but I need all the following to be added:
+
+Change colors of candle bodies and wicks
+Change background, text, and gridline colors
+Change crosshair width, color, line style, mode (magnet or not)
+Change color of area series
+**Changes:** Expanded chart settings in Profile to include gridline colors, wick colors, crosshair mode/line color/width/style controls, and area series colors; added robust nested viz form updates with safe color handling for legacy saved values; added defaults for new crosshair and area settings; updated realtime visualizer to render an AreaSeries using saved area options.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, client/src/context/vizDefaults.js, client/src/components/Visualizers/Irt-Visualizer.jsx, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Move chart settings into separate drawer
+
+**Prompt:** lets implement this step by step, do the first step only
+**Changes:** Implemented only step 1 of chart-settings UX improvement by moving chart customization controls out of the main profile card and into a separate right-side drawer. Added an `Open Chart Settings` trigger button in Profile and introduced drawer overlay/panel/header/body styles for desktop and mobile widths. Functionality of existing chart controls is unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Group chart settings drawer into sections
+
+**Prompt:** step 2
+**Changes:** Implemented step 2 of the chart settings UX by grouping controls in the chart settings drawer into collapsible sections: Theme, Candles, Crosshair, and Area. Added lightweight accordion styling and kept all existing control behaviors unchanged.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Disable unchanged chart save and discard draft on close
+
+**Prompt:** disable Save until something changes, also make it so when u click off the menu on the left it doesnt save ur changes
+**Changes:** Added dirty-state detection for chart settings in Profile so Save is disabled until draft values differ from stored options. Added explicit open/close drawer handlers that initialize the form from persisted settings on open and discard unsaved draft changes on close (including overlay click and close button).
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+---
+
+### 3/24/2026 - Add profile chart preview with type toggle
+
+**Prompt:** add the preview of the chart as step 4... should be able to toggle between candlestick and area charts, you can use different data for both, dont touch the visualizers.
+**Changes:** Added a live chart preview block inside the Profile chart settings drawer with a local toggle between Area and Candlestick modes. The preview uses separate sample datasets per mode and applies current draft chart style settings (layout, grid, crosshair, and series colors) without changing runtime visualizer components.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+
+---
+
+### 3/26/2026 - Persist partner signup billing records
+
+**Prompt:** stripe_customer_id isn't being stored in the db,
+the payments table isn't being updated,
+and the subscriptions table isn't being updated,
+can we make it so that whenever someone creates a partner account those tables are updated accordingly?
+**Changes:** Updated `server/routes/payments.mjs` to persist verified partner-signup billing data by saving `profiles.stripe_customer_id`, upserting `subscriptions` records from Stripe subscription lifecycle fields, and upserting `payments` records from PaymentIntent/SetupIntent outcomes. Added retry logic for profile mapping to handle profile-trigger timing races after auth signup. Updated partner register flow in `client/src/components/pages/Register.jsx` so verification always runs after account creation (including already-verified checkout paths) and sends `userId` context for persistence. Added and updated route tests in `server/test/payments.test.js` to cover the new persistence behavior and new profile update query chain.
+**Files Modified:** server/routes/payments.mjs, client/src/components/pages/Register.jsx, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Fix partner checkout conflict and signup ordering
+
+**Prompt:** Got the bug in the joined image:
+the account was still added to supabase auth.
+let's first make the checkout work and look at why it was still allowed to pass afterwards
+**Changes:** Fixed partner checkout persistence by replacing `payments` upsert-on-partial-unique-index logic in `server/routes/payments.mjs` with explicit `select -> update/insert`, eliminating the `ON CONFLICT` runtime error. Updated partner registration ordering in `client/src/components/pages/Register.jsx` to confirm/verify payment before creating the auth account, then run a second verification call after signup with `userId` to persist `profiles.stripe_customer_id`, `subscriptions`, and `payments` rows. Updated `server/test/payments.test.js` to match the new payment persistence flow and re-ran payments route tests successfully.
+**Files Modified:** server/routes/payments.mjs, client/src/components/pages/Register.jsx, server/test/payments.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Validate email before partner payment flow
+
+**Prompt:** Is there a way to validate the email before letting the payment go through?
+**Changes:** Updated partner registration flow in `client/src/components/pages/Register.jsx` to gate partner billing setup and payment confirmation behind email validation. The flow now requires a valid email format and checks `/api/auth/email-exists` before initializing Stripe partner billing intent; it also blocks payment confirmation if the email becomes invalid or already-registered and redirects to login for existing emails.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Tighten email validation and debounce partner email checks
+
+**Prompt:** please implement that, and the debounce for email checking
+**Changes:** Tightened email validation in both client and server auth flow to require at least 3 characters before `@` (so addresses like `a@gmail.com` are rejected). Added debounced partner email checking in `Register.jsx` (450ms) to avoid firing `/api/auth/email-exists` on every keystroke, added a small client cache for repeated checks, and reused the same email-exists helper in submit prechecks.
+**Files Modified:** client/src/components/pages/Register.jsx, server/routes/auth.mjs, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Add regular signup email length validation feedback
+
+**Prompt:** Can we add the email length check to the current regular user signup form?
+**Changes:** Added explicit email validation feedback to `Register.jsx` for regular signup by introducing `getEmailValidationError(...)` with the same minimum local-part rule (>=3 characters before `@`). The form now shows inline email errors while typing and blocks submission with a specific message when the email local part is too short.
+**Files Modified:** client/src/components/pages/Register.jsx, .gitlab/prompt-history.md
+---
+
+**Prompt:** Let's make it so that every type of user can set their bio.
+**Changes:** Widened the bio section gate condition in Profile.jsx from partner-only to all users. Owners always see the section (with edit/add button), visitors see it if a bio is set.
+**Files Modified:** client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+
+**Prompt:** Implement a profanity filter for the bio.
+**Changes:** Created client/src/auth/bioValidator.js using the same `bad-words` library and obfuscation-check pattern as usernameValidator.js. Imported it in Profile.jsx and added a validation gate in onSaveBio that blocks saving and shows an error if the bio contains inappropriate language.
+**Files Modified:** client/src/auth/bioValidator.js (new), client/src/components/pages/Profile.jsx, .gitlab/prompt-history.md
+
+**Prompt:** The profanity popup appears above the profile heading — make it appear near the input area.
+**Changes:** Replaced the global `setStatus` error for bio validation with a local `bioErrorMsg` state. The error now renders inline between the textarea and the action buttons. The error clears when the user starts typing, cancels editing, or re-enters edit mode.
+**Files Modified:** client/src/components/pages/Profile.jsx, client/src/components/pages/Profile.css, .gitlab/prompt-history.md
+
+---
+
+### 3/26/2026 - Document production deploy variables in pipeline
+
+**Prompt:** Can you add comments in the pipleine around deploy-prod job describing what we need and why, and what vars did we add for prod and where we get them from
+**Changes:** Added detailed inline documentation around `deploy-prod` in `.gitlab-ci.yml` explaining why prod deploy is separated from dev, which production CI/CD variables are required, where to obtain each value (Service Principal output, Azure Portal, subscription info), and notes on masking/protection and branch targeting.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+
+---
+
+### 3/26/2026 - Enable manual prod simulation from prod-deployment branch
+
+**Prompt:** Can we simulate prod deployment from our prod-deployment branch? If i make the branch protected.
+**Changes:** Updated `.gitlab-ci.yml` `deploy-prod` rules to allow a manual run when branch is `prod-deployment`, while keeping automatic production deployment from the default branch (`main`). This enables safe production deployment testing without merging all dev work into main.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor seed-courses for typed lesson blocks
+
+**Prompt:** help refactor seed-courses first then
+**Changes:** Refactored `server/scripts/seed-courses.mjs` to support the new lesson section format (`{ heading, type, content }`) while keeping backward compatibility with legacy section/exercise shapes. Added typed block mapping for paragraph/list/image sections and extracted exercises from `type: "exercise"` section blocks when `lesson.exercises` is absent. Updated `server/test/seed-courses.test.js` to validate the new mapping behavior and exercise extraction flow.
+**Files Modified:** server/scripts/seed-courses.mjs, server/test/seed-courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/27/2026 - Export Gemini CI variable to Azure deploy
+
+**Prompt:** Can you make it so the @.gitlab-ci.yml exports the Gemini api key to azure?
+**Changes:** Updated `.gitlab-ci.yml` so both `deploy-dev` and `deploy-prod` now fail fast when `GEMINI_API_KEY` is missing and include `GEMINI_API_KEY` in the Azure App Service app settings pushed during deployment. This keeps the deployed backend aligned with the server-side Gemini integration already expecting `process.env.GEMINI_API_KEY`.
+**Files Modified:** .gitlab-ci.yml, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Enforce strict typed section mapping in seed-courses
+
+**Prompt:** remove legacy stuff from seed-courses
+**Changes:** Tightened `server/scripts/seed-courses.mjs` section mapping to strict typed-format behavior only. `mapTypedSectionToSectionRow` now accepts only supported `type` values (`paragraph`, `list`, `image`, `exercise`), drops unsupported/invalid entries, and removes the implicit fallback path that treated unknown section types as paragraphs.
+**Files Modified:** server/scripts/seed-courses.mjs, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor lesson payload to mixed ordered content
+
+**Prompt:** refactor courses now
+**Changes:** Refactored `server/routes/courses.mjs` lesson endpoint (`GET /courses/:courseId/lessons/:lessonId`) to build a new `lesson.content` array that merges section-derived blocks (`paragraph`, `list`, `image`) and exercise blocks into one ordered stream. Preserved existing `lesson.sections` and `lesson.exercises` fields for compatibility while adding deterministic merge ordering and fixing `lesson.course_id` to use the resolved course id. Updated `server/test/courses.test.js` to assert the new `lesson.content` behavior and verified all courses route tests pass.
+**Files Modified:** server/routes/courses.mjs, server/test/courses.test.js, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor frontend lesson rendering to mixed content flow
+
+**Prompt:** refactor the frontend lessons then
+**Changes:** Updated `client/src/components/pages/Lesson.jsx` to render lessons from `lesson.content` (mixed ordered blocks) so display order now matches authored content order. Exercise cards are now rendered inline within the block stream.
+**Files Modified:** client/src/components/pages/Lesson.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Refactor CreateCourse ordering to mixed content model
+
+**Prompt:** now update the create course component
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to support explicit interleaving order between lesson sections and exercises. Added per-item `sortOrder` fields and `Display Order` inputs for both section and exercise editors, carried `sort_order` through normalization/validation, updated create/update payload mapping to use user-defined order values, and changed preview generation to render a merged ordered `content` stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+---
+
+### 3/26/2026 - Convert CreateCourse to block-first authoring
+
+**Prompt:** i think i want users to be able to create blocks instead of sections/exercises, and just the order they add them in is the sort order instead of having them manually input it
+**Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to use an ordered `lesson.blocks` editor instead of separate section/exercise lists. Removed manual sort order inputs, added `Add Content Block` and `Add Exercise Block` actions, and now derive section/exercise `sort_order` from block index automatically during validation and submit payload mapping. Updated edit-mode normalization to merge backend sections/exercises into a single ordered block stream.
+**Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md

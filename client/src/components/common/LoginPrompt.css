@@ -94,3 +94,17 @@
   color: #22c55e;
   text-decoration: underline;
 }
+
+@media (max-width: 480px) {
+  .login-prompt-content {
+    max-width: calc(100vw - 2rem);
+    padding: 2rem 1.5rem;
+    margin: 1rem;
+  }
+  .login-prompt-title {
+    font-size: 1.5rem;
+  }
+  .login-prompt-icon {
+    font-size: 3rem;
+  }
+}

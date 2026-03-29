@@ -1,15 +1,17 @@
+/* Map legacy sandbox aliases to global design tokens so old
+   var(--sandbox-*) and var(--dashboard-*) refs still resolve. */
 .sandbox-page {
-  --sandbox-bg: #121212;
-  --sandbox-border: #2a2a3e;
-  --sandbox-text: #f3f4f6;
-  --sandbox-text-muted: #9ca3af;
-  --sandbox-accent: #22c55e;
-  --dashboard-bg: #121212;
-  --dashboard-panel: #1e1e2f;
-  --dashboard-border: #2a2a3e;
-  --dashboard-text: #f3f4f6;
-  --dashboard-text-muted: #9ca3af;
-  --dashboard-accent: #22c55e;
+  --sandbox-bg: var(--color-bg-primary);
+  --sandbox-border: var(--color-border);
+  --sandbox-text: var(--color-text-primary);
+  --sandbox-text-muted: var(--color-text-secondary);
+  --sandbox-accent: var(--color-accent);
+  --dashboard-bg: var(--color-bg-primary);
+  --dashboard-panel: var(--color-bg-secondary);
+  --dashboard-border: var(--color-border);
+  --dashboard-text: var(--color-text-primary);
+  --dashboard-text-muted: var(--color-text-secondary);
+  --dashboard-accent: var(--color-accent);
 
   display: grid;
   grid-template-columns: minmax(220px, 20%) minmax(0, 1fr);
@@ -17,14 +19,15 @@
   height: 100%;
   min-height: 0;
   padding: 0.75rem 1.25rem;
-  background-color: var(--sandbox-bg);
-  color: var(--sandbox-text);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
   overflow: hidden;
 }
 
+/* Selected sidebar item inherits the accent glow from design tokens. */
 .sandbox-page .dashboard-list-item-button.selected {
-  border-color: rgba(34, 197, 94, 0.45);
-  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28);
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.28);
 }
 
 .sandbox-main {
@@ -47,15 +50,17 @@
   gap: 0.35rem;
 }
 
+/* Page heading uses the editorial display font for consistency. */
 .sandbox-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 2rem;
-  color: var(--sandbox-text);
+  color: var(--color-text-primary);
 }
 
 .sandbox-subtitle {
   margin: 0;
-  color: var(--sandbox-text-muted);
+  color: var(--color-text-secondary);
   max-width: 760px;
   line-height: 1.35;
 }
@@ -68,12 +73,14 @@
 }
 
 .sandbox-cash-label {
-  color: var(--sandbox-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
 }
 
+/* Balance figure uses the emerald accent to stand out. */
 .sandbox-cash-value {
-  color: #22c55e;
+  color: var(--color-accent);
+  font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1;
 }
@@ -84,7 +91,7 @@
 }
 
 .sandbox-cash-error {
-  color: #fca5a5;
+  color: var(--color-red);
   font-size: 0.78rem;
 }
 
@@ -95,13 +102,14 @@
   gap: 0.85rem;
 }
 
+/* Translucent gradient cards matching the Dashboard panel treatment. */
 .sandbox-card {
-  border: 1px solid var(--sandbox-border);
-  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: linear-gradient(
     180deg,
-    rgba(30, 30, 47, 0.55) 0%,
-    rgba(18, 18, 18, 0.85) 100%
+    rgba(26, 35, 50, 0.55) 0%,
+    rgba(15, 20, 25, 0.85) 100%
   );
   padding: 0.72rem;
   min-height: 0;
@@ -113,9 +121,11 @@
   gap: 0.5rem;
 }
 
+/* Selected ticker label inside the chart card header. */
 .sandbox-selected-stock {
   margin: 0;
-  color: var(--sandbox-text-muted);
+  font-family: var(--font-display);
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -128,7 +138,8 @@
 
 .sandbox-live-price {
   margin: 0;
-  color: #f3f4f6;
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
   font-size: 2.15rem;
   font-weight: 700;
   line-height: 1;
@@ -140,16 +151,17 @@
   font-weight: 600;
 }
 
+/* Colour-coded change badges consistent with Dashboard treatment. */
 .sandbox-live-change.positive {
-  color: #4ade80;
+  color: var(--color-accent);
 }
 
 .sandbox-live-change.negative {
-  color: #ef4444;
+  color: var(--color-red);
 }
 
 .sandbox-live-change.neutral {
-  color: var(--sandbox-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .sandbox-timeframe-toggle {
@@ -158,31 +170,35 @@
   gap: 0.45rem;
 }
 
+/* Timeframe pill buttons — mirrors Dashboard filter tab style. */
 .sandbox-timeframe-button {
-  border: 1px solid var(--sandbox-border);
-  border-radius: 999px;
-  background-color: rgba(18, 18, 18, 0.65);
-  color: var(--sandbox-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: rgba(15, 20, 25, 0.65);
+  color: var(--color-text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0.32rem 0.62rem;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .sandbox-timeframe-button:hover {
-  border-color: var(--sandbox-accent);
-  color: var(--sandbox-text);
+  border-color: rgba(139, 149, 165, 0.45);
+  color: var(--color-text-primary);
 }
 
 .sandbox-timeframe-button.active {
-  border-color: rgba(34, 197, 94, 0.55);
-  background-color: rgba(34, 197, 94, 0.16);
-  color: #dcfce7;
+  border-color: rgba(52, 211, 153, 0.55);
+  background-color: var(--color-accent-muted);
+  color: #d1fae5;
 }
 
 .sandbox-timeframe-button:focus-visible {
-  outline: 2px solid var(--sandbox-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -190,8 +206,8 @@
   min-height: 0;
   height: 100%;
   display: flex;
-  border: 1px solid rgba(156, 163, 175, 0.22);
-  border-radius: 0.4rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -208,18 +224,23 @@
   gap: 0.5rem;
 }
 
+/* Individual metric row inside the order sidebar. */
 .sandbox-stat-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid var(--sandbox-border);
-  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 0.55rem 0.75rem;
-  background: rgba(18, 18, 18, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 35, 50, 0.82) 0%,
+    rgba(20, 27, 37, 0.82) 100%
+  );
 }
 
 .sandbox-stat-label {
-  color: var(--sandbox-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -230,24 +251,24 @@
 }
 
 .sandbox-stat-value.accent {
-  color: #4ade80;
+  color: var(--color-accent);
 }
 
 .sandbox-stat-value.positive {
-  color: #4ade80;
+  color: var(--color-accent);
 }
 
 .sandbox-stat-value.negative {
-  color: #ef4444;
+  color: var(--color-red);
 }
 
 .sandbox-stat-value.neutral {
-  color: var(--sandbox-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .sandbox-held-shares {
   margin: 0;
-  color: #dcfce7;
+  color: #d1fae5;
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -258,15 +279,48 @@
 
 .sandbox-held-shares-error {
   margin: -0.32rem 0 0;
-  color: #fca5a5;
+  color: var(--color-red);
   font-size: 0.76rem;
 }
 
+/* Section heading for the order form sidebar. */
 .sandbox-order-title {
   margin: 0;
-  color: var(--sandbox-text-muted);
+  font-family: var(--font-display);
+  color: var(--color-text-secondary);
   font-size: 0.84rem;
   font-weight: 600;
+}
+
+/* ── Staggered entrance — sidebar and main panels slide up on load ── */
+@keyframes sandboxFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sandbox-page > .dashboard-sidebar {
+  animation: sandboxFadeInUp 400ms ease both;
+}
+
+.sandbox-main-header {
+  animation: sandboxFadeInUp 400ms ease both;
+  animation-delay: 80ms;
+}
+
+.sandbox-chart-card {
+  animation: sandboxFadeInUp 400ms ease both;
+  animation-delay: 160ms;
+}
+
+.sandbox-order-card {
+  animation: sandboxFadeInUp 400ms ease both;
+  animation-delay: 240ms;
 }
 
 @media (max-width: 980px) {
@@ -291,5 +345,25 @@
 
   .sandbox-chart-wrap {
     min-height: 320px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sandbox-page {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+
+  .sandbox-page > .dashboard-sidebar {
+    order: 2;
+    min-height: 400px;
+  }
+
+  .sandbox-page > .sandbox-main {
+    order: 1;
+    overflow: visible;
   }
 }
