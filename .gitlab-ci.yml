@@ -15,6 +15,11 @@ stages:
   - release
   - deploy
 
+# Override the default before_script for SAST jobs so the npm install
+# doesn't run inside the semgrep scanner image (which has no npm).
+semgrep-sast:
+  before_script: []
+
 # Run these jobs only when commits are pushed to main and dev
 workflow:
   rules:
