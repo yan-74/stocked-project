@@ -34,6 +34,7 @@ const chartMocks = vi.hoisted(() => {
 });
 
 vi.mock('lightweight-charts', () => ({
+  AreaSeries: {},
   BaselineSeries: {},
   createChart: chartMocks.createChart
 }));

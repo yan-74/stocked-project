@@ -29,3 +29,12 @@ dist-ssr
 .env.localdev
 .env.test.local
 .env.production.local
+
+# Coverage
+coverage/
+**/coverage/
+.nyc_output/
+lcov.info
+*.lcov
+
+*.stryker-tmp

@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react';
 import { ProgressBar } from '../../components/ProgressBar';
 import { useProgress } from '../../hooks/useProgress';
 import Skeleton from '../common/Skeleton';
+import { useAuth } from '../../auth/useAuth';
+import {
+  fetchCourseAccessStatus,
+  getAccessStatusLabel,
+  hasApprovedAccess,
+  isPartnerCourseAccessEnabled,
+  requestCourseAccess,
+} from '../../utils/courseAccess';
 
 
 function CourseLoadingSkeleton() {
@@ -51,6 +59,12 @@ function Course() {
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [courseLoading, setCourseLoading] = useState(true);
+  const [canEdit, setCanEdit] = useState(false);
+  const [accessStatus, setAccessStatus] = useState('not_requested');
+  const [accessLoading, setAccessLoading] = useState(false);
+  const [requestSubmitting, setRequestSubmitting] = useState(false);
+  const [accessMessage, setAccessMessage] = useState('');
+  const { session, isLoggedIn } = useAuth();
 
   //fetch courses data when courseId changes
   useEffect(() => {
@@ -88,8 +102,125 @@ function Course() {
     };
   }, [courseId]);
 
+  //fetch course ownership to determine if user can edit this course (if they are the author)
+  useEffect(() => {
+    if (!isLoggedIn || !session?.access_token || !courseId) {
+      setCanEdit(false);
+      return;
+    }
+
+    let isMounted = true;
+
+    async function fetchOwnership() {
+      try {
+        const res = await fetch('/api/create-course/my-courses', {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+        if (!res.ok) {
+          throw new Error('Failed to fetch authored courses');
+        }
+        //checks if current course is in the list of courses returned from the API (courses authored by the user)
+        const json = await res.json();
+        const ownsCourse = (json.courses ?? []).some(
+          (ownedCourse) => Number(ownedCourse.id) === Number(courseId)
+        );
+
+        if (isMounted) {
+          setCanEdit(ownsCourse);
+        }
+      } catch (error) {
+        console.error('Failed to check course ownership', error);
+        if (isMounted) {
+          setCanEdit(false);
+        }
+      } 
+    }
+    fetchOwnership();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [courseId, isLoggedIn, session?.access_token]);
+
   //progress functions for this course
   const { courseProgress, loading } = useProgress(courseId);
+
+  const isCommunityCourse = course?.source === 'community';
+  const accessFeatureEnabled = isPartnerCourseAccessEnabled();
+  const canOpenLessons = !accessFeatureEnabled || canEdit || !isCommunityCourse || hasApprovedAccess(accessStatus);
+
+  useEffect(() => {
+    if (!accessFeatureEnabled || !course || !isCommunityCourse || canEdit) {
+      setAccessStatus('approved');
+      setAccessLoading(false);
+      return;
+    }
+
+    if (!isLoggedIn || !session?.access_token) {
+      setAccessStatus('not_requested');
+      setAccessLoading(false);
+      return;
+    }
+
+    let active = true;
+    setAccessLoading(true);
+
+    async function loadStatus() {
+      try {
+        const statusPayload = await fetchCourseAccessStatus({
+          courseId,
+          accessToken: session.access_token,
+        });
+
+        if (active) {
+          setAccessStatus(statusPayload.status);
+          setAccessMessage('');
+        }
+      } catch (error) {
+        console.error('Failed to fetch course access status', error);
+        if (active) {
+          setAccessStatus('not_requested');
+        }
+      } finally {
+        if (active) {
+          setAccessLoading(false);
+        }
+      }
+    }
+
+    loadStatus();
+
+    return () => {
+      active = false;
+    };
+  }, [accessFeatureEnabled, canEdit, course, courseId, isCommunityCourse, isLoggedIn, session?.access_token]);
+
+  async function handleRequestAccess() {
+    if (!session?.access_token) {
+      setAccessMessage('Sign in to request access.');
+      return;
+    }
+
+    setRequestSubmitting(true);
+    setAccessMessage('');
+
+    try {
+      const request = await requestCourseAccess({
+        courseId,
+        accessToken: session.access_token,
+      });
+
+      setAccessStatus(request?.status ?? 'requested');
+      setAccessMessage('Access request submitted. Waiting for partner approval.');
+    } catch (error) {
+      console.error('Failed to request access', error);
+      setAccessMessage(error.message || 'Failed to request access. Please try again.');
+    } finally {
+      setRequestSubmitting(false);
+    }
+  }
 
   if (courseLoading) {
     return <CourseLoadingSkeleton />;
@@ -102,8 +233,52 @@ function Course() {
   return (
     <section className="course-page" aria-label="Course page">
       <header className="course-header">
-        <Link className="course-back-link" to="/courses">← Back to Courses</Link>
+        <div className="course-header-actions">
+          <Link className="course-back-link" to="/courses">← Back to Courses</Link>
+          {canEdit ? (
+            <Link className="course-edit-link" to={`/courses/${courseId}/edit`}>
+              Edit Course
+            </Link>
+          ) : null}
+        </div>
         <h1 className="course-title">{course.title}</h1>
+        {course.source && (
+          <p className="course-source-label">
+            {course.source === 'community' ? 'Community Course' : 'Official Course'}
+          </p>
+        )}
+
+        {accessFeatureEnabled && isCommunityCourse && !canOpenLessons ? (
+          <div className="course-access-panel" role="status" aria-live="polite">
+            <p className="course-access-note">
+              Preview only — request access from this partner to unlock lessons and progress tracking.
+            </p>
+            <p className="course-access-status-label">
+              Access Status: <span>{getAccessStatusLabel(accessStatus)}</span>
+            </p>
+            {isLoggedIn ? (
+              (accessStatus === 'not_requested' || accessStatus === 'denied' || accessStatus === 'revoked') ? (
+                <button
+                  type="button"
+                  className="course-request-btn"
+                  onClick={handleRequestAccess}
+                  disabled={requestSubmitting}
+                >
+                  {requestSubmitting
+                    ? 'Submitting...'
+                    : accessStatus === 'not_requested'
+                      ? 'Request Access'
+                      : 'Request Again'}
+                </button>
+              ) : null
+            ) : (
+              <Link className="course-request-login-link" to="/login">
+                Sign in to request access
+              </Link>
+            )}
+            {accessMessage ? <p className="course-access-feedback">{accessMessage}</p> : null}
+          </div>
+        ) : null}
 
         <div style={{ margin: '1rem 0' }}>
           {loading ? (
@@ -127,11 +302,21 @@ function Course() {
                   <span className="course-lesson-index">{index + 1}</span>
                   <div className="course-lesson-content">
                     <h3 className="course-lesson-title">{lesson.title}</h3>
-                    <Link className="course-lesson-link" to={`/courses/${courseId}/${lesson.id}`}>
-                      Open lesson →
-                    </Link>
+                    {canOpenLessons ? (
+                      <Link className="course-lesson-link" to={`/courses/${courseId}/${lesson.id}`}>
+                        Open lesson →
+                      </Link>
+                    ) : (
+                      <span className="course-lesson-link course-lesson-link--locked">
+                        Preview only
+                      </span>
+                    )}
                     <div style={{ margin: '0.5rem 0' }}>
-                      {loading ? (
+                      {accessLoading ? (
+                        <p className="course-access-inline-note">Checking access...</p>
+                      ) : !canOpenLessons ? (
+                        <p className="course-access-inline-note">Progress unlocks after approval.</p>
+                      ) : loading ? (
                         <div className="course-lesson-progress-loading" role="status" aria-live="polite">
                           <span className="course-loading-sr-only">
                             Loading lesson progress for {lesson.title}...

@@ -22,12 +22,20 @@ export function makeSupabaseAdmin() {
 export const supabaseAdmin = process.env.NODE_ENV === "test"
   ? {
       schema: () => ({}),
+      from: () => ({}),
       auth: { admin: { listUsers: () => ({}) } }
     }
   : makeSupabaseAdmin();
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const normalized = String(email || "").trim().toLowerCase();
+  const match = normalized.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/);
+  if (!match) {
+    return false;
+  }
+
+  const localPart = match[1];
+  return localPart.length >= 3;
 }
 
 // route test: http://localhost:3000/auth/email-exists?email=test@gmail.com
@@ -86,12 +94,108 @@ router.get("/email-exists", async (req, res) => {
   }
 });
 
+router.post("/rollback-partner-signup", async (req, res) => {
+  try {
+    const userId = String(req.body?.userId || "").trim();
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!userId || !email || !password) {
+      return res.status(400).json({ error: "userId, email, and password are required." });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: "Valid email is required." });
+    }
+
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+      return res.status(500).json({ error: "Supabase auth configuration is incomplete." });
+    }
+
+    // Verify rollback ownership with real credentials before deleting auth user.
+    const authVerifier = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false },
+    });
+
+    const { data: signInData, error: signInError } = await authVerifier.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError || !signInData?.user) {
+      return res.status(401).json({ error: "Unable to verify the account for rollback." });
+    }
+
+    if (signInData.user.id !== userId) {
+      return res.status(403).json({ error: "Rollback request does not match the created account." });
+    }
+
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userId);
+    if (deleteError) {
+      return res.status(500).json({ error: deleteError.message || "Failed to delete user during rollback." });
+    }
+
+    return res.status(200).json({ deleted: true });
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "Failed to roll back partner signup" });
+  }
+});
+
 router.post("/login-activity", ensureAuth, async (req, res) => {
   try {
     await streakService.recordUserActivity(req.user.id, "login");
     return res.status(204).send();
   } catch (error) {
     return res.status(500).json({ error: "Failed to record login activity" });
+  }
+});
+
+router.get("/profile", ensureAuth, async (req, res) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username, account_type, is_partner")
+      .eq("id", req.user.id)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    return res.status(200).json(data);
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || "Server error" });
+  }
+});
+
+router.get('/public-profile/:userId', async (req, res) => {
+  try {
+    const userId = String(req.params.userId || '').trim();
+    if (!userId) {
+      return res.status(400).json({ error: 'Invalid userId' });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('profiles')
+      .select('id, username, avatar_url, badges, account_type, is_partner, bio')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    if (!data) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+
+    return res.status(200).json(data);
+  } catch (e) {
+    return res.status(500).json({ error: e?.message || 'Server error' });
   }
 });
 

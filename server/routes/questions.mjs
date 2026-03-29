@@ -11,10 +11,10 @@ router.post('/check-answer', async (req, res) => {
   }
 
   try {
-    // Fetch correct answer from database
+    // Fetch correct answer and type from database
     const { data: exercise, error } = await supabase
       .from('exercises')
-      .select('correct_answer')
+      .select('correct_answer, type')
       .eq('id', exerciseId)
       .single();
 
@@ -23,7 +23,19 @@ router.post('/check-answer', async (req, res) => {
     }
 
     const correctAnswer = exercise.correct_answer;
+    const type = (exercise.type || '').toLowerCase();
 
+    // Short-answer comparisons are case-insensitive and trimmed.
+    if (type === 'short-answer') {
+      const a = String(answer).trim().toLowerCase();
+      const c = String(correctAnswer).trim().toLowerCase();
+      if (a === c) {
+        return res.json({ message: 'correct!' });
+      }
+      return res.json({ message: 'incorrect!' });
+    }
+
+    // Default: strict equality (multiple-choice, true-false)
     if (answer === correctAnswer) {
       res.json({ message: 'correct!' });
     } else {
