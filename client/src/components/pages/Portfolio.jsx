@@ -246,12 +246,12 @@ function Portfolio() {
                       <>
                         {portfolioSkeletonRows.map((rowIndex) => (
                           <tr key={`portfolio-skeleton-${rowIndex}`} className="portfolio-row-skeleton">
-                            <td><Skeleton height={14} width="3.2rem" /></td>
-                            <td><Skeleton height={14} width="2.4rem" /></td>
-                            <td><Skeleton height={14} width="5.8rem" /></td>
-                            <td><Skeleton height={14} width="6.7rem" /></td>
-                            <td><Skeleton height={14} width="4.1rem" /></td>
-                            <td><Skeleton height={14} width="8.6rem" /></td>
+                            <td data-label="Symbol"><Skeleton height={14} width="3.2rem" /></td>
+                            <td data-label="Shares"><Skeleton height={14} width="2.4rem" /></td>
+                            <td data-label="Current Price"><Skeleton height={14} width="5.8rem" /></td>
+                            <td data-label="Total Valuation"><Skeleton height={14} width="6.7rem" /></td>
+                            <td data-label="Portfolio %"><Skeleton height={14} width="4.1rem" /></td>
+                            <td data-label="Gain/Loss"><Skeleton height={14} width="8.6rem" /></td>
                           </tr>
                         ))}
                       </>
@@ -271,12 +271,12 @@ function Portfolio() {
 
                     {!loading && !error && holdingsWithMetrics.map((holding) => (
                       <tr key={holding.symbol}>
-                        <td className="portfolio-cell-symbol">{holding.symbol}</td>
-                        <td>{Number(holding.shares) || 0}</td>
-                        <td>{formatCurrency(holding.current_price)}</td>
-                        <td>{formatCurrency(holding.rowTotal)}</td>
-                        <td>{formatPercent(holding.rowPercent)}</td>
-                        <td className={holding.gain_loss >= 0 ? "portfolio-cell-gain positive" : "portfolio-cell-gain negative"}>
+                        <td data-label="Symbol" className="portfolio-cell-symbol">{holding.symbol}</td>
+                        <td data-label="Shares">{Number(holding.shares) || 0}</td>
+                        <td data-label="Current Price">{formatCurrency(holding.current_price)}</td>
+                        <td data-label="Total Valuation">{formatCurrency(holding.rowTotal)}</td>
+                        <td data-label="Portfolio %">{formatPercent(holding.rowPercent)}</td>
+                        <td data-label="Gain/Loss" className={holding.gain_loss >= 0 ? "portfolio-cell-gain positive" : "portfolio-cell-gain negative"}>
                           {formatSignedCurrency(holding.gain_loss)} ({formatPercent(holding.gain_loss_percent)})
                         </td>
                       </tr>

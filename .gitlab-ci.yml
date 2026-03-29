@@ -1,6 +1,9 @@
 #inspiration: https://gist.github.com/rishitells/3c4536131819cff4eba2c8ab5bbb4570
 # build improvements from https://maciejz.dev/gitlab-ci-cd-series-building-angular-application/
 
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
 # Container image to use for all jobs.
 # Best-practice: use a specific version rather than "latest"
 image: node:24-bullseye
@@ -11,6 +14,17 @@ stages:
   - test
   - release
   - deploy
+
+# Override the SAST job: clear the default npm before_script (scanner has
+# its own image), and add rules so it runs on merge-request pipelines too
+# (by default, SAST only runs on branch pipelines).
+semgrep-sast:
+  before_script: []
+  rules:
+    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
 
 # Run these jobs only when commits are pushed to main and dev
 workflow:

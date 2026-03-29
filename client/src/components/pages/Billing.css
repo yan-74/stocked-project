@@ -170,6 +170,7 @@
   border-radius: 0.5rem;
   font-size: 0.9rem;
   line-height: 1.45;
+  word-break: break-word;
 }
 
 .billing-message p {
@@ -214,5 +215,24 @@
 
   .billing-header h1 {
     font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .billing-page {
+    padding: 1rem 0.5rem;
+  }
+
+  .billing-header,
+  .billing-card {
+    padding: 0.85rem;
+  }
+
+  .billing-element-shell {
+    padding: 0.5rem;
+  }
+
+  .billing-header h1 {
+    font-size: 1.25rem;
   }
 }

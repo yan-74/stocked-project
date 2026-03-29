@@ -125,4 +125,8 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .portfolio-history-chart {
+    height: 260px;
+  }
 }

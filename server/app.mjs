@@ -40,6 +40,11 @@ app.get('/api/hello', (req, res) => {
   res.json({ message: "Hello World" });
 });
 
+// health check route for monitoring services
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
+});
+
 app.use('/api/stock', stockRouter);
 app.use('/api/stocks', stocksRouter);
 app.use('/api/question', questionRouter);

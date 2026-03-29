@@ -186,7 +186,7 @@ function CommentThread({
   return (
     <article
       className={threadClassName}
-      style={{ '--comment-thread-offset': `${indentationLevel * 24}px` }}
+      style={{ '--comment-thread-depth': indentationLevel }}
     >
       <div className={`comment-card${depth > 0 ? ' comment-card-reply' : ''}`}>
         <div className="comment-card-header">

@@ -838,8 +838,8 @@
     padding: 1rem;
   }
 
-  .profile-title {
-    font-size: 1.5rem;
+  .profile-section-title {
+    font-size: 1.6rem;
   }
 
   .profile-card {
@@ -849,6 +849,35 @@
   .profile-avatar {
     width: 120px;
     height: 120px;
+  }
+
+  .profile-input,
+  .profile-bio-textarea,
+  .profile-form-row input[type='color'] {
+    font-size: 1rem;
+  }
+
+  .profile-btn {
+    width: 100%;
+  }
+
+  .profile-partner-dashboard-course select {
+    font-size: 1rem;
+  }
+
+  .profile-partner-request-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .profile-partner-request-actions .profile-btn {
+    flex: 1;
+    min-width: 48%; /* Split the approve/deny buttons on mobile */
+  }
+
+  .profile-partner-progress-table th,
+  .profile-partner-progress-table td {
+    padding: 0.65rem 0.5rem; /* Increase touch target area in horizontal scroll */
   }
 
   .profile-badges-grid {
