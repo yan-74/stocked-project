@@ -2,7 +2,7 @@
 # build improvements from https://maciejz.dev/gitlab-ci-cd-series-building-angular-application/
 
 include:
-  - template: Security/SAST.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
 
 # Container image to use for all jobs.
 # Best-practice: use a specific version rather than "latest"
@@ -14,11 +14,6 @@ stages:
   - test
   - release
   - deploy
-
-# Override the default before_script for SAST jobs so the npm install
-# doesn't run inside the semgrep scanner image (which has no npm).
-semgrep-sast:
-  before_script: []
 
 # Run these jobs only when commits are pushed to main and dev
 workflow:
