@@ -2708,3 +2708,11 @@ When to invest (possibilites).
 Keep it to beginner level courses maybe add 3 to 4
 **Changes:** Appended 4 beginner-level finance courses to `client/src/data/course-data.js` using the existing lesson/section schema and embedded multiple-choice exercises. Added new courses covering top beginner investing mistakes, what assets you can invest in, timing approaches for when to invest, and a simple first investment plan.
 **Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
+
+---
+
+### 2/4/2026 - Deepen beginner finance courses with terms and exercises
+
+**Prompt:** can you increase the depth of each course? Add more exercises and explain technical terms, add general depth
+**Changes:** Expanded the beginner finance course content in `client/src/data/course-data.js` by adding more lesson depth, technical term explanation blocks, and additional multiple-choice exercises across each beginner course. Increased total lesson coverage (including new lessons in multiple courses) and reinforced beginner concepts such as diversification, volatility, liquidity, DCA, market timing, rebalancing, and risk tolerance.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
