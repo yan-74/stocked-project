@@ -284,7 +284,7 @@ const courses = [
             type: "exercise",
             content: {
               title: "What's the most popular investing medium?",
-            type: "multiple-choice",
+              type: "multiple-choice",
               options: [
                 { value: "Stocks", label: "Stocks" },
                 { value: "Bonds", label: "Bonds" },
@@ -293,9 +293,324 @@ const courses = [
               correctAnswer: "Stocks",
             },
           },
-        ]
+        ],
       },
-    ]
+    ],
+  },
+  {
+    title: "Top 10 Beginner Investing Mistakes",
+    lessons: [
+      {
+        title: "Mistakes Before You Invest",
+        sections: [
+          {
+            heading: "Top 5 Mistakes Before Buying",
+            type: "paragraph",
+            content:
+              "Most beginner losses come from avoidable decisions. Learn these mistakes early so you can protect your money and confidence.",
+          },
+          {
+            heading: "Top 5 Mistakes Before Buying",
+            type: "list",
+            content: [
+              "Investing money you need for rent, food, or bills",
+              "Investing with borrowed money or credit cards",
+              "Buying without understanding what the investment does",
+              "Following hype from social media without research",
+              "Putting all your money into one stock",
+            ],
+          },
+          {
+            heading: "Exercise: Spot the Red Flag",
+            type: "exercise",
+            content: {
+              title: "Exercise: Spot the Red Flag",
+              type: "multiple-choice",
+              options: [
+                {
+                  value: "borrowed",
+                  label: "Using borrowed money to buy a hot stock",
+                },
+                {
+                  value: "etf",
+                  label: "Buying a broad ETF with money you can leave invested",
+                },
+                {
+                  value: "auto",
+                  label: "Setting automatic monthly contributions",
+                },
+              ],
+              correctAnswer: "borrowed",
+            },
+          },
+        ],
+      },
+      {
+        title: "Mistakes After You Invest",
+        sections: [
+          {
+            heading: "Top 5 Mistakes After Buying",
+            type: "list",
+            content: [
+              "Checking your portfolio every hour",
+              "Panic selling after normal market drops",
+              "Trying to trade every headline",
+              "Ignoring fees and taxes",
+              "Never rebalancing your portfolio",
+            ],
+          },
+          {
+            heading: "Exercise: Best Beginner Move",
+            type: "exercise",
+            content: {
+              title: "Exercise: Best Beginner Move",
+              type: "multiple-choice",
+              options: [
+                {
+                  value: "panic",
+                  label: "Sell everything after one bad week",
+                },
+                {
+                  value: "plan",
+                  label: "Keep your plan and review monthly",
+                },
+                {
+                  value: "allin",
+                  label: "Move all money to one trending stock",
+                },
+              ],
+              correctAnswer: "plan",
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "What Can You Invest In?",
+    lessons: [
+      {
+        title: "Main Investment Types",
+        sections: [
+          {
+            heading: "Beginner-Friendly Investment Options",
+            type: "paragraph",
+            content:
+              "You can invest in many asset classes. Each one has different risk, expected return, and learning curve.",
+          },
+          {
+            heading: "Beginner-Friendly Investment Options",
+            type: "list",
+            content: [
+              "Stocks (shares of a company)",
+              "ETFs (a bundle of many investments)",
+              "Index funds (track a market index)",
+              "Bonds (lending money to governments or companies)",
+              "GICs/CDs (fixed return savings products)",
+              "REITs (real estate exposure without buying property)",
+            ],
+          },
+          {
+            heading: "Exercise: One-Purchase Diversification",
+            type: "exercise",
+            content: {
+              title: "Exercise: One-Purchase Diversification",
+              type: "multiple-choice",
+              options: [
+                { value: "single-stock", label: "One single company stock" },
+                { value: "broad-etf", label: "A broad market ETF" },
+                { value: "crypto-coin", label: "One cryptocurrency coin" },
+              ],
+              correctAnswer: "broad-etf",
+            },
+          },
+        ],
+      },
+      {
+        title: "Higher-Risk Investments",
+        sections: [
+          {
+            heading: "Investments That Need Extra Caution",
+            type: "list",
+            content: [
+              "Options (complex and time-sensitive)",
+              "Penny stocks (thin trading and high volatility)",
+              "Leveraged products (magnify gains and losses)",
+              "Crypto assets (large swings and regulation risk)",
+            ],
+          },
+          {
+            heading: "Exercise: Lower-Risk Choice",
+            type: "exercise",
+            content: {
+              title: "Exercise: Lower-Risk Choice",
+              type: "multiple-choice",
+              options: [
+                { value: "bond-etf", label: "A government bond ETF" },
+                { value: "options", label: "Weekly call options" },
+                { value: "penny", label: "Penny stocks" },
+              ],
+              correctAnswer: "bond-etf",
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "When to Invest: Beginner Timing Options",
+    lessons: [
+      {
+        title: "Lump Sum vs Dollar-Cost Averaging",
+        sections: [
+          {
+            heading: "Two Common Timing Approaches",
+            type: "paragraph",
+            content:
+              "You can invest all at once (lump sum) or invest fixed amounts over time (dollar-cost averaging). Both can work depending on your comfort level.",
+          },
+          {
+            heading: "Two Common Timing Approaches",
+            type: "list",
+            content: [
+              "Lump sum: simple and fast if you already have cash",
+              "Dollar-cost averaging: reduces emotional pressure by spreading entries",
+              "A monthly schedule helps beginners stay consistent",
+            ],
+          },
+          {
+            heading: "Exercise: Pick the Best Fit",
+            type: "exercise",
+            content: {
+              title: "Exercise: Pick the Best Fit",
+              type: "multiple-choice",
+              options: [
+                {
+                  value: "dca",
+                  label: "Investing the same amount from each paycheck",
+                },
+                {
+                  value: "all-in-weekly",
+                  label: "Trying to buy at the exact weekly bottom",
+                },
+                {
+                  value: "news-trade",
+                  label: "Buying and selling based on daily headlines",
+                },
+              ],
+              correctAnswer: "dca",
+            },
+          },
+        ],
+      },
+      {
+        title: "Life Situations That Can Be Good Times to Start",
+        sections: [
+          {
+            heading: "When Many Beginners Start Investing",
+            type: "list",
+            content: [
+              "After building an emergency fund",
+              "After paying down high-interest debt",
+              "When employer retirement matching is available",
+              "When you can commit to a long-term goal",
+            ],
+          },
+          {
+            heading: "Exercise: First Step Check",
+            type: "exercise",
+            content: {
+              title: "Exercise: First Step Check",
+              type: "multiple-choice",
+              options: [
+                { value: "emergency", label: "Build an emergency fund first" },
+                { value: "borrow", label: "Use a credit card to invest quickly" },
+                { value: "allin", label: "Put all savings into one stock" },
+              ],
+              correctAnswer: "emergency",
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Build Your First Simple Investment Plan",
+    lessons: [
+      {
+        title: "Set Goals and Risk Level",
+        sections: [
+          {
+            heading: "Start with Clear Goals",
+            type: "paragraph",
+            content:
+              "Your plan should match your timeline. Long-term goals usually allow more growth assets, while short-term goals need more stability.",
+          },
+          {
+            heading: "Start with Clear Goals",
+            type: "list",
+            content: [
+              "Define your goal (retirement, home, travel, education)",
+              "Pick a timeline (short, medium, long)",
+              "Choose a risk level you can emotionally handle",
+              "Select a simple asset mix you can maintain",
+            ],
+          },
+          {
+            heading: "Exercise: Match Timeline to Allocation",
+            type: "exercise",
+            content: {
+              title: "Exercise: Match Timeline to Allocation",
+              type: "multiple-choice",
+              options: [
+                {
+                  value: "long",
+                  label: "20+ year goal with mostly diversified stock ETFs",
+                },
+                {
+                  value: "short",
+                  label: "2-year goal with mostly high-volatility assets",
+                },
+                {
+                  value: "single",
+                  label: "Any goal with one single stock only",
+                },
+              ],
+              correctAnswer: "long",
+            },
+          },
+        ],
+      },
+      {
+        title: "Create a Monthly Investing Routine",
+        sections: [
+          {
+            heading: "Consistency Beats Perfection",
+            type: "list",
+            content: [
+              "Automate one contribution each month",
+              "Review progress once per month",
+              "Rebalance once or twice per year",
+              "Keep learning and avoid emotional decisions",
+            ],
+          },
+          {
+            heading: "Exercise: Best Review Habit",
+            type: "exercise",
+            content: {
+              title: "Exercise: Best Review Habit",
+              type: "multiple-choice",
+              options: [
+                { value: "monthly", label: "Check progress once each month" },
+                { value: "hourly", label: "Check prices every hour" },
+                { value: "panic", label: "Sell whenever social media panics" },
+              ],
+              correctAnswer: "monthly",
+            },
+          },
+        ],
+      },
+    ],
   }
 ];
 
