@@ -2695,3 +2695,24 @@ let's first make the checkout work and look at why it was still allowed to pass 
 **Prompt:** i think i want users to be able to create blocks instead of sections/exercises, and just the order they add them in is the sort order instead of having them manually input it
 **Changes:** Refactored `client/src/components/pages/CreateCourse.jsx` to use an ordered `lesson.blocks` editor instead of separate section/exercise lists. Removed manual sort order inputs, added `Add Content Block` and `Add Exercise Block` actions, and now derive section/exercise `sort_order` from block index automatically during validation and submit payload mapping. Updated edit-mode normalization to merge backend sections/exercises into a single ordered block stream.
 **Files Modified:** client/src/components/pages/CreateCourse.jsx, .gitlab/prompt-history.md
+
+---
+
+### 2/4/2026 - Add beginner finance courses with exercises
+
+**Prompt:** Can you generate more courses on finance following the same format/adding exercises.
+Topics you can tackle:
+Top 10 things not to do when investing.
+What you can invest in.
+When to invest (possibilites).
+Keep it to beginner level courses maybe add 3 to 4
+**Changes:** Appended 4 beginner-level finance courses to `client/src/data/course-data.js` using the existing lesson/section schema and embedded multiple-choice exercises. Added new courses covering top beginner investing mistakes, what assets you can invest in, timing approaches for when to invest, and a simple first investment plan.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
+
+---
+
+### 2/4/2026 - Deepen beginner finance courses with terms and exercises
+
+**Prompt:** can you increase the depth of each course? Add more exercises and explain technical terms, add general depth
+**Changes:** Expanded the beginner finance course content in `client/src/data/course-data.js` by adding more lesson depth, technical term explanation blocks, and additional multiple-choice exercises across each beginner course. Increased total lesson coverage (including new lessons in multiple courses) and reinforced beginner concepts such as diversification, volatility, liquidity, DCA, market timing, rebalancing, and risk tolerance.
+**Files Modified:** client/src/data/course-data.js, .gitlab/prompt-history.md
