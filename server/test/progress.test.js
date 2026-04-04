@@ -1059,9 +1059,15 @@ describe('Progress routes', () => {
       }),
     });
 
+    fromStub.withArgs('users_courses').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
     fromStub.withArgs('profiles').returns({
       update: (payload) => {
-        expect(payload).to.deep.equal({ badges: ['start'] });
+        expect(payload).to.deep.equal({ badges: [] });
         return {
           eq: async () => ({ error: null }),
         };
@@ -1131,6 +1137,12 @@ describe('Progress routes', () => {
     });
 
     fromStub.withArgs('users_lessons').returns({
+      delete: () => ({
+        eq: async () => ({ error: null }),
+      }),
+    });
+
+    fromStub.withArgs('users_courses').returns({
       delete: () => ({
         eq: async () => ({ error: null }),
       }),

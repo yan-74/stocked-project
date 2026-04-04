@@ -14,48 +14,48 @@ export const BADGES = [
     label: "Start", 
     img: startBadge, 
     color: "#22c55e",
-    description: "Welcome to Stocked! Earned by creating an account."
+    description: "Complete 1 official course."
   },
   { 
     key: "bronze", 
     label: "Bronze", 
     img: bronzeBadge, 
     color: "#cd7f32",
-    description: "Complete your first course: Stock Market Fundamentals."
+    description: "Complete 2 official courses."
   },
   { 
     key: "silver", 
     label: "Silver", 
     img: silverBadge, 
     color: "#c0c0c0",
-    description: "Complete your second course: Liquidity Foundations."
+    description: "Complete 3 official courses."
   },
   { 
     key: "gold", 
     label: "Gold", 
     img: goldBadge, 
     color: "#ffd700",
-    description: "Coming soon!"
+    description: "Complete 4 official courses."
   },
   { 
     key: "plat", 
     label: "Platinum", 
     img: platBadge, 
     color: "#e5e4e2",
-    description: "Coming soon!"
+    description: "Complete 5 official courses."
   },
   { 
     key: "diamond", 
     label: "Diamond", 
     img: diamondBadge, 
     color: "#b9f2ff",
-    description: "Coming soon!"
+    description: "Complete 6 official courses."
   },
   { 
     key: "ruby", 
     label: "Ruby", 
     img: rubyBadge, 
     color: "#ff1744",
-    description: "Coming soon!"
+    description: "Complete 7 official courses."
   },
 ];
