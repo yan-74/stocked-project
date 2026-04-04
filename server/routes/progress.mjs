@@ -315,6 +315,34 @@ async function computeHybridCourseProgress(userId, courseId) {
     };
 }
 
+async function computeProgressForCourse(userId, courseId) {
+    const courseIdInt = Number(courseId);
+    if (courseIdInt === 1) {
+        return computeCourseProgressByLessonVisits(userId, courseIdInt);
+    }
+    if (courseIdInt === 2) {
+        return computeHybridCourseProgress(userId, courseIdInt);
+    }
+    return computeCourseProgress(userId, courseIdInt);
+}
+
+async function syncCourseProgressRecord(userId, courseId) {
+    try {
+        const progress = await computeProgressForCourse(userId, courseId);
+        const progressPct = Number(progress?.progress_pct ?? 0);
+
+        await supabase
+            .from('users_courses')
+            .upsert({
+                user_id: userId,
+                course_id: Number(courseId),
+                progress: Number.isFinite(progressPct) ? progressPct : 0,
+            });
+    } catch (error) {
+        console.warn(`[progress] Failed to sync users_courses for user=${userId} course=${courseId}: ${error.message || error}`);
+    }
+}
+
 // Fetch progress for a course
 router.get('/course/:courseId', async (req, res) => {
     const { courseId } = req.params;
@@ -424,6 +452,7 @@ router.post('/exercise/:exerciseId', async (req, res) => {
         if (error) return res.status(400).json({ error: error.message });
 
         recordLessonActivity(userId);
+        await syncCourseProgressRecord(userId, courseId);
         res.status(200).json({ message: 'Exercise progress updated', data });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update exercise progress' });
@@ -488,6 +517,7 @@ router.post('/lesson/:lessonId/visit', async (req, res) => {
         if (error) return res.status(400).json({ error: error.message });
 
         recordLessonActivity(userId);
+        await syncCourseProgressRecord(userId, courseId);
         res.status(200).json({ message: 'Lesson marked as visited', data });
     } catch (err) {
         console.error('Failed to mark lesson as visited', err);
@@ -518,10 +548,18 @@ router.post('/reset', async (req, res) => {
 
         if (lessonError) throw lessonError;
 
-        // Reset badges to only 'start' badge (keep registration badge)
+        // Delete all course progress records
+        const { error: courseError } = await supabase
+            .from('users_courses')
+            .delete()
+            .eq('user_id', userId);
+
+        if (courseError) throw courseError;
+
+        // Reset badges to empty (all badges are course-earned)
         const { error: badgeError } = await supabase
             .from('profiles')
-            .update({ badges: ['start'] })
+            .update({ badges: [] })
             .eq('id', userId);
 
         if (badgeError) throw badgeError;

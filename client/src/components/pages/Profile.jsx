@@ -1023,7 +1023,7 @@ export default function Profile() {
                   </button>
                 )}
 
-                {isOwner && (
+                {isOwner && !isPartnerProfile && (
                   <button
                     type="button"
                     onClick={() => setShowResetLearningModal(true)}
