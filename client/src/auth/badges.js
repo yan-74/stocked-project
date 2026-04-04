@@ -14,48 +14,48 @@ export const BADGES = [
     label: "Start", 
     img: startBadge, 
     color: "#22c55e",
-    description: "Complete course 1: Stock Market Fundamentals."
+    description: "Complete 1 official course."
   },
   { 
     key: "bronze", 
     label: "Bronze", 
     img: bronzeBadge, 
     color: "#cd7f32",
-    description: "Complete course 2: Liquidity Foundations."
+    description: "Complete 2 official courses."
   },
   { 
     key: "silver", 
     label: "Silver", 
     img: silverBadge, 
     color: "#c0c0c0",
-    description: "Complete course 3."
+    description: "Complete 3 official courses."
   },
   { 
     key: "gold", 
     label: "Gold", 
     img: goldBadge, 
     color: "#ffd700",
-    description: "Complete course 4."
+    description: "Complete 4 official courses."
   },
   { 
     key: "plat", 
     label: "Platinum", 
     img: platBadge, 
     color: "#e5e4e2",
-    description: "Complete course 5."
+    description: "Complete 5 official courses."
   },
   { 
     key: "diamond", 
     label: "Diamond", 
     img: diamondBadge, 
     color: "#b9f2ff",
-    description: "Complete course 6."
+    description: "Complete 6 official courses."
   },
   { 
     key: "ruby", 
     label: "Ruby", 
     img: rubyBadge, 
     color: "#ff1744",
-    description: "Complete course 7."
+    description: "Complete 7 official courses."
   },
 ];

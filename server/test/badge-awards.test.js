@@ -25,7 +25,7 @@ describe('Badge Awards API', () => {
     expect(res.body).to.have.property('error');
   });
 
-  it('POST /badges/check -> awards start badge for course 1 when marked complete and all lessons are done', async () => {
+  it('POST /badges/check -> awards start badge when any single official course is completed', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({
       data: { user: { id: 'user-1' } },
       error: null,
@@ -56,7 +56,7 @@ describe('Badge Awards API', () => {
         eq: () => ({
           eq: (column, value) => ({
             maybeSingle: async () => {
-              if (column === 'course_id' && Number(value) === 1) {
+              if (column === 'course_id' && Number(value) === 7) {
                 return { data: { progress: 100 }, error: null };
               }
               return { data: null, error: null };
@@ -69,9 +69,9 @@ describe('Badge Awards API', () => {
     fromStub.withArgs('lessons').returns({
       select: () => ({
         eq: async (column, value) => {
-          if (column === 'course_id' && Number(value) === 1) {
+          if (column === 'course_id' && Number(value) === 7) {
             return {
-              data: [{ id: 'lesson-1' }, { id: 'lesson-2' }],
+              data: [{ id: 'lesson-7-1' }, { id: 'lesson-7-2' }],
               error: null,
             };
           }
@@ -80,11 +80,26 @@ describe('Badge Awards API', () => {
       }),
     });
 
-    fromStub.withArgs('users_lessons').returns({
+    fromStub.withArgs('exercises').returns({
+      select: () => ({
+        in: async () => ({
+          data: [
+            { id: 'ex-7-1', lesson_id: 'lesson-7-1' },
+            { id: 'ex-7-2', lesson_id: 'lesson-7-2' },
+          ],
+          error: null,
+        }),
+      }),
+    });
+
+    fromStub.withArgs('users_exercises').returns({
       select: () => ({
         eq: () => ({
           in: async () => ({
-            data: [{ lesson_id: 'lesson-1' }, { lesson_id: 'lesson-2' }],
+            data: [
+              { exercise_id: 'ex-7-1', progress: 100 },
+              { exercise_id: 'ex-7-2', progress: 100 },
+            ],
             error: null,
           }),
         }),
@@ -100,7 +115,7 @@ describe('Badge Awards API', () => {
     expect(res.body.allBadges).to.include('start');
   });
 
-  it('POST /badges/check -> awards bronze badge for course 2 when marked complete and lesson criteria are met', async () => {
+  it('POST /badges/check -> awards bronze badge when two official courses are completed', async () => {
     sinon.stub(supabase.auth, 'getUser').resolves({
       data: { user: { id: 'user-2' } },
       error: null,
@@ -131,7 +146,8 @@ describe('Badge Awards API', () => {
         eq: () => ({
           eq: (column, value) => ({
             maybeSingle: async () => {
-              if (column === 'course_id' && Number(value) === 2) {
+              const courseId = Number(value);
+              if (courseId === 3 || courseId === 7) {
                 return { data: { progress: 100 }, error: null };
               }
               return { data: null, error: null };
@@ -144,12 +160,21 @@ describe('Badge Awards API', () => {
     fromStub.withArgs('lessons').returns({
       select: () => ({
         eq: async (column, value) => {
-          if (column === 'course_id' && Number(value) === 2) {
+          const courseId = Number(value);
+          if (column === 'course_id' && courseId === 3) {
             return {
               data: [
-                { id: 'lesson-3', title: 'Equilibrium' },
-                { id: 'lesson-4', title: 'Break of Structure' },
-                { id: 'lesson-5', title: 'Liquidity' },
+                { id: 'lesson-3-1' },
+                { id: 'lesson-3-2' },
+              ],
+              error: null,
+            };
+          }
+          if (column === 'course_id' && courseId === 7) {
+            return {
+              data: [
+                { id: 'lesson-7-1' },
+                { id: 'lesson-7-2' },
               ],
               error: null,
             };
@@ -159,38 +184,58 @@ describe('Badge Awards API', () => {
       }),
     });
 
-    fromStub.withArgs('users_lessons').returns({
-      select: () => ({
-        eq: () => ({
-          eq: () => ({
-            single: async () => ({ data: { lesson_id: 'lesson-3' }, error: null }),
-          }),
-        }),
-      }),
-    });
-
     fromStub.withArgs('exercises').returns({
       select: () => ({
-        in: async () => ({
-          data: [
-            { id: 'ex-1', lesson_id: 'lesson-4' },
-            { id: 'ex-2', lesson_id: 'lesson-5' },
-          ],
-          error: null,
-        }),
+        in: async (column, lessonIds) => {
+          const ids = new Set(lessonIds);
+          if (column === 'lesson_id' && ids.has('lesson-3-1')) {
+            return {
+              data: [
+                { id: 'ex-3-1', lesson_id: 'lesson-3-1' },
+                { id: 'ex-3-2', lesson_id: 'lesson-3-2' },
+              ],
+              error: null,
+            };
+          }
+          if (column === 'lesson_id' && ids.has('lesson-7-1')) {
+            return {
+              data: [
+                { id: 'ex-7-1', lesson_id: 'lesson-7-1' },
+                { id: 'ex-7-2', lesson_id: 'lesson-7-2' },
+              ],
+              error: null,
+            };
+          }
+          return { data: [], error: null };
+        },
       }),
     });
 
     fromStub.withArgs('users_exercises').returns({
       select: () => ({
         eq: () => ({
-          in: async () => ({
-            data: [
-              { exercise_id: 'ex-1', progress: 100 },
-              { exercise_id: 'ex-2', progress: 100 },
-            ],
-            error: null,
-          }),
+          in: async (column, exerciseIds) => {
+            const ids = new Set(exerciseIds);
+            if (column === 'exercise_id' && ids.has('ex-3-1')) {
+              return {
+                data: [
+                  { exercise_id: 'ex-3-1', progress: 100 },
+                  { exercise_id: 'ex-3-2', progress: 100 },
+                ],
+                error: null,
+              };
+            }
+            if (column === 'exercise_id' && ids.has('ex-7-1')) {
+              return {
+                data: [
+                  { exercise_id: 'ex-7-1', progress: 100 },
+                  { exercise_id: 'ex-7-2', progress: 100 },
+                ],
+                error: null,
+              };
+            }
+            return { data: [], error: null };
+          },
         }),
       }),
     });

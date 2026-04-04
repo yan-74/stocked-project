@@ -9,26 +9,19 @@ router.use(ensureAuth);
 
 /**
  * Badge award conditions:
- * - start: complete official course 1
- * - bronze: complete official course 2
- * - silver: complete official course 3
- * - gold: complete official course 4
- * - plat: complete official course 5
- * - diamond: complete official course 6
- * - ruby: complete official course 7
+ * - start: complete 1 official course
+ * - bronze: complete 2 official courses
+ * - silver: complete 3 official courses
+ * - gold: complete 4 official courses
+ * - plat: complete 5 official courses
+ * - diamond: complete 6 official courses
+ * - ruby: complete 7 official courses
  * 
  * Note: Partners cannot earn badges (they don't have access to courses)
  */
 
-const COURSE_BADGE_UNLOCKS = [
-  { courseId: 1, badgeKey: 'start' },
-  { courseId: 2, badgeKey: 'bronze' },
-  { courseId: 3, badgeKey: 'silver' },
-  { courseId: 4, badgeKey: 'gold' },
-  { courseId: 5, badgeKey: 'plat' },
-  { courseId: 6, badgeKey: 'diamond' },
-  { courseId: 7, badgeKey: 'ruby' },
-];
+const OFFICIAL_COURSE_IDS = [1, 2, 3, 4, 5, 6, 7];
+const BADGE_ORDER = ['start', 'bronze', 'silver', 'gold', 'plat', 'diamond', 'ruby'];
 
 // Helper functions for partner role checking
 function normalizeAccountType(input) {
@@ -190,6 +183,21 @@ async function isCourseMarkedCompleted(userId, courseId) {
   return Number(data.progress) >= 100;
 }
 
+async function getCompletedOfficialCourseCount(userId) {
+  const completionResults = await Promise.all(
+    OFFICIAL_COURSE_IDS.map(async (courseId) => {
+      const isMarkedCompleted = await isCourseMarkedCompleted(userId, courseId);
+      if (!isMarkedCompleted) {
+        return false;
+      }
+
+      return isCourseCompleted(userId, courseId);
+    })
+  );
+
+  return completionResults.filter(Boolean).length;
+}
+
 // Check and award badges based on course completion
 router.post('/check', async (req, res) => {
   const userId = req.user.id;
@@ -218,30 +226,15 @@ router.post('/check', async (req, res) => {
     }
 
     const currentBadges = new Set(Array.isArray(profile.badges) ? profile.badges : []);
-    const newBadges = [];
+    const completedCourseCount = await getCompletedOfficialCourseCount(userId);
+    const expectedBadges = BADGE_ORDER.slice(0, completedCourseCount);
 
-    for (const { courseId, badgeKey } of COURSE_BADGE_UNLOCKS) {
-      if (currentBadges.has(badgeKey)) {
-        continue;
-      }
-
-      const isMarkedCompleted = await isCourseMarkedCompleted(userId, courseId);
-      if (!isMarkedCompleted) {
-        continue;
-      }
-
-      const lessonsCompleted = await isCourseCompleted(userId, courseId);
-      if (!lessonsCompleted) {
-        continue;
-      }
-
-      currentBadges.add(badgeKey);
-      newBadges.push(badgeKey);
-    }
+    const newBadges = expectedBadges.filter((badgeKey) => !currentBadges.has(badgeKey));
+    const allBadgesSet = new Set([...currentBadges, ...expectedBadges]);
 
     // Update profile if new badges were earned
     if (newBadges.length > 0) {
-      const updatedBadges = Array.from(currentBadges);
+      const updatedBadges = Array.from(allBadgesSet);
       const { error: updateErr } = await supabase
         .from('profiles')
         .update({ badges: updatedBadges })
@@ -254,7 +247,7 @@ router.post('/check', async (req, res) => {
 
     return res.status(200).json({
       newBadges,
-      allBadges: Array.from(currentBadges)
+      allBadges: Array.from(allBadgesSet)
     });
   } catch (error) {
     console.error('Badge check error:', error);
