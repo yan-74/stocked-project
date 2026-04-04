@@ -9,13 +9,26 @@ router.use(ensureAuth);
 
 /**
  * Badge award conditions:
- * - start: awarded on signup (default in migration)
- * - bronze: complete course 1 (Stock Market Fundamentals) - 100% progress
- * - silver: complete course 2 (Liquidity Foundations) - 100% progress
- * - gold, plat, diamond, ruby: not yet implemented
+ * - start: complete official course 1
+ * - bronze: complete official course 2
+ * - silver: complete official course 3
+ * - gold: complete official course 4
+ * - plat: complete official course 5
+ * - diamond: complete official course 6
+ * - ruby: complete official course 7
  * 
  * Note: Partners cannot earn badges (they don't have access to courses)
  */
+
+const COURSE_BADGE_UNLOCKS = [
+  { courseId: 1, badgeKey: 'start' },
+  { courseId: 2, badgeKey: 'bronze' },
+  { courseId: 3, badgeKey: 'silver' },
+  { courseId: 4, badgeKey: 'gold' },
+  { courseId: 5, badgeKey: 'plat' },
+  { courseId: 6, badgeKey: 'diamond' },
+  { courseId: 7, badgeKey: 'ruby' },
+];
 
 // Helper functions for partner role checking
 function normalizeAccountType(input) {
@@ -164,6 +177,19 @@ async function isCourseCompleted(userId, courseId) {
   return completedCount === exerciseIds.length;
 }
 
+async function isCourseMarkedCompleted(userId, courseId) {
+  const { data, error } = await supabase
+    .from('users_courses')
+    .select('progress')
+    .eq('user_id', userId)
+    .eq('course_id', Number(courseId))
+    .maybeSingle();
+
+  if (error || !data) return false;
+
+  return Number(data.progress) >= 100;
+}
+
 // Check and award badges based on course completion
 router.post('/check', async (req, res) => {
   const userId = req.user.id;
@@ -176,7 +202,7 @@ router.post('/check', async (req, res) => {
         skipped: true,
         reason: 'Partners cannot earn badges',
         newBadges: [],
-        allBadges: ['start']
+        allBadges: []
       });
     }
 
@@ -191,25 +217,26 @@ router.post('/check', async (req, res) => {
       return res.status(500).json({ error: profileErr.message });
     }
 
-    const currentBadges = new Set(profile.badges || ['start']);
+    const currentBadges = new Set(Array.isArray(profile.badges) ? profile.badges : []);
     const newBadges = [];
 
-    // Check bronze: complete course 1
-    if (!currentBadges.has('bronze')) {
-      const course1Complete = await isCourseCompleted(userId, 1);
-      if (course1Complete) {
-        currentBadges.add('bronze');
-        newBadges.push('bronze');
+    for (const { courseId, badgeKey } of COURSE_BADGE_UNLOCKS) {
+      if (currentBadges.has(badgeKey)) {
+        continue;
       }
-    }
 
-    // Check silver: complete course 2
-    if (!currentBadges.has('silver')) {
-      const course2Complete = await isCourseCompleted(userId, 2);
-      if (course2Complete) {
-        currentBadges.add('silver');
-        newBadges.push('silver');
+      const isMarkedCompleted = await isCourseMarkedCompleted(userId, courseId);
+      if (!isMarkedCompleted) {
+        continue;
       }
+
+      const lessonsCompleted = await isCourseCompleted(userId, courseId);
+      if (!lessonsCompleted) {
+        continue;
+      }
+
+      currentBadges.add(badgeKey);
+      newBadges.push(badgeKey);
     }
 
     // Update profile if new badges were earned
